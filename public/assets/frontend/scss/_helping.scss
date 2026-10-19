@@ -1,0 +1,580 @@
+
+//page scroll bar add
+::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+/* Track */
+::-webkit-scrollbar-track {
+	box-shadow: inset 0 0 5px $gt-bg-color; 
+	border-radius: 5px;
+}
+/* Handle */
+::-webkit-scrollbar-thumb {
+	background: $gt-theme-color;
+	border-radius: 10px;
+}
+//page scroll bar add
+
+//Basic Code Start
+.fix {
+  overflow: hidden;
+}
+
+.ralt{
+ position: relative;
+}
+
+//Basic Code End
+
+//Video Css Start
+.ripple {
+  position: relative;
+
+  &::before,&::after {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 80px;
+      height: 80px;
+      -webkit-transform: translateX(-50%) translateY(-50%);
+      transform: translateX(-50%) translateY(-50%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5);
+      -webkit-animation: rippleOne 3s infinite;
+      animation: rippleOne 3s infinite;
+  }
+
+  &::before {
+      -webkit-animation-delay: 0.9s;
+      animation-delay: 0.9s;
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+  }
+
+  &::after {
+      -webkit-animation-delay: 0.6s;
+      animation-delay: 0.6s;
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+  }
+}
+//Video Css End
+.gt-array-button {
+  @include flex;
+  gap: 14px;
+
+  .array-prev {
+    background-color: $gt-white;
+    color: $gt-header-color;
+  }
+}
+.array-prev {
+  width: 56px;
+  height: 56px;
+  line-height: 56px;
+  text-align: center;
+  background-color: $gt-bg-color;
+  color: $gt-theme-color;
+  @include transition;
+
+  &:hover {
+      background-color: $gt-theme-color;
+      color: $gt-white;
+  }
+}
+
+.array-next {
+    width: 56px;
+    height: 56px;
+    line-height: 56px;
+    text-align: center;
+    background-color: $gt-theme-color;
+    color: $gt-white;
+    @include transition;
+
+    &:hover {
+      background-color: $gt-bg-color;
+      color: $gt-theme-color;
+    }
+}
+//pagination default
+
+//pagination default
+.swiper-dot {
+  padding-top: 50px;
+  position: relative;
+  .swiper-pagination-bullet {
+      width: 10px;
+      height: 10px;
+      transition: 0.6s;
+      background-color: rgba(252, 252, 252, 0.7);
+      opacity: 1;
+      border-radius: 10px;
+      &:not(:last-child){
+      margin-right: 10px;
+      }
+  }
+  .swiper-pagination-bullet.swiper-pagination-bullet-active {
+      background-color: $gt-theme-color;
+      transition: 0.6s;
+      position: relative;
+
+      &::before{
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      line-height: 22px;
+      top: -6px;
+      left: -6px;
+      border-radius: 50%;
+      background-color: transparent;
+      border: 2px solid $gt-theme-color;
+      content: "";
+      }
+  }
+}
+.bg-cover {
+  background-repeat: no-repeat;
+  background-size: cover;
+  position: relative;
+  background-position: center;
+}
+
+.gt-slide-transtion {
+	-webkit-transition-timing-function: linear;
+	transition-timing-function: linear;
+}
+.gt-brand-slide-element {
+	width: auto;
+	display: inline-block;
+}
+
+.footer-bg {
+  background-color: $gt-header-color;
+}
+
+
+
+
+//Price Range style
+.price-range-wrapper {
+	.slider-container {
+		position: relative;
+		width: 100%;
+	}
+	.price-text {
+		label {
+			color: #1b1f2a;
+			font-size: 18px;
+			font-weight: 600;
+      font-family: $gt-heading-font;
+		}
+		input {
+			color: #1b1f2a;
+			font-size: 18px;
+			font-weight: 600;
+      font-family: $gt-heading-font;
+		}
+	}
+
+	.slider {
+		-webkit-appearance: none;
+		appearance: none;
+		width: 100%;
+		height: 6px;
+		background: #ddd; /* Default background */
+		outline: none;
+		position: absolute;
+		top: 0;
+		// z-index: 1;
+		pointer-events: none;
+	}
+
+	/* Custom thumb styling */
+	.slider::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		appearance: none;
+		width: 18px;
+		height: 18px;
+		background: $gt-theme-color;
+		cursor: pointer;
+		border: 2px solid #fff;
+		position: relative;
+		z-index: 2;
+		pointer-events: all;
+	}
+
+	.slider::-moz-range-thumb {
+		width: 20px;
+		height: 20px;
+		background: $gt-theme-color;
+		cursor: pointer;
+		border-radius: 0;
+		border: 2px solid $gt-header-color;
+		z-index: 2;
+		position: relative;
+	}
+
+	.slider::-ms-thumb {
+		width: 20px;
+		height: 20px;
+		background: $gt-theme-color;
+		cursor: pointer;
+		border-radius: 0;
+		border: 2px solid $gt-header-color;
+		z-index: 2;
+		position: relative;
+	}
+
+	/* Remove the default appearance for sliders in Firefox */
+	input[type="range"]::-moz-range-track {
+		background: transparent;
+	}
+}
+//Price Range style
+
+.sticky-style {
+  position: sticky !important;
+  top: 100px;
+}
+
+.page-nav-wrap {
+  margin-top: 60px;
+
+  ul {
+      li {
+          display: inline-block;
+
+          &.active {
+
+            .page-numbers {
+              background-color: $gt-theme-color;
+              color: $gt-white;
+            }
+          }
+
+          .page-numbers {
+              &.current {
+                  background-color: $gt-theme-color;
+                  color: $gt-white;
+              }
+
+              display: inline-block;
+              width: 48px;
+              height: 48px;
+              text-align: center;
+              line-height: 48px;
+              border-radius: 0;
+              background: $gt-bg-color;
+              color: $gt-header-color;
+              font-weight: 400;
+              transition: all 0.3s ease-in-out;
+              margin: 0 2px;
+
+              @media (max-width: 767px) {
+                  margin-top: 10px;
+                  width: 40px;
+                  height: 40px;
+                  line-height: 40px;
+                  font-size: 14px;
+              }
+
+              i {
+                  margin-top: 2px;
+                  color: $gt-theme-color;
+                  @include transition;
+              }
+
+              &:hover {
+                  background-color: $gt-theme-color;
+                  color: $gt-white;
+
+                  i {
+                    color: $gt-white;
+                  }
+              }
+          }
+      }
+  }
+}
+
+.mt-30 {
+  margin-top: 30px;
+}
+
+
+.container-1730 {
+    max-width: 1730px;
+    margin: auto;
+}
+
+
+
+.swiper-dot-5 {
+  text-align: center;
+  margin-top: 30px;
+
+  .swiper-pagination-bullet {
+      width: 10px;
+      height: 10px;
+      transition: 0.6s;
+      border-radius: 30px;
+      background-color: $gt-header-color;
+      opacity: 1;
+      position: relative;
+      &:not(:last-child){
+        margin-right: 15px;
+      }
+  }
+  .swiper-pagination-bullet.swiper-pagination-bullet-active {
+      background-color: $gt-white;
+      transition: 0.6s;
+      position: relative;
+      width: 10px;
+      height: 10px;
+      border-radius: 30px;
+
+      &::before {
+        @include before;
+        width: 10px;
+        height: 10px;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%,-50%);
+         border-radius: 30px;
+      }
+  }
+
+}
+
+.swiper-dot2 {
+  text-align: center;
+
+  .swiper-pagination-bullet {
+      width: 36px;
+      height: 3px;
+      transition: 0.6s;
+      background-color: $gt-white;
+      opacity: 1;
+      border-radius: 0;
+      position: relative;
+  }
+  .swiper-pagination-bullet.swiper-pagination-bullet-active {
+      background-color: $gt-theme-color;
+      transition: 0.6s;
+      position: relative;
+      width: 36px;
+      border-radius: 0;
+  }
+
+}
+
+.page-control {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 20px;
+        position: relative;
+
+        &::before {
+            content: '';
+            width: 1px;
+            height: 96px;
+            background: $gt-black;
+            position: absolute;
+            left: 50%;
+            top: 90px;
+            transform: translateX(-50%);
+        }
+
+        .page-1 {
+            color: $gt-black;
+            font-size: 24px;
+            font-style: normal;
+            font-weight: 500;
+            line-height: normal;
+            text-transform: capitalize;
+            position: relative;
+
+            &::after {
+                content: '';
+                width: 10px;
+                height: 1px;
+                background: $gt-black;
+                position: absolute;
+                left: 50%;
+                bottom: -10px;
+                transform: translateX(-50%);
+            }
+
+        }
+
+        .page-2 {
+            color: $gt-black;
+            font-size: 24px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: normal;
+            text-transform: capitalize;
+        }
+    }
+
+
+.slider-control {
+    display: flex;
+    gap: 165px;
+    align-items: center;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+    width: 45px;
+
+    @include breakpoint (max-xxl) {
+       padding-bottom: 30px;
+    }
+
+    .btns-group {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        gap: 52px;
+        justify-content: space-between;
+        height: 100%;
+    }
+
+    .array-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+
+        .array-prev,
+        .array-next {
+            width: 44px;
+            height: 44px;
+            aspect-ratio: 1/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0;
+            background-color: $gt-bg-color;
+            transition: all 200ms ease-in-out;
+
+            &:hover {
+                background-color: $gt-theme-color;
+
+                svg {
+                    filter: brightness(0) invert(1);
+                }
+            }
+        }
+    }
+
+    .page-control {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 20px;
+        position: relative;
+
+        &::before {
+            content: '';
+            width: 1px;
+            height: 96px;
+            background: $gt-black;
+            position: absolute;
+            left: 50%;
+            top: 90px;
+            transform: translateX(-50%);
+        }
+
+        .page-1 {
+            color: $gt-black;
+            font-size: 24px;
+            font-style: normal;
+            font-weight: 500;
+            line-height: normal;
+            text-transform: capitalize;
+            position: relative;
+
+            &::after {
+                content: '';
+                width: 10px;
+                height: 1px;
+                background: $gt-black;
+                position: absolute;
+                left: 50%;
+                bottom: -10px;
+                transform: translateX(-50%);
+            }
+
+        }
+
+        .page-2 {
+            color: $gt-black;
+            font-size: 24px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: normal;
+            text-transform: capitalize;
+        }
+    }
+}
+
+
+.swiper-dot-4 {
+  position: absolute;
+  display: flex;
+  flex-direction: column; 
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 10;
+
+  .swiper-pagination-bullet {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #b1b1b0;
+    opacity: 1;
+    transition: all 0.4s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.6);
+      transform: scale(1.15);
+    }
+
+    &.swiper-pagination-bullet-active {
+      background-color: $gt-theme-color;
+      box-shadow: 0 0 0 5px rgba($gt-theme-color, 0.2);
+      transform: scale(1.25);
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 18px;
+        height: 18px;
+        border: 1px solid rgba($gt-theme-color, 0.3);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+      }
+    }
+  }
+}
+
+
+
+

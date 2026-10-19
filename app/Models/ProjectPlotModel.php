@@ -1,0 +1,1026 @@
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+/**
+ * Plot inventory for plot-type projects (e.g. Nova Grid).
+ *
+ * Lifecycle:
+ *   available → held (soft-hold at checkout, expires) → sold (on approval)
+ *   sold/held → available (on refund / cancellation / hold expiry)
+ *
+ * The hold is an ATOMIC claim (conditional UPDATE + affectedRows check), so two
+ * buyers cannot take the same plot even under a race.
+ */
+class ProjectPlotModel extends Model
+{
+    protected $table         = 'project_plots';
+    protected $primaryKey    = 'id';
+    protected $returnType    = 'array';
+    // NB: every column written through the model (insert/insertBatch/update)
+    // MUST be listed here — CI4 silently drops anything else, which would leave
+    // imported plots with no map geometry.
+    protected $allowedFields = [
+        'project_id', 'plot_no', 'plot_kind', 'block', 'size_value', 'size_is_provisional',
+        'facing', 'is_corner', 'status', 'release_phase_id', 'sale_id', 'user_id', 'held_until',
+        'map_poly', 'map_label_x', 'map_label_y',
+        // what each side abuts (see add_plot_side_attributes.sql)
+        'side_front_type', 'side_front_ref', 'side_front_width_ft',
+        'side_rear_type',  'side_rear_ref',  'side_rear_width_ft',
+        'side_left_type',  'side_left_ref',  'side_left_width_ft',
+        'side_right_type', 'side_right_ref', 'side_right_width_ft',
+        'sides_source',
+    ];
+    protected $useTimestamps = false;
+
+    /** How long a checkout soft-hold survives before it is reclaimed. */
+    public const HOLD_MINUTES = 30;
+
+    /**
+     * Human-readable summary of what each side abuts, e.g.
+     *   ['front' => 'Road · 30 ft', 'rear' => 'Plot 231', 'left' => 'Central Park']
+     *
+     * Sides not yet described are omitted, so a half-filled plot shows what is
+     * known rather than a row of dashes. Shared by the admin map and the buyer's
+     * picker so both read identically.
+     *
+     * @param array $plot a project_plots row
+     */
+    public static function describeSides(array $plot): array
+    {
+        $out = [];
+        foreach (self::SIDES as $side) {
+            $type  = $plot["side_{$side}_type"]     ?? null;
+            $ref   = $plot["side_{$side}_ref"]      ?? null;
+            $width = $plot["side_{$side}_width_ft"] ?? null;
+            if ($type === null && ($ref === null || $ref === '')) {
+                continue;
+            }
+
+            if ($type === 'plot') {
+                $out[$side] = 'Plot ' . $ref;
+                continue;
+            }
+
+            $label = self::SIDE_TYPES[$type] ?? 'Adjoining';
+            // Placeholder rows carry a marker so they can be found and removed;
+            // don't show that marker to a buyer — the admin screens carry a
+            // banner saying the project is running on test data.
+            if ($ref !== null && $ref !== '' && $ref !== self::PLACEHOLDER_REF) {
+                $label .= ' · ' . $ref;
+            }
+            if ($width !== null && (float) $width > 0) {
+                $label .= ' · ' . rtrim(rtrim(number_format((float) $width, 1), '0'), '.') . ' ft';
+            }
+            $out[$side] = $label;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Billable units for a plot area.
+     *
+     * A traced/scheduled plot area is fractional (149.52 sq.yd) but the pricing
+     * engine bills whole units — one unit per square yard — and units also drive
+     * khasra allocation and per-unit refunds. The agreed rule is therefore:
+     * **bill the area rounded to the nearest whole sq.yd** (149.52 -> 150).
+     *
+     * Defined once and used by the buyer's screen, the hold guard and the
+     * invoice so they can never disagree. If the business ever wants to always
+     * round UP instead (so a plot is never billed for less land than it is),
+     * this is the single line to change.
+     */
+    public static function billableUnits(float $area): int
+    {
+        return (int) round($area);
+    }
+
+    /**
+     * Flip expired soft-holds back to available so the inventory self-heals
+     * (a buyer who abandons checkout does not lock a plot forever).
+     * Call before reading availability.
+     */
+    public function reclaimExpiredHolds(int $projectId = 0): int
+    {
+        $b = $this->db->table($this->table)
+            ->where('status', 'held')
+            ->where('held_until IS NOT NULL', null, false)
+            ->where('held_until <', date('Y-m-d H:i:s'));
+        if ($projectId > 0) {
+            $b->where('project_id', $projectId);
+        }
+        $b->update(['status' => 'available', 'sale_id' => null, 'user_id' => null, 'held_until' => null]);
+
+        return $this->db->affectedRows();
+    }
+
+    /**
+     * Atomically claim a plot for a sale. Validates that the plot belongs to the
+     * project and (when $units > 0) that its size matches the units being billed.
+     *
+     * @return array{ok:bool,error:?string,plot:?array}
+     */
+    public function holdForSale(int $projectId, int $plotId, string $saleId, int $userId, int $units = 0): array
+    {
+        if ($projectId <= 0 || $plotId <= 0) {
+            return ['ok' => false, 'error' => 'Please select a plot before continuing.', 'plot' => null];
+        }
+
+        $this->reclaimExpiredHolds($projectId);
+
+        $plot = $this->where('id', $plotId)->where('project_id', $projectId)->first();
+        if (!$plot) {
+            return ['ok' => false, 'error' => 'That plot does not belong to the selected project.', 'plot' => null];
+        }
+
+        // ── MAP step 3: the release gate ────────────────────────────────────
+        // Enforced here rather than at the call sites, so no purchase path can
+        // book a plot that was never released or whose area is unconfirmed.
+        // A plot this same sale already holds is let through, so a buyer part-way
+        // through checkout is not thrown out if a phase is closed behind them.
+        $alreadyOurs = $plot['status'] === 'held' && (string) $plot['sale_id'] === $saleId;
+        if (! $alreadyOurs) {
+            $gate = $this->sellabilityOf($projectId, $plotId);
+            if (! $gate['ok']) {
+                return ['ok' => false, 'error' => $gate['error'], 'plot' => $plot];
+            }
+        }
+
+        // The billed units must equal this plot's billable area (guards a
+        // tampered amount). Same rounding rule the buyer was shown.
+        if ($units > 0 && self::billableUnits((float) $plot['size_value']) !== $units) {
+            return [
+                'ok'    => false,
+                'error' => 'Plot size mismatch. Please re-select your plot and try again.',
+                'plot'  => $plot,
+            ];
+        }
+
+        // Atomic claim: only succeeds if still free (or this same sale already holds it).
+        $now = date('Y-m-d H:i:s');
+        $this->db->table($this->table)
+            ->where('id', $plotId)
+            ->where('project_id', $projectId)
+            ->groupStart()
+                ->where('status', 'available')
+                ->orGroupStart()->where('status', 'held')->where('sale_id', $saleId)->groupEnd()
+                ->orGroupStart()->where('status', 'held')->where('held_until <', $now)->groupEnd()
+            ->groupEnd()
+            ->update([
+                'status'     => 'held',
+                'sale_id'    => $saleId,
+                'user_id'    => $userId,
+                'held_until' => date('Y-m-d H:i:s', time() + (self::HOLD_MINUTES * 60)),
+            ]);
+
+        if ($this->db->affectedRows() < 1) {
+            // MySQL reports 0 affected rows for a no-op UPDATE (identical values),
+            // so a legitimate re-hold by the SAME sale (e.g. the buyer retrying
+            // checkout within the same second) would look like a failure. Re-read
+            // and treat "already held by this sale" as success.
+            $fresh = $this->where('id', $plotId)->where('project_id', $projectId)->first();
+            if ($fresh && $fresh['status'] === 'held' && (string) $fresh['sale_id'] === $saleId) {
+                return ['ok' => true, 'error' => null, 'plot' => $fresh];
+            }
+
+            return ['ok' => false, 'error' => 'That plot has just been taken. Please choose another plot.', 'plot' => $plot];
+        }
+
+        return ['ok' => true, 'error' => null, 'plot' => $plot];
+    }
+
+    /** Mark every plot held by this sale as SOLD (called on payment approval). */
+    public function markSoldForSale(string $saleId, int $userId = 0): int
+    {
+        if ($saleId === '') {
+            return 0;
+        }
+        $set = ['status' => 'sold', 'held_until' => null];
+        if ($userId > 0) {
+            $set['user_id'] = $userId;
+        }
+        $this->db->table($this->table)
+            ->where('sale_id', $saleId)
+            ->whereIn('status', ['held', 'booked'])
+            ->update($set);
+
+        return $this->db->affectedRows();
+    }
+
+    /** Release every plot tied to this sale back to inventory (refund/cancel). */
+    public function releaseForSale(string $saleId): int
+    {
+        if ($saleId === '') {
+            return 0;
+        }
+        $this->db->table($this->table)
+            ->where('sale_id', $saleId)
+            ->update(['status' => 'available', 'sale_id' => null, 'user_id' => null, 'held_until' => null]);
+
+        return $this->db->affectedRows();
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // PLOT-4 — admin inventory management
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /** Plot statuses an admin may not silently mutate (money is attached). */
+    public const COMMITTED = ['booked', 'sold'];
+
+    /** The four sides, named from the road looking into the plot. */
+    public const SIDES = ['front', 'rear', 'left', 'right'];
+
+    /** What a side can abut. Keys match the ENUM in the database. */
+    public const SIDE_TYPES = [
+        'plot'          => 'Adjoining plot',
+        'road'          => 'Road',
+        'park'          => 'Park / green',
+        'boundary_wall' => 'Boundary wall',
+        'open_space'    => 'Open space',
+        'other'         => 'Other structure',
+    ];
+
+    /** Side types where a width in feet is meaningful. */
+    public const SIDE_TYPES_WITH_WIDTH = ['road'];
+
+    /**
+     * Inventory counts and area per status for one project, plus totals.
+     *
+     * @return array{by_status:array<string,array{plots:int,area:float}>,total_plots:int,total_area:float}
+     */
+    public function statsForProject(int $projectId): array
+    {
+        $out = ['by_status' => [], 'total_plots' => 0, 'total_area' => 0.0];
+        if ($projectId <= 0) {
+            return $out;
+        }
+
+        foreach (['available', 'held', 'booked', 'sold'] as $s) {
+            $out['by_status'][$s] = ['plots' => 0, 'area' => 0.0];
+        }
+
+        $rows = $this->db->table($this->table)
+            ->select('status, COUNT(*) AS plots, COALESCE(SUM(size_value),0) AS area')
+            ->where('project_id', $projectId)
+            ->groupBy('status')
+            ->get()->getResultArray();
+
+        foreach ($rows as $r) {
+            $out['by_status'][$r['status']] = ['plots' => (int) $r['plots'], 'area' => (float) $r['area']];
+            $out['total_plots'] += (int) $r['plots'];
+            $out['total_area']  += (float) $r['area'];
+        }
+
+        return $out;
+    }
+
+    /** Distinct blocks configured for a project (for the filter dropdown). */
+    public function blocksForProject(int $projectId): array
+    {
+        if ($projectId <= 0) {
+            return [];
+        }
+        $rows = $this->db->table($this->table)
+            ->distinct()->select('block')
+            ->where('project_id', $projectId)
+            ->where('block IS NOT NULL', null, false)
+            ->where('block !=', '')
+            ->orderBy('block', 'ASC')
+            ->get()->getResultArray();
+
+        return array_column($rows, 'block');
+    }
+
+    /** Distinct plot sizes configured for a project (for the filter dropdown). */
+    public function sizesForProject(int $projectId): array
+    {
+        if ($projectId <= 0) {
+            return [];
+        }
+        $rows = $this->db->table($this->table)
+            ->distinct()->select('size_value')
+            ->where('project_id', $projectId)
+            ->orderBy('size_value', 'ASC')
+            ->get()->getResultArray();
+
+        return array_map('floatval', array_column($rows, 'size_value'));
+    }
+
+    /**
+     * Admin inventory listing with optional filters, joined to the holder/owner
+     * so the screen can show WHO holds or bought each plot.
+     *
+     * @param array{project_id:int,status?:string,block?:string,size?:float|string,q?:string} $f
+     */
+    public function listForAdmin(array $f): array
+    {
+        $projectId = (int) ($f['project_id'] ?? 0);
+        if ($projectId <= 0) {
+            return [];
+        }
+
+        $b = $this->db->table($this->table . ' p')
+            ->select("p.*, TRIM(CONCAT(COALESCE(u.first_name,''),' ',COALESCE(u.last_name,''))) AS holder_name, u.ref_code AS holder_ref")
+            ->join('users u', 'u.id = p.user_id', 'left')
+            ->where('p.project_id', $projectId);
+
+        if (!empty($f['status'])) {
+            $b->where('p.status', $f['status']);
+        }
+        if (!empty($f['block'])) {
+            $b->where('p.block', $f['block']);
+        }
+        if (isset($f['size']) && $f['size'] !== '' && $f['size'] !== null) {
+            $b->where('p.size_value', (float) $f['size']);
+        }
+        if (!empty($f['q'])) {
+            $q = trim((string) $f['q']);
+            $b->groupStart()
+                ->like('p.plot_no', $q)
+                ->orLike('p.sale_id', $q)
+                ->orLike('u.first_name', $q)
+                ->orLike('u.last_name', $q)
+                ->orLike('u.ref_code', $q)
+              ->groupEnd();
+        }
+
+        return $b->orderBy('p.block', 'ASC')->orderBy('p.plot_no', 'ASC')->get()->getResultArray();
+    }
+
+    /** True if this plot_no already exists in the project (optionally excluding one id). */
+    public function plotNoExists(int $projectId, string $plotNo, int $exceptId = 0): bool
+    {
+        $b = $this->db->table($this->table)
+            ->where('project_id', $projectId)
+            ->where('plot_no', $plotNo);
+        if ($exceptId > 0) {
+            $b->where('id !=', $exceptId);
+        }
+
+        return (int) $b->countAllResults() > 0;
+    }
+
+    /**
+     * Force a HELD plot back to available (an admin freeing an abandoned hold).
+     *
+     * Deliberately refuses booked/sold plots: those have money attached and must
+     * be unwound through the refund flow, which also reverses commission.
+     *
+     * @return array{ok:bool,error:?string}
+     */
+    public function adminRelease(int $plotId): array
+    {
+        $plot = $this->find($plotId);
+        if (!$plot) {
+            return ['ok' => false, 'error' => 'Plot not found.'];
+        }
+        if ($plot['status'] === 'available') {
+            return ['ok' => false, 'error' => 'That plot is already available.'];
+        }
+        if (in_array($plot['status'], self::COMMITTED, true)) {
+            return [
+                'ok'    => false,
+                'error' => 'This plot is ' . $plot['status'] . ' against sale ' . ($plot['sale_id'] ?: '—')
+                         . '. Release it through the refund/cancellation flow so the payment and commission are reversed too.',
+            ];
+        }
+
+        $this->db->table($this->table)->where('id', $plotId)->update([
+            'status' => 'available', 'sale_id' => null, 'user_id' => null, 'held_until' => null,
+        ]);
+
+        return ['ok' => true, 'error' => null];
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // MAP step 3 — release phases
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * A plot may only be BOUGHT when ALL of these hold:
+     *   available · in a phase · that phase is open · area confirmed.
+     *
+     * Defined once and reused by the size list, the plot dropdown, the buyer map
+     * and the server-side booking gate, so those four can never drift apart.
+     *
+     * @return \CodeIgniter\Database\BaseBuilder aliased `p`, joined to `ph`
+     */
+    public function sellableQuery(int $projectId)
+    {
+        return $this->db->table($this->table . ' p')
+            ->join('project_release_phases ph', 'ph.id = p.release_phase_id', 'inner')
+            ->where('p.project_id', $projectId)
+            ->where('p.status', 'available')
+            ->where('p.size_is_provisional', 0)
+            ->where('ph.is_open', 1);
+    }
+
+    /** Is this specific plot on sale right now? Used as the booking gate. */
+    public function sellabilityOf(int $projectId, int $plotId): array
+    {
+        $row = $this->db->table($this->table . ' p')
+            ->select('p.*, ph.name AS phase_name, ph.is_open')
+            ->join('project_release_phases ph', 'ph.id = p.release_phase_id', 'left')
+            ->where('p.id', $plotId)->where('p.project_id', $projectId)
+            ->get()->getRowArray();
+
+        if (!$row) {
+            return ['ok' => false, 'error' => 'That plot does not belong to the selected project.', 'plot' => null];
+        }
+        if ($row['status'] !== 'available') {
+            return ['ok' => false, 'error' => 'Plot ' . $row['plot_no'] . ' is no longer available.', 'plot' => $row];
+        }
+        if ((int) $row['size_is_provisional'] === 1) {
+            return ['ok' => false, 'error' => 'Plot ' . $row['plot_no'] . ' does not yet have a confirmed area, so it cannot be sold.', 'plot' => $row];
+        }
+        if (empty($row['release_phase_id']) || (int) $row['is_open'] !== 1) {
+            return ['ok' => false, 'error' => 'Plot ' . $row['plot_no'] . ' has not been released for sale yet.', 'plot' => $row];
+        }
+
+        return ['ok' => true, 'error' => null, 'plot' => $row];
+    }
+
+    /** Phases for a project, each with its plot counts. */
+    public function phasesForProject(int $projectId): array
+    {
+        if ($projectId <= 0) {
+            return [];
+        }
+        $phases = $this->db->table('project_release_phases')
+            ->where('project_id', $projectId)->orderBy('id', 'ASC')->get()->getResultArray();
+
+        foreach ($phases as &$ph) {
+            $rows = $this->db->table($this->table)
+                ->select('status, COUNT(*) AS n, COALESCE(SUM(size_value),0) AS area,
+                          SUM(size_is_provisional) AS prov')
+                ->where('release_phase_id', $ph['id'])
+                ->groupBy('status')->get()->getResultArray();
+            $ph['plots'] = 0; $ph['area'] = 0.0; $ph['provisional'] = 0;
+            $ph['by_status'] = ['available' => 0, 'held' => 0, 'booked' => 0, 'sold' => 0];
+            foreach ($rows as $r) {
+                $ph['plots'] += (int) $r['n'];
+                $ph['area']  += (float) $r['area'];
+                $ph['provisional'] += (int) $r['prov'];
+                $ph['by_status'][$r['status']] = (int) $r['n'];
+            }
+        }
+
+        return $phases;
+    }
+
+    /**
+     * The phase newly added plots join so they are on sale straight away.
+     * Created open on first use. If an admin later closes it, plots added after
+     * that join a closed phase and stay withheld — their decision is respected.
+     */
+    public function defaultPhaseId(int $projectId): int
+    {
+        $name = 'Open for sale';
+        $row  = $this->db->table('project_release_phases')
+            ->where('project_id', $projectId)->where('name', $name)->get()->getRowArray();
+        if ($row) {
+            return (int) $row['id'];
+        }
+        $this->db->table('project_release_phases')->insert([
+            'project_id' => $projectId,
+            'name'       => $name,
+            'is_open'    => 1,
+            'notes'      => 'Plots added to this project join this phase automatically',
+            'opened_at'  => date('Y-m-d H:i:s'),
+        ]);
+        return (int) $this->db->insertID();
+    }
+
+    /** How many plots in this project are not in any phase (i.e. withheld). */
+    public function unassignedCount(int $projectId): int
+    {
+        return (int) $this->db->table($this->table)
+            ->where('project_id', $projectId)
+            ->where('release_phase_id IS NULL', null, false)
+            ->countAllResults();
+    }
+
+    /**
+     * Expand a plot selector into concrete plot numbers.
+     *
+     * Accepts comma-separated tokens, each either a single plot number
+     * ("214", "113-A", "S-01") or a numeric range ("1-120"). Ranges only span
+     * plain numbers; lettered sub-plots must be named individually so nobody
+     * accidentally releases 113-A..F by typing 112-114.
+     *
+     * @return array{nos:string[],unknown:string[]}
+     */
+    public function expandSelector(int $projectId, string $selector): array
+    {
+        $have = array_column(
+            $this->select('plot_no')->where('project_id', $projectId)->findAll(), 'plot_no'
+        );
+        $haveSet = array_flip($have);
+
+        $nos = [];
+        $unknown = [];
+        foreach (preg_split('/[,\n]+/', $selector) as $tok) {
+            $tok = trim($tok);
+            if ($tok === '') {
+                continue;
+            }
+            if (preg_match('/^(\d+)\s*-\s*(\d+)$/', $tok, $m)) {
+                [$a, $b] = [(int) $m[1], (int) $m[2]];
+                if ($a > $b) { [$a, $b] = [$b, $a]; }
+                $hit = false;
+                for ($i = $a; $i <= $b; $i++) {
+                    if (isset($haveSet[(string) $i])) { $nos[(string) $i] = true; $hit = true; }
+                }
+                if (!$hit) { $unknown[] = $tok; }
+                continue;
+            }
+            if (isset($haveSet[$tok])) {
+                $nos[$tok] = true;
+            } else {
+                $unknown[] = $tok;
+            }
+        }
+
+        // array_keys() hands back INTEGERS for numeric-looking keys, and an int
+        // bound against a VARCHAR makes MySQL cast the column to a number — so
+        // '112-A' would equal 112 and a "1-120" range would silently sweep in
+        // every lettered sub-plot. Force strings so comparison stays textual.
+        return ['nos' => array_map('strval', array_keys($nos)), 'unknown' => $unknown];
+    }
+
+    /**
+     * Put plots into a phase (or take them out when $phaseId is null).
+     * Committed plots are never re-assigned — their sale is already tied to the
+     * phase they were sold under.
+     *
+     * @return array{moved:int,locked:array}
+     */
+    public function assignToPhase(int $projectId, array $plotNos, ?int $phaseId): array
+    {
+        if (empty($plotNos)) {
+            return ['moved' => 0, 'locked' => []];
+        }
+
+        // Defence in depth: bind plot numbers as strings so MySQL never coerces
+        // the VARCHAR column to a number (which would match '112-A' against 112).
+        $plotNos = array_map('strval', $plotNos);
+
+        $locked = array_column(
+            $this->select('plot_no')->where('project_id', $projectId)
+                 ->whereIn('plot_no', $plotNos)
+                 ->whereIn('status', self::COMMITTED)->findAll(),
+            'plot_no'
+        );
+
+        $this->db->table($this->table)
+            ->where('project_id', $projectId)
+            ->whereIn('plot_no', $plotNos)
+            ->whereNotIn('status', self::COMMITTED)
+            ->update(['release_phase_id' => $phaseId]);
+
+        return ['moved' => $this->db->affectedRows(), 'locked' => $locked];
+    }
+
+    /**
+     * Open or close a phase. Opening is refused while any plot in it still has
+     * a provisional area — pricing is area x rate, so an unconfirmed area must
+     * never reach a buyer.
+     *
+     * @return array{ok:bool,error:?string}
+     */
+    public function setPhaseOpen(int $projectId, int $phaseId, bool $open): array
+    {
+        $ph = $this->db->table('project_release_phases')
+            ->where('id', $phaseId)->where('project_id', $projectId)->get()->getRowArray();
+        if (!$ph) {
+            return ['ok' => false, 'error' => 'Phase not found.'];
+        }
+
+        if ($open) {
+            $prov = (int) $this->db->table($this->table)
+                ->where('release_phase_id', $phaseId)->where('size_is_provisional', 1)
+                ->countAllResults();
+            if ($prov > 0) {
+                return ['ok' => false, 'error' => "Cannot open “{$ph['name']}”: {$prov} plot(s) in it still have a "
+                    . 'provisional area. Price is area × rate, so download the schedule template below, fill in the '
+                    . 'confirmed areas and upload it from Map & Schedule.'];
+            }
+            $n = (int) $this->db->table($this->table)->where('release_phase_id', $phaseId)->countAllResults();
+            if ($n === 0) {
+                return ['ok' => false, 'error' => "Cannot open “{$ph['name']}”: it has no plots in it yet."];
+            }
+        }
+
+        $this->db->table('project_release_phases')->where('id', $phaseId)->update([
+            'is_open'   => $open ? 1 : 0,
+            'opened_at' => $open ? date('Y-m-d H:i:s') : $ph['opened_at'],
+        ]);
+
+        return ['ok' => true, 'error' => null];
+    }
+
+    /** Marker written into placeholder side data so it can be found and removed. */
+    public const PLACEHOLDER_REF = 'TEST placeholder';
+
+    /**
+     * TESTING ONLY — describe every still-undescribed side with an obvious
+     * stand-in, so the sides UI can be exercised before real survey data.
+     *
+     * The front gets a nominal road, the rest a boundary; every one is stamped
+     * with PLACEHOLDER_REF so `clearPlaceholderSides()` can strip them and
+     * nobody mistakes them for surveyed fact.
+     */
+    public function fillPlaceholderSides(int $projectId): int
+    {
+        $filled = 0;
+        $rows = $this->select('id, side_front_type, side_rear_type, side_left_type, side_right_type')
+            ->where('project_id', $projectId)->findAll();
+
+        foreach ($rows as $r) {
+            $set = [];
+            foreach (self::SIDES as $side) {
+                if ($r["side_{$side}_type"] !== null) {
+                    continue;                       // already described — leave it
+                }
+                $isFront = $side === 'front';
+                $set["side_{$side}_type"] = $isFront ? 'road' : 'boundary_wall';
+                $set["side_{$side}_ref"]  = self::PLACEHOLDER_REF;
+                $set["side_{$side}_width_ft"] = $isFront ? 30.0 : null;
+                $filled++;
+            }
+            if (!empty($set)) {
+                $this->db->table($this->table)->where('id', $r['id'])->update($set);
+            }
+        }
+
+        return $filled;
+    }
+
+    /** Remove anything written by fillPlaceholderSides(); real data is untouched. */
+    public function clearPlaceholderSides(int $projectId): int
+    {
+        $cleared = 0;
+        foreach (self::SIDES as $side) {
+            $this->db->table($this->table)
+                ->where('project_id', $projectId)
+                ->where("side_{$side}_ref", self::PLACEHOLDER_REF)
+                ->update([
+                    "side_{$side}_type"     => null,
+                    "side_{$side}_ref"      => null,
+                    "side_{$side}_width_ft" => null,
+                ]);
+            $cleared += $this->db->affectedRows();
+        }
+
+        return $cleared;
+    }
+
+    /**
+     * Load traced layout geometry (scripts/trace_layout_pdf.py output) into a
+     * project: upsert the map frame, then match each unit to a plot by number.
+     *
+     * Existing plots keep their identity — only geometry is refreshed. A plot's
+     * SIZE is only touched when $updateSizes is on AND the plot is still
+     * available, because a committed plot's size is what its buyer was billed.
+     *
+     * Pass $apply = false for a dry run: the report is identical, nothing is
+     * written.
+     *
+     * @return array{ok:bool,error:?string,create:int,update:int,resize:int,
+     *               locked:array,orphans:array,total:int}
+     */
+    public function importMapGeometry(int $projectId, array $payload, bool $apply, bool $updateSizes): array
+    {
+        $fail = static fn(string $m) => ['ok' => false, 'error' => $m, 'create' => 0, 'update' => 0,
+                                         'resize' => 0, 'locked' => [], 'orphans' => [], 'total' => 0];
+
+        if ($projectId <= 0) {
+            return $fail('No project selected.');
+        }
+        if (($payload['format'] ?? '') !== 'gsipl.plotmap/1') {
+            return $fail('Unrecognised file. Expected a map file produced by scripts/trace_layout_pdf.py.');
+        }
+        $units = $payload['units'] ?? [];
+        if (!is_array($units) || empty($units)) {
+            return $fail('That map file contains no plots.');
+        }
+        $vb = $payload['view_box'] ?? null;
+        if (!is_array($vb) || count($vb) !== 4) {
+            return $fail('That map file has no valid view_box.');
+        }
+
+        // Duplicate numbers would make plots unaddressable — refuse the whole file.
+        $seen = [];
+        foreach ($units as $u) {
+            $no = trim((string) ($u['plot_no'] ?? ''));
+            if ($no === '') {
+                return $fail('The map file contains a unit with no plot number.');
+            }
+            if (isset($seen[$no])) {
+                return $fail("The map file lists plot {$no} more than once.");
+            }
+            $seen[$no] = true;
+        }
+
+        $existing = [];
+        foreach ($this->select('id, plot_no, status, size_value')->where('project_id', $projectId)->findAll() as $p) {
+            $existing[$p['plot_no']] = $p;
+        }
+
+        $create = $update = $resize = 0;
+        $locked = [];
+        $inserts = [];
+
+        foreach ($units as $u) {
+            $no   = trim((string) $u['plot_no']);
+            $poly = trim((string) ($u['poly'] ?? ''));
+            $lab  = $u['label'] ?? [null, null];
+            $area = isset($u['area_sqyd']) ? (float) $u['area_sqyd'] : null;
+            $kind = ($u['kind'] ?? 'plot') === 'shop' ? 'shop' : 'plot';
+
+            if (!isset($existing[$no])) {
+                $create++;
+                $inserts[] = [
+                    'project_id'          => $projectId,
+                    'plot_no'             => mb_substr($no, 0, 50),
+                    'plot_kind'           => $kind,
+                    'size_value'          => $area ?? 0.01,
+                    'size_is_provisional' => $area !== null ? 1 : 0,
+                    'status'              => 'available',
+                    'map_poly'            => $poly,
+                    'map_label_x'         => $lab[0] ?? null,
+                    'map_label_y'         => $lab[1] ?? null,
+                ];
+                continue;
+            }
+
+            $row  = $existing[$no];
+            $set  = ['map_poly' => $poly, 'map_label_x' => $lab[0] ?? null,
+                     'map_label_y' => $lab[1] ?? null, 'plot_kind' => $kind];
+            $committed = $row['status'] !== 'available';
+
+            if ($updateSizes && $area !== null) {
+                if ($committed) {
+                    $locked[] = $no;                       // size stays as billed
+                } elseif (abs((float) $row['size_value'] - $area) > 0.005) {
+                    $set['size_value']          = $area;
+                    $set['size_is_provisional'] = 1;
+                    $resize++;
+                }
+            }
+            $update++;
+            if ($apply) {
+                $this->db->table($this->table)->where('id', $row['id'])->update($set);
+            }
+        }
+
+        // Plots already in the system that the new plan does not mention.
+        $orphans = array_values(array_diff(array_keys($existing), array_keys($seen)));
+
+        if ($apply) {
+            if (!empty($inserts)) {
+                $this->insertBatch($inserts);
+            }
+            $this->db->table('project_maps')->where('project_id', $projectId)->delete();
+            $this->db->table('project_maps')->insert([
+                'project_id'  => $projectId,
+                'view_x'      => (float) $vb[0],
+                'view_y'      => (float) $vb[1],
+                'view_w'      => (float) $vb[2],
+                'view_h'      => (float) $vb[3],
+                'ft_per_unit' => (float) ($payload['ft_per_unit'] ?? 1),
+                'base_svg'    => (string) ($payload['base_svg'] ?? ''),
+                'source_note' => mb_substr((string) ($payload['source'] ?? 'Imported layout'), 0, 255),
+            ]);
+            $this->syncProjectTotals($projectId);
+        }
+
+        return ['ok' => true, 'error' => null, 'create' => $create, 'update' => $update,
+                'resize' => $resize, 'locked' => $locked, 'orphans' => $orphans,
+                'total' => count($units)];
+    }
+
+    /** Drop a project's layout map (geometry on the plots is left intact). */
+    public function removeMap(int $projectId): void
+    {
+        if ($projectId > 0) {
+            $this->db->table('project_maps')->where('project_id', $projectId)->delete();
+        }
+    }
+
+    /**
+     * Apply the OFFICIAL plot schedule: set each plot's authoritative area and
+     * clear the "provisional" flag, so the project becomes safe to sell.
+     *
+     * Every row is cross-checked against the size already held (which for a
+     * traced project is measured off the drawing). Anything differing by more
+     * than $tolPct is reported — that is how a transcription error in either
+     * the schedule or the drawing gets caught before it becomes a wrong invoice.
+     *
+     * @param array $rows  [ ['plot_no'=>string,'size_value'=>float], ... ]
+     * If the sheet also carries `side_*` / `facing` columns those are applied
+     * too — they describe surroundings rather than price, so they are safe to
+     * update even on a sold plot.
+     *
+     * @return array{ok:bool,error:?string,updated:int,unchanged:int,sides:int,
+     *               locked:array,unknown:array,mismatch:array,missing:array}
+     */
+    public function importSchedule(int $projectId, array $rows, bool $apply, float $tolPct = 2.0): array
+    {
+        $fail = static fn(string $m) => ['ok' => false, 'error' => $m, 'updated' => 0, 'unchanged' => 0,
+                                         'locked' => [], 'unknown' => [], 'mismatch' => [], 'missing' => []];
+        if ($projectId <= 0) {
+            return $fail('No project selected.');
+        }
+        if (empty($rows)) {
+            return $fail('No usable rows found in that file.');
+        }
+
+        $existing = [];
+        foreach ($this->select('id, plot_no, status, size_value, size_is_provisional')
+                      ->where('project_id', $projectId)->findAll() as $p) {
+            $existing[$p['plot_no']] = $p;
+        }
+
+        $updated = $unchanged = $sides = 0;
+        $locked = $unknown = $mismatch = [];
+        $touched = [];
+
+        foreach ($rows as $r) {
+            $no   = trim((string) ($r['plot_no'] ?? ''));
+            $size = (float) ($r['size_value'] ?? 0);
+            if ($no === '' || $size <= 0) {
+                continue;
+            }
+            if (!isset($existing[$no])) {
+                $unknown[] = $no;
+                continue;
+            }
+            $row = $existing[$no];
+            $touched[$no] = true;
+            $was = (float) $row['size_value'];
+
+            if ($was > 0) {
+                $diff = abs($size - $was) / $was * 100;
+                if ($diff > $tolPct) {
+                    $mismatch[] = ['plot_no' => $no, 'was' => round($was, 2),
+                                   'now' => round($size, 2), 'diff' => round($diff, 1)];
+                }
+            }
+
+            // Side attributes, when the sheet carries them. These are safe to
+            // apply even on a sold plot — they describe surroundings, not price.
+            $sideSet = [];
+            $validTypes = array_keys(self::SIDE_TYPES);
+            if (array_key_exists('facing', $r) && $r['facing'] !== '') {
+                $sideSet['facing'] = mb_substr((string) $r['facing'], 0, 30);
+            }
+            foreach (self::SIDES as $sd) {
+                if (array_key_exists("side_{$sd}_type", $r)) {
+                    $t = strtolower(trim((string) $r["side_{$sd}_type"]));
+                    $sideSet["side_{$sd}_type"] = in_array($t, $validTypes, true) ? $t : null;
+                }
+                if (array_key_exists("side_{$sd}_ref", $r)) {
+                    $v = trim((string) $r["side_{$sd}_ref"]);
+                    $sideSet["side_{$sd}_ref"] = $v !== '' ? mb_substr($v, 0, 100) : null;
+                }
+                if (array_key_exists("side_{$sd}_width_ft", $r)) {
+                    $w = trim((string) $r["side_{$sd}_width_ft"]);
+                    $sideSet["side_{$sd}_width_ft"] = ($w !== '' && is_numeric($w)) ? (float) $w : null;
+                }
+            }
+            if (!empty($sideSet)) {
+                $sideSet['sides_source'] = 'manual';
+                $sides++;
+                if ($apply) {
+                    $this->db->table($this->table)->where('id', $row['id'])->update($sideSet);
+                }
+            }
+
+            if ($row['status'] !== 'available') {
+                // Already sold/held at the old size — changing it would restate
+                // an invoice. Report it and move on.
+                if (abs($was - $size) > 0.005) {
+                    $locked[] = ['plot_no' => $no, 'status' => $row['status'],
+                                 'was' => round($was, 2), 'schedule' => round($size, 2)];
+                }
+                continue;
+            }
+
+            if (abs($was - $size) <= 0.005 && (int) $row['size_is_provisional'] === 0) {
+                $unchanged++;
+                continue;
+            }
+            $updated++;
+            if ($apply) {
+                $this->db->table($this->table)->where('id', $row['id'])
+                    ->update(['size_value' => $size, 'size_is_provisional' => 0]);
+            }
+        }
+
+        $missing = array_values(array_diff(array_keys($existing), array_keys($touched)));
+
+        if ($apply) {
+            $this->syncProjectTotals($projectId);
+        }
+
+        return ['ok' => true, 'error' => null, 'updated' => $updated, 'unchanged' => $unchanged,
+                'sides' => $sides, 'locked' => $locked, 'unknown' => $unknown,
+                'mismatch' => $mismatch, 'missing' => $missing];
+    }
+
+    /**
+     * The map frame for a project (viewBox + drawing scale). `base_svg` is
+     * deliberately NOT selected here — it is ~117 KB and is served separately,
+     * cached, by the basemap endpoint.
+     */
+    public function mapForProject(int $projectId): ?array
+    {
+        if ($projectId <= 0) {
+            return null;
+        }
+
+        return $this->db->table('project_maps')
+            ->select('project_id, view_x, view_y, view_w, view_h, ft_per_unit, source_note')
+            ->where('project_id', $projectId)
+            ->get()->getRowArray();
+    }
+
+    /** Just the base linework (roads + site boundary) for the map. */
+    public function baseSvgForProject(int $projectId): string
+    {
+        if ($projectId <= 0) {
+            return '';
+        }
+        $row = $this->db->table('project_maps')->select('base_svg')
+            ->where('project_id', $projectId)->get()->getRowArray();
+
+        return (string) ($row['base_svg'] ?? '');
+    }
+
+    /**
+     * Every plot that has map geometry, with only the fields the map needs.
+     * Expired holds are reclaimed first so the colours reflect reality.
+     */
+    public function plotsForMap(int $projectId): array
+    {
+        if ($projectId <= 0) {
+            return [];
+        }
+        $this->reclaimExpiredHolds($projectId);
+
+        return $this->db->table($this->table)
+            ->select('id, plot_no, plot_kind, size_value, size_is_provisional, status, block, facing, is_corner, '
+                     . 'side_front_type, side_front_ref, side_front_width_ft, '
+                     . 'side_rear_type, side_rear_ref, side_rear_width_ft, '
+                     . 'side_left_type, side_left_ref, side_left_width_ft, '
+                     . 'side_right_type, side_right_ref, side_right_width_ft, '
+                     . 'map_poly, map_label_x, map_label_y')
+            ->where('project_id', $projectId)
+            ->where('map_poly IS NOT NULL', null, false)
+            ->where('map_poly !=', '')
+            ->orderBy('id', 'ASC')
+            ->get()->getResultArray();
+    }
+
+    /**
+     * Re-reconcile the project's headline totals to the actual plotted area.
+     *
+     * For a plot project a "unit" IS a square yard, so
+     * `projects.project_size = projects.total_units = SUM(size_value)` — the same
+     * invariant the Nova Grid seed established. Any inventory change must restore
+     * it or pricing and the khasra allocation drift out of sync.
+     *
+     * The single-khasra row is synced too; projects with several khasras are left
+     * alone (the split is a manual allocation decision).
+     */
+    public function syncProjectTotals(int $projectId): float
+    {
+        if ($projectId <= 0) {
+            return 0.0;
+        }
+
+        $area = (float) ($this->db->table($this->table)
+            ->selectSum('size_value', 'a')
+            ->where('project_id', $projectId)
+            ->get()->getRow()->a ?? 0);
+
+        $this->db->table('projects')
+            ->where('id', $projectId)
+            ->update(['project_size' => $area, 'total_units' => $area]);
+
+        // `units_available` is a GENERATED column (total_units - units_sold) —
+        // MySQL rejects any attempt to write it, so only total_units is set.
+        $khasras = $this->db->table('project_khasra_details')->where('project_id', $projectId)->get()->getResultArray();
+        if (count($khasras) === 1) {
+            $this->db->table('project_khasra_details')
+                ->where('id', $khasras[0]['id'])
+                ->update(['total_units' => $area]);
+        }
+
+        return $area;
+    }
+}

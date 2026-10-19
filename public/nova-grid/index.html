@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Grid — Premium Plotted Development, Kotputli, Rajasthan</title>
+<meta name="description" content="Nova Grid — RERA registered & completed plotted development in Kotputli, Rajasthan. Plots from 95 to 185 sq. yards. 500+ units on the Delhi–Jaipur growth corridor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#11141d;
+  --navy:#1a2130;
+  --navy-2:#232c40;
+  --gold:#c6a15b;
+  --gold-hi:#e7cb92;
+  --gold-dim:rgba(198,161,91,.35);
+  --ivory:#f5f0e6;
+  --paper:#fbf8f1;
+  --line-dark:rgba(198,161,91,.22);
+  --line-light:rgba(17,20,29,.14);
+  --mut-d:#9aa2b4;
+  --mut-l:#6d6656;
+  --serif:'Cormorant Garamond', Georgia, serif;
+  --sans:'Jost', 'Segoe UI', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--ink);color:var(--ivory);font-weight:300;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--gold);color:var(--ink)}
+
+/* ---------- utilities ---------- */
+.wrap{max-width:1200px;margin:0 auto;padding:0 6vw}
+.eyebrow{font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);font-weight:500}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;margin-bottom:3.2rem;flex-wrap:wrap}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08}
+h2{font-size:clamp(2.2rem,4.5vw,3.4rem)}
+.light{background:var(--paper);color:var(--ink)}
+.light .eyebrow{color:#a8863e}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  .mq-track{animation:none!important}
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* ---------- nav (floating pill) ---------- */
+nav{position:fixed;top:1.1rem;left:0;right:0;margin:0 auto;z-index:50;width:min(1240px,94vw);background:var(--paper);border-radius:999px;padding:.6rem .8rem .6rem 1.6rem;box-shadow:0 14px 40px rgba(0,0,0,.28);transition:box-shadow .35s ease,top .35s ease}
+nav.scrolled{box-shadow:0 18px 55px rgba(0,0,0,.45);top:.7rem}
+nav .wrap{max-width:none;width:100%;padding:0;margin:0}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.nav-logo{flex:0 0 auto;display:flex}
+.nav-logo img{height:38px;width:auto}
+.nav-links{display:flex;gap:clamp(1.1rem,2.2vw,1.9rem);align-items:center;list-style:none;flex:0 1 auto}
+.nav-links a{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);opacity:.8;transition:.25s;white-space:nowrap}
+.nav-links a:hover,.nav-links a:focus-visible{opacity:1;color:#a8863e}
+.btn{display:inline-flex;align-items:center;gap:.6rem;padding:.85rem 1.9rem;border:1px solid var(--gold);color:var(--gold-hi);font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;font-weight:500;background:transparent;cursor:pointer;transition:.3s;font-family:var(--sans);white-space:nowrap}
+.nav-cta{background:var(--gold);color:var(--ink);border:none;border-radius:999px;padding:.75rem 1.5rem;font-size:.7rem;letter-spacing:.16em;flex:0 0 auto}
+.nav-cta:hover,.nav-cta:focus-visible{background:var(--gold-hi);color:var(--ink)}
+.btn:hover,.btn:focus-visible{background:var(--gold);color:var(--ink)}
+.btn.solid{background:var(--gold);color:var(--ink)}
+.btn.solid:hover{background:var(--gold-hi);border-color:var(--gold-hi)}
+.burger{display:none;background:none;border:none;cursor:pointer;padding:.4rem}
+.burger span{display:block;width:26px;height:2px;background:var(--ink);margin:6px 0;transition:.3s}
+
+/* ---------- hero option C (full-page, floating pill nav) ---------- */
+.hero-c{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column}
+.hero-c .bg{position:absolute;inset:0}
+.hero-c .bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.85) saturate(1.05)}
+.hero-c .bg::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(rgba(13,16,23,.5),rgba(13,16,23,.18) 40%,rgba(13,16,23,.7)),
+  linear-gradient(95deg,rgba(13,16,23,.72) 0%,rgba(13,16,23,.35) 42%,transparent 62%)}
+.hc-body{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;width:min(1240px,92vw);margin:0 auto;padding:4.5rem 0 8.5rem}
+.hc-body .eyebrow{color:var(--gold-hi);margin-bottom:1.6rem}
+.hc-body h1{font-size:clamp(3.2rem,8.5vw,6.8rem);font-weight:500;max-width:14ch;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.hc-body h1 em{font-style:italic;color:var(--gold-hi)}
+.hc-body p{max-width:48ch;margin-top:1.8rem;color:rgba(245,240,230,.85);font-size:1.02rem}
+.hc-pill{margin-top:2.8rem;align-self:flex-start;background:var(--gold);color:var(--ink);border-radius:999px;padding:1.05rem 2.2rem;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;display:inline-flex;align-items:center;gap:.7rem;transition:.3s}
+.hc-pill:hover{background:var(--gold-hi);transform:translateY(-2px)}
+.hc-trust{position:absolute;z-index:3;right:4vw;bottom:2.4rem;background:rgba(13,16,23,.55);backdrop-filter:blur(10px);border:1px solid var(--line-dark);border-radius:16px;padding:1.1rem 1.5rem;display:flex;align-items:center;gap:1rem}
+.hc-trust .shield{width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex:0 0 auto}
+.hc-trust .t1{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-hi);font-weight:500}
+.hc-trust .t2{font-size:.72rem;color:var(--mut-d);letter-spacing:.08em}
+@media (max-width:760px){
+  .hc-trust{position:static;margin:0 auto 2rem;width:fit-content}
+  .hc-body{padding-bottom:2rem}
+  }
+
+
+/* ---------- marquee ---------- */
+.mq{background:var(--gold);color:var(--ink);overflow:hidden;padding:.85rem 0;border-top:1px solid var(--gold-hi)}
+.mq-track{display:flex;gap:3.5rem;width:max-content;animation:mq 30s linear infinite}
+.mq-track span{font-size:.76rem;letter-spacing:.3em;text-transform:uppercase;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:3.5rem}
+.mq-track span::after{content:"✦";font-size:.7rem}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- corridor / why kotputli ---------- */
+.corridor{padding:7rem 0}
+.sec-head p{max-width:44ch;color:var(--mut-l);font-size:.98rem}
+.corr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line-light);border:1px solid var(--line-light)}
+.corr-img{position:relative;grid-column:span 2;overflow:hidden;background:var(--ink);min-height:280px}
+.corr-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s ease}
+.corr-img:hover img{transform:scale(1.04)}
+.corr-img figcaption{position:absolute;inset:auto 0 0 0;padding:2.2rem 2.2rem 1.6rem;background:linear-gradient(transparent,rgba(17,20,29,.88));color:var(--ivory);font-family:var(--serif);font-size:1.4rem}
+.corr-img figcaption span{display:block;font-family:var(--sans);font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-hi);margin-bottom:.4rem}
+@media (max-width:960px){
+  .corr-grid{grid-template-columns:1fr 1fr}
+  .corr-img{grid-column:span 2}
+}
+@media (max-width:640px){
+  .corr-grid{grid-template-columns:1fr}
+  .corr-img{grid-column:span 1}
+}
+.corr-card{background:var(--paper);padding:2.6rem 2.2rem;position:relative;transition:background .35s}
+.corr-card:hover{background:#fff}
+.corr-card .tag{font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:#a8863e;font-weight:500}
+.corr-card h3{font-size:1.65rem;margin:1rem 0 .9rem}
+.corr-card p{font-size:.92rem;color:var(--mut-l)}
+.corr-card .big{font-family:var(--serif);font-size:3.2rem;color:var(--gold);line-height:1;position:absolute;top:1.6rem;right:1.8rem;opacity:.35}
+.src-note{margin-top:1.6rem;font-size:.78rem;color:var(--mut-l);opacity:.75}
+
+/* ---------- configurator ---------- */
+.config{padding:7rem 0;position:relative;overflow:hidden}
+.config-in{display:grid;grid-template-columns:1.05fr .95fr;gap:5rem;align-items:center}
+.plot-stage{aspect-ratio:1/1;position:relative;display:flex;align-items:center;justify-content:center;
+  background:
+   repeating-linear-gradient(0deg,rgba(198,161,91,.06) 0 1px,transparent 1px 44px),
+   repeating-linear-gradient(90deg,rgba(198,161,91,.06) 0 1px,transparent 1px 44px),
+   radial-gradient(closest-side,rgba(198,161,91,.08),transparent 75%)}
+.plot-box{position:relative;border:2px dashed var(--gold);transition:width .45s cubic-bezier(.4,0,.2,1),height .45s cubic-bezier(.4,0,.2,1);
+  background:linear-gradient(135deg,rgba(198,161,91,.14),rgba(198,161,91,.03))}
+.plot-box .pin{position:absolute;width:12px;height:12px;background:var(--gold);border-radius:50%;box-shadow:0 0 0 4px rgba(198,161,91,.22)}
+.pin.tl{top:-7px;left:-7px}.pin.tr{top:-7px;right:-7px}.pin.bl{bottom:-7px;left:-7px}.pin.br{bottom:-7px;right:-7px}
+.plot-box .area-read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem}
+.area-read .v{font-family:var(--serif);font-size:clamp(2.4rem,4.6vw,3.6rem);color:var(--gold-hi);line-height:1}
+.area-read .u{font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--mut-d)}
+.dim{position:absolute;font-size:.68rem;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.dim.w{bottom:-2rem;left:50%;transform:translateX(-50%)}
+.dim.h{left:-1.4rem;top:50%;transform:translate(-100%,-50%) rotate(-90deg);transform-origin:center}
+.config-ctrl h2{margin-bottom:1.4rem}
+.config-ctrl>p{color:var(--mut-d);max-width:46ch;margin-bottom:2.6rem}
+input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:2px;background:linear-gradient(90deg,var(--gold) var(--fill,0%),rgba(198,161,91,.25) var(--fill,0%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);border:2px solid var(--gold);box-shadow:0 0 0 6px rgba(198,161,91,.15);cursor:grab}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--ink);border:2px solid var(--gold);box-shadow:0 0 0 6px rgba(198,161,91,.15);cursor:grab}
+.range-lbls{display:flex;justify-content:space-between;font-size:.7rem;letter-spacing:.2em;color:var(--mut-d);text-transform:uppercase;margin-top:.8rem}
+.conv{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line-dark);border:1px solid var(--line-dark);margin-top:2.4rem}
+.conv div{background:var(--ink);padding:1.2rem 1rem;text-align:center}
+.conv .cv{font-family:var(--serif);font-size:1.5rem;color:var(--ivory)}
+.conv .cl{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--mut-d);margin-top:.2rem}
+.config-ctrl .btn{margin-top:2.4rem}
+
+/* ---------- statement ---------- */
+.statement{padding:6.5rem 0;text-align:center;border-bottom:1px solid var(--line-dark);background:
+  radial-gradient(700px 320px at 50% 0%,rgba(198,161,91,.08),transparent 70%),var(--ink)}
+.statement h2{font-size:clamp(2.6rem,6vw,4.6rem);max-width:16ch;margin:1.4rem auto 0}
+.statement h2 em{font-style:italic;color:var(--gold-hi)}
+.statement .rl{margin-top:2.2rem;font-size:.7rem;letter-spacing:.42em;text-transform:uppercase;color:var(--gold)}
+
+/* ---------- news ---------- */
+.news{padding:7rem 0;background:
+  radial-gradient(700px 380px at 12% 8%,rgba(198,161,91,.09),transparent 60%),var(--navy);
+  border-top:1px solid var(--line-dark);border-bottom:1px solid var(--line-dark)}
+.news .sec-head p{color:var(--mut-d)}
+.news-feature{display:grid;grid-template-columns:auto 1fr;gap:2.5rem;border:1px solid var(--gold);padding:2.6rem;margin-bottom:3.5rem;background:linear-gradient(120deg,rgba(198,161,91,.10),transparent 55%)}
+.news-feature .stamp{writing-mode:vertical-rl;transform:rotate(180deg);font-size:.66rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);border-left:1px solid var(--line-dark);padding-left:1.2rem;align-self:stretch;display:flex;align-items:center}
+.news-feature h3{font-size:clamp(1.7rem,3.2vw,2.5rem);line-height:1.15;max-width:26ch}
+.news-feature h3 a{transition:color .3s}
+.news-feature h3 a:hover{color:var(--gold-hi)}
+.news-feature .meta,.press-item .meta{display:flex;gap:1.2rem;align-items:baseline;font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;flex-wrap:wrap}
+.news-feature .meta .d,.press-item .meta .d{color:var(--mut-d)}
+.news-feature p.sum,.press-item p.sum{color:var(--mut-d);font-size:.95rem;max-width:62ch;margin-top:.9rem}
+.press-list{display:grid}
+.press-item{display:grid;grid-template-columns:150px 1fr;gap:2.5rem;padding:2.1rem 0;border-bottom:1px solid var(--line-dark);align-items:start}
+.press-item:first-child{border-top:1px solid var(--line-dark)}
+.press-item .when{font-family:var(--serif);font-size:1.35rem;color:var(--gold-hi);line-height:1.2}
+.press-item .when small{display:block;font-family:var(--sans);font-size:.64rem;letter-spacing:.26em;text-transform:uppercase;color:var(--mut-d);margin-top:.35rem}
+.press-item h3{font-size:1.45rem;line-height:1.25;max-width:34ch}
+.press-item h3 a{transition:color .3s}
+.press-item h3 a:hover{color:var(--gold-hi)}
+.press-wall{margin-top:3.2rem;display:flex;gap:2.6rem;align-items:center;flex-wrap:wrap}
+.press-wall .pw-l{font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--mut-d)}
+.press-wall span{font-family:var(--serif);font-size:1.15rem;color:var(--ivory);opacity:.75;letter-spacing:.04em}
+@media (max-width:760px){
+  .news-feature{grid-template-columns:1fr;padding:1.8rem}
+  .news-feature .stamp{writing-mode:horizontal-tb;transform:none;border-left:none;border-bottom:1px solid var(--line-dark);padding:0 0 .9rem}
+  .press-item{grid-template-columns:1fr;gap:.8rem}
+}
+
+/* ---------- features ---------- */
+.features{padding:7rem 0}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2.6rem 3rem;margin-top:1rem}
+.feat{border-top:1px solid var(--line-light);padding-top:1.5rem}
+.feat svg{width:30px;height:30px;stroke:#a8863e;fill:none;stroke-width:1.3;margin-bottom:1rem}
+.feat h3{font-size:1.35rem;margin-bottom:.5rem}
+.feat p{font-size:.9rem;color:var(--mut-l)}
+
+/* ---------- gallery ---------- */
+.gallery{padding:7rem 0}
+.gal-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1.1rem}
+.gal-item{position:relative;overflow:hidden;cursor:pointer;border:1px solid var(--line-dark)}
+.gal-item img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease,filter .7s ease;filter:saturate(.92)}
+.gal-item:hover img{transform:scale(1.05);filter:saturate(1.05)}
+.gal-item .cap{position:absolute;inset:auto 0 0 0;padding:1.4rem 1.2rem .9rem;background:linear-gradient(transparent,rgba(17,20,29,.85));font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-hi)}
+.g1{grid-column:span 7;aspect-ratio:16/10}
+.g2{grid-column:span 5;aspect-ratio:4/3.43}
+.g3{grid-column:span 5;aspect-ratio:4/3}
+.g4{grid-column:span 7;aspect-ratio:16/9.6}
+.lightbox{position:fixed;inset:0;background:rgba(13,15,22,.94);z-index:90;display:none;align-items:center;justify-content:center;padding:4vw}
+.lightbox.open{display:flex}
+.lightbox img{max-height:86vh;max-width:100%;border:1px solid var(--line-dark)}
+.lightbox button{position:absolute;top:1.4rem;right:1.8rem;background:none;border:1px solid var(--gold);color:var(--gold);width:44px;height:44px;font-size:1.2rem;cursor:pointer}
+
+/* ---------- location ---------- */
+.loc{padding:7rem 0}
+.loc-in{display:grid;grid-template-columns:1fr 1fr;gap:5rem}
+.loc-list{list-style:none;margin-top:2.2rem}
+.loc-list li{display:flex;justify-content:space-between;align-items:baseline;gap:1.5rem;padding:1.1rem 0;border-bottom:1px solid var(--line-light);font-size:.95rem}
+.loc-list li strong{font-weight:500}
+.loc-list li span{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#a8863e;white-space:nowrap}
+.loc-note{margin-top:1.4rem;font-size:.78rem;color:var(--mut-l);opacity:.8}
+.loc-visual{border:1px solid var(--line-light);padding:2.6rem;background:#fff;display:flex;flex-direction:column;justify-content:center;gap:1.6rem}
+.axis{display:flex;align-items:center;gap:1rem}
+.axis .city{font-family:var(--serif);font-size:1.5rem}
+.axis .track{flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,transparent 8px 16px);position:relative}
+.axis .track::after{content:"";position:absolute;left:38%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;background:var(--gold);border-radius:50%;box-shadow:0 0 0 5px rgba(198,161,91,.2)}
+.axis-cap{text-align:center;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:#a8863e}
+
+/* ---------- enquiry ---------- */
+.enquiry{padding:7rem 0;background:
+  radial-gradient(800px 400px at 85% 0%,rgba(198,161,91,.1),transparent 60%),var(--navy)}
+.enq-in{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start}
+.enq-copy .lead{font-family:var(--serif);font-size:1.45rem;font-style:italic;color:var(--gold-hi);margin-top:1.6rem;max-width:30ch}
+.enq-meta{margin-top:2.6rem;display:grid;gap:1.1rem;font-size:.92rem;color:var(--mut-d)}
+.enq-meta b{color:var(--ivory);font-weight:500}
+form{display:grid;gap:1.5rem}
+.field label{display:block;font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:.55rem}
+.field input,.field select,.field textarea{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line-dark);padding:.7rem 0;color:var(--ivory);font-family:var(--sans);font-size:1rem;font-weight:300;transition:border-color .3s}
+.field select{cursor:pointer}
+.field select option{background:var(--navy);color:var(--ivory)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold)}
+.field .err{font-size:.75rem;color:#e08f8f;margin-top:.4rem;display:none}
+.field.invalid input{border-color:#e08f8f}
+.field.invalid .err{display:block}
+.form-ok{display:none;border:1px solid var(--gold);padding:2rem;text-align:center}
+.form-ok .t{font-family:var(--serif);font-size:1.6rem;color:var(--gold-hi)}
+.form-ok p{color:var(--mut-d);font-size:.9rem;margin-top:.5rem}
+
+/* ---------- footer ---------- */
+footer{padding:4.5rem 0 2.5rem;border-top:1px solid var(--line-dark)}
+.foot-top{display:flex;justify-content:space-between;gap:3rem;flex-wrap:wrap;align-items:flex-start}
+.foot-top img{height:52px;width:auto}
+.foot-dev{margin-top:1rem;font-size:.8rem;color:var(--mut-d);letter-spacing:.06em}
+.foot-dev b{color:var(--gold-hi);font-weight:500}
+.foot-links{display:flex;gap:2rem;list-style:none;flex-wrap:wrap}
+.foot-links a{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mut-d);transition:.25s}
+.foot-links a:hover{color:var(--gold-hi)}
+.foot-rera{margin-top:2.6rem;padding:1.2rem 1.5rem;border:1px solid var(--line-dark);font-size:.8rem;color:var(--mut-d);display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.foot-rera b{color:var(--gold-hi);font-weight:500;letter-spacing:.12em}
+.foot-legal{margin-top:2.2rem;font-size:.72rem;color:var(--mut-d);opacity:.7;line-height:1.8}
+.foot-base{margin-top:2.4rem;padding-top:1.6rem;border-top:1px solid var(--line-dark);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.72rem;letter-spacing:.14em;color:var(--mut-d)}
+
+/* ---------- responsive ---------- */
+@media (max-width:960px){
+  .config-in,.loc-in,.enq-in{grid-template-columns:1fr;gap:3.2rem}
+  .g1,.g2,.g3,.g4{grid-column:span 12;aspect-ratio:16/10}
+  .hero-stats{gap:2rem;grid-template-columns:repeat(3,auto)}
+}
+@media (max-width:1080px){
+  .nav-links{position:fixed;inset:0;background:rgba(17,20,29,.98);flex-direction:column;justify-content:center;gap:2.4rem;transform:translateX(100%);transition:transform .4s ease}
+  .nav-links.open{transform:none}
+  .nav-links a{font-size:1rem;color:var(--ivory)}
+  .burger{display:block;z-index:60}
+}
+@media (max-width:760px){
+  .nav-cta{display:none}
+  .hero-stats{grid-template-columns:1fr 1fr;gap:1.6rem 2.4rem}
+  .plot-stage{max-width:340px;margin:0 auto}
+}
+/* ---------- WhatsApp float ---------- */
+.wa-fab{position:fixed;right:1.4rem;bottom:1.4rem;z-index:60;display:inline-flex;align-items:center;gap:.6rem;
+  background:#25d366;color:#0b3d24;font-family:var(--sans);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:600;padding:.85rem 1.2rem;border-radius:999px;box-shadow:0 12px 30px rgba(11,61,36,.35);
+  transition:transform .3s ease,box-shadow .3s ease}
+.wa-fab svg{width:1.35rem;height:1.35rem;flex:0 0 auto}
+.wa-fab .wa-txt{white-space:nowrap}
+.wa-fab:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(11,61,36,.45);color:#0b3d24}
+@media(max-width:640px){.wa-fab{right:1rem;bottom:1rem;padding:.85rem}.wa-fab .wa-txt{display:none}}
+@media(prefers-reduced-motion:reduce){.wa-fab{transition:none}.wa-fab:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="nav-logo" aria-label="Nova Grid home"><img src="assets/NG-logo.png" alt="Nova Grid"></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#corridor">Corridor</a></li>
+      <li><a href="#news">News</a></li>
+      <li><a href="#plots">Plots</a></li>
+      <li><a href="#features">Development</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#location">Location</a></li>
+      <li><a href="#enquiry">Enquire</a></li>
+    </ul>
+    <a href="#enquiry" class="btn nav-cta">Book a Site Visit</a>
+    <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero-c" id="top">
+  <div class="bg"><img src="assets/hero-bg.jpg" alt="Nova Grid entrance at golden hour — Kotputli"></div>
+
+
+  <div class="hc-body">
+    <div class="eyebrow">Nova Grid · Premium Plotted Development · Kotputli</div>
+    <h1>Own land where<br>India is building<br><em>its next corridor.</em></h1>
+    <p>500+ developed, registry-ready plots of 95–185 sq. yards on the Delhi–Jaipur growth belt — rapid rail, expressways and industry converging around your ground.</p>
+    <a href="#plots" class="hc-pill">Explore Plots →</a>
+  </div>
+
+  <div class="hc-trust">
+    <div class="shield">✓</div>
+    <div>
+      <div class="t1">RERA Registered &amp; Completed</div>
+      <div class="t2">RAJ/P/2019/1086 · rera.rajasthan.gov.in</div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MARQUEE ============ -->
+<div class="mq" aria-hidden="true">
+  <div class="mq-track">
+    <span>RERA RAJ/P/2019/1086</span><span>Registered &amp; Completed Project</span><span>500+ Premium Plots</span><span>95–185 Sq. Yd.</span><span>Gated Development</span><span>Wide CC Roads</span><span>Clear Titles</span><span>Ready Infrastructure</span>
+    <span>RERA RAJ/P/2019/1086</span><span>Registered &amp; Completed Project</span><span>500+ Premium Plots</span><span>95–185 Sq. Yd.</span><span>Gated Development</span><span>Wide CC Roads</span><span>Clear Titles</span><span>Ready Infrastructure</span>
+  </div>
+</div>
+
+<!-- ============ CORRIDOR ============ -->
+<section class="light corridor" id="corridor">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="eyebrow">Why Kotputli · The Growth Story</div>
+        <h2>Where India's next<br>corridor is being built</h2>
+      </div>
+      <p>Kotputli sits midway on NH-48 between Delhi and Jaipur — at the heart of a belt where rapid rail, expressways, new rail lines and industrial zones have been announced by central and state governments.</p>
+    </div>
+    <div class="corr-grid">
+      <article class="corr-card reveal">
+        <div class="big">01</div>
+        <div class="tag">Rapid Rail · RRTS</div>
+        <h3>Delhi–SNB–Alwar corridor</h3>
+        <p>The planned Delhi–Gurugram–SNB rapid rail is designed to bring Behror to Delhi's Sarai Kale Khan in about 70 minutes, with 16 stations and trains at 180 km/h — passing right through this belt.</p>
+      </article>
+      <article class="corr-card reveal">
+        <div class="big">02</div>
+        <div class="tag">Industry · New District</div>
+        <h3>Kotputli-Behror production hub</h3>
+        <p>The new Kotputli-Behror district hosts 8 RIICO industrial areas including a Japanese Zone — nearly 700 companies from Kotputli to Shahjahanpur employing 95,000+ people, with new industrial areas planned.</p>
+      </article>
+      <article class="corr-card reveal">
+        <div class="big">03</div>
+        <div class="tag">Expressways · Highways</div>
+        <h3>Junction of national routes</h3>
+        <p>Kotputli anchors NH-48 (Delhi–Jaipur) and the new six-lane NH-148B with the Paniyala flyover junction — routing Punjab-to-Mumbai freight directly through the town's doorstep.</p>
+      </article>
+      <article class="corr-card reveal">
+        <div class="big">04</div>
+        <div class="tag">Railways · Proposed</div>
+        <h3>New rail connectivity</h3>
+        <p>A new Narnaul–Khairthal railway line via Behror and Mundawar has been approved for feasibility survey by Haryana and Rajasthan — linking the region's industrial areas to the Dedicated Freight Corridor.</p>
+      </article>
+      <figure class="corr-img reveal">
+        <img src="assets/boulevard.jpg" alt="Nova Grid boulevard at sunset — flowering medians and paved roads">
+        <figcaption><span>On this very belt</span>Nova Grid, Kotputli — developed &amp; ready</figcaption>
+      </figure>
+    </div>
+    <p class="src-note reveal">As reported in Dainik Bhaskar, Hindustan and other national dailies. Infrastructure timelines are as announced by the respective government authorities.</p>
+  </div>
+</section>
+
+<!-- ============ IN THE NEWS ============ -->
+<section class="news" id="news">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="eyebrow">In The News</div>
+        <h2>The corridor is making<br>headlines — again and again</h2>
+      </div>
+      <p>From national dailies to infrastructure journals, the Kotputli–Behror belt keeps returning to the front page. A selection of recent coverage:</p>
+    </div>
+
+    <article class="news-feature reveal">
+      <div class="stamp">Latest · Big Story</div>
+      <div>
+        <div class="meta"><span>Metro Rail Today</span><span class="d">November 2025</span></div>
+        <h3><a href="https://metrorailtoday.com/news/public-investment-board-approves-two-new-rrts-corridors-worth-65000-crore" target="_blank" rel="noopener">Centre's investment board clears ₹32,000-crore Namo Bharat corridor from Delhi to the SNB complex</a></h3>
+        <p class="sum">The Public Investment Board approved the Sarai Kale Khan–Bawal rapid rail corridor, whose first phase runs about 107 km from central Delhi to the SNB Urban Complex on the Rajasthan border — the rapid rail spine of the very belt Nova Grid sits on.</p>
+      </div>
+    </article>
+
+    <div class="press-list">
+      <article class="press-item reveal">
+        <div class="when">Feb 2026<small>Namo Bharat · NCRTC</small></div>
+        <div>
+          <h3><a href="https://en.wikipedia.org/wiki/Delhi%E2%80%93Meerut_Regional_Rapid_Transit_System" target="_blank" rel="noopener">Delhi–Meerut rapid rail fully operational — the network this corridor plugs into is now real</a></h3>
+          <p class="sum">The country's first RRTS line now runs end-to-end from Sarai Kale Khan, carrying lakhs of passengers a month at 160 km/h. The Delhi–SNB line will interconnect with it at the same Delhi terminal.</p>
+        </div>
+      </article>
+      <article class="press-item reveal">
+        <div class="when">Oct 2025<small>Metro Rail Today</small></div>
+        <div>
+          <h3><a href="https://metrorailtoday.com/news/construction-for-delhi-gurugram-alwar-namo-bharat-rrts-corridor-likely-to-begin-in-august-2026" target="_blank" rel="noopener">Construction on the Delhi–SNB corridor slated to begin in August 2026</a></h3>
+          <p class="sum">Over 30 infrastructure firms joined NCRTC's pre-bid meeting for the 105-km corridor. Once running, trains at up to 180 km/h are expected to bring Behror within 70 minutes of Delhi.</p>
+        </div>
+      </article>
+      <article class="press-item reveal">
+        <div class="when">Under way<small>NHAI · Bharatmala</small></div>
+        <div>
+          <h3><a href="https://themetrorailguy.com/2022/12/08/joint-stock-wins-paniyala-barodameo-expressways-work-in-rajasthan/" target="_blank" rel="noopener">86.5-km six-lane Paniyala–Barodameo expressway to link the Delhi–Mumbai Expressway at Kotputli's doorstep</a></h3>
+          <p class="sum">The greenfield NHAI link joins the Delhi–Mumbai Expressway and the 313-km Ambala–Kotputli Economic Corridor with NH-48 — meeting at Paniyala junction, minutes from Kotputli.</p>
+        </div>
+      </article>
+      <article class="press-item reveal">
+        <div class="when">Sep 2023<small>Dainik Bhaskar</small></div>
+        <div>
+          <h3>Kotputli-Behror declared a new district — and the state's next production hub</h3>
+          <p class="sum">The new district hosts 8 RIICO industrial areas including a Japanese Zone, with nearly 700 companies between Kotputli and Shahjahanpur employing 95,000+ people — and fresh industrial areas planned at Viratnagar, Bansur and Mundawar.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="press-wall reveal">
+      <div class="pw-l">Belt coverage since 2018 in</div>
+      <span>Dainik Bhaskar</span><span>Hindustan</span><span>The Tribune</span><span>Metro Rail Today</span><span>The Metro Rail Guy</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ STATEMENT ============ -->
+<section class="statement">
+  <div class="wrap reveal">
+    <div class="eyebrow">The Nova Grid Promise</div>
+    <h2>A land today,<br><em>a legacy tomorrow.</em></h2>
+    <div class="rl">✦ &nbsp; Right Land · Right Future &nbsp; ✦</div>
+  </div>
+</section>
+
+<!-- ============ PLOT CONFIGURATOR ============ -->
+<section class="config" id="plots">
+  <div class="wrap config-in">
+    <div class="plot-stage reveal">
+      <div class="plot-box" id="plotBox">
+        <span class="pin tl"></span><span class="pin tr"></span><span class="pin bl"></span><span class="pin br"></span>
+        <div class="area-read">
+          <div class="v"><span id="areaVal">95</span></div>
+          <div class="u">Sq. Yards</div>
+        </div>
+        <div class="dim w" id="dimW">≈ 30 ft frontage</div>
+        <div class="dim h" id="dimH">≈ 28.5 ft depth</div>
+      </div>
+    </div>
+    <div class="config-ctrl reveal">
+      <div class="eyebrow">Choose Your Ground</div>
+      <h2>Plots from 95 to<br>185 sq. yards</h2>
+      <p>Every plot at Nova Grid is demarcated, corner-pinned and registry-ready. Slide to explore the size that fits your plan — a compact investment or a full family home.</p>
+      <input type="range" id="plotRange" min="95" max="185" step="5" value="95" aria-label="Plot size in square yards">
+      <div class="range-lbls"><span>95 Sq. Yd.</span><span>185 Sq. Yd.</span></div>
+      <div class="conv">
+        <div><div class="cv" id="cvFt">855</div><div class="cl">Sq. Feet</div></div>
+        <div><div class="cv" id="cvM">79.4</div><div class="cl">Sq. Metres</div></div>
+        <div><div class="cv">500+</div><div class="cl">Units Available</div></div>
+      </div>
+      <a href="#enquiry" class="btn solid" id="cfgCta">Enquire for 95 Sq. Yd.</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="light features" id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="eyebrow">On-Ground · Ready Today</div>
+        <h2>Developed, not promised</h2>
+      </div>
+      <p>Nova Grid is a completed project — the roads are laid, the lights are on and the green belts are growing. What you see at the site is what you own.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat reveal">
+        <svg viewBox="0 0 24 24"><path d="M4 20 L10 4 M14 4 L20 20 M8 14 h8"/></svg>
+        <h3>Wide CC roads</h3><p>Paved internal roads with curbed edges and clear plot demarcation throughout the estate.</p>
+      </div>
+      <div class="feat reveal">
+        <svg viewBox="0 0 24 24"><path d="M12 3 v13 M12 3 l4 3 M12 3 l-4 3 M6 21 h12 M9 16 h6"/></svg>
+        <h3>Street lighting</h3><p>Poles and lighting installed across the layout for safe evening access.</p>
+      </div>
+      <div class="feat reveal">
+        <svg viewBox="0 0 24 24"><path d="M12 21 C12 15 7 14 6 9 C9 10 10 11 11 13 C11 8 12 6 12 3 C12 6 13 8 13 13 C14 11 15 10 18 9 C17 14 12 15 12 21"/></svg>
+        <h3>Green belts</h3><p>Hedged avenues and plantation strips maintained along the internal roads.</p>
+      </div>
+      <div class="feat reveal">
+        <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10"/><path d="M8 10 V7 a4 4 0 0 1 8 0 v3 M12 14 v3"/></svg>
+        <h3>Gated entry</h3><p>A single secured entrance with boundary definition for the whole development.</p>
+      </div>
+      <div class="feat reveal">
+        <svg viewBox="0 0 24 24"><path d="M12 3 l8 4 v5 c0 5 -4 8 -8 9 c-4 -1 -8 -4 -8 -9 V7 z M9 12 l2 2 4 -4"/></svg>
+        <h3>Clear titles</h3><p>RERA registered and completed — RAJ/P/2019/1086 — with transparent, registry-ready documentation.</p>
+      </div>
+      <div class="feat reveal">
+        <svg viewBox="0 0 24 24"><path d="M4 20 h16 M6 20 V10 l6 -5 6 5 v10 M10 20 v-6 h4 v6"/></svg>
+        <h3>Build when ready</h3><p>Freehold plots — construct your home or hold as the corridor appreciates around you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section class="gallery" id="gallery">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="eyebrow">The Estate</div>
+        <h2>Walk the ground</h2>
+      </div>
+      <p style="color:var(--mut-d)">Actual site photographs and the master layout of Nova Grid, Kotputli.</p>
+    </div>
+    <div class="gal-grid">
+      <figure class="gal-item g1 reveal"><img src="assets/aerial.jpg" alt="Aerial view of the Nova Grid estate at golden hour"><figcaption class="cap">Aerial View · The Estate</figcaption></figure>
+      <figure class="gal-item g2 reveal"><img src="assets/avenue.jpg" alt="Tree-lined paved avenue with street lighting"><figcaption class="cap">Tree-Lined Avenues</figcaption></figure>
+      <figure class="gal-item g3 reveal"><img src="assets/park.jpg" alt="Landscaped greens with water tower and street lights"><figcaption class="cap">Landscaped Greens</figcaption></figure>
+      <figure class="gal-item g4 reveal"><img src="assets/masterplan.jpg" alt="Nova Grid master layout render"><figcaption class="cap">Master Layout</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Image preview">
+  <button id="lbClose" aria-label="Close preview">✕</button>
+  <img src="" alt="" id="lbImg">
+</div>
+
+<!-- ============ LOCATION ============ -->
+<section class="light loc" id="location">
+  <div class="wrap loc-in">
+    <div class="reveal">
+      <div class="eyebrow">Location</div>
+      <h2 style="margin-top:1rem">The midpoint advantage</h2>
+      <ul class="loc-list">
+        <li><strong>Village Keshwana Rajput, Tehsil Kotputli</strong><span>Site</span></li>
+        <li><strong>NH-48 Delhi–Jaipur Highway</strong><span>At Kotputli</span></li>
+        <li><strong>NH-148B six-lane · Paniyala Junction</strong><span>Adjoining</span></li>
+        <li><strong>RIICO Industrial Areas, Kotputli-Behror belt</strong><span>In the district</span></li>
+        <li><strong>Neemrana Japanese Zone</strong><span>Along NH-48</span></li>
+        <li><strong>Proposed RRTS · SNB–Sotanala stretch</strong><span>Announced</span></li>
+        <li><strong>Delhi (Gurugram side) &amp; Jaipur</strong><span>Either direction on NH-48</span></li>
+      </ul>
+      <p class="loc-note">Distances and travel times vary by route and traffic; proposed infrastructure is subject to government execution timelines.</p>
+    </div>
+    <div class="loc-visual reveal" aria-hidden="true">
+      <div class="axis"><span class="city">Delhi</span><span class="track"></span><span class="city">Jaipur</span></div>
+      <div class="axis-cap">Nova Grid · Kotputli — the centre of the corridor</div>
+      <div class="axis" style="opacity:.55"><span class="city" style="font-size:1.1rem">RRTS</span><span class="track" style="background:repeating-linear-gradient(90deg,rgba(17,20,29,.5) 0 8px,transparent 8px 16px)"></span><span class="city" style="font-size:1.1rem">DFC</span></div>
+      <div class="axis-cap" style="opacity:.7">Rapid rail · freight corridor · expressways — all announced through this belt</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ENQUIRY ============ -->
+<section class="enquiry" id="enquiry">
+  <div class="wrap enq-in">
+    <div class="enq-copy reveal">
+      <div class="eyebrow">Book Your Plot</div>
+      <h2 style="margin-top:1rem">Sales are now open</h2>
+      <p class="lead">"Own the ground the corridor is racing towards."</p>
+      <div class="enq-meta">
+        <div><b>Developer</b> — Grand Sapphire Infratech Pvt. Ltd.</div>
+        <div><b>Site Address</b> — Nova Grid (Plotting), Village Keshwana Rajput, Tehsil Kotputli, District Kotputli-Behror, Rajasthan</div>
+        <div><b>Call / WhatsApp</b> — <a href="https://wa.me/917800178002" target="_blank" rel="noopener noreferrer">+91 78001 78002</a></div>
+        <div><b>Web</b> — www.novagrid.in</div>
+        <div><b>RERA</b> — RAJ/P/2019/1086 (Registered &amp; Completed)</div>
+      </div>
+    </div>
+    <div class="reveal">
+      <form id="enqForm" novalidate>
+        <div class="field" id="fName">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" autocomplete="name" placeholder="Your name">
+          <div class="err">Please enter your name.</div>
+        </div>
+        <div class="field" id="fPhone">
+          <label for="phone">Mobile Number</label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="10-digit mobile" inputmode="numeric">
+          <div class="err">Enter a valid 10-digit Indian mobile number.</div>
+        </div>
+        <div class="field">
+          <label for="size">Interested Plot Size</label>
+          <select id="size" name="size">
+            <option>95 – 115 Sq. Yd.</option>
+            <option>120 – 150 Sq. Yd.</option>
+            <option>155 – 185 Sq. Yd.</option>
+            <option>Not sure — advise me</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="msg">Message (optional)</label>
+          <textarea id="msg" name="msg" rows="2" placeholder="Preferred visit date, questions…"></textarea>
+        </div>
+        <button type="submit" class="btn solid" style="justify-self:start">Request a Call Back</button>
+      </form>
+      <div class="form-ok" id="formOk">
+        <div class="t">Almost there — tap send on WhatsApp.</div>
+        <p>We've opened WhatsApp with your details ready to send to our sales team. Tap send there and we'll reach you shortly to schedule your site visit at Nova Grid, Kotputli. If WhatsApp didn't open, message us on <a href="https://wa.me/917800178002" target="_blank" rel="noopener noreferrer">+91 78001 78002</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <img src="assets/NG-logo-dark-bg.png" alt="Nova Grid">
+        <div class="foot-dev">A project by <a href="/"><b>Grand Sapphire Infratech Pvt. Ltd.</b></a><br>Village Keshwana Rajput, Tehsil Kotputli,<br>District Kotputli-Behror, Rajasthan</div>
+      </div>
+      <ul class="foot-links">
+        <li><a href="#corridor">The Corridor</a></li>
+        <li><a href="#news">News</a></li>
+        <li><a href="#plots">Plots</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#enquiry">Enquire</a></li>
+      </ul>
+    </div>
+    <div class="foot-rera">
+      <b>RERA · RAJ/P/2019/1086</b>
+      <span>Rajasthan Real Estate Regulatory Authority — Registered &amp; Completed Project by Grand Sapphire Infratech Pvt. Ltd. Details available at rera.rajasthan.gov.in</span>
+    </div>
+    <p class="foot-legal">Disclaimer: This webpage is for informational purposes only and does not constitute a legal offer. Images include actual site photographs and artistic renders. References to proposed infrastructure (RRTS, expressways, rail lines, industrial areas) are based on published government announcements and news reports; their execution and timelines rest with the respective authorities. Buyers are advised to verify all details independently before purchase.</p>
+    <div class="foot-base">
+      <span>© <span id="yr"></span> Grand Sapphire Infratech Pvt. Ltd. · Nova Grid, Kotputli, Rajasthan</span>
+      <span>Right Land. Right Future.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ WHATSAPP FLOAT ============ -->
+<a class="wa-fab" id="waFab" href="https://wa.me/917800178002?text=Hi%2C%20I%27m%20interested%20in%20Nova%20Grid%2C%20Kotputli.%20Please%20share%20plot%20details." target="_blank" rel="noopener noreferrer" aria-label="Chat with Nova Grid sales on WhatsApp">
+  <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 3C9.4 3 4 8.4 4 15.04c0 2.12.56 4.19 1.62 6.02L4 29l8.13-1.58a12 12 0 0 0 3.9.65h.01C22.68 28.07 28 22.67 28 16.04 28 8.4 22.68 3 16.04 3Zm0 21.9h-.01a9.9 9.9 0 0 1-3.79-.74l-.27-.11-4.82.94.96-4.7-.18-.28a9.86 9.86 0 0 1-1.5-5.22c0-5.46 4.44-9.9 9.91-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.47-4.44 9.91-9.9 9.91Zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg>
+  <span class="wa-txt">Chat on WhatsApp</span>
+</a>
+
+<script>
+/* ---------- nav ---------- */
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>40),{passive:true});
+const burger=document.getElementById('burger'),links=document.getElementById('navLinks');
+burger.addEventListener('click',()=>links.classList.toggle('open'));
+links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>links.classList.remove('open')));
+
+/* ---------- reveal on scroll ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- hero counters ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('[data-count]').forEach(el=>{
+  const end=+el.dataset.count;
+  if(reduce){el.textContent=end;return}
+  const co=new IntersectionObserver(es=>{
+    if(!es[0].isIntersecting)return;co.disconnect();
+    const t0=performance.now(),dur=1400;
+    (function tick(t){const p=Math.min((t-t0)/dur,1);
+      el.textContent=Math.round(end*(1-Math.pow(1-p,3)));
+      if(p<1)requestAnimationFrame(tick)})(t0);
+  });
+  co.observe(el);
+});
+
+/* ---------- plot configurator ---------- */
+const range=document.getElementById('plotRange'),box=document.getElementById('plotBox'),
+areaVal=document.getElementById('areaVal'),cvFt=document.getElementById('cvFt'),cvM=document.getElementById('cvM'),
+dimW=document.getElementById('dimW'),dimH=document.getElementById('dimH'),cfgCta=document.getElementById('cfgCta');
+function drawPlot(){
+  const yd=+range.value, min=95, max=185;
+  const scale=.52+.42*((yd-min)/(max-min));           // 52%→94% of stage
+  const stage=box.parentElement.getBoundingClientRect();
+  const base=Math.min(stage.width,stage.height)*.92;
+  box.style.width=(base*scale)+'px';
+  box.style.height=(base*scale*.86)+'px';             // gentle rectangle
+  areaVal.textContent=yd;
+  cvFt.textContent=(yd*9).toLocaleString('en-IN');
+  cvM.textContent=(yd*0.836127).toFixed(1);
+  const ft=Math.sqrt(yd*9/0.86);                      // indicative frontage/depth
+  dimW.textContent='≈ '+Math.round(ft)+' ft frontage';
+  dimH.textContent='≈ '+Math.round(ft*0.86)+' ft depth';
+  cfgCta.textContent='Enquire for '+yd+' Sq. Yd.';
+  range.style.setProperty('--fill',((yd-min)/(max-min)*100)+'%');
+}
+range.addEventListener('input',drawPlot);
+addEventListener('resize',drawPlot);
+drawPlot();
+cfgCta.addEventListener('click',()=>{
+  const sel=document.getElementById('size'),yd=+range.value;
+  sel.selectedIndex = yd<=115?0 : yd<=150?1 : 2;
+});
+
+/* ---------- gallery lightbox ---------- */
+const lb=document.getElementById('lightbox'),lbImg=document.getElementById('lbImg');
+document.querySelectorAll('.gal-item img').forEach(img=>{
+  img.parentElement.addEventListener('click',()=>{lbImg.src=img.src;lbImg.alt=img.alt;lb.classList.add('open')});
+});
+document.getElementById('lbClose').addEventListener('click',()=>lb.classList.remove('open'));
+lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('open')});
+addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('open')});
+
+/* ---------- enquiry form ---------- */
+const form=document.getElementById('enqForm');
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const fN=document.getElementById('fName'),fP=document.getElementById('fPhone');
+  const name=document.getElementById('name').value.trim();
+  const phone=document.getElementById('phone').value.replace(/\D/g,'');
+  let ok=true;
+  fN.classList.toggle('invalid',!name); if(!name)ok=false;
+  const badPhone=!/^[6-9]\d{9}$/.test(phone);
+  fP.classList.toggle('invalid',badPhone); if(badPhone)ok=false;
+  if(!ok)return;
+  /* No backend: hand the lead to the sales team's WhatsApp as a pre-filled chat.
+     Swap WA_NUMBER / this block for a CRM endpoint later without touching the form. */
+  const WA_NUMBER='917800178002';
+  const size=document.getElementById('size').value;
+  const msg=document.getElementById('msg').value.trim();
+  const lines=[
+    'New Nova Grid enquiry',
+    'Name: '+name,
+    'Mobile: '+phone,
+    'Interested plot: '+size
+  ];
+  if(msg)lines.push('Message: '+msg);
+  const waURL='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(lines.join('\n'));
+  window.open(waURL,'_blank','noopener');
+  form.style.display='none';
+  document.getElementById('formOk').style.display='block';
+});
+
+document.getElementById('yr').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>

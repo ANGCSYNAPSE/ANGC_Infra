@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GSIPL Panel Hierarchy</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5f6b7a; --line:#c9d1db; --user:#1d4ed8; --admin:#b45309; --bg:#ffffff; --soft:#f5f7fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.45 "Segoe UI", Arial, sans-serif; }
+  .page { max-width:1050px; margin:0 auto; padding:24px 16px 40px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 14px; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--muted); margin-bottom:14px; }
+  .legend b { color:var(--ink); }
+  .tag { display:inline-block; font-size:10.5px; font-weight:600; padding:0 6px; border-radius:9px; background:#fff4d6; color:#8a5a00; border:1px solid #f1d58a; margin-left:4px; white-space:nowrap; }
+  .root { display:inline-block; font-weight:700; font-size:15px; border:2px solid var(--ink); padding:4px 14px; border-radius:6px; margin:6px 0 10px; }
+  .heads { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-left:26px; font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .heads .u { color:var(--user); } .heads .a { color:var(--admin); }
+  .tree { border-left:2px solid var(--ink); margin-left:12px; padding-left:0; }
+  .node { position:relative; padding:8px 0 8px 14px; break-inside:avoid; }
+  .node::before { content:""; position:absolute; left:0; top:20px; width:12px; border-top:2px solid var(--ink); }
+  .title { font-weight:700; font-size:14px; margin-bottom:5px; }
+  .title .n { display:inline-block; min-width:24px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .col { border:1px solid var(--line); border-radius:6px; padding:6px 10px 6px 8px; background:var(--soft); }
+  .col.u { border-left:4px solid var(--user); }
+  .col.a { border-left:4px solid var(--admin); background:#fffaf2; }
+  .col h4 { margin:0 0 3px; font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+  .col.u h4 { color:var(--user); } .col.a h4 { color:var(--admin); }
+  ul { margin:0; padding-left:0; list-style:none; }
+  ul ul { padding-left:18px; }
+  li { padding:1px 0 1px 18px; position:relative; }
+  li::before { content:"☐"; position:absolute; left:0; top:0; font-size:13px; color:var(--muted); }
+  ul ul li::before { content:"–"; left:4px; }
+  .path { color:var(--muted); font-size:11.5px; font-family:Consolas, monospace; }
+  .flow { counter-reset:step; }
+  .flow > li { counter-increment:step; padding-left:44px; margin-bottom:3px; }
+  .flow > li::before { content:"☐ " counter(step); font-weight:700; color:var(--ink); }
+  .note { font-size:12px; color:var(--muted); margin:6px 0 0 26px; }
+  .pb { break-before:page; page-break-before:always; }
+  @media (max-width:700px) { .cols, .heads { grid-template-columns:1fr; } .heads { display:none; } }
+  @media print { body { font-size:11.5px; } .page { padding:8mm 6mm; max-width:none; } .col { background:none !important; } @page { size:A4; margin:8mm; } }
+</style>
+</head>
+<body>
+
+<!-- ======================================================= -->
+<!-- PAGE 1 — LOGIN / REGISTRATION / ACCESS                    -->
+<!-- ======================================================= -->
+<div class="page">
+  <h1>Hierarchy 1 — Login, Registration &amp; Access Flow</h1>
+  <p class="sub">How a person enters the system and which menu they get. Tick each box after checking it.</p>
+  <div class="legend"><span><b>☐</b> = check point</span><span><span class="tag">only if…</span> = shown only under that condition</span></div>
+
+  <div class="root">ENTRY POINTS</div>
+  <div class="tree">
+
+    <div class="node"><div class="title"><span class="n">1</span>Public Website</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Home, About, Projects (A / B / C), Desi Fasal</li>
+        <li>Contact form, FAQ</li>
+        <li>T&amp;C, Privacy, Cookie, Refund, Cancellation pages</li>
+        <li>Buy → Checkout → Complete Profile (set password)</li>
+      </ul></div><div class="col a"><h4>Admin</h4><ul>
+        <li>Banner Management (featured project / banners)</li>
+        <li>Settings → Application (maintenance mode etc.)</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">2</span>Registration <span class="path">/register?ref=…</span></div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Referral link decides type:
+          <ul><li>link ending <b>br</b> → <b>Broker</b></li><li>link ending <b>in</b> → <b>Investor</b></li></ul></li>
+        <li>Fill form → account created + own referral short-link</li>
+        <li>Verification email sent</li>
+      </ul></div><div class="col a"><h4>Admin</h4><ul>
+        <li>Gets notification “New Broker / User Registered”</li>
+        <li>Users → Unverified Users</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">3</span>Email Verification</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Click link in email → email confirmed</li>
+        <li>Not confirmed → “Verification Required” page → Resend link</li>
+      </ul></div><div class="col a"><h4>Admin</h4><ul>
+        <li>Settings → Email (SMTP / mail test)</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">4</span>Member Login <span class="path">/login</span> — checks in this order</div>
+      <div class="cols"><div class="col u"><ul class="flow">
+        <li>Wrong email / password → error</li>
+        <li>Staff / admin account → sent to Admin Login</li>
+        <li>Email not confirmed → Verification Required</li>
+        <li>Blocked (expired credit note) → blocked message</li>
+        <li>Inactive account → error</li>
+        <li>Redirect by status:
+          <ul><li>New (0) → Profile (complete KYC)</li>
+              <li>Approved, unpaid (2) → Property → Purchase</li>
+              <li>Payment rejected (12) → Re-upload payment</li>
+              <li>All others → Dashboard</li></ul></li>
+      </ul></div><div class="col a"><h4>Admin</h4><ul>
+        <li>Users → Active / Inactive status</li>
+        <li>Credit-note block (expired notes)</li>
+        <li>Activity Log records every login / failed login</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">5</span>Admin / Staff Login <span class="path">/admin/login</span></div>
+      <div class="cols"><div class="col u"><h4>Who uses it</h4><ul>
+        <li>Admin → full Admin Dashboard</li>
+        <li>Accounts A → Verify Payment Details (Stage A)</li>
+        <li>Accounts B → Bank Confirm (Stage B)</li>
+        <li>KYC Verifier → KYC Verification</li>
+        <li>Withdrawal Verifier (1st / 2nd)</li>
+        <li>Registry staff → Registry Mgmt</li>
+        <li>Company (sub-admin) → menus by Role Permission</li>
+      </ul></div><div class="col a"><h4>Checks</h4><ul>
+        <li>Member account → “use member login” error</li>
+        <li>Email not verified → error</li>
+        <li>Inactive → error</li>
+        <li>OK → Dashboard (admin or staff version)</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">6</span>Password &amp; Session</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Forgot Password → email reset link → Reset → Login</li>
+        <li>Lock Screen (re-enter password)</li>
+        <li>Logout → back to the matching login page</li>
+      </ul></div><div class="col a"><h4>Admin</h4><ul>
+        <li>Same flow (Forgot / Lock / Logout)</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">7</span>Member Status Journey → Which Menu Appears</div>
+      <div class="cols"><div class="col u"><ul class="flow">
+        <li>New (0) → fill Profile + KYC (PAN, Aadhaar OTP, GST)</li>
+        <li>Under review (1) → dashboard shows “Profile Under Review”
+          <ul><li>Rejected (5) → fix &amp; resubmit</li></ul></li>
+        <li>Approved (2) → menu: <b>Property → Purchase</b> only</li>
+        <li>Paid, verifying (11) → menu: <b>Payments + Notifications</b>
+          <ul><li>Rejected (12) → Re-upload payment</li></ul></li>
+        <li>Active (3) / Company (6, 7) → <b>full member menu</b> (Hierarchy 2 / 3)</li>
+      </ul></div><div class="col a"><h4>Admin action at each step</h4><ul>
+        <li>Users → Incomplete KYC / Unverified Users</li>
+        <li>View User → Verify / Reject profile</li>
+        <li>Users → Pending Payment Users</li>
+        <li>Payment → Stage A → Stage B (approve / reject)</li>
+        <li>Users → Verified Users (Investors / Brokers)</li>
+      </ul></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- PAGE 2 — INVESTOR ↔ ADMIN                                 -->
+<!-- ======================================================= -->
+<div class="page pb">
+  <h1>Hierarchy 2 — Investor ↔ Admin</h1>
+  <p class="sub">Left = what the Investor sees in that menu. Right = where Admin controls / handles the same thing.</p>
+
+  <div class="root">INVESTOR</div>
+  <div class="heads"><span class="u">Investor panel</span><span class="a">Admin side (opened for the same item)</span></div>
+  <div class="tree">
+
+    <div class="node"><div class="title"><span class="n">1</span>Dashboard</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Welcome + Share Links
+          <ul><li>Investor link</li><li>Broker link <span class="tag">only if admin enabled</span></li></ul></li>
+        <li>KPI cards: Total Income, Withdrawn, <b>Self Purchased Units</b>, Members</li>
+        <li>Featured Project banner + App download QR</li>
+        <li>Credit Notes card (Total / Available / Redeemed)</li>
+        <li>Upcoming Payments
+          <ul><li>Due, Paid so far, TDS amount</li><li>Payment Schedule popup</li><li>Pay with Income</li></ul></li>
+        <li>My Volume (team, today, unverified, self purchase)</li>
+        <li>Income Portfolio (Direct, Passive)</li>
+        <li>Wallet &amp; Withdrawals (pending, on hold, used for dues, available, done)
+          <ul><li>Request Withdrawal popup</li><li>Add Bank Account popup</li></ul></li>
+        <li>Team Breakdown (Power Leg / Others)</li>
+      </ul></div><div class="col a"><h4>Admin Dashboard</h4><ul>
+        <li>Featured Project (units available / sold), Commission, Withdrawals</li>
+        <li>Volume Analytics (team, today, unverified, credit-note volume)</li>
+        <li>Income Distribution (Direct / Passup)</li>
+        <li>Withdrawal Status (pending, available, done)</li>
+        <li>Registry Overview + Registry Details</li>
+        <li>Upcoming Payments (7/15/30/60/90 days)
+          <ul><li>Remind, Remind TDS, Copy link</li></ul></li>
+        <li>Used Credit Notes</li>
+        <li>Profile → toggle Broker URL for investor</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">2</span>Bank Accounts</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Bank account list</li>
+        <li>Add New Bank Account</li>
+        <li>Set as Default</li>
+        <li>Delete</li>
+        <li>Verified bank needed for payout</li>
+      </ul></div><div class="col a"><ul>
+        <li>View User → Bank KYC verify</li>
+        <li>Settings → Company Profile → Company bank accounts (where investor pays)</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">3</span>Property → Purchase</div>
+      <div class="cols"><div class="col u"><ul class="flow">
+        <li>Select Project → project details</li>
+        <li>Select Units (qty) / choose plot on layout map</li>
+        <li>Select Payment Plan: Full / Part / Instalment</li>
+        <li>Apply Discount / Credit Note / RoI code</li>
+        <li>See Net Payable, TDS, Balance &amp; due date</li>
+        <li>Pay: Online gateway or Manual (UTR + receipt upload)</li>
+      </ul></div><div class="col a"><ul>
+        <li>Projects → Add Project, All Projects, Plot Inventory</li>
+        <li>Settings → Payment Plans</li>
+        <li>Credit Notes → Manage</li>
+        <li>RoI Codes → Manage</li>
+        <li>Payment → Verify Details (Stage A)</li>
+        <li>Payment → Bank Confirm (Stage B)</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">4</span>Property → Purchase History</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Summary: Invested, Billed, Balance Due, Completed</li>
+        <li>Sales table → Detail view</li>
+        <li>Refund
+          <ul><li>Request refund <span class="tag">only if admin allowed</span></li><li>Download refund forms, upload document</li><li>Cancel refund</li></ul></li>
+      </ul></div><div class="col a"><ul>
+        <li>Sold Property → Sold Properties (sale commissions)</li>
+        <li>Sold Property → Refunds (details, Mark Paid, Reject)</li>
+        <li>Payment → All Sales (reverse sale)</li>
+        <li>View User → allow refund / refund admin charge</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">5</span>Registry Process <span class="tag">Investor only</span></div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Book Registry Slot (select time slot)</li>
+      </ul></div><div class="col a"><ul>
+        <li>Registry Mgmt → Slot Booking (calendar)</li>
+        <li>Approved Slots</li>
+        <li>Processed Reg</li>
+        <li>Missed / Overdue</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">6</span>Payments (my ledger)</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Per sale: Total Billed, Cleared, In Review, Amount Left, Status</li>
+        <li>Pay Due</li>
+        <li>Payment rows (date, amount, mode, verification status)</li>
+        <li>Upload / Request recheck (re-upload if rejected)</li>
+        <li>Receipt PDF, TDS challan</li>
+      </ul></div><div class="col a"><ul>
+        <li>Payment → Verify Details (Stage A)</li>
+        <li>Payment → Bank Confirm (Stage B)</li>
+        <li>Received History</li>
+        <li>Rejected / Abandoned (reopen for review)</li>
+        <li>All Sales</li>
+        <li>Upcoming Payments (remind)</li>
+        <li>Income Adjust Requests (approve / reject “Pay with Income”)</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">7</span>My Team</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Direct Team</li>
+        <li>UnPaid Users <span class="tag">only if part-pay allowed</span></li>
+        <li>Tree View</li>
+      </ul></div><div class="col a"><ul>
+        <li>My Team → Direct Team</li>
+        <li>Users → Member Lists</li>
+        <li>View User → network tree</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">8</span>Income</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Direct Income</li>
+        <li>Passive Income</li>
+        <li>Rank Upgrade</li>
+      </ul></div><div class="col a"><ul>
+        <li>Income → Direct, Passive, Rank Upgrade (all users)</li>
+        <li>Rank Management → Ranks Mgmt</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">9</span>Withdrawals</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Request (from Dashboard wallet)</li>
+        <li>Pending</li>
+        <li>Approved</li>
+        <li>Completed (invoice / receipt PDF)</li>
+        <li>Rejected</li>
+      </ul></div><div class="col a"><ul class="flow">
+        <li>Pending → Approve / Part Payment / Reject &amp; refund</li>
+        <li>Approved → process / complete</li>
+        <li>Completed → PDF receipt</li>
+        <li>Rejected</li>
+        <li>Staff: Withdrawal Verify (1st) / 2nd Verify</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">10</span>Notifications</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>List, mark read, mark all read, delete</li>
+      </ul></div><div class="col a"><ul>
+        <li>Notifications Mgmt → send, preview</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">11</span>Credit Notes <span class="tag">only if admin granted</span></div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Create Credit Note (for own team member)</li>
+        <li>My Credit Notes</li>
+      </ul></div><div class="col a"><ul>
+        <li>View User → grant / revoke Credit-Note permission</li>
+        <li>Credit Notes → Manage Credit Notes</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">12</span>Rank Upgrades <span class="tag">only if admin granted</span></div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Upgrade rank of downline member</li>
+      </ul></div><div class="col a"><ul>
+        <li>View User → grant / revoke Rank-Upgrade permission</li>
+        <li>View User → upgrade / downgrade rank</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">13</span>Company Team / My Referrals <span class="tag">only company accounts</span></div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Owner → Company Team (add / enable / disable agents)</li>
+        <li>Agent → My Referrals</li>
+      </ul></div><div class="col a"><ul>
+        <li>Users → Company Users</li>
+        <li>View User → Mark as Company</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">14</span>Profile (top bar)</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Personal details, photo</li>
+        <li>KYC: PAN, Aadhaar (OTP), GST</li>
+        <li>Add-on users</li>
+        <li>Custom referral short-link</li>
+      </ul></div><div class="col a"><ul>
+        <li>Users → Verified / Unverified / Incomplete KYC / Rejected / Deleted</li>
+        <li>View User → Verify / Reject, Blacklist</li>
+        <li>View User → Mark Company / Verifier / Accounts</li>
+        <li>View User → toggles: Online KYC, Refund, Payment Schedule</li>
+        <li>Add-on users → approve / reject</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">15</span>Homepage / Logout</div>
+      <div class="cols"><div class="col u"><ul><li>Homepage link, Logout</li></ul></div>
+      <div class="col a"><ul><li>Same</li></ul></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- PAGE 3 — BROKER ↔ ADMIN                                   -->
+<!-- ======================================================= -->
+<div class="page pb">
+  <h1>Hierarchy 3 — Broker ↔ Admin</h1>
+  <p class="sub">Same structure as Investor. Items marked <b>★</b> are different for Broker.</p>
+
+  <div class="root">BROKER</div>
+  <div class="heads"><span class="u">Broker panel</span><span class="a">Admin side (opened for the same item)</span></div>
+  <div class="tree">
+
+    <div class="node"><div class="title"><span class="n">1</span>Dashboard</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>★ Share Links: <b>Broker link + Investor link</b> (both always)</li>
+        <li>KPI cards: Total Income, Withdrawn, ★ <b>Team's Purchased Units</b>, Members</li>
+        <li>Featured Project banner + App download QR</li>
+        <li>Credit Notes card (Total / Available / Redeemed)</li>
+        <li>Upcoming Payments (Due, Schedule, Pay with Income, TDS)</li>
+        <li>My Volume (team, today, unverified, self purchase)</li>
+        <li>Income Portfolio (Direct, Passive)</li>
+        <li>Wallet &amp; Withdrawals + Request Withdrawal + Add Bank</li>
+        <li>Team Breakdown (Power Leg / Others)</li>
+      </ul></div><div class="col a"><h4>Admin Dashboard</h4><ul>
+        <li>Volume Analytics, Income Distribution</li>
+        <li>Withdrawal Status</li>
+        <li>Upcoming Payments (Remind / Remind TDS)</li>
+        <li>Used Credit Notes</li>
+        <li>Users → Verified Brokers</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">2</span>Bank Accounts</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>List, Add New, Set Default, Delete</li>
+      </ul></div><div class="col a"><ul>
+        <li>View User → Bank KYC verify</li>
+        <li>Settings → Company Profile → Company bank accounts</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">3</span>Property → Purchase</div>
+      <div class="cols"><div class="col u"><ul class="flow">
+        <li>★ <b>First time: Broker Registration Fee</b> → pay → “Registration Under Review”</li>
+        <li>After fee approved: Select Project → Units / Plot</li>
+        <li>Payment Plan: Full / Part / Instalment</li>
+        <li>Discount / Credit Note / RoI code → Net Payable, TDS</li>
+        <li>Pay: Online gateway or Manual upload</li>
+      </ul></div><div class="col a"><ul>
+        <li>Settings → broker registration fee</li>
+        <li>Projects → Add, All Projects, Plot Inventory</li>
+        <li>Settings → Payment Plans</li>
+        <li>Payment → Stage A → Stage B (incl. broker fee)</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">4</span>Property → Purchase History</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Summary (Invested, Billed, Balance, Completed)</li>
+        <li>Sales table (Role = Broker) → Detail</li>
+        <li>Refund request / forms / document / cancel <span class="tag">only if allowed</span></li>
+      </ul></div><div class="col a"><ul>
+        <li>Sold Property → Sold Properties, Refunds</li>
+        <li>Payment → All Sales</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">–</span>★ Registry Process — <b>NOT shown to Broker</b></div></div>
+
+    <div class="node"><div class="title"><span class="n">5</span>Payments (my ledger)</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Billed / Cleared / In Review / Left / Status</li>
+        <li>Pay Due, Re-upload, Receipt PDF, TDS</li>
+      </ul></div><div class="col a"><ul>
+        <li>Payment → Stage A, Stage B, Received History</li>
+        <li>Rejected / Abandoned, Upcoming, Income Adjust Requests</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">6</span>My Team</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Direct Team</li>
+        <li>UnPaid Users <span class="tag">only if part-pay allowed</span></li>
+        <li>Tree View</li>
+      </ul></div><div class="col a"><ul>
+        <li>My Team → Direct Team, Member Lists, user tree</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">7</span>Income</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Direct Income, Passive Income, Rank Upgrade</li>
+      </ul></div><div class="col a"><ul>
+        <li>Income → Direct, Passive, Rank Upgrade</li>
+        <li>Rank Management → Ranks Mgmt</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">8</span>Withdrawals</div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Pending, Approved, Completed, Rejected</li>
+      </ul></div><div class="col a"><ul>
+        <li>Pending → Approve / Part / Reject → Approved → Completed</li>
+        <li>Staff 1st / 2nd verify</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">9</span>Notifications</div>
+      <div class="cols"><div class="col u"><ul><li>List, read, delete</li></ul></div>
+      <div class="col a"><ul><li>Notifications Mgmt → send</li></ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">10</span>Credit Notes <span class="tag">only if admin granted</span></div>
+      <div class="cols"><div class="col u"><ul>
+        <li>Create Credit Note, My Credit Notes</li>
+      </ul></div><div class="col a"><ul>
+        <li>View User → Credit-Note permission toggle</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">11</span>★ My Credit Notes (assigned) <span class="tag">only if admin assigned bulk notes</span></div>
+      <div class="cols"><div class="col u"><ul>
+        <li>List of notes assigned to this broker</li>
+        <li>Download CSV / PDF</li>
+      </ul></div><div class="col a"><ul>
+        <li>Credit Notes → Bulk Create → assign to broker</li>
+      </ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">12</span>Rank Upgrades <span class="tag">only if admin granted</span></div>
+      <div class="cols"><div class="col u"><ul><li>Upgrade downline member rank</li></ul></div>
+      <div class="col a"><ul><li>View User → Rank-Upgrade permission toggle</li></ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">13</span>Company Team / My Referrals <span class="tag">only company accounts</span></div>
+      <div class="cols"><div class="col u"><ul><li>Owner → Company Team; Agent → My Referrals</li></ul></div>
+      <div class="col a"><ul><li>Users → Company Users</li></ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">14</span>Profile (top bar)</div>
+      <div class="cols"><div class="col u"><ul><li>Details, KYC (PAN / Aadhaar / GST), Add-on users, short-link</li></ul></div>
+      <div class="col a"><ul><li>Users lists → View User → Verify / Reject / toggles</li></ul></div></div>
+    </div>
+
+    <div class="node"><div class="title"><span class="n">15</span>Homepage / Logout</div></div>
+  </div>
+
+  <div class="root" style="margin-top:22px">ADMIN-ONLY (no member counterpart)</div>
+  <div class="tree">
+    <div class="node"><div class="cols"><div class="col a"><ul>
+      <li>Users → Verified (Investors / Brokers), Unverified, All, Deleted, Pending Payment, Incomplete KYC, Rejected, Company Users, Member Lists</li>
+      <li>Projects → Add Project, All Projects, Project Access, Plot Inventory</li>
+      <li>Rank Management → Ranks Mgmt</li>
+      <li>Banner Management → Manage Banners</li>
+      <li>RoI Codes → Manage RoI Codes</li>
+    </ul></div><div class="col a"><ul>
+      <li>Settings → Application</li>
+      <li>Settings → Email</li>
+      <li>Settings → Integrations (WhatsApp, SMS, Razorpay)</li>
+      <li>Settings → Company Profile (addresses, bank accounts, refund form)</li>
+      <li>Settings → Company Users</li>
+      <li>Settings → Payment Plans</li>
+    </ul></div></div></div>
+  </div>
+</div>
+
+</body>
+</html>

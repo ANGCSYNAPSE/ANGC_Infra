@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GSIPL Panel Hierarchy</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5f6b7a; --line:#cfd6df; --accent:#1d4ed8; --bg:#ffffff; --soft:#f5f7fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.5 "Segoe UI", Arial, sans-serif; }
+  .page { max-width:860px; margin:0 auto; padding:24px 16px 40px; }
+  h1 { font-size:21px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 10px; }
+  .legend { font-size:12px; color:var(--muted); margin-bottom:12px; }
+  .tag { display:inline-block; font-size:10.5px; font-weight:600; padding:0 6px; border-radius:9px; background:#fff4d6; color:#8a5a00; border:1px solid #f1d58a; margin-left:4px; white-space:nowrap; }
+  .star { color:#b91c1c; font-weight:700; }
+  .root { display:inline-block; font-weight:700; font-size:15px; border:2px solid var(--ink); padding:4px 14px; border-radius:6px; margin:4px 0 12px; }
+  .sec { border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:6px; padding:8px 12px 8px 10px; margin:0 0 10px; background:var(--soft); break-inside:avoid; page-break-inside:avoid; }
+  .pb { break-before:page; page-break-before:always; }
+  h1, .sub, .legend, .root { break-after:avoid; page-break-after:avoid; }
+  .sec.big { break-inside:auto; page-break-inside:auto; }
+  .grp { break-inside:avoid; page-break-inside:avoid; }
+  .sec.muted { border-left-color:#9ca3af; }
+  .row { display:grid; grid-template-columns:18px 86px 1fr; align-items:baseline; padding:1px 0; }
+  .row .box { font-size:13px; color:var(--muted); }
+  .row .no { font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .l4 { padding-left:88px; color:#333a44; }
+  .l0 { font-weight:700; font-size:14px; } .l0 .no { color:var(--ink); }
+  .l1 { padding-left:22px; } .l2 { padding-left:44px; color:#333a44; } .l3 { padding-left:66px; color:#333a44; }
+  @media (max-width:600px) { .l1 { padding-left:8px; } .l2 { padding-left:16px; } .l3 { padding-left:24px; } .row { grid-template-columns:18px 62px 1fr; } }
+  @media print { body { font-size:11.3px; } .page { padding:0; max-width:none; } .sec { background:none; } @page { size:A4; margin:10mm; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Hierarchy 1 — Login, Registration &amp; Access</h1>
+  <p class="sub">How a member enters the system.</p>
+  <div class="legend"><span class="tag">only if…</span> = shown only under that condition &nbsp;·&nbsp; tick ☐ after checking each point</div>
+  <div class="root">ENTRY POINTS</div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">1</span><span>Public Website</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.1</span><span>Home, About, Projects (A / B / C), Desi Fasal</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.2</span><span>Contact form, FAQ</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.3</span><span>T&amp;C, Privacy, Cookie, Refund, Cancellation pages</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.4</span><span>Buy → Checkout → Complete Profile (set password)</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">2</span><span>Registration (referral link)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.1</span><span>Link ending <b>br</b> → registers as <b>Broker</b> (free, no fee)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.2</span><span>Link ending <b>in</b> → registers as <b>Investor</b></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.3</span><span>Account created + own referral short-link</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.4</span><span>Verification email sent</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">3</span><span>Email Verification</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">3.1</span><span>Click link in email → email confirmed</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">3.2</span><span>Not confirmed → “Verification Required” page</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">3.3</span><span>Resend verification link</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">4</span><span>Member Login — checks in this order</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.1</span><span>Wrong email / password → error</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.2</span><span>Staff / admin account → sent to Admin Login</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.3</span><span>Email not confirmed → Verification Required</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.4</span><span>Blocked for expired credit note → blocked message</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.5</span><span>Inactive account → error</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.6</span><span>Success → redirect by status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.6.1</span><span>New (0) → Profile</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.6.2</span><span>Approved (2), Investor → Property → Purchase</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.6.3</span><span>Approved (2), Broker → Dashboard</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.6.4</span><span>Payment rejected (12) → Re-upload payment</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.6.5</span><span>All others → Dashboard</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">5</span><span>Admin / Staff Login (separate page)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.1</span><span>Member account here → “use member login” error</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.2</span><span>Email not verified / inactive → error</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.3</span><span>Success → Admin or Staff dashboard</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">6</span><span>Password &amp; Session</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.1</span><span>Forgot Password → reset link by email</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.2</span><span>Reset Password → back to Login</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.3</span><span>Lock Screen (re-enter password)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.4</span><span>Logout → back to the matching login page</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">7</span><span>Member Status Journey</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.1</span><span>Full menu + dashboard visible from the start; actions stay locked until verified</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.2</span><span>New (0) → “Action Required” alert + “Verify your profile” popup</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.3</span><span>Profile complete → Submit for Verification</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.4</span><span>Under review (1) → “Profile Under Review” alert</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.5</span><span>Rejected (5) → alert with reason → fix &amp; resubmit</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.6</span><span>Approved (2)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.6.1</span><span>Investor → “Payment Required” alert</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.6.2</span><span>Broker → “Verify your account” alert</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.7</span><span>Payment under verification (11) → “Verification Pending” alert</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.8</span><span>Payment rejected (12) → Re-upload page</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.8.1</span><span>Accounts' reason for rejection</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.8.2</span><span>Replacement receipt (JPG / PNG / PDF) + message to Accounts</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.8.3</span><span>Send to Accounts for recheck</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.9</span><span>Active (3) / Company (6, 7) → everything unlocked</span></div>
+  </div>
+</div>
+<div class="page pb">
+  <h1>Hierarchy 2 — Investor Panel</h1>
+  <p class="sub">Sidebar menus in order, with what is inside each one.</p>
+  <div class="root">INVESTOR</div>
+  <div class="sec big">
+  <div class="grp">
+    <div class="row l0"><span class="box">☐</span><span class="no">1</span><span>Dashboard</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.1</span><span>Status alert + “Verify your profile” popup <span class="tag">only if not verified</span></span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.2</span><span>Share Links</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.2.1</span><span>Investor link</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.2.2</span><span>Broker link <span class="tag">only if admin enabled</span></span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.3</span><span>Featured Project banner</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.4</span><span>App download QR</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.5</span><span>Credit Notes card (Total / Available / Redeemed)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.6</span><span>Upcoming Payments</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.1</span><span>Due amount, Paid so far, Instalments paid, TDS amount</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.2</span><span>Late-payment penalty (1% per day) + days overdue <span class="tag">only if overdue</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.3</span><span>Payment Schedule popup (instalment, due date, amount, status)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.4</span><span>Submit Payment Details → Pay Now page</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">1.6.4.1</span><span>Payment amount (or the fixed next instalment)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">1.6.4.2</span><span>Payment channel: Cheque / NEFT / RTGS / IMPS / UPI / Bank Transfer</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">1.6.4.3</span><span>Company bank details shown</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">1.6.4.4</span><span>Read Terms &amp; Conditions to the end → accept</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">1.6.4.5</span><span>UTR / cheque reference + upload receipt → sent for Accounts verification</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.5</span><span>Pay with Income (select income records → Submit Request)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.7</span><span><b>Self Purchased Units</b> card</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.8</span><span>Total Income + Withdrawn cards <span class="tag">only after first downline member</span></span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.9</span><span>Members card <span class="tag">only after first downline member</span></span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.10</span><span>My Volume <span class="tag">only after first downline member</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.10.1</span><span>Total Team Volume, Team Volume Today</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.10.2</span><span>Unverified Revenue, Self Purchase</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.11</span><span>Income Portfolio (Direct, Passive) <span class="tag">only after first downline member</span></span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.12</span><span>Wallet &amp; Withdrawals <span class="tag">only after first downline member</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.12.1</span><span>Pending, On Hold, Used to Pay Dues, Available, Done</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.12.2</span><span>Monthly withdrawal limit message <span class="tag">only if limit reached</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.12.3</span><span>Request Withdrawal popup (min ₹500, select income records, pay into verified bank, comments)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.12.4</span><span>Add Bank Account popup</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.13</span><span>Team Breakdown (Power Leg / Other Members)</span></div>
+  </div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">2</span><span>Bank Accounts</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.1</span><span>Account list: Bank, Branch, IFSC, Account Name, Account Number</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.2</span><span>Status (Active / Disabled) + Verification (Verified / Under verification)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.3</span><span>Add New Bank Account</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.1</span><span>Bank (pick from list, or "Other" and type the name), Branch, IFSC</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.2</span><span>Account Name (from profile; must match Aadhaar &amp; PAN)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.3</span><span>Account Number (+ double check)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.4</span><span>Set as Default option</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.5</span><span>New account goes for verification</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.4</span><span>Set As Default</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.5</span><span>Disable (own account)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.6</span><span>Disabled account → "Admin approval required" to enable again</span></div>
+  </div>
+  <div class="sec big">
+  <div class="grp">
+    <div class="row l0"><span class="box">☐</span><span class="no">3</span><span>Property</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">3.1</span><span>Purchase</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.1</span><span>Select Project → project details</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.2</span><span>Select Units (qty) / choose plot on layout map</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.3</span><span>Select Payment Plan (plans shown depend on number of units)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.1.3.1</span><span>Full Payment (clear in 7 days)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.1.3.2</span><span>Part Payment (initial + 30 days)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.1.3.3</span><span>Company Instalment (12 instalments)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.1.3.4</span><span>90 Days Plan (10+ units; today, then 45 + 45 days)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.4</span><span>Amount summary: Gross, Discount, Credit Note, TDS (1%, paid separately), Admin Fee, Net Payable</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.5</span><span>Apply / Remove Discount Code (RoI)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.6</span><span>Apply / Remove Credit Note Code</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.7</span><span>Proceed to Payment</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.8</span><span>Make Payment: <b>Pay Online only</b> (cards, UPI, net banking, wallets; charges apply)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.9</span><span>Read Terms &amp; Conditions to the end → accept</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.10</span><span>Pay Now (Razorpay) → Processing your payment</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.11</span><span>Remaining balance paid later from Dashboard → Submit Payment Details</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.12</span><span>“Verify your profile” popup <span class="tag">only if not verified</span></span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.2</span><span>Purchase History</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.1</span><span>Project filter (All Projects / one project)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.2</span><span>KPI cards: Invested Capital, Total Amount Billed, Balance Due, Completed Sales</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.3</span><span>Order History table: Sale ID, Role, Units, Project, Payments, Billed, Paid, Balance, Status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.4</span><span>Sale status: Completed / Partial / Under Review / Rejected / Refunded</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.5</span><span>Expand a sale → its payment records (Date, Billed, Paid, Mode, TDS, Detail)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.6</span><span>Detail popup: Order details, Customer details, Transaction info, uploaded receipt</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.7</span><span>Download Receipt PDF <span class="tag">only after Accounts verify the payment</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.8</span><span>Download Invoice PDF <span class="tag">only after invoice is sent</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.9</span><span>TDS: Submit challan (challan no., date, challan scan, bank receipt) / View submitted</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.10</span><span>Refund records per sale: Refund ID, Requested, Deductions, Refund Amount (estimate)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.11</span><span>Refund (Actions column) <span class="tag">only if admin enabled refund requests</span></span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.2.11.1</span><span>Request Refund <span class="tag">only when sale is Completed</span> → refund terms popup</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.2.11.2</span><span>Refund Process page</span></div>
+    <div class="row l4"><span class="box">☐</span><span class="no">3.2.11.2.1</span><span>Purchase details, payments, commission distributed (to be recovered)</span></div>
+    <div class="row l4"><span class="box">☐</span><span class="no">3.2.11.2.2</span><span>Settlement estimate: units refunded, admin charge, unrecoverable commission, approx. final amount</span></div>
+    <div class="row l4"><span class="box">☐</span><span class="no">3.2.11.2.3</span><span>Step 1: Download pre-filled refund forms → fill &amp; sign</span></div>
+    <div class="row l4"><span class="box">☐</span><span class="no">3.2.11.2.4</span><span>Step 2: Submit Refund Request (commission put on hold)</span></div>
+    <div class="row l4"><span class="box">☐</span><span class="no">3.2.11.2.5</span><span>Upload signed PDF now, or later before the deadline (else the request expires)</span></div>
+    <div class="row l4"><span class="box">☐</span><span class="no">3.2.11.2.6</span><span>Courier the signed physical copies</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.2.11.3</span><span>Refund Pending → Upload Document → “Docs received”</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.2.11.4</span><span>Cancel Refund</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.2.11.5</span><span>Refund Rejected → Administrator's instructions → Fix &amp; Reapply</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.2.11.6</span><span>Shown instead: Not available / Registered (registry done) / Fully refunded / Not applicable</span></div>
+  </div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">4</span><span>Registry Process <span class="tag">Investor only</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.1</span><span>Choose project</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.2</span><span>Monthly calendar (previous / next month)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.3</span><span>Available vs Booked dates</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.4</span><span>Select a time slot → Book</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.5</span><span>One upcoming booking per project</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">5</span><span>Company Team / My Referrals <span class="tag">only company accounts</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.1</span><span>Owner → Company Team</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.1.1</span><span>Add Member (first name, last name, email, mobile, password)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.1.2</span><span>Members table: Sourced, Sales, Value, Commission, Status, Referral Link</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.1.3</span><span>Enable / Disable member</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.2</span><span>Agent → My Referrals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.2.1</span><span>Cards: Total Sourced, This Month, Verified Sales, Sales Value, Commission for Company</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.2.2</span><span>Working Under (company name)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.2.3</span><span>Referral link + Copy</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.2.4</span><span>Customers You Sourced list</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">6</span><span>My Team <span class="tag">only after first downline member</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.1</span><span>Direct Team</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.1.1</span><span>Table: ID, Name, Email, Phone, Percentage, Rank, Total Investment, Status, Date</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.1.2</span><span>Options: View User, View Tree</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.2</span><span>UnPaid Users <span class="tag">only if part-pay allowed</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.2.1</span><span>Same table + Set Partial Payment toggle per member</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.3</span><span>Tree View (each node shows Team and Sales)</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">7</span><span>Income <span class="tag">only after first downline member</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.1</span><span>Direct Income</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.1.1</span><span>Project filter</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.1.2</span><span>Cards: Total Direct Income, Total Entries, Unique Payees</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.1.3</span><span>Table: Payee ID, Name, Rank, Project, Amount Paid, Income Received, Date</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.2</span><span>Passive Income</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.2.1</span><span>Project filter</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.2.2</span><span>Cards: Total Passive Income, Total Entries, Unique Payees</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.2.3</span><span>Table: Payee ID, Name, Rank, Project, Amount Paid, Passive Income Received, Date</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.3</span><span>Rank Upgrade</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.3.1</span><span>Rank ladder: Rank ID, Name, %, INR Value, Status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.3.2</span><span>Upgrade history: Project, Rank, Value, Mode, Upgraded On, Status</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.4</span><span>“Account Not Yet Verified” note <span class="tag">only if not verified</span></span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">8</span><span>Withdrawals <span class="tag">only after first downline member</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">8.1</span><span>Pending Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">8.1.1</span><span>Cards: Pending Requests, Total Requested, Total Available</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">8.1.2</span><span>Table: Available On Date, Request Date, Requested Amount</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">8.2</span><span>Approved Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">8.2.1</span><span>Cards: Approved Requests, Net Payable, Total TDS, Credit Notes</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">8.2.2</span><span>Table: Requested, Approved (Net), TDS, CN Amount / Adjusted / Balance</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">8.3</span><span>Completed Withdrawal</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">8.3.1</span><span>Cards: Completed, Total Transferred, Top Method</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">8.3.2</span><span>Table: Date, Transferred Amount, Transaction ID, Method, Bank, Receipt PDF</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">8.4</span><span>Rejected Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">8.4.1</span><span>Cards: Rejected, Amount Returned</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">8.4.2</span><span>Table: Requested On, Amount, Rejected On, Reason, Bank</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">8.5</span><span>Withdrawal History</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">8.5.1</span><span>Cards: Total Requests, Total Received, In Progress, Total TDS</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">8.5.2</span><span>Table: Requested On, Amount, TDS, Net Payable, Status, Bank, Transaction ID</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">8.5.3</span><span>Documents: Invoice, Receipt</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">9</span><span>Notifications</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">9.1</span><span>List with unread marker (newest first, pages)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">9.2</span><span>Open → goes to the related page + marks read</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">9.3</span><span>Dismiss (delete) one</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">9.4</span><span>Mark all as read</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">10</span><span>Credit Notes <span class="tag">only if admin granted</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">10.1</span><span>Create Credit Note</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.1.1</span><span>Code (auto-generated), Team Member (own team only), Amount, Expiry Date</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.1.2</span><span>Amount cannot exceed your available balance</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">10.2</span><span>My Credit Notes</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.2.1</span><span>Cards: Available to Issue, Pure Withdrawal Balance, Already Issued</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.2.2</span><span>Table: Code, Issued To, Ref Code, Value, Used, Expires, Status (Active / Redeemed / Inactive)</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">11</span><span>Rank Upgrades <span class="tag">only if admin granted</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">11.1</span><span>Your rank shown at top</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">11.2</span><span>Table: Member, Ref Code, Type, Current Rank (own downline only)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">11.3</span><span>Choose “Upgrade To” rank (up to one rank below your own) → Upgrade</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">12</span><span>Profile (top bar)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.1</span><span>Header card: photo, type &amp; status badges, rank, contact</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.1.1</span><span>Cards: Total Income, Team Members, Units Sold, Member Since</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.1.2</span><span>Edit User / Submit for Verification</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.2</span><span>Account Status card (Verify / Under Verification / Rejected / Verified &amp; Active)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.3</span><span>Quick Info: Email, Mobile, Rank, Location</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.4</span><span>Tab: Personal Info</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.4.1</span><span>Personal Details (as per Aadhaar)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.4.2</span><span>KYC Details (numbers)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.4.3</span><span>Online KYC Verification: PAN, Aadhaar (Send OTP → Verify), Bank status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.4.4</span><span>Address (as per Aadhaar)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.5</span><span>Tab: KYC Documents</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.5.1</span><span>Upload Aadhaar Front, Aadhaar Back, PAN Card</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.5.2</span><span>Locked after verification (only missing ones can be added)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.6</span><span>Tab: GST Registration <span class="tag">only if GST enabled</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.6.1</span><span>Registered Entity view / Add or Edit GST details</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.7</span><span>Tab: Add-on Members <span class="tag">only after verification</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.7.1</span><span>Add Family Member → list → detail popup</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.8</span><span>Tab: My Short URLs</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.8.1</span><span>Default referral links</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.8.2</span><span>Create custom short URL</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.8.3</span><span>Your custom links list</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.9</span><span>Tab: Account Ledger (purchases, payments, withdrawals)</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">13</span><span>Homepage</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">14</span><span>Logout</span></div>
+  </div>
+</div>
+<div class="page pb">
+  <h1>Hierarchy 3 — Broker Panel</h1>
+  <p class="sub">Same order as Investor. <span class="star">★</span> = different for Broker.</p>
+  <div class="root">BROKER</div>
+  <div class="sec big">
+  <div class="grp">
+    <div class="row l0"><span class="box">☐</span><span class="no">1</span><span>Dashboard</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.1</span><span>Status alert + “Verify your profile” popup <span class="tag">only if not verified</span></span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.2</span><span><span class="star">★</span> Share Links</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.2.1</span><span>Broker link (always)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.2.2</span><span>Investor link (always)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.3</span><span>Featured Project banner</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.4</span><span>App download QR</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.5</span><span>Credit Notes card (Total / Available / Redeemed)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.6</span><span>Upcoming Payments</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.1</span><span>Due amount, Paid so far, Instalments paid, TDS amount</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.2</span><span>Late-payment penalty (1% per day) + days overdue <span class="tag">only if overdue</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.3</span><span>Payment Schedule popup (instalment, due date, amount, status)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.4</span><span>Submit Payment Details → Pay Now page</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">1.6.4.1</span><span>Payment amount (or the fixed next instalment)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">1.6.4.2</span><span>Payment channel: Cheque / NEFT / RTGS / IMPS / UPI / Bank Transfer</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">1.6.4.3</span><span>Company bank details shown</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">1.6.4.4</span><span>Read Terms &amp; Conditions to the end → accept</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">1.6.4.5</span><span>UTR / cheque reference + upload receipt → sent for Accounts verification</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.5</span><span>Pay with Income (select income records → Submit Request)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.7</span><span><span class="star">★</span> <b>Team's Purchased Units</b> card</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.8</span><span><span class="star">★</span> Total Income + Withdrawn cards (always shown)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.9</span><span><span class="star">★</span> Members card (always shown)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.10</span><span>My Volume</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.10.1</span><span>Total Team Volume, Team Volume Today</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.10.2</span><span>Unverified Revenue, Self Purchase</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.11</span><span>Income Portfolio (Direct, Passive)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.12</span><span>Wallet &amp; Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.12.1</span><span>Pending, On Hold, Used to Pay Dues, Available, Done</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.12.2</span><span>Monthly withdrawal limit message <span class="tag">only if limit reached</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.12.3</span><span>Request Withdrawal popup (min ₹500, select income records, pay into verified bank, comments)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.12.4</span><span>Add Bank Account popup</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">1.13</span><span>Team Breakdown (Power Leg / Other Members)</span></div>
+  </div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">2</span><span>Bank Accounts</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.1</span><span>Account list: Bank, Branch, IFSC, Account Name, Account Number</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.2</span><span>Status (Active / Disabled) + Verification (Verified / Under verification)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.3</span><span>Add New Bank Account</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.1</span><span>Bank (pick from list, or "Other" and type the name), Branch, IFSC</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.2</span><span>Account Name (from profile; must match Aadhaar &amp; PAN)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.3</span><span>Account Number (+ double check)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.4</span><span>Set as Default option</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.5</span><span>New account goes for verification</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.4</span><span>Set As Default</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.5</span><span>Disable (own account)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.6</span><span>Disabled account → "Admin approval required" to enable again</span></div>
+  </div>
+  <div class="sec big">
+  <div class="grp">
+    <div class="row l0"><span class="box">☐</span><span class="no">3</span><span>Property</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">3.1</span><span>Purchase</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.1</span><span><span class="star">★</span> No registration fee; projects &amp; prices visible, buying locked until verified</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.2</span><span>Select Project → project details</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.3</span><span>Select Units (qty) / choose plot on layout map</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.4</span><span><span class="star">★</span> Broker Reg. Credit shown in amount summary <span class="tag">only if old registration fee was paid</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.5</span><span>Select Payment Plan (plans shown depend on number of units)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.1.5.1</span><span>Full Payment (clear in 7 days)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.1.5.2</span><span>Part Payment (initial + 30 days)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.1.5.3</span><span>Company Instalment (12 instalments)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.1.5.4</span><span>90 Days Plan (10+ units; today, then 45 + 45 days)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.6</span><span>Amount summary: Gross, Discount, Credit Note, TDS (1%, paid separately), Admin Fee, Net Payable</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.7</span><span>Apply / Remove Discount Code (RoI)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.8</span><span>Apply / Remove Credit Note Code</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.9</span><span>Proceed to Payment</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.10</span><span>Make Payment: <b>Pay Online only</b> (cards, UPI, net banking, wallets; charges apply)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.11</span><span>Read Terms &amp; Conditions to the end → accept</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.12</span><span>Pay Now (Razorpay) → Processing your payment</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.13</span><span>Remaining balance paid later from Dashboard → Submit Payment Details</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.14</span><span>“Verify your profile” popup <span class="tag">only if not verified</span></span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.2</span><span>Purchase History</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.1</span><span>Project filter (All Projects / one project)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.2</span><span>KPI cards: Invested Capital, Total Amount Billed, Balance Due, Completed Sales</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.3</span><span>Order History table: Sale ID, Role (Broker), Units, Project, Payments, Billed, Paid, Balance, Status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.4</span><span>Sale status: Completed / Partial / Under Review / Rejected / Refunded</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.5</span><span>Expand a sale → its payment records (Date, Billed, Paid, Mode, TDS, Detail)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.6</span><span>Detail popup: Order details, Customer details, Transaction info, uploaded receipt</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.7</span><span>Download Receipt PDF <span class="tag">only after Accounts verify the payment</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.8</span><span>Download Invoice PDF <span class="tag">only after invoice is sent</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.9</span><span>TDS: Submit challan (challan no., date, challan scan, bank receipt) / View submitted</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.10</span><span>Refund records per sale: Refund ID, Requested, Deductions, Refund Amount (estimate)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.11</span><span>Refund (Actions column) <span class="tag">only if admin enabled refund requests</span></span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.2.11.1</span><span>Request Refund <span class="tag">only when sale is Completed</span> → refund terms popup</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.2.11.2</span><span>Refund Process page</span></div>
+    <div class="row l4"><span class="box">☐</span><span class="no">3.2.11.2.1</span><span>Purchase details, payments, commission distributed (to be recovered)</span></div>
+    <div class="row l4"><span class="box">☐</span><span class="no">3.2.11.2.2</span><span>Settlement estimate: units refunded, admin charge, unrecoverable commission, approx. final amount</span></div>
+    <div class="row l4"><span class="box">☐</span><span class="no">3.2.11.2.3</span><span>Step 1: Download pre-filled refund forms → fill &amp; sign</span></div>
+    <div class="row l4"><span class="box">☐</span><span class="no">3.2.11.2.4</span><span>Step 2: Submit Refund Request (commission put on hold)</span></div>
+    <div class="row l4"><span class="box">☐</span><span class="no">3.2.11.2.5</span><span>Upload signed PDF now, or later before the deadline (else the request expires)</span></div>
+    <div class="row l4"><span class="box">☐</span><span class="no">3.2.11.2.6</span><span>Courier the signed physical copies</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.2.11.3</span><span>Refund Pending → Upload Document → “Docs received”</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.2.11.4</span><span>Cancel Refund</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.2.11.5</span><span>Refund Rejected → Administrator's instructions → Fix &amp; Reapply</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.2.11.6</span><span>Shown instead: Not available / Registered (registry done) / Fully refunded / Not applicable</span></div>
+  </div>
+  </div>
+  <div class="sec muted"><div class="row l0"><span class="box">☐</span><span class="no">–</span><span><span class="star">★</span> Registry Process — <b>not shown to Broker</b></span></div></div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">4</span><span>Company Team / My Referrals <span class="tag">only company accounts</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.1</span><span>Owner → Company Team</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.1.1</span><span>Add Member (first name, last name, email, mobile, password)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.1.2</span><span>Members table: Sourced, Sales, Value, Commission, Status, Referral Link</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.1.3</span><span>Enable / Disable member</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.2</span><span>Agent → My Referrals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.2.1</span><span>Cards: Total Sourced, This Month, Verified Sales, Sales Value, Commission for Company</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.2.2</span><span>Working Under (company name)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.2.3</span><span>Referral link + Copy</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.2.4</span><span>Customers You Sourced list</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">5</span><span><span class="star">★</span> My Team (always shown)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.1</span><span>Direct Team</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.1.1</span><span>Table: ID, Name, Email, Phone, Percentage, Rank, Total Investment, Status, Date</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.1.2</span><span>Options: View User, View Tree</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.2</span><span>UnPaid Users <span class="tag">only if part-pay allowed</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.2.1</span><span>Same table + Set Partial Payment toggle per member</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.3</span><span>Tree View (each node shows Team and Sales)</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">6</span><span><span class="star">★</span> Income (always shown)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.1</span><span>Direct Income</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.1.1</span><span>Project filter</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.1.2</span><span>Cards: Total Direct Income, Total Entries, Unique Payees</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.1.3</span><span>Table: Payee ID, Name, Rank, Project, Amount Paid, Income Received, Date</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.2</span><span>Passive Income</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.2.1</span><span>Project filter</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.2.2</span><span>Cards: Total Passive Income, Total Entries, Unique Payees</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.2.3</span><span>Table: Payee ID, Name, Rank, Project, Amount Paid, Passive Income Received, Date</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.3</span><span>Rank Upgrade</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.3.1</span><span>Rank ladder: Rank ID, Name, %, INR Value, Status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.3.2</span><span>Upgrade history: Project, Rank, Value, Mode, Upgraded On, Status</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.4</span><span>“Account Not Yet Verified” note <span class="tag">only if not verified</span></span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">7</span><span><span class="star">★</span> Withdrawals (always shown)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.1</span><span>Pending Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.1.1</span><span>Cards: Pending Requests, Total Requested, Total Available</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.1.2</span><span>Table: Available On Date, Request Date, Requested Amount</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.2</span><span>Approved Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.2.1</span><span>Cards: Approved Requests, Net Payable, Total TDS, Credit Notes</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.2.2</span><span>Table: Requested, Approved (Net), TDS, CN Amount / Adjusted / Balance</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.3</span><span>Completed Withdrawal</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.3.1</span><span>Cards: Completed, Total Transferred, Top Method</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.3.2</span><span>Table: Date, Transferred Amount, Transaction ID, Method, Bank, Receipt PDF</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.4</span><span>Rejected Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.4.1</span><span>Cards: Rejected, Amount Returned</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.4.2</span><span>Table: Requested On, Amount, Rejected On, Reason, Bank</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.5</span><span>Withdrawal History</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.5.1</span><span>Cards: Total Requests, Total Received, In Progress, Total TDS</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.5.2</span><span>Table: Requested On, Amount, TDS, Net Payable, Status, Bank, Transaction ID</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">7.5.3</span><span>Documents: Invoice, Receipt</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">8</span><span>Notifications</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">8.1</span><span>List with unread marker (newest first, pages)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">8.2</span><span>Open → goes to the related page + marks read</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">8.3</span><span>Dismiss (delete) one</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">8.4</span><span>Mark all as read</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">9</span><span>Credit Notes <span class="tag">only if admin granted</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">9.1</span><span>Create Credit Note</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.1.1</span><span>Code (auto-generated), Team Member (own team only), Amount, Expiry Date</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.1.2</span><span>Amount cannot exceed your available balance</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">9.2</span><span>My Credit Notes</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.2.1</span><span>Cards: Available to Issue, Pure Withdrawal Balance, Already Issued</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.2.2</span><span>Table: Code, Issued To, Ref Code, Value, Used, Expires, Status (Active / Redeemed / Inactive)</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">10</span><span><span class="star">★</span> My Credit Notes (assigned) <span class="tag">only if admin assigned bulk notes</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">10.1</span><span>Cards: Total Issued, Available, Redeemed, Expired</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">10.2</span><span>Table: Code, Value, Status, Redeemed By, Redeemed On, Expires</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">10.3</span><span>Download PDF / CSV</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">11</span><span>Rank Upgrades <span class="tag">only if admin granted</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">11.1</span><span>Your rank shown at top</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">11.2</span><span>Table: Member, Ref Code, Type, Current Rank (own downline only)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">11.3</span><span>Choose “Upgrade To” rank (up to one rank below your own) → Upgrade</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">12</span><span>Profile (top bar)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.1</span><span>Header card: photo, type &amp; status badges, rank, contact</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.1.1</span><span>Cards: Total Income, Team Members, Units Sold, Member Since</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.1.2</span><span>Edit User / Submit for Verification</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.2</span><span>Account Status card (Verify / Under Verification / Rejected / Verified &amp; Active)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.3</span><span>Quick Info: Email, Mobile, Rank, Location</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.4</span><span>Tab: Personal Info</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.4.1</span><span>Personal Details (as per Aadhaar)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.4.2</span><span>KYC Details (numbers)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.4.3</span><span>Online KYC Verification: PAN, Aadhaar (Send OTP → Verify), Bank status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.4.4</span><span>Address (as per Aadhaar)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.5</span><span>Tab: KYC Documents</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.5.1</span><span>Upload Aadhaar Front, Aadhaar Back, PAN Card</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.5.2</span><span>Locked after verification (only missing ones can be added)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.6</span><span>Tab: GST Registration <span class="tag">only if GST enabled</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.6.1</span><span>Registered Entity view / Add or Edit GST details</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.7</span><span>Tab: Add-on Members <span class="tag">only after verification</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.7.1</span><span>Add Family Member → list → detail popup</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.8</span><span>Tab: My Short URLs</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.8.1</span><span>Default referral links</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.8.2</span><span>Create custom short URL</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.8.3</span><span>Your custom links list</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.9</span><span>Tab: Account Ledger (purchases, payments, withdrawals)</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">13</span><span>Homepage</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">14</span><span>Logout</span></div>
+  </div>
+</div>
+</body>
+</html>

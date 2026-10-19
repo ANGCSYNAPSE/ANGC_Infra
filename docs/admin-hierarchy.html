@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GSIPL Panel Hierarchy</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5f6b7a; --line:#cfd6df; --accent:#1d4ed8; --bg:#ffffff; --soft:#f5f7fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.5 "Segoe UI", Arial, sans-serif; }
+  .page { max-width:860px; margin:0 auto; padding:24px 16px 40px; }
+  h1 { font-size:21px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 10px; }
+  .legend { font-size:12px; color:var(--muted); margin-bottom:12px; }
+  .tag { display:inline-block; font-size:10.5px; font-weight:600; padding:0 6px; border-radius:9px; background:#fff4d6; color:#8a5a00; border:1px solid #f1d58a; margin-left:4px; white-space:nowrap; }
+  .star { color:#b91c1c; font-weight:700; }
+  .root { display:inline-block; font-weight:700; font-size:15px; border:2px solid var(--ink); padding:4px 14px; border-radius:6px; margin:4px 0 12px; }
+  .sec { border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:6px; padding:8px 12px 8px 10px; margin:0 0 10px; background:var(--soft); break-inside:avoid; page-break-inside:avoid; }
+  .pb { break-before:page; page-break-before:always; }
+  h1, .sub, .legend, .root { break-after:avoid; page-break-after:avoid; }
+  .sec.big { break-inside:auto; page-break-inside:auto; }
+  .grp { break-inside:avoid; page-break-inside:avoid; }
+  .sec.muted { border-left-color:#9ca3af; }
+  .row { display:grid; grid-template-columns:18px 70px 1fr; align-items:baseline; padding:1px 0; }
+  .row .box { font-size:13px; color:var(--muted); }
+  .row .no { font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .l4 { padding-left:88px; color:#333a44; }
+  .l0 { font-weight:700; font-size:14px; } .l0 .no { color:var(--ink); }
+  .l1 { padding-left:22px; } .l2 { padding-left:44px; color:#333a44; } .l3 { padding-left:66px; color:#333a44; }
+  @media (max-width:600px) { .l1 { padding-left:8px; } .l2 { padding-left:16px; } .l3 { padding-left:24px; } .row { grid-template-columns:18px 62px 1fr; } }
+  @media print { body { font-size:11.3px; } .page { padding:0; max-width:none; } .sec { background:none; } @page { size:A4; margin:10mm; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Hierarchy 4 — Admin Panel</h1>
+  <p class="sub">Admin sidebar menus in order, with what is inside each one. Login is via Admin Login (Hierarchy 1 → 5).</p>
+  <div class="legend"><span class="tag">only if…</span> = shown only under that condition &nbsp;·&nbsp; tick ☐ after checking each point</div>
+  <div class="root">ADMIN</div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">1</span><span>Dashboard</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.1</span><span>Featured Project: Units Available, Units Sold</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.2</span><span>Cards: Commission, Withdrawals Done, Team Volume</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.3</span><span>Volume Analytics: Total Team Volume, Today, Unverified Revenue, Credit Note Volume</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.4</span><span>Income Distribution: Direct, Passup</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.5</span><span>Withdrawal Status: Combined, Pending / Processing, Available, Done</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.6</span><span>Registry Overview — Distribution</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.1</span><span>Monthly throughput</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.2</span><span>In Process, Done, Pending, Missed / Overdue</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.6.3</span><span>Received, Scanned, Uploaded, Delivered, Delivery Pending</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.7</span><span>Registry Details Overview: Verification, Scheduling (Scheduled / Rescheduled / Cancelled), Delivery</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.8</span><span>Upcoming Payments — next 30 days</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.8.1</span><span>Window filter: 7 / 15 / 30 / 60 / 90 days</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.8.2</span><span>Plan filter: Part Payment / Company Instl. / All Plans</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.8.3</span><span>Table: User, Sale ID, Plan, Instalment, Amount</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">1.8.4</span><span>Actions: Remind, Remind TDS, Copy Link, Open</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.9</span><span>Used Credit Notes (all notes applied against payments)</span></div>
+  </div>
+  <div class="sec big">
+  <div class="grp">
+    <div class="row l0"><span class="box">☐</span><span class="no">2</span><span>Projects</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.1</span><span>Add Project</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.1.1</span><span>Name, Size, Total Units, Project Type, Unit Base Price, Shared % per Unit, Min Withdrawal, Units Sold</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.1.2</span><span>Khasra Mapping (Total / Sold / Available per khasra)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.1.3</span><span>Dynamic Pricing Tiers (Start Unit, End Unit, Step)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.1.4</span><span>Address, City, State, Pin, Country, Google Maps URL</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.1.5</span><span>Description, 3D Map / Embed Code, Project Images</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.1.6</span><span>Save Configuration</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">2.2</span><span>All Projects</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.2.1</span><span>Project cards: Sales Progress, Size, Base Price</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.2.2</span><span>View Details: Overview, Khasra Mapping, Pricing Strategy, Investment Specs, Gallery</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.2.3</span><span>Edit (adds Token Amount, Base %, Processing Payment?, Active)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.2.4</span><span>Change Project Status</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">2.3</span><span>Project Access</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.1</span><span>Project list → Manage</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.2</span><span>Open to every member (one-way, cannot be made private again)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.3</span><span>Members with access → Remove</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.3.4</span><span>Add members / Add everyone on a Member List</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">2.4</span><span>Plot Inventory <span class="tag">plot-type projects only</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.4.1</span><span>Overview per project: Available, Held, Booked, Sold, Map loaded</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.4.2</span><span>Inventory list</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">2.4.2.1</span><span>Filters: Project, Status, Block, Size, Search</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">2.4.2.2</span><span>Table: Plot No, Size, Facing, Sale / Holder, Hold Expires</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">2.4.2.3</span><span>Edit plot / Release hold / Delete plot</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">2.4.2.4</span><span>Free expired holds (30-minute timer)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.4.3</span><span>Map view (Fit, Numbers)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.4.4</span><span>Phases: name, notes, move plots into phase / withhold from sale</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.4.5</span><span>Map Manage: upload geometry (.json) + schedule CSV, flag differences</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.4.6</span><span>Add Plot: Project, Plot Number, Size, Block, Facing, Type, Road width</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">2.4.7</span><span>Bulk Add / Import: Block, Start Number, How Many, Sizes, Padding, Facing, CSV</span></div>
+  </div>
+  </div>
+  <div class="sec big">
+  <div class="grp">
+    <div class="row l0"><span class="box">☐</span><span class="no">3</span><span>Users</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">3.1</span><span>Verified Users</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.1</span><span>Cards: Total Verified, Investors, Brokers, Active Credit Notes, Partial Pay Enabled</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.2</span><span>Table: Name, Email, Rank, Mobile, Aadhaar, PAN, Type, CN Status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.3</span><span>Actions: View Profile, View Team Tree, WhatsApp</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.1.4</span><span>Set Partial Payment (member / whole team)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.2</span><span>↳ Verified Investors (same list, investors only)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.3</span><span>↳ Verified Brokers (same list, brokers only)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.4</span><span>Unverified Users</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.4.1</span><span>Cards: Total, Verified, Unverified, Active</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.4.2</span><span>Table: Name, Status, Verification, Email, Mobile, Aadhaar, PAN</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.4.3</span><span>Actions: Verify profile, Edit user (identity, password, address, documents), Archive user</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.5</span><span>All Users (verified + unverified)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.6</span><span>Deleted Users (archived)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.7</span><span>Pending Payment Users</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.7.1</span><span>Cards: Total Pending, No Credit Note, Active CN, CN Used – Unpaid</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.7.2</span><span>Actions: Send Reminder Email, View Profile, WhatsApp</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.7.3</span><span>Issue Credit Note popup (code, type fixed / %, value, min purchase, usage, expiry)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.8</span><span>Incomplete KYC</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.8.1</span><span>Cards: Total Pending KYC, KYC Missing, Reminders Sent</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.8.2</span><span>Actions: Send Profile Reminder Email, View User, WhatsApp Reminder</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.9</span><span>Rejected Users</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.9.1</span><span>Cards: Total Rejected, Unique Sponsors</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.9.2</span><span>Actions: View Profile, WhatsApp</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.10</span><span>Company Users</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.10.1</span><span>Cards: Total, Brokers, Investors</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.10.2</span><span>Type: Company Broker / Company Investor / Uncategorised</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.11</span><span>Member Lists</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.11.1</span><span>New list (Name, Description) → Create</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.11.2</span><span>Your lists: Members, Created, Archived → Open</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.11.3</span><span>Manage list: Add members (with note), Remove, Edit details, Delete list</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">3.12</span><span>View User (opened from any list)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.12.1</span><span>Header: photo, badges, Total Income, Team, Units Sold, Total Purchase, Member Since</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.12.2</span><span>Referral links (Broker / Investor) + copy</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.12.3</span><span>Toggle: Broker URL for this investor</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.12.4</span><span>Tab: Personal Info (details, KYC numbers, address)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.12.5</span><span>Tab: KYC Documents (Aadhaar front / back, PAN — full-size view)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.12.6</span><span>Tab: GST <span class="tag">only if GST registered</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.12.7</span><span>Tab: Admin</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.1</span><span>Verification: Approve User / Reject User</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.2</span><span>Rejected User Actions: Approve &amp; Re-activate Profile <span class="tag">only if rejected</span></span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.3</span><span>Online KYC: run PAN + bank, assist Aadhaar OTP</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.4</span><span>Rank Management: New Rank → Update Rank</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.5</span><span>Account Management: Change to Broker, Reset &amp; Email Password</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.6</span><span>Credit Note Issuance toggle</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.7</span><span>Downline Rank Upgrades toggle</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.8</span><span>Request Refund toggle + refund admin charge → Save</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.9</span><span>KYC for Refunds (online KYC rule)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.10</span><span>Adjust Income → Pending Payment (Apply Adjustment)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.11</span><span>Delayed Payment Schedule: instalments, frequency, first due date → Grant / Revoke</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.12</span><span>Role Actions: Make Company User, Make Accounts User, Make User Verifier</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.13</span><span>Upgrade User Rank</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">3.12.7.14</span><span>Danger Zone: Blacklist User, Downgrade Rank</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.12.8</span><span>Tab: Add-on Members → view / Approve / Reject / Delete</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.12.9</span><span>Tab: Account Ledger</span></div>
+  </div>
+  </div>
+  <div class="sec big">
+  <div class="grp">
+    <div class="row l0"><span class="box">☐</span><span class="no">4</span><span>Payment</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.1</span><span>Verify Details (Stage A) <span class="tag">badge = new payments</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.1.1</span><span>Table: Sale ID, Broker / Investor, Name, Project, Units, Billed, TDS, Paid, Balance, Plan, Method, Txn ID / Credit Note</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.1.2</span><span>Payment Review popup: plan, amount, date, mode, transaction ID, receipt / slip, credit note check</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.1.3</span><span>Verify Details → moves to Stage B</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.1.4</span><span>Correct the amount (actual amount + reason + receipt)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.1.5</span><span>Mark Part Payment</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.1.6</span><span>Reject Payment (reason)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">4.2</span><span>Bank Confirm (Stage B) <span class="tag">badge = waiting for bank</span></span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.2.1</span><span>Same table, rows already Stage-A verified</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.2.2</span><span>Select company bank account that received the money</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.2.3</span><span>Confirm Receipt → payment Approved (commissions generated)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">4.3</span><span>Received History</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.3.1</span><span>Date filter (From / To / Today)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.3.2</span><span>Status: Approved / Rejected / Abandoned</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.3.3</span><span>View Commission Details (incomes for the sale)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.3.4</span><span>View Receipt / View Credit Note</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.3.5</span><span>TDS: Verify submitted challan / Mark TDS Paid manually</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.3.6</span><span>Return to Stage A verification</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">4.4</span><span>Rejected / Abandoned</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.4.1</span><span>View Rejection Reason</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.4.2</span><span>Reopen for review</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">4.5</span><span>All Sales (Approved Sales Ledger)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.5.1</span><span>Cards: Total Sales, Total Received, Total TDS, Reversed Sales</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.5.2</span><span>Table: Sale ID, Project, Customer, Contact, Units, TDS Status, Sale Status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.5.3</span><span>View Customer Profile</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.5.4</span><span>Reverse Sale (type Sale ID to confirm — cannot be undone)</span></div>
+  </div>
+  <div class="grp">
+    <div class="row l1"><span class="box">☐</span><span class="no">4.6</span><span>Upcoming Payments</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.6.1</span><span>Overdue / Due today / Upcoming</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.6.2</span><span>Filters: Window, Member type, Plan, Status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.6.3</span><span>Table: Due, Member, Sale, Project, Slot, Amount due, Balance</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.6.4</span><span>Open Pay Now / Send in-app reminder</span></div>
+  </div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">5</span><span>Income Adjust Requests <span class="tag">badge = pending</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.1</span><span>Cards: Total, Pending, Approved</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.2</span><span>Table: User, Project, Sale ID, Amount, Source, Requested, Status</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.3</span><span>Approve / Reject</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">6</span><span>Sold Property <span class="tag">badge = refund requests</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.1</span><span>Sold Properties</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.1.1</span><span>Cards: Total Sales, Units Sold, Total Billed, Completed</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.1.2</span><span>Table: Sale, User, Units, Project, Payments, Paid, Balance, Status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.1.3</span><span>Expand → payment records → View Payment Details</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.1.4</span><span>Commission Distribution per payment</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.2</span><span>Refunds</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.2.1</span><span>Cards: Total Refunds, Refunded, Pending / Processing, Held (Locks + Liens)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.2.2</span><span>Table: Refund, Sale, Owner, Project, Units, Paid, Admin charge, Commission Recovered, Refundable, Status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.2.3</span><span>View refund details</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.2.4</span><span>Record Refund Payment (amount, channel: Cheque / NEFT / RTGS / IMPS / UPI / Bank Transfer, reference)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.2.5</span><span>Reject Refund Request (instructions for member)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">6.2.6</span><span>Commission Liens &amp; Locks list</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">7</span><span>My Team</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.1</span><span>Direct Team (same table as member: View User, View Tree)</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">8</span><span>Income</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">8.1</span><span>Direct Income (all users; adds Receiver Name / ID)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">8.2</span><span>Passive Income (all users; adds Receiver Name / ID)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">8.3</span><span>Rank Upgrade (all users)</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">9</span><span>Withdrawals <span class="tag">badge = pending + approved</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">9.1</span><span>Pending Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.1.1</span><span>Cards: Pending Requests, Total Requested, Total Available, Unique Users</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.1.2</span><span>View &amp; Approve popup: requested by, bank, amount, on-hold income records, comments</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">9.1.2.1</span><span>Approve Request (send to processing)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">9.1.2.2</span><span>Part Payment (amount → send to processing)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">9.1.2.3</span><span>Reject Request &amp; Refund User (reason)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.1.3</span><span>Invoice PDF</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">9.2</span><span>Approved Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.2.1</span><span>Cards: Approved Requests, Net Payable, Total TDS, Credit Notes</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.2.2</span><span>Table: Requested, Approved (Net), TDS, CN Amount / Adjusted / Balance</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.2.3</span><span>Complete → Payment Method + Transaction ID / UTR → Mark as Completed</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">9.3</span><span>Completed Withdrawal</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.3.1</span><span>Cards: Completed, Total Transferred, Unique Recipients, Top Method</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.3.2</span><span>Table: Date, Amount, Transaction ID, Method, Bank, Receipt PDF</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">9.4</span><span>Rejected Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.4.1</span><span>Cards: Rejected, Amount Returned, Members</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">9.4.2</span><span>Table: Requested On, Amount, Rejected On, Reason, Bank</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">10</span><span>Registry Mgmt</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">10.1</span><span>Slot Booking (calendar)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.1.1</span><span>Project filter</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.1.2</span><span>Manage time slots for a date: Add slot → Save All Slots</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.1.3</span><span>Bookings for the month: customer, ref, payment details (View Payments)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.1.4</span><span>Approve Booking → Approve &amp; Send Email</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.1.5</span><span>Reschedule missed booking (next available date + time slot)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">10.2</span><span>Approved Slots</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.2.1</span><span>Table: Slot, Customer, Project, Email, Mobile, Ref Code, Status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.2.2</span><span>View Details</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.2.3</span><span>Advance stage: Processed → Registry Received → Scanned → Uploaded → Delivered</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">10.3</span><span>Processed Reg (same table, advance stage)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">10.4</span><span>Missed / Overdue</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.4.1</span><span>Assign a New Registry Date (date + time slot) → Save New Date</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">10.4.2</span><span>Open Calendar</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">11</span><span>Ranks Mgmt</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">11.1</span><span>Ranks list per project: Rank Name, Value %, INR Value, 30% Min Value, Reward, Reward Value, Picture</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">11.2</span><span>Add / Edit Rank: Project, Name, Value %, Value INR, 30% Min Value, Reward description, Award value, Reward image</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">12</span><span>Settings</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.1</span><span>Application</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.1.1</span><span>System: Maintenance mode, Application status (Live / Down)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.1.2</span><span>Features: Registry distribution chart, Default deactivation policy, Company broker, Referral QR &amp; share sheet</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.1.3</span><span>Tax &amp; statutory rates: TDS receivable, TDS payable, GST, effective date + rate history</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.1.4</span><span>Company: Broker registration fee, Company / master account</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.1.5</span><span>Money &amp; purchase rules (company default + per-project override)</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">12.1.5.1</span><span>Refund admin cost per unit</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">12.1.5.2</span><span>Refundable commission cap</span></div>
+    <div class="row l3"><span class="box">☐</span><span class="no">12.1.5.3</span><span>Block purchase while dues are open</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.1.6</span><span>Ledger maintenance: Rebuild income ledger (disabled)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.2</span><span>Email</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.2.1</span><span>Provider: SMTP / SendGrid / Zeptomail</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.2.2</span><span>Protocol, Encryption, Host, Port, Username, Password / API key</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.2.3</span><span>Sender: From Name, From Email</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.3</span><span>Integrations</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.3.1</span><span>WhatsApp API (enable, provider, endpoint, token, phone ID, business ID)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.3.2</span><span>SMS Provider (enable, endpoint, API key, sender ID, template ID)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.3.3</span><span>Razorpay (Key ID, Key Secret, API URL, Webhook Secret)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.4</span><span>Company Profile</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.4.1</span><span>Entity: Company Name, CIN, GSTIN</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.4.2</span><span>Office / Branch addresses: Add, Edit, Delete</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.4.3</span><span>Refund form PDF upload</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.4.4</span><span>Company bank accounts: Add, Edit, Set as Default, Shown to user</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">12.5</span><span>Company Users</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.5.1</span><span>Create: First / Last Name, Email, Mobile, Password, Role</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">12.5.2</span><span>List: Name, Role, Status → Edit / Delete</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">13</span><span>Notifications Mgmt</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">13.1</span><span>Audience: All Users, Payments Due, Verified, Unverified, Brokers, Single User (search)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">13.2</span><span>Severity, Title, Message, Optional CTA Link</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">13.3</span><span>Also send via email</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">13.4</span><span>Sent notifications history</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">14</span><span>Credit Notes</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">14.1</span><span>Manage Credit Notes</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">14.1.1</span><span>Table: Code, Project, User, Ref Code, Type, Value, Limit / Used, Expires, Created By, Assigned To, Status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">14.1.2</span><span>Source: Admin / User / Broker Pool</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">14.2</span><span>New Credit Note</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">14.2.1</span><span>Search user (shows if eligible), Project, Code (12 chars), Discount Type (fixed / %), Value, Min Purchase, Usage, Expiry, Active</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">14.3</span><span>Edit Credit Note</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">14.4</span><span>Bulk Broker Credit Notes</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">14.4.1</span><span>Issue to Broker, How many (50 / 100), Discount Value, Min Purchase, Expiry, Next Code</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">15</span><span>RoI Codes</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">15.1</span><span>Manage RoI Codes</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">15.1.1</span><span>Cards: Total Codes, Active, Total Uses, Expired / Inactive</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">15.1.2</span><span>Filters: Search, Status, RoI %</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">15.1.3</span><span>Table: Code, Project, RoI %, Status, Min Units, Uses, Limit, Expires, Description</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">15.1.4</span><span>Edit / Delete</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">15.2</span><span>Create / Edit RoI Code</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">15.2.1</span><span>Project, Code, RoI %, Description</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">15.2.2</span><span>Per-plan discount: Part Payment, 90-Day Plan, Company Instl.</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">15.2.3</span><span>Min Units, Usage Limit, Expires At, Status</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">15.2.4</span><span>Live preview (sample purchase)</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">16</span><span>Banners Mgmt</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">16.1</span><span>Banner list → Edit / Delete</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">16.2</span><span>Add / Edit Banner: Title, Display Order, Heading, Body Text, Link URL, Status, Image</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">17</span><span>Profile (top bar)</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">18</span><span>Homepage</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">19</span><span>Logout</span></div>
+  </div>
+</div>
+<div class="page pb">
+  <h1>Hierarchy 5 — Staff Roles</h1>
+  <p class="sub">Back-office staff log in via Admin Login. Each sees a small dashboard (their own handled work + quick links) and only their menu.</p>
+  <div class="root">STAFF</div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">1</span><span>Accounts A (Stage A)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.1</span><span>Dashboard: payments I verified + quick links</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.2</span><span>Verify Details (Stage A)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.3</span><span>Approved History</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.4</span><span>Rejected / Abandoned</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">1.5</span><span>Upcoming Payments</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">2</span><span>Accounts B (Stage B)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.1</span><span>Dashboard: payments I confirmed + quick links</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.2</span><span>Bank Confirm (Stage B)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.3</span><span>Approved History</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.4</span><span>Rejected / Abandoned</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">2.5</span><span>Upcoming Payments</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">3</span><span>KYC Verifier</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">3.1</span><span>Dashboard: my handled items + quick links</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">3.2</span><span>KYC Verification</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.1</span><span>Pending KYC</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.2</span><span>Verified Users</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.3</span><span>↳ Verified Investors</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.4</span><span>↳ Verified Brokers</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">3.2.5</span><span>Rejected Users</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">4</span><span>Withdrawal Verifier (1st / 2nd verify)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.1</span><span>Dashboard: withdrawals I serviced + quick links</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">4.2</span><span>Withdrawals (Verify) / Withdrawals (2nd Verify)</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.2.1</span><span>Pending Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.2.2</span><span>Approved Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.2.3</span><span>Completed Withdrawals</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">4.2.4</span><span>Rejected Withdrawals</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">5</span><span>Registry Staff</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.1</span><span>Dashboard: my handled items + quick links</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">5.2</span><span>Registry Mgmt</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.2.1</span><span>Slot Booking</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.2.2</span><span>Approved Slots</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.2.3</span><span>Processed Reg</span></div>
+    <div class="row l2"><span class="box">☐</span><span class="no">5.2.4</span><span>Missed / Overdue</span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">6</span><span>Company (sub-admin, configurable role)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.1</span><span>Dashboard (sub-admin)</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.2</span><span>Project Access <span class="tag">only if role permission given</span></span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">6.3</span><span>Member Lists <span class="tag">only if role permission given</span></span></div>
+  </div>
+  <div class="sec">
+    <div class="row l0"><span class="box">☐</span><span class="no">7</span><span>Common to all staff</span></div>
+    <div class="row l1"><span class="box">☐</span><span class="no">7.1</span><span>Profile, Homepage, Logout</span></div>
+  </div>
+</div>
+</body>
+</html>

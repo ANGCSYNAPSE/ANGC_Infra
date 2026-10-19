@@ -1,0 +1,95 @@
+# ─── Secrets / environment ──────────────────────────────────────────
+.env
+env
+*.env
+
+# ─── PHP / Composer ─────────────────────────────────────────────────
+/vendor/
+/.tools/
+composer.phar
+
+# ─── CodeIgniter writable (keep dir structure, drop generated files) ─
+writable/cache/*
+!writable/cache/index.html
+writable/logs/*
+!writable/logs/index.html
+writable/session/*
+!writable/session/index.html
+writable/debugbar/*
+writable/uploads/*
+!writable/uploads/index.html
+writable/refund_docs/*
+!writable/refund_docs/index.html
+# Payment receipts uploaded by members. These show bank details and the payer's
+# name, which is why store_private_upload() puts them outside the docroot in the
+# first place — committing them would undo that.
+writable/secure_uploads/*
+!writable/secure_uploads/index.html
+
+# ─── Build output ───────────────────────────────────────────────────
+/build/
+
+# ─── Flutter / mobile app ───────────────────────────────────────────
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/.pub-cache/
+mobile/.pub/
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/android/.gradle/
+mobile/**/*.iml
+
+# ─── Node ───────────────────────────────────────────────────────────
+node_modules/
+
+# ─── OS / editor ────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# ─── Misc backups / archives ────────────────────────────────────────
+*.zip
+
+# Local production DB dump (contains real member PII) — never commit
+app/production_db.sql
+
+# Local copy of production secrets — never commit
+prod_env.txt
+staging.env
+staging.db
+
+# ─── Local database data, exports and connection test helpers ─────────
+/mysql_data/
+/mysql_data_old_mysql8/
+/Database/
+/my.ini
+/test_db.php
+/test_db2.php
+/test_remote_db.php
+/CodeIgniter_Database_Exceptions_DatabaseException.html
+/app/*.sql
+/app/Controllers/*.sql
+/app/Views/users/*.sql
+/app/New folder/
+/app/Commands/*.log
+/app/Database/production*.sql
+/app/Database/migration_production*.sql
+/app/Database/pre-multi-proj-sql.sql
+/app/Database/nova_grid_map.sql
+/writable/qa_testing_report/
+/public/uploads/*
+!/public/uploads/index.html
+!/public/uploads/**/index.html
+writable/.phpunit.cache/
+
+# Local-only / personal
+*.sql.bak*
+INV-*.pdf
+writable/local-ca-bundle.pem
+public/uploads/*
+!public/uploads/index.html

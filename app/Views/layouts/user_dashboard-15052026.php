@@ -1,0 +1,1212 @@
+<!-- ============================================================ -->
+<!-- User Dashboard View — GSIPL                                -->
+<!-- ============================================================ -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --ds-font:         'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --ds-page-bg:      #f1f3f8;
+    --ds-border:       #e4e7ef;
+    --ds-text:         #111827;
+    --ds-muted:        #6b7280;
+    --ds-blue:         #2563eb;
+    --ds-blue-soft:    #eff4ff;
+    --ds-blue-mid:     #dbeafe;
+    --ds-green:        #059669;
+    --ds-green-soft:   #ecfdf5;
+    --ds-amber:        #d97706;
+    --ds-amber-soft:   #fffbeb;
+    --ds-red:          #dc2626;
+    --ds-red-soft:     #fef2f2;
+    --ds-indigo:       #4f46e5;
+    --ds-indigo-soft:  #eef2ff;
+    --ds-teal:         #0d9488;
+    --ds-teal-soft:    #f0fdfa;
+    --ds-violet:       #7c3aed;
+    --ds-violet-soft:  #f5f3ff;
+    --ds-radius:       14px;
+    --ds-radius-sm:    8px;
+    --ds-shadow:       0 1px 3px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
+    --ds-shadow-hover: 0 4px 16px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.uds-wrap * { font-family: var(--ds-font); box-sizing: border-box; }
+.uds-wrap { background: var(--ds-page-bg); padding: 2px 0 8px; }
+
+/* ── Cards ──────────────────────────────────────────────── */
+.uds-card {
+    background: #fff;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    box-shadow: var(--ds-shadow);
+    transition: box-shadow .2s ease, transform .18s ease;
+    overflow: hidden;
+}
+.uds-card:hover { box-shadow: var(--ds-shadow-hover); transform: translateY(-2px); }
+.uds-card-link { text-decoration: none; display: block; }
+.uds-card-link .uds-card:hover { box-shadow: var(--ds-shadow-hover); transform: translateY(-2px); }
+
+/* ── Section panels ─────────────────────────────────────── */
+.uds-card-panel {
+    background: #fff;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    box-shadow: var(--ds-shadow);
+    overflow: hidden;
+}
+
+/* ── Welcome hero ───────────────────────────────────────── */
+.uds-hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+    border-radius: var(--ds-radius);
+    padding: 28px 28px 0 28px;
+    position: relative;
+    overflow: hidden;
+    min-height: 180px;
+    box-shadow: 0 8px 32px rgba(37,99,235,.28);
+}
+.uds-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.06);
+}
+.uds-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: 40%;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.04);
+}
+.uds-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.2);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+}
+.uds-hero-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 4px;
+}
+.uds-hero-vol {
+    font-size: .9rem;
+    font-weight: 400;
+    color: rgba(255,255,255,.65);
+    margin-bottom: 18px;
+}
+.uds-hero-vol span {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+}
+.uds-hero-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,.12);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: .75rem;
+    font-weight: 500;
+    color: rgba(255,255,255,.9);
+    margin-bottom: 20px;
+}
+.uds-hero-trophy {
+    position: absolute;
+    bottom: 0; right: 16px;
+    height: 120px;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,.25));
+    opacity: .9;
+    z-index: 1;
+}
+
+/* ── KPI cards ──────────────────────────────────────────── */
+.uds-kpi {
+    padding: 20px 20px 0 20px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 158px;
+}
+.uds-kpi-top  { flex: 1; }
+.uds-kpi-bottom { margin-top: auto; line-height: 0; }
+.uds-kpi-label {
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--ds-muted);
+    margin-bottom: 8px;
+    padding-right: 46px;
+}
+.uds-kpi-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--ds-text);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+}
+.uds-kpi-value.sm { font-size: 1.2rem; }
+.uds-kpi-sub {
+    font-size: .72rem;
+    font-weight: 600;
+    margin-top: 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+.uds-kpi-icon {
+    position: absolute;
+    top: 18px; right: 16px;
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+}
+.uds-kpi-icon svg { width: 17px; height: 17px; }
+
+/* ── Section headers — left accent + subtle tint ────────── */
+.uds-section-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--ds-border);
+    background: #fafbfd;
+    border-left: 4px solid transparent;
+}
+.uds-section-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.uds-section-icon svg { width: 15px; height: 15px; }
+.uds-section-title {
+    font-size: .92rem;
+    font-weight: 700;
+    color: var(--ds-text);
+    margin: 0;
+}
+
+/* ── Metric rows — Image 1 spacing ─────────────────────── */
+.uds-metric-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--ds-border);
+    transition: background .12s;
+    gap: 12px;
+}
+.uds-metric-row:last-child { border-bottom: none; }
+.uds-metric-row:hover { background: #f9fafb; }
+.uds-metric-left { flex: 1; min-width: 0; }
+.uds-metric-label {
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--ds-muted);
+    margin-bottom: 5px;
+}
+.uds-metric-val {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--ds-text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+}
+
+/* ── Status tags — pill-shaped, sentence case ───────────── */
+.uds-tag {
+    font-size: .72rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: .02em;
+    display: inline-block;
+}
+
+/* ── Action buttons ─────────────────────────────────────── */
+.uds-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .76rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: .01em;
+    text-decoration: none;
+    font-family: var(--ds-font);
+    transition: filter .15s ease, transform .1s ease, box-shadow .15s ease;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.10);
+}
+.uds-btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.14);
+    text-decoration: none;
+}
+.uds-btn:active { transform: translateY(0); filter: brightness(.97); }
+.uds-btn-primary { background: var(--ds-blue); color: #fff; }
+.uds-btn-success { background: var(--ds-green); color: #fff; }
+.uds-btn-warning { background: var(--ds-amber); color: #fff; }
+.uds-btn-danger  { background: var(--ds-red); color: #fff; }
+.uds-btn-outline-primary {
+    background: #fff;
+    color: var(--ds-blue);
+    border: 1.5px solid var(--ds-blue);
+    box-shadow: none;
+}
+.uds-btn-outline-primary:hover { background: var(--ds-blue); color: #fff; }
+.uds-btn-outline-warning {
+    background: #fff;
+    color: var(--ds-amber);
+    border: 1.5px solid var(--ds-amber);
+    box-shadow: none;
+}
+.uds-btn-outline-warning:hover { background: var(--ds-amber); color: #fff; }
+
+/* Team cards */
+.uds-team-card {
+    border-radius: var(--ds-radius);
+    padding: 20px;
+    border: 1px solid var(--ds-border);
+    box-shadow: var(--ds-shadow);
+    transition: box-shadow .2s, transform .2s;
+    background: #fff;
+}
+.uds-team-card:hover { box-shadow: var(--ds-shadow-hover); transform: translateY(-2px); }
+.uds-team-badge { font-size:.68rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:3px 10px; border-radius:20px; display:inline-block; margin-bottom:10px; }
+.uds-team-val { font-size:1.45rem; font-weight:700; color:var(--ds-text); font-variant-numeric:tabular-nums; margin-bottom:8px; }
+.uds-team-meta { font-size:.78rem; color:var(--ds-muted); font-weight:500; display:flex; align-items:center; gap:5px; margin-top:4px; }
+.uds-team-meta strong { color:var(--ds-text); font-weight:600; }
+
+/* App promo */
+.uds-app-promo {
+    background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+    border: 1px solid #bbf7d0;
+    border-radius: var(--ds-radius);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--ds-shadow);
+}
+.uds-app-qr { border-radius: 10px; overflow: hidden; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.uds-app-qr img { display: block; border-radius: 8px; }
+
+/* Banner */
+.uds-banner { border-radius:var(--ds-radius); overflow:hidden; position:relative; min-height:150px; box-shadow:var(--ds-shadow); }
+.uds-banner img { width:100%; max-height:210px; object-fit:cover; display:block; }
+.uds-banner-overlay { position:absolute; inset:0; background:linear-gradient(100deg,rgba(10,14,30,.85) 0%,rgba(10,14,30,.45) 55%,transparent 100%); display:flex; align-items:center; padding:28px 36px; }
+.uds-banner-tag { font-size:.65rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.55); margin-bottom:7px; }
+.uds-banner-title { font-size:1.4rem; font-weight:700; color:#fff; line-height:1.2; margin-bottom:7px; }
+.uds-banner-desc { font-size:.82rem; color:rgba(255,255,255,.6); max-width:480px; margin-bottom:16px; }
+.uds-banner-btn { display:inline-flex; align-items:center; gap:6px; background:#fff; color:var(--ds-text); font-size:.78rem; font-weight:600; padding:8px 18px; border-radius:40px; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,.2); transition:transform .15s,box-shadow .15s; }
+.uds-banner-btn:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(0,0,0,.25); color:var(--ds-text); text-decoration:none; }
+
+/* Section label */
+.uds-section-label { font-size:.7rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ds-muted); margin-bottom:12px; display:flex; align-items:center; gap:7px; }
+.uds-section-label::after { content:''; flex:1; height:1px; background:var(--ds-border); }
+
+/* Animations */
+@keyframes uds-fade-up { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+.uds-animate { animation:uds-fade-up .35s ease both; }
+.uds-d1{animation-delay:.04s} .uds-d2{animation-delay:.08s} .uds-d3{animation-delay:.12s}
+.uds-d4{animation-delay:.16s} .uds-d5{animation-delay:.20s} .uds-d6{animation-delay:.24s}
+.uds-d7{animation-delay:.28s}
+
+/* Modal overrides */
+.uds-modal .modal-content { border-radius:14px !important; border:none; overflow:hidden; font-family:var(--ds-font); }
+.uds-modal .modal-header { border-bottom:none !important; }
+.income-list-item { cursor:pointer; transition:all .2s ease; border-left:3px solid transparent !important; }
+.income-list-item:hover { background:#f8fafc !important; border-left-color:var(--ds-border) !important; }
+.income-list-item:has(input:checked) { background:var(--ds-blue-soft) !important; border-left-color:var(--ds-blue) !important; }
+.custom-checkbox { width:1.4rem; height:1.4rem; border:2px solid #d1d5db !important; cursor:pointer; border-radius:.3rem; }
+.custom-checkbox:checked { background-color:var(--ds-blue); border-color:var(--ds-blue) !important; }
+/* Legacy pill alias */
+.uds-pill { font-size:.7rem; font-weight:600; padding:3px 9px; border-radius:6px; white-space:nowrap; flex-shrink:0; letter-spacing:.01em; display:inline-block; }
+</style>
+
+
+<div class="uds-wrap">
+
+<?php if (!empty($activeBanners)): $banner = $activeBanners[0]; ?>
+<!-- BANNER -->
+<div class="row mb-4 uds-animate uds-d1">
+    <div class="col-12">
+        <div class="uds-banner">
+            <img src="<?= isset($banner['image_path']) ? base_url($banner['image_path']) : '' ?>" alt="Banner">
+            <div class="uds-banner-overlay">
+                <div>
+                    <div class="uds-banner-tag">Featured Project</div>
+                    <div class="uds-banner-title"><?= esc($banner['heading'] ?? '') ?></div>
+                    <div class="uds-banner-desc d-none d-md-block"><?= esc($banner['content'] ?? '') ?></div>
+                    <?php if (!empty($banner['link_url'])): ?>
+                    <a href="<?= esc($banner['link_url']) ?>" class="uds-banner-btn">
+                        Explore Now
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+<?php if (isset($appstatus) && $appstatus !== 'false'): ?>
+<!-- APP PROMO -->
+<div class="row mb-4 uds-animate uds-d1">
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="uds-app-promo">
+            <div class="uds-app-qr">
+                <img src="https://i.imgur.com/8t34Fvj.jpg" width="52" height="52" alt="App QR">
+            </div>
+            <div>
+                <div style="font-size:.78rem;font-weight:800;color:var(--ds-green);margin-bottom:2px;">📱 Download the App</div>
+                <div style="font-size:.75rem;color:var(--ds-muted);line-height:1.4;">Scan the QR code to get the app on your mobile device instantly.</div>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+<!-- HERO + KPI ROW -->
+<div class="row g-3 mb-4">
+
+    <!-- Welcome Hero -->
+    <div class="col-xl-4 col-lg-12 uds-animate uds-d1">
+        <div class="uds-hero h-100">
+            <div style="position:relative;z-index:1">
+                <div class="uds-hero-tag">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:10px;height:10px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    Welcome Back 🎉
+                </div>
+                <div class="uds-hero-name"><?= esc(session()->get('name')) ?></div>
+                <div class="uds-hero-vol">
+                    Team Volume &nbsp;<span><?= $totalTeamVolume ?></span>
+                </div>
+                <div class="uds-hero-trend">
+                    <?php if($totalTeamVolumeRaw > 0): ?>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5" style="width:13px;height:13px"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                        Great increase! 🚀
+                    <?php else: ?>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5" style="width:13px;height:13px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        Push for growth! 🚀
+                    <?php endif; ?>
+                </div>
+            </div>
+            <img src="<?= base_url('assets/images/trophy.png') ?>" class="uds-hero-trophy" alt="Trophy">
+        </div>
+    </div>
+
+    <!-- Total Income -->
+    <div class="col-xl-2 col-lg-3 col-md-6 uds-animate uds-d2">
+        <div class="uds-card h-100" style="border-top:3px solid var(--ds-blue)">
+            <div class="uds-kpi">
+                <div class="uds-kpi-icon" style="background:var(--ds-blue-soft)">
+                    <!-- <svg viewBox="0 0 24 24" fill="none" stroke="var(--ds-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> -->
+                     <span style="font-size:15px;font-weight:800;color:var(--ds-amber)">₹</span>
+                </div>
+                <div class="uds-kpi-top">
+                    <div class="uds-kpi-label">Total Income</div>
+                    <div class="uds-kpi-value sm"><?= $totalIncome ?></div>
+                    <div class="uds-kpi-sub" style="background:var(--ds-green-soft);color:var(--ds-green)">Earned</div>
+                </div>
+                <div class="uds-kpi-bottom">
+                    <div style="display:flex;gap:3px;align-items:flex-end;height:36px;">
+                        <?php foreach([3,5,4,7,5,8,6,9,7,10,8,11] as $h): ?>
+                        <div style="flex:1;height:<?= $h*3 ?>px;background:rgba(37,99,235,<?= round(0.15+($h/11)*0.55,2) ?>);border-radius:2px 2px 0 0;"></div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdrawn -->
+    <div class="col-xl-2 col-lg-3 col-md-6 uds-animate uds-d3">
+        <div class="uds-card h-100" style="border-top:3px solid var(--ds-red)">
+            <div class="uds-kpi">
+                <div class="uds-kpi-icon" style="background:var(--ds-red-soft)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--ds-red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                </div>
+                <div class="uds-kpi-top">
+                    <div class="uds-kpi-label">Withdrawn</div>
+                    <div class="uds-kpi-value sm"><?= $withdrawalDone ?></div>
+                    <div class="uds-kpi-sub" style="background:var(--ds-red-soft);color:var(--ds-red)">Done</div>
+                </div>
+                <div class="uds-kpi-bottom">
+                    <svg viewBox="0 0 120 36" style="width:100%;height:36px;display:block;" preserveAspectRatio="none">
+                        <path d="M0,24 C15,14 25,30 40,20 C55,10 65,28 80,20 C95,12 108,24 120,16 L120,36 L0,36 Z" fill="rgba(220,38,38,0.08)"/>
+                        <path d="M0,24 C15,14 25,30 40,20 C55,10 65,28 80,20 C95,12 108,24 120,16" fill="none" stroke="rgba(220,38,38,0.35)" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Volume -->
+    <div class="col-xl-2 col-lg-3 col-md-6 uds-animate uds-d4">
+        <div class="uds-card h-100" style="border-top:3px solid var(--ds-teal)">
+            <div class="uds-kpi">
+                <div class="uds-kpi-icon" style="background:var(--ds-teal-soft)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--ds-teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </div>
+                <div class="uds-kpi-top">
+                    <div class="uds-kpi-label">Team Volume</div>
+                    <div class="uds-kpi-value sm"><?= $totalTeamVolume ?></div>
+                </div>
+                <div class="uds-kpi-bottom">
+                    <svg viewBox="0 0 120 36" style="width:100%;height:36px;display:block;" preserveAspectRatio="none">
+                        <path d="M0,26 C8,18 16,30 26,22 C36,14 44,26 56,18 C68,10 76,28 88,20 C100,12 110,22 120,16 L120,36 L0,36 Z" fill="rgba(13,148,136,0.1)"/>
+                        <path d="M0,26 C8,18 16,30 26,22 C36,14 44,26 56,18 C68,10 76,28 88,20 C100,12 110,22 120,16" fill="none" stroke="var(--ds-teal)" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verified Members -->
+    <div class="col-xl-2 col-lg-3 col-md-6 uds-animate uds-d5">
+        <div class="uds-card h-100" style="border-top:3px solid var(--ds-green)">
+            <div class="uds-kpi">
+                <div class="uds-kpi-icon" style="background:var(--ds-green-soft)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--ds-green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div class="uds-kpi-top">
+                    <div class="uds-kpi-label">Members</div>
+                    <div class="uds-kpi-value"><?= $totTeamusers ?></div>
+                </div>
+                <div class="uds-kpi-bottom" style="padding: 14px 0 16px;">
+                    <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                        <?php $filled = min(20, (int)$totTeamusers); for($i=0;$i<20;$i++): ?>
+                        <div style="width:9px;height:9px;border-radius:50%;background:<?= $i < $filled ? 'var(--ds-green)' : 'rgba(5,150,105,0.13)' ?>;"></div>
+                        <?php endfor; ?>
+                        <?php if($totTeamusers > 20): ?>
+                        <span style="font-size:.62rem;font-weight:800;color:var(--ds-green);align-self:center;margin-left:2px;">+<?= $totTeamusers-20 ?></span>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- VOLUME / INCOME / WALLET -->
+<div class="row g-3 mb-4">
+
+    <!-- My Volume -->
+    <div class="col-xl-4 uds-animate uds-d2">
+        <div class="uds-card-panel h-100" style="display:flex;flex-direction:column;">
+            <div class="uds-section-head" style="border-left:4px solid var(--ds-amber)">
+                <div class="uds-section-icon" style="background:var(--ds-amber-soft)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--ds-amber)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </div>
+                <h6 class="uds-section-title">My Volume</h6>
+            </div>
+            <div class="uds-metric-row">
+                <div class="uds-metric-left"><div class="uds-metric-label">Total Team Volume</div><div class="uds-metric-val"><?= $totalTeamVolume ?></div></div>
+                <span class="uds-tag" style="background:var(--ds-blue-soft);color:var(--ds-blue)">All Time</span>
+            </div>
+            <div class="uds-metric-row">
+                <div class="uds-metric-left"><div class="uds-metric-label">Team Volume Today</div><div class="uds-metric-val"><?= $todaysTeamVolume ?></div></div>
+                <span class="uds-tag" style="background:var(--ds-green-soft);color:var(--ds-green)">Today</span>
+            </div>
+            <div class="uds-metric-row" style="background:#fff5f5">
+                <div class="uds-metric-left"><div class="uds-metric-label" style="color:var(--ds-red)">Unverified Revenue</div><div class="uds-metric-val" style="color:var(--ds-red)"><?= $totalUnverifiedRevenue ?></div></div>
+                <span class="uds-tag" style="background:var(--ds-red-soft);color:var(--ds-red)">Pending</span>
+            </div>
+            <div class="uds-metric-row" style="border-bottom:1px solid var(--ds-border);">
+                <div class="uds-metric-left"><div class="uds-metric-label">Self Purchase</div><div class="uds-metric-val"><?= $selfPurchase ?></div></div>
+                <span class="uds-tag" style="background:var(--ds-indigo-soft);color:var(--ds-indigo)">Personal</span>
+            </div>
+
+            <!-- Volume Activity Visual -->
+            <div style="padding:16px 22px 20px;flex:1;display:flex;flex-direction:column;justify-content:center;">
+                <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ds-muted);margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Volume Activity
+                </div>
+                <?php
+                    // Total Team Volume already includes Self Purchase,
+                    // so split = Self Purchase vs rest-of-team (others only)
+                    $rawTeamVol  = (float)($totalTeamVolumeRaw ?? 0);
+                    $rawSelfPur  = (float)($user['total_purchase_value'] ?? 0);
+                    $rawOthers   = max(0, $rawTeamVol - $rawSelfPur);
+                    $volSum      = $rawTeamVol; // denominator is total, not sum of both
+                    $pctSelf     = $volSum > 0 ? round(($rawSelfPur  / $volSum) * 100) : 0;
+                    $pctTeam     = $volSum > 0 ? (100 - $pctSelf) : 0; // "Others" share
+                    $volBothZero = ($volSum == 0);
+                ?>
+                <?php if ($volBothZero): ?>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                            <span style="font-size:.72rem;font-weight:600;color:var(--ds-amber);display:flex;align-items:center;gap:5px;">
+                                <span style="width:8px;height:8px;border-radius:50%;background:var(--ds-amber);display:inline-block;"></span>
+                                Team Volume
+                            </span>
+                            <span style="font-size:.72rem;font-weight:700;color:var(--ds-muted);">–</span>
+                        </div>
+                        <div style="height:8px;border-radius:4px;background:var(--ds-border);"></div>
+                    </div>
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                            <span style="font-size:.72rem;font-weight:600;color:var(--ds-indigo);display:flex;align-items:center;gap:5px;">
+                                <span style="width:8px;height:8px;border-radius:50%;background:var(--ds-indigo);display:inline-block;"></span>
+                                Self Purchase
+                            </span>
+                            <span style="font-size:.72rem;font-weight:700;color:var(--ds-muted);">–</span>
+                        </div>
+                        <div style="height:8px;border-radius:4px;background:var(--ds-border);"></div>
+                    </div>
+                    <div style="text-align:center;padding:10px 0 4px;">
+                        <span style="font-size:.72rem;color:var(--ds-muted);font-style:italic;">Volume data will appear once active</span>
+                    </div>
+                </div>
+                <?php else: ?>
+                <!-- Stacked bar -->
+                <div style="margin-bottom:14px;">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                        <span style="font-size:.65rem;font-weight:600;color:var(--ds-muted);text-transform:uppercase;letter-spacing:.04em;">Others</span>
+                        <span style="font-size:.65rem;font-weight:600;color:var(--ds-muted);text-transform:uppercase;letter-spacing:.04em;">Self</span>
+                    </div>
+                    <div style="height:10px;border-radius:6px;overflow:hidden;display:flex;gap:2px;background:var(--ds-border);">
+                        <div style="height:100%;width:<?= $pctTeam ?>%;background:linear-gradient(90deg,#d97706,#fbbf24);border-radius:6px 0 0 6px;min-width:<?= ($pctTeam > 0 ? '4px' : '0') ?>;"></div>
+                        <div style="height:100%;width:<?= $pctSelf ?>%;background:linear-gradient(90deg,#4f46e5,#818cf8);border-radius:0 6px 6px 0;min-width:<?= ($pctSelf > 0 ? '4px' : '0') ?>;"></div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <span style="font-size:.72rem;font-weight:600;color:var(--ds-text);display:flex;align-items:center;gap:6px;">
+                            <span style="width:9px;height:9px;border-radius:50%;background:var(--ds-amber);flex-shrink:0;display:inline-block;"></span>
+                            Others' Volume
+                        </span>
+                        <span style="font-size:.72rem;font-weight:800;color:var(--ds-amber);"><?= $pctTeam ?>%</span>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <span style="font-size:.72rem;font-weight:600;color:var(--ds-text);display:flex;align-items:center;gap:6px;">
+                            <span style="width:9px;height:9px;border-radius:50%;background:var(--ds-indigo);flex-shrink:0;display:inline-block;"></span>
+                            Self Purchase
+                        </span>
+                        <span style="font-size:.72rem;font-weight:800;color:var(--ds-indigo);"><?= $pctSelf ?>%</span>
+                    </div>
+                </div>
+                <!-- Sparkline -->
+                <div style="padding-top:12px;border-top:1px dashed var(--ds-border);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                        <span style="font-size:.65rem;font-weight:600;color:var(--ds-muted);text-transform:uppercase;letter-spacing:.05em;">Volume Split</span>
+                        <span style="font-size:.78rem;font-weight:800;color:var(--ds-text);"><?= $totalTeamVolume ?> <span style="color:var(--ds-border);font-weight:400;">total</span></span>
+                    </div>
+                    <svg viewBox="0 0 240 40" style="width:100%;height:40px;display:block;" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="volGradT" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="rgba(217,119,6,0.25)"/>
+                                <stop offset="100%" stop-color="rgba(217,119,6,0)"/>
+                            </linearGradient>
+                            <linearGradient id="volGradS" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="rgba(79,70,229,0.18)"/>
+                                <stop offset="100%" stop-color="rgba(79,70,229,0)"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M0,30 C25,22 50,34 75,18 C100,8 125,26 150,14 C175,4 205,20 240,10 L240,40 L0,40 Z" fill="url(#volGradT)"/>
+                        <path d="M0,30 C25,22 50,34 75,18 C100,8 125,26 150,14 C175,4 205,20 240,10" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M0,34 C30,28 60,36 95,26 C130,18 160,32 195,24 C215,18 230,26 240,20 L240,40 L0,40 Z" fill="url(#volGradS)"/>
+                        <path d="M0,34 C30,28 60,36 95,26 C130,18 160,32 195,24 C215,18 230,26 240,20" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                        <circle cx="240" cy="10" r="3" fill="#d97706"/>
+                        <circle cx="240" cy="20" r="2.5" fill="#4f46e5"/>
+                    </svg>
+                </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+    <!-- Income Portfolio -->
+    <div class="col-xl-4 uds-animate uds-d3">
+        <div class="uds-card-panel h-100" style="display:flex;flex-direction:column;">
+            <div class="uds-section-head" style="border-left:4px solid var(--ds-green)">
+                <div class="uds-section-icon" style="background:var(--ds-green-soft)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--ds-green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                </div>
+                <h6 class="uds-section-title">Income Portfolio</h6>
+            </div>
+            <div class="uds-metric-row">
+                <div class="uds-metric-left"><div class="uds-metric-label">Direct Income</div><div class="uds-metric-val"><?= $directIncome ?></div></div>
+                <span class="uds-tag" style="background:var(--ds-green-soft);color:var(--ds-green)">Till Date</span>
+            </div>
+            <div class="uds-metric-row" style="border-bottom:1px solid var(--ds-border);">
+                <div class="uds-metric-left"><div class="uds-metric-label">Passup Income</div><div class="uds-metric-val"><?= $passUpIncome ?></div></div>
+                <span class="uds-tag" style="background:var(--ds-teal-soft);color:var(--ds-teal)">Network</span>
+            </div>
+
+            <!-- Income Breakdown Visual -->
+            <div style="padding:16px 22px 20px;flex:1;display:flex;flex-direction:column;justify-content:center;">
+                <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ds-muted);margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    Income Breakdown
+                </div>
+
+                <?php
+                    // Raw numeric values passed directly from controller
+                    $rawDirect = (float)($rawDirectIncome ?? 0);
+                    $rawPassup = (float)($rawPassUpIncome ?? 0);
+                    $rawTotal  = $rawDirect + $rawPassup;
+                    $pctDirect = $rawTotal > 0 ? round(($rawDirect / $rawTotal) * 100) : 0;
+                    $pctPassup = $rawTotal > 0 ? (100 - $pctDirect) : 0; // ensures exact 100% sum
+                    $bothZero  = ($rawTotal == 0);
+                ?>
+
+                <?php if ($bothZero): ?>
+                <!-- Empty state: animated placeholder bars -->
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                            <span style="font-size:.72rem;font-weight:600;color:var(--ds-green);display:flex;align-items:center;gap:5px;">
+                                <span style="width:8px;height:8px;border-radius:50%;background:var(--ds-green);display:inline-block;"></span>
+                                Direct Income
+                            </span>
+                            <span style="font-size:.72rem;font-weight:700;color:var(--ds-muted);">–</span>
+                        </div>
+                        <div style="height:8px;border-radius:4px;background:var(--ds-border);overflow:hidden;">
+                            <div style="height:100%;width:0%;background:var(--ds-green);border-radius:4px;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                            <span style="font-size:.72rem;font-weight:600;color:var(--ds-teal);display:flex;align-items:center;gap:5px;">
+                                <span style="width:8px;height:8px;border-radius:50%;background:var(--ds-teal);display:inline-block;"></span>
+                                Passup Income
+                            </span>
+                            <span style="font-size:.72rem;font-weight:700;color:var(--ds-muted);">–</span>
+                        </div>
+                        <div style="height:8px;border-radius:4px;background:var(--ds-border);overflow:hidden;">
+                            <div style="height:100%;width:0%;background:var(--ds-teal);border-radius:4px;"></div>
+                        </div>
+                    </div>
+                    <div style="text-align:center;padding:10px 0 4px;">
+                        <span style="font-size:.72rem;color:var(--ds-muted);font-style:italic;">Income data will appear once earned</span>
+                    </div>
+                </div>
+                <?php else: ?>
+                <!-- Stacked horizontal bar -->
+                <div style="margin-bottom:14px;">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                        <span style="font-size:.65rem;font-weight:600;color:var(--ds-muted);text-transform:uppercase;letter-spacing:.04em;">Direct</span>
+                        <span style="font-size:.65rem;font-weight:600;color:var(--ds-muted);text-transform:uppercase;letter-spacing:.04em;">Passup</span>
+                    </div>
+                    <div style="height:10px;border-radius:6px;overflow:hidden;display:flex;gap:2px;background:var(--ds-border);">
+                        <div style="height:100%;width:<?= $pctDirect ?>%;background:linear-gradient(90deg,#059669,#34d399);border-radius:6px 0 0 6px;transition:width .6s ease;min-width:<?= ($pctDirect > 0 ? '4px' : '0') ?>;"></div>
+                        <div style="height:100%;width:<?= $pctPassup ?>%;background:linear-gradient(90deg,#0d9488,#2dd4bf);border-radius:0 6px 6px 0;transition:width .6s ease;min-width:<?= ($pctPassup > 0 ? '4px' : '0') ?>;"></div>
+                    </div>
+                </div>
+                <!-- Legend rows with amounts -->
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <span style="font-size:.72rem;font-weight:600;color:var(--ds-text);display:flex;align-items:center;gap:6px;">
+                            <span style="width:9px;height:9px;border-radius:50%;background:var(--ds-green);flex-shrink:0;display:inline-block;"></span>
+                            Direct Income
+                        </span>
+                        <span style="font-size:.72rem;font-weight:800;color:var(--ds-green);"><?= $pctDirect ?>%</span>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <span style="font-size:.72rem;font-weight:600;color:var(--ds-text);display:flex;align-items:center;gap:6px;">
+                            <span style="width:9px;height:9px;border-radius:50%;background:var(--ds-teal);flex-shrink:0;display:inline-block;"></span>
+                            Passup Income
+                        </span>
+                        <span style="font-size:.72rem;font-weight:800;color:var(--ds-teal);"><?= $pctPassup ?>%</span>
+                    </div>
+                </div>
+                <!-- Sparkline trend + total -->
+                <div style="padding-top:12px;border-top:1px dashed var(--ds-border);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                        <span style="font-size:.65rem;font-weight:600;color:var(--ds-muted);text-transform:uppercase;letter-spacing:.05em;">Total Earned</span>
+                        <span style="font-size:.78rem;font-weight:800;color:var(--ds-text);"><?= $directIncome ?> <span style="color:var(--ds-border);font-weight:400;">+</span> <span style="color:var(--ds-teal);"><?= $passUpIncome ?></span></span>
+                    </div>
+                    <svg viewBox="0 0 240 40" style="width:100%;height:40px;display:block;" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="incGradD" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="rgba(5,150,105,0.25)"/>
+                                <stop offset="100%" stop-color="rgba(5,150,105,0)"/>
+                            </linearGradient>
+                            <linearGradient id="incGradP" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="rgba(13,148,136,0.18)"/>
+                                <stop offset="100%" stop-color="rgba(13,148,136,0)"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Direct income area -->
+                        <path d="M0,32 C20,24 40,34 60,20 C80,10 100,28 120,16 C140,6 160,26 180,14 C200,4 220,18 240,10 L240,40 L0,40 Z" fill="url(#incGradD)"/>
+                        <path d="M0,32 C20,24 40,34 60,20 C80,10 100,28 120,16 C140,6 160,26 180,14 C200,4 220,18 240,10" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Passup income area (offset below) -->
+                        <path d="M0,36 C30,30 60,36 90,28 C120,20 150,34 180,26 C210,18 228,28 240,22 L240,40 L0,40 Z" fill="url(#incGradP)"/>
+                        <path d="M0,36 C30,30 60,36 90,28 C120,20 150,34 180,26 C210,18 228,28 240,22" fill="none" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                        <circle cx="240" cy="10" r="3" fill="#059669"/>
+                        <circle cx="240" cy="22" r="2.5" fill="#0d9488"/>
+                    </svg>
+                </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wallet & Withdrawals -->
+    <div class="col-xl-4 uds-animate uds-d4">
+        <div class="uds-card-panel h-100" style="display:flex;flex-direction:column;">
+            <div class="uds-section-head" style="border-left:4px solid var(--ds-violet)">
+                <div class="uds-section-icon" style="background:var(--ds-violet-soft)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--ds-violet)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                </div>
+                <h6 class="uds-section-title">Wallet & Withdrawals</h6>
+            </div>
+            <div class="uds-metric-row">
+                <div class="uds-metric-left"><div class="uds-metric-label">Total Withdrawal Amount</div><div class="uds-metric-val"><?= $totalWithdrawal ?></div></div>  
+            </div>
+            <div class="uds-metric-row">
+                <div class="uds-metric-left">
+                    <div class="uds-metric-label">Pending / Processing</div>
+                    <div class="uds-metric-val" style="color:var(--ds-red)">
+                        <?= $newUserWithdrawalRequestCount ?>
+                        <span style="font-size:.82rem;font-weight:500;color:var(--ds-muted);margin-left:4px">(<?= $newUserWithdrawalRequest ?>)</span>
+                    </div>
+                </div>
+                <span class="uds-tag" style="background:var(--ds-red-soft);color:var(--ds-red)">Queued</span>
+            </div>
+            <div class="uds-metric-row">
+                <div class="uds-metric-left"><div class="uds-metric-label">Available to Withdraw</div><div class="uds-metric-val" style="color:var(--ds-blue)"><?= $withdrawalBalance ?></div></div> 
+                <?php if ($rawWithdrawalBalance > 500): ?>
+                    <?php if ($bankCount >= 1): ?>
+                        <button class="uds-btn uds-btn-primary" data-bs-toggle="modal" data-bs-target="#withdrawalModal">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                            Withdraw
+                        </button>
+                    <?php else: ?>
+                        <button class="uds-btn uds-btn-outline-warning" data-bs-toggle="modal" data-bs-target="#addBankModal">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><path d="M12 5v14M5 12h14"/></svg>
+                            Add Bank
+                        </button>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <span class="uds-tag" style="background:var(--ds-blue-soft);color:var(--ds-blue)">Ready</span>
+                <?php endif; ?>
+            </div>
+            <div class="uds-metric-row" style="background:#f0fdf4;border-bottom:1px solid var(--ds-border);">
+                <div class="uds-metric-left"><div class="uds-metric-label" style="color:var(--ds-green)">Withdrawal Done</div><div class="uds-metric-val" style="color:var(--ds-green)"><?= $withdrawalDone ?></div></div>
+                <span class="uds-tag" style="background:var(--ds-green-soft);color:var(--ds-green)">Cleared</span>
+            </div>
+
+            <!-- Wallet Breakdown Visual -->
+            <div style="padding:16px 22px 20px;flex:1;display:flex;flex-direction:column;justify-content:center;">
+                <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ds-muted);margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    Wallet Breakdown
+                </div>
+                <?php
+                    $wAvailable = max(0, (float)($rawWithdrawalBalance ?? 0));
+                    $wDone      = (float)($rawWithdrawalDone ?? 0);
+                    $wPending   = (float)($rawWithdrawalPending ?? 0);
+                    $wTotal     = $wAvailable + $wDone + $wPending;
+                    $wBothZero  = ($wTotal == 0);
+                    $pctAvail   = $wTotal > 0 ? round(($wAvailable / $wTotal) * 100) : 0;
+                    $pctDone    = $wTotal > 0 ? round(($wDone    / $wTotal) * 100) : 0;
+                    $pctPend    = $wTotal > 0 ? (100 - $pctAvail - $pctDone) : 0;
+                ?>
+                <?php if ($wBothZero): ?>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <?php foreach([['var(--ds-blue)','Available'],['var(--ds-green)','Cleared'],['var(--ds-red)','Pending']] as [$c,$l]): ?>
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                            <span style="font-size:.72rem;font-weight:600;color:<?= $c ?>;display:flex;align-items:center;gap:5px;">
+                                <span style="width:8px;height:8px;border-radius:50%;background:<?= $c ?>;display:inline-block;"></span>
+                                <?= $l ?>
+                            </span>
+                            <span style="font-size:.72rem;font-weight:700;color:var(--ds-muted);">–</span>
+                        </div>
+                        <div style="height:7px;border-radius:4px;background:var(--ds-border);"></div>
+                    </div>
+                    <?php endforeach; ?>
+                    <div style="text-align:center;padding:8px 0 2px;">
+                        <span style="font-size:.72rem;color:var(--ds-muted);font-style:italic;">Wallet activity will appear here</span>
+                    </div>
+                </div>
+                <?php else: ?>
+                <!-- 3-segment stacked bar -->
+                <div style="margin-bottom:14px;">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                        <span style="font-size:.65rem;font-weight:600;color:var(--ds-muted);text-transform:uppercase;letter-spacing:.04em;">Available</span>
+                        <span style="font-size:.65rem;font-weight:600;color:var(--ds-muted);text-transform:uppercase;letter-spacing:.04em;">Cleared + Pending</span>
+                    </div>
+                    <div style="height:10px;border-radius:6px;overflow:hidden;display:flex;gap:2px;background:var(--ds-border);">
+                        <div style="height:100%;width:<?= $pctAvail ?>%;background:linear-gradient(90deg,#2563eb,#60a5fa);border-radius:6px 0 0 6px;min-width:<?= ($pctAvail > 0 ? '4px' : '0') ?>;"></div>
+                        <div style="height:100%;width:<?= $pctDone ?>%;background:linear-gradient(90deg,#059669,#34d399);min-width:<?= ($pctDone > 0 ? '4px' : '0') ?>;"></div>
+                        <div style="height:100%;width:<?= $pctPend ?>%;background:linear-gradient(90deg,#dc2626,#f87171);border-radius:0 6px 6px 0;min-width:<?= ($pctPend > 0 ? '4px' : '0') ?>;"></div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <span style="font-size:.72rem;font-weight:600;color:var(--ds-text);display:flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--ds-blue);flex-shrink:0;display:inline-block;"></span>Available</span>
+                        <span style="font-size:.72rem;font-weight:800;color:var(--ds-blue);"><?= $pctAvail ?>%</span>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <span style="font-size:.72rem;font-weight:600;color:var(--ds-text);display:flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--ds-green);flex-shrink:0;display:inline-block;"></span>Cleared</span>
+                        <span style="font-size:.72rem;font-weight:800;color:var(--ds-green);"><?= $pctDone ?>%</span>
+                    </div>
+                    <?php if ($pctPend > 0): ?>
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <span style="font-size:.72rem;font-weight:600;color:var(--ds-text);display:flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--ds-red);flex-shrink:0;display:inline-block;"></span>Pending</span>
+                        <span style="font-size:.72rem;font-weight:800;color:var(--ds-red);"><?= $pctPend ?>%</span>
+                    </div>
+                    <?php endif; ?>
+                </div>
+                <!-- Sparkline -->
+                <div style="padding-top:12px;border-top:1px dashed var(--ds-border);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                        <span style="font-size:.65rem;font-weight:600;color:var(--ds-muted);text-transform:uppercase;letter-spacing:.05em;">Total Wallet</span>
+                        <span style="font-size:.78rem;font-weight:800;color:var(--ds-text);"><?= $withdrawalBalance ?> <span style="color:var(--ds-border);font-weight:400;">avail</span></span>
+                    </div>
+                    <svg viewBox="0 0 240 40" style="width:100%;height:40px;display:block;" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="walGradA" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="rgba(37,99,235,0.22)"/>
+                                <stop offset="100%" stop-color="rgba(37,99,235,0)"/>
+                            </linearGradient>
+                            <linearGradient id="walGradD" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="rgba(5,150,105,0.18)"/>
+                                <stop offset="100%" stop-color="rgba(5,150,105,0)"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M0,28 C20,20 45,32 70,18 C95,8 120,24 150,12 C175,4 210,18 240,10 L240,40 L0,40 Z" fill="url(#walGradA)"/>
+                        <path d="M0,28 C20,20 45,32 70,18 C95,8 120,24 150,12 C175,4 210,18 240,10" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M0,34 C35,28 70,36 105,28 C140,20 175,32 210,26 C225,22 235,28 240,24 L240,40 L0,40 Z" fill="url(#walGradD)"/>
+                        <path d="M0,34 C35,28 70,36 105,28 C140,20 175,32 210,26 C225,22 235,28 240,24" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                        <circle cx="240" cy="10" r="3" fill="#2563eb"/>
+                        <circle cx="240" cy="24" r="2.5" fill="#059669"/>
+                    </svg>
+                </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- TEAM BREAKDOWN -->
+<?php if(esc(session()->get('role_name')) == 'User'): ?>
+<div class="mb-4 uds-animate uds-d5 d-none">
+    <div class="uds-section-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+        Teams & Volumes Breakdown
+    </div>
+    <div class="row g-3">
+
+        <!-- Power Leg -->
+        <div class="col-md-6 col-xl-4">
+            <a href="<?= (($unVerifiedUsers > 0) && (esc(session()->get('role_name')) == 'User')) ? site_url('users/Team70percent') : 'javascript:void(0);' ?>" class="text-decoration-none">
+                <div class="uds-team-card" style="background:linear-gradient(135deg,#eff4ff,#e0e7ff);border-color:#c7d2fe;">
+                    <div class="uds-team-badge" style="background:var(--ds-blue);color:#fff;">
+                        ⚡ Power Leg (70%)
+                    </div>
+                    <div class="uds-team-val"><?= $powerLeg ?></div>
+                    <div class="uds-team-meta">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--ds-blue)" stroke-width="2" style="width:12px;height:12px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        100% Vol: <strong><?= $powerLegFull ?></strong>
+                    </div>
+                    <div class="uds-team-meta">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--ds-blue)" stroke-width="2" style="width:12px;height:12px"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        User: <strong><?= $powerLegName ?></strong>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Other Members -->
+        <div class="col-md-6 col-xl-4">
+            <a href="<?= (($unVerifiedUsers > 0) && (esc(session()->get('role_name')) == 'User')) ? site_url('users/Team100percent') : 'javascript:void(0);' ?>" class="text-decoration-none">
+                <div class="uds-team-card" style="background:linear-gradient(135deg,#f0fdfa,#ccfbf1);border-color:#99f6e4;">
+                    <div class="uds-team-badge" style="background:var(--ds-teal);color:#fff;">
+                        👥 Other Members
+                    </div>
+                    <div class="uds-team-val"><?= $weakLegs ?></div>
+                    <div class="uds-team-meta">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--ds-teal)" stroke-width="2" style="width:12px;height:12px"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        All Other Teams Combined
+                    </div>
+                </div>
+            </a>
+        </div>
+
+    </div>
+</div>
+<?php endif; ?>
+
+</div><!-- /.uds-wrap -->
+
+<!-- ============================================================ -->
+<!-- ADD BANK MODAL                                               -->
+<!-- ============================================================ -->
+<div class="modal fade uds-modal" id="addBankModal" tabindex="-1" aria-labelledby="addBankModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header px-4 pt-4 pb-3" style="background:#f8fafc;border-bottom:1px solid var(--ds-border);">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width:38px;height:38px;border-radius:10px;background:var(--ds-blue-soft);display:flex;align-items:center;justify-content:center;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--ds-blue)" stroke-width="2" style="width:17px;height:17px"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="addBankModalLabel" style="font-size:.95rem;">Add Bank Account</h5>
+                        <small style="color:var(--ds-muted);font-size:.75rem;">Required before requesting a withdrawal</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="<?= base_url('userbank/storeFromModal') ?>" method="POST">
+                <?= csrf_field() ?>
+                <div class="modal-body p-4">
+                    <div class="alert border-0 rounded-3 mb-4" style="background:var(--ds-amber-soft);color:var(--ds-amber);font-size:.83rem;">
+                        <strong>⚠ Action Required:</strong> You must add a receiving bank account before you can request a withdrawal.
+                    </div>
+                    <div class="mb-3">
+                        <label for="accountname" class="form-label fw-semibold" style="font-size:.82rem;">Account Holder Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="accountname" name="accountname" value="<?= esc($user['first_name'] . ' ' . $user['last_name']) ?>" readonly required style="font-size:.85rem;border-color:var(--ds-border);">
+                        <div class="form-text" style="font-size:.75rem;">Must match your registered profile name.</div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="bankname" class="form-label fw-semibold" style="font-size:.82rem;">Bank Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="bankname" name="bankname" required placeholder="e.g. HDFC Bank" style="font-size:.85rem;border-color:var(--ds-border);">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="bankifsc" class="form-label fw-semibold" style="font-size:.82rem;">IFSC Code <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control text-uppercase" id="bankifsc" name="bankifsc" required placeholder="e.g. HDFC0001234" style="font-size:.85rem;border-color:var(--ds-border);">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="accountnumber" class="form-label fw-semibold" style="font-size:.82rem;">Account Number <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="accountnumber" name="accountnumber" required placeholder="Enter Account Number" style="font-size:.85rem;border-color:var(--ds-border);">
+                    </div>
+                    <div class="mb-1">
+                        <label for="bankbranch" class="form-label fw-semibold" style="font-size:.82rem;">Branch Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="bankbranch" name="bankbranch" required placeholder="e.g. New Delhi Main Branch" style="font-size:.85rem;border-color:var(--ds-border);">
+                    </div>
+                </div>
+                <div class="modal-footer px-4 py-3" style="background:#f8fafc;border-top:1px solid var(--ds-border);">
+                    <button type="button" class="btn btn-sm rounded-pill px-4 fw-semibold" style="background:#e2e8f0;color:var(--ds-text);border:none;" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm rounded-pill px-4 fw-semibold" style="background:var(--ds-blue);color:#fff;border:none;">Save Bank Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- WITHDRAWAL MODAL                                             -->
+<!-- ============================================================ -->
+<div class="modal fade uds-modal" id="withdrawalModal" tabindex="-1" aria-labelledby="withdrawalModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header px-4 pt-4 pb-3" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:17px;height:17px"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="withdrawalModalLabel" style="font-size:.95rem;">Request Withdrawal</h5>
+                        <small style="color:rgba(255,255,255,.6);font-size:.75rem;">Select incomes to cash out</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4" style="background:#fff;">
+
+                <!-- Flash Messages -->
+                <?php if(session()->getFlashdata('success')): ?>
+                    <div class="alert border-0 rounded-3 mb-4" style="background:var(--ds-green-soft);color:var(--ds-green);font-size:.83rem;">
+                        ✅ <?= session()->getFlashdata('success') ?>
+                    </div>
+                <?php endif; ?>
+                <?php if(session()->getFlashdata('error')): ?>
+                    <div class="alert border-0 rounded-3 mb-4" style="background:var(--ds-red-soft);color:var(--ds-red);font-size:.83rem;">
+                        ⚠ <?= session()->getFlashdata('error') ?>
+                    </div>
+                <?php endif; ?>
+                <?php if(session()->getFlashdata('errors')): ?>
+                    <div class="alert border-0 rounded-3 mb-4" style="background:var(--ds-red-soft);color:var(--ds-red);font-size:.83rem;">
+                        <ul class="mb-0 ps-3">
+                            <?php foreach(session()->getFlashdata('errors') as $error): ?>
+                                <li><?= esc($error) ?></li>
+                            <?php endforeach ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
+                <!-- Limits -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3" style="background:#f8fafc;border:1px solid var(--ds-border);">
+                            <div class="uds-metric-label">Minimum Limit</div>
+                            <div style="font-size:1.4rem;font-weight:800;color:var(--ds-text);font-variant-numeric:tabular-nums;">₹500<span style="font-size:.9rem;color:var(--ds-muted);font-weight:500;">.00</span></div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3" style="background:var(--ds-blue-soft);border:1px solid #bfdbfe;">
+                            <div class="uds-metric-label" style="color:var(--ds-blue)">Maximum Balance</div>
+                            <div style="font-size:1.4rem;font-weight:800;color:var(--ds-blue);font-variant-numeric:tabular-nums;">₹<?= number_format($maxAmount ?? 0, 2) ?></div>
+                        </div>
+                    </div>
+                </div>
+
+                <?php if(empty($availableIncomes)): ?>
+                    <div class="text-center py-5 rounded-3" style="background:#f8fafc;border:1px dashed var(--ds-border);">
+                        <div style="font-size:2rem;margin-bottom:8px;">📭</div>
+                        <div style="font-weight:700;color:var(--ds-text);margin-bottom:4px;">No available funds to withdraw.</div>
+                        <div style="font-size:.82rem;color:var(--ds-muted);">Your approved incomes will appear here.</div>
+                    </div>
+                <?php else: ?>
+
+                    <form action="<?= base_url('withdrawals/newWithdrawalRequest') ?>" method="POST" id="withdrawalForm">
+                        <?= csrf_field() ?>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold" style="font-size:.85rem;">Select Incomes to Withdraw</label>
+                            <p style="font-size:.78rem;color:var(--ds-muted);margin-bottom:10px;">Select the exact income records you wish to cash out.</p>
+                            <div class="rounded-3" style="border:1px solid var(--ds-border);max-height:280px;overflow-y:auto;">
+                                <ul class="list-group list-group-flush">
+                                    <?php foreach($availableIncomes as $incomeObj): ?>
+                                        <?php $income = (array) $incomeObj; ?>
+                                        <label class="list-group-item income-list-item d-flex justify-content-between align-items-center p-3" style="border-color:var(--ds-border)!important;">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <input class="form-check-input custom-checkbox" type="checkbox" name="selected_incomes[]" value="<?= esc($income['income_amount']) ?>" onchange="calculateTotal()">
+                                                <div>
+                                                    <span class="uds-tag" style="background:var(--ds-indigo-soft);color:var(--ds-indigo);display:inline-block;margin-bottom:3px;"><?= esc(ucfirst($income['income_type'])) ?> Income</span><br>
+                                                    <small style="font-size:.73rem;color:var(--ds-muted);">Earned: <?= date('M d, Y', strtotime($income['created_at'])) ?></small>
+                                                </div>
+                                            </div>
+                                            <div style="font-weight:800;font-size:.95rem;color:var(--ds-green);">+₹<?= number_format($income['income_amount'], 2) ?></div>
+                                        </label>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="mb-4 p-3 rounded-3" style="background:#f8fafc;border:1px solid var(--ds-border);" id="calculationWrapper">
+                            <label for="withdrawalAmount" class="form-label fw-semibold" style="font-size:.85rem;">Calculated Amount</label>
+                            <div class="input-group rounded-3 overflow-hidden" style="border:1px solid var(--ds-border);">
+                                <span class="input-group-text bg-white border-0" style="color:var(--ds-muted);font-size:.9rem;">₹</span>
+                                <input type="number" step="0.01" class="form-control border-0 bg-white fw-bold" style="font-size:1.2rem;color:var(--ds-green);" id="withdrawalAmount" name="withdrawalAmount" value="<?= old('withdrawalAmount') ?>" readonly required placeholder="0.00">
+                            </div>
+                            <div id="error-message" class="d-none mt-2" style="font-size:.78rem;color:var(--ds-red);font-weight:600;"></div>
+                            <div class="mt-2" style="font-size:.75rem;color:var(--ds-muted);">ℹ Amount is calculated automatically based on your selections.</div>
+                            <input type="hidden" id="amt" value="<?= $maxAmount ?? 0 ?>">
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="withdrawalReason" class="form-label fw-semibold" style="font-size:.85rem;">Comments / Reason <span style="color:var(--ds-muted);font-weight:400;">(Optional)</span></label>
+                            <textarea class="form-control" id="withdrawalReason" name="withdrawalReason" rows="2" placeholder="Enter any notes here..." style="font-size:.85rem;border-color:var(--ds-border);resize:none;"><?= old('withdrawalReason') ?></textarea>
+                        </div>
+
+                    </form>
+
+                <?php endif; ?>
+
+            </div>
+
+            <div class="modal-footer px-4 py-3" style="background:#f8fafc;border-top:1px solid var(--ds-border);">
+                <button type="button" class="btn btn-sm rounded-pill px-4 fw-semibold" style="background:#e2e8f0;color:var(--ds-text);border:none;" data-bs-dismiss="modal">Cancel</button>
+                <?php if(!empty($availableIncomes)): ?>
+                    <button type="submit" form="withdrawalForm" class="btn btn-sm rounded-pill px-4 fw-semibold" id="submitBtn" disabled
+                        style="background:var(--ds-blue);color:#fff;border:none;">Submit Request</button>
+                <?php endif; ?>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function validateForm() {
+    var inputField  = document.getElementById('withdrawalAmount');
+    var hiddenField = document.getElementById('amt');
+    var errorMsg    = document.getElementById('error-message');
+    var amt = parseFloat(inputField.value), max = parseFloat(hiddenField.value);
+    errorMsg.classList.add('d-none');
+    inputField.classList.remove('is-invalid');
+    if (isNaN(amt) || amt === 0) {
+        errorMsg.textContent = 'Please enter a valid withdrawal amount.';
+        errorMsg.classList.remove('d-none'); inputField.classList.add('is-invalid'); return false;
+    } else if (amt > max) {
+        errorMsg.textContent = 'The entered value must be ≤ maximum allowed: ₹' + max;
+        errorMsg.classList.remove('d-none'); inputField.value = max; return false;
+    }
+    return true;
+}
+
+if (document.getElementById('withdrawalAmount')) {
+    document.getElementById('withdrawalAmount').addEventListener('input', function() {
+        var e = document.getElementById('error-message');
+        this.classList.remove('is-invalid');
+        if (e) e.classList.add('d-none');
+    });
+}
+
+function calculateTotal() {
+    var total = 0;
+    document.querySelectorAll('#withdrawalModal input[type="checkbox"]:checked').forEach(function(cb) {
+        total += parseFloat(cb.value);
+    });
+    var amtInput = document.getElementById('withdrawalAmount');
+    var submitBtn = document.getElementById('submitBtn');
+    if (amtInput && submitBtn) {
+        amtInput.value = total > 0 ? total.toFixed(2) : '';
+        submitBtn.disabled = total < 500;
+        var warn = document.getElementById('minLimitWarning');
+        if (total > 0 && total < 500) {
+            if (!warn) amtInput.parentElement.insertAdjacentHTML('afterend',
+                '<div id="minLimitWarning" style="font-size:.78rem;color:var(--ds-red);font-weight:700;margin-top:6px;">⚠ Minimum withdrawal amount is ₹500.</div>');
+        } else {
+            if (warn) warn.remove();
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    var wModal = document.getElementById('withdrawalModal');
+    if (wModal) {
+        wModal.addEventListener('show.bs.modal', function() { calculateTotal(); });
+    }
+    <?php if(session()->getFlashdata('errors') || session()->getFlashdata('error')): ?>
+        new bootstrap.Modal(document.getElementById('withdrawalModal')).show();
+    <?php endif; ?>
+});
+</script>

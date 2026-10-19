@@ -1,0 +1,3 @@
+@echo off
+echo Starting MariaDB Server for GSIPL Staging...
+"C:\Program Files\MariaDB 12.3\bin\mysqld.exe" --defaults-file="%~dp0my.ini" --console

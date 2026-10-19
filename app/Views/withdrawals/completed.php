@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Completed Withdrawals | Nivara Grand</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <?= view('layouts/_favicon') ?>
+    <link href="<?= base_url('assets/libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css') ?>" rel="stylesheet" type="text/css" />
+    <link href="<?= base_url('assets/libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css') ?>" rel="stylesheet" type="text/css" />
+    <link href="<?= base_url('assets/libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css') ?>" rel="stylesheet" type="text/css" />
+    <link href="<?= base_url('assets/libs/datatables.net-select-bs4/css/select.bootstrap4.min.css') ?>" rel="stylesheet" type="text/css" />
+    <link href="<?= base_url('assets/css/icons.min.css') ?>" rel="stylesheet" type="text/css" />
+    <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
+    <script src="<?= base_url('assets/js/config.js') ?>"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root{--wd-bg:#f0f2f8;--wd-card:#ffffff;--wd-border:#e4e8f0;--wd-text:#1a1f36;--wd-muted:#6b7280;--wd-accent:#4f46e5;--wd-accent-soft:#eef2ff;--wd-green:#10b981;--wd-green-soft:#d1fae5;--wd-amber:#f59e0b;--wd-amber-soft:#fef3c7;--wd-red:#ef4444;--wd-red-soft:#fee2e2;--wd-blue:#3b82f6;--wd-blue-soft:#dbeafe;--wd-shadow:0 4px 16px rgba(0,0,0,.08);--wd-shadow-lg:0 12px 40px rgba(0,0,0,.12);--wd-radius:14px;--wd-radius-sm:8px;}
+        .content-page{background:var(--wd-bg)!important;}.content{padding:0!important;}
+        .wd-hero{padding:32px 32px 80px;position:relative;overflow:hidden;background:linear-gradient(135deg,#1e3a5f 0%,#1d4ed8 55%,#3b82f6 100%);}
+        .wd-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");}
+        .wd-hero-content{position:relative;z-index:1;}
+        .wd-breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.5);margin-bottom:12px;font-family:'DM Sans',sans-serif;}
+        .wd-breadcrumb a{color:rgba(255,255,255,.65);text-decoration:none;}.wd-breadcrumb a:hover{color:#fff;}
+        .wd-hero-title{font-family:'DM Sans',sans-serif;font-size:26px;font-weight:700;color:#fff;margin:0 0 4px;letter-spacing:-.4px;}
+        .wd-hero-sub{font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(255,255,255,.55);margin:0;}
+        .wd-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:-52px;position:relative;z-index:10;padding:0 32px;}
+        @media(max-width:1100px){.wd-stats-row{grid-template-columns:repeat(2,1fr);}}
+        @media(max-width:640px){.wd-stats-row{grid-template-columns:1fr;}}
+        .wd-stat{background:var(--wd-card);border-radius:var(--wd-radius);padding:20px 22px;box-shadow:var(--wd-shadow);display:flex;align-items:center;gap:14px;transition:transform .2s,box-shadow .2s;font-family:'DM Sans',sans-serif;}
+        .wd-stat:hover{transform:translateY(-2px);box-shadow:var(--wd-shadow-lg);}
+        .wd-stat-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+        .wd-stat-icon.blue{background:var(--wd-blue-soft);color:var(--wd-blue);}
+        .wd-stat-icon.green{background:var(--wd-green-soft);color:var(--wd-green);}
+        .wd-stat-icon.amber{background:var(--wd-amber-soft);color:var(--wd-amber);}
+        .wd-stat-icon.indigo{background:var(--wd-accent-soft);color:var(--wd-accent);}
+        .wd-stat-label{font-size:11px;font-weight:600;color:var(--wd-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px;}
+        .wd-stat-value{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--wd-text);line-height:1;}
+        .wd-stat-value small{font-size:13px;font-weight:400;color:var(--wd-muted);font-family:'DM Sans',sans-serif;}
+        .wd-body{padding:28px 32px 48px;}
+        .wd-card{background:var(--wd-card);border-radius:var(--wd-radius);box-shadow:var(--wd-shadow);overflow:hidden;}
+        .wd-card-header{padding:20px 24px 16px;border-bottom:1px solid var(--wd-border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+        .wd-card-title{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;color:var(--wd-text);margin:0;display:flex;align-items:center;gap:8px;}
+        .wd-card-title i{color:var(--wd-blue);}
+        #withdrawaltable_wrapper .dataTables_filter input{border:1.5px solid var(--wd-border);border-radius:var(--wd-radius-sm);padding:7px 12px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
+        #withdrawaltable_wrapper .dataTables_filter input:focus{border-color:var(--wd-blue);box-shadow:0 0 0 3px rgba(59,130,246,.1);}
+        #withdrawaltable_wrapper .dataTables_length select{border:1.5px solid var(--wd-border);border-radius:var(--wd-radius-sm);padding:6px 10px;font-size:13px;font-family:'DM Sans',sans-serif;}
+        #withdrawaltable_wrapper .dataTables_info,#withdrawaltable_wrapper .dataTables_length,#withdrawaltable_wrapper .dataTables_filter{font-size:12.5px;color:var(--wd-muted);font-family:'DM Sans',sans-serif;padding:14px 24px;}
+        #withdrawaltable_wrapper .dataTables_paginate{padding:12px 24px;}
+        #withdrawaltable_wrapper .paginate_button{border-radius:6px!important;font-size:12.5px!important;font-family:'DM Sans',sans-serif!important;}
+        #withdrawaltable_wrapper .paginate_button.current,#withdrawaltable_wrapper .paginate_button.current:hover{background:var(--wd-blue)!important;border-color:var(--wd-blue)!important;color:#fff!important;}
+        #withdrawaltable{font-family:'DM Sans',sans-serif;font-size:13px;border-collapse:separate;border-spacing:0;width:100%!important;}
+        #withdrawaltable thead tr th{background:#f8f9fc;color:var(--wd-muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:12px 16px;border-bottom:1.5px solid var(--wd-border);border-top:none;white-space:nowrap;}
+        #withdrawaltable tbody tr{transition:background .15s;}
+        #withdrawaltable tbody tr:hover{background:#eff6ff!important;}
+        #withdrawaltable tbody td{padding:13px 16px;border-bottom:1px solid var(--wd-border);vertical-align:middle;color:var(--wd-text);}
+        #withdrawaltable tbody tr:last-child td{border-bottom:none;}
+        .user-name{font-weight:600;color:var(--wd-text);font-size:13px;display:block;}
+        .user-email{font-size:11.5px;color:var(--wd-muted);}
+        .amt{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;}.amt .sym{font-size:11px;color:var(--wd-muted);margin-right:1px;}
+        .date-text{font-size:12.5px;color:var(--wd-muted);white-space:nowrap;}
+        .txn-chip{font-family:'DM Mono',monospace;font-size:11.5px;font-weight:500;background:var(--wd-blue-soft);color:#1d4ed8;padding:3px 9px;border-radius:6px;}
+        .method-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;border:1px solid;}
+        .method-badge.bank{background:#eff6ff;color:#1e40af;border-color:#bfdbfe;}
+        .method-badge.neft{background:#f0fdf4;color:#166534;border-color:#bbf7d0;}
+        .method-badge.imps{background:#fdf4ff;color:#7e22ce;border-color:#e9d5ff;}
+        .method-badge.cheque{background:#fefce8;color:#854d0e;border-color:#fef08a;}
+        .bank-cell .bank-name{font-size:13px;font-weight:600;color:var(--wd-text);display:block;}
+        .bank-cell .bank-acct{font-size:11.5px;color:var(--wd-muted);}
+        .btn-pdf{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:6px 14px;border-radius:7px;border:1.5px solid #fca5a5;background:var(--wd-red-soft);color:#991b1b;cursor:pointer;transition:all .18s;white-space:nowrap;text-decoration:none;}
+        .btn-pdf:hover{background:var(--wd-red);color:#fff;border-color:var(--wd-red);}
+        @media(max-width:768px){.wd-hero{padding:24px 16px 72px;}.wd-stats-row{padding:0 16px;}.wd-body{padding:24px 16px 40px;}}
+    </style>
+</head>
+<body>
+<div id="wrapper">
+    <?= view('layouts/topbar'); ?>
+    <div class="left-side-menu">
+        <div class="h-100" data-simplebar>
+            <?= view('layouts/sidemenu'); ?>
+            <div class="clearfix"></div>
+        </div>
+    </div>
+
+    <div class="content-page">
+        <div class="content">
+
+            <?php
+                $totalCount  = count($withdrawals);
+                $totalAmt    = array_sum(array_column($withdrawals, 'amount_released'));
+                $uniqueUsers = count(array_unique(array_column($withdrawals, 'email')));
+                $methods     = array_count_values(array_column($withdrawals, 'payment_method'));
+                arsort($methods);
+                $topMethod   = $methods ? array_key_first($methods) : '—';
+            ?>
+
+            <!-- HERO -->
+            <div class="wd-hero">
+                <div class="wd-hero-content">
+                    <div class="wd-breadcrumb">
+                        <a href="#">angcINFRA</a><span>/</span><a href="#">Withdrawals</a><span>/</span><span>Completed</span>
+                    </div>
+                    <h1 class="wd-hero-title">Completed Withdrawals</h1>
+                    <p class="wd-hero-sub">Successfully transferred — full transaction history</p>
+                </div>
+            </div>
+
+            <!-- STATS -->
+            <div class="wd-stats-row">
+                <div class="wd-stat">
+                    <div class="wd-stat-icon blue"><i class="mdi mdi-check-all"></i></div>
+                    <div>
+                        <div class="wd-stat-label">Completed</div>
+                        <div class="wd-stat-value"><?= $totalCount ?></div>
+                    </div>
+                </div>
+                <div class="wd-stat">
+                    <div class="wd-stat-icon green"><i class="mdi mdi-currency-inr"></i></div>
+                    <div>
+                        <div class="wd-stat-label">Total Transferred</div>
+                        <div class="wd-stat-value"><small>₹</small><?= number_format($totalAmt, 0) ?></div>
+                    </div>
+                </div>
+                <div class="wd-stat">
+                    <div class="wd-stat-icon indigo"><i class="mdi mdi-account-multiple-outline"></i></div>
+                    <div>
+                        <div class="wd-stat-label">Unique Recipients</div>
+                        <div class="wd-stat-value"><?= $uniqueUsers ?></div>
+                    </div>
+                </div>
+                <div class="wd-stat">
+                    <div class="wd-stat-icon amber"><i class="mdi mdi-bank-outline"></i></div>
+                    <div>
+                        <div class="wd-stat-label">Top Method</div>
+                        <div class="wd-stat-value" style="font-size:15px;font-family:'DM Sans',sans-serif"><?= esc($topMethod) ?></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="wd-body">
+                <?= csrf_field() ?>
+                <div class="wd-card">
+                    <div class="wd-card-header">
+                        <h5 class="wd-card-title"><i class="mdi mdi-history"></i> Completed Withdrawal Records</h5>
+                        <span style="font-size:12px;color:var(--wd-muted);font-family:'DM Sans',sans-serif"><?= $totalCount ?> record(s)</span>
+                    </div>
+                    <div style="overflow-x:auto">
+                        <table id="withdrawaltable" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>User</th>
+                                    <th>Withdrawal Date</th>
+                                    <th>Transferred Amount</th>
+                                    <th>Transaction ID</th>
+                                    <th>Method</th>
+                                    <th>Bank</th>
+                                    <th>Receipt</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php $w = 1; foreach ($withdrawals as $x):
+                                    $pm      = strtolower($x['payment_method'] ?? '');
+                                    $mClass  = str_contains($pm,'neft') ? 'neft' : (str_contains($pm,'imps') ? 'imps' : (str_contains($pm,'cheque') ? 'cheque' : 'bank'));
+                                    $mIcon   = ['bank'=>'mdi-bank-outline','neft'=>'mdi-transfer','imps'=>'mdi-lightning-bolt','cheque'=>'mdi-notebook-edit-outline'][$mClass];
+                                ?>
+                                <tr>
+                                    <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--wd-muted)"><?= $w++ ?></span></td>
+                                    <td>
+                                        <span class="user-name"><?= esc($x['first_name']) ?> <?= esc($x['last_name']) ?></span>
+                                        <span class="user-email"><?= esc($x['email']) ?></span>
+                                    </td>
+                                    <td><span class="date-text"><?= esc($x['requested_at']) ?></span></td>
+                                    <td><span class="amt"><span class="sym">₹</span><?= number_format((float)$x['amount_released'], 2) ?></span></td>
+                                    <td><span class="txn-chip"><?= esc($x['transaction_id']) ?></span></td>
+                                    <td><span class="method-badge <?= $mClass ?>"><i class="mdi <?= $mIcon ?>"></i><?= esc($x['payment_method']) ?></span></td>
+                                    <td>
+                                        <div class="bank-cell">
+                                            <span class="bank-name"><?= esc($x['bankname']) ?></span>
+                                            <span class="bank-acct">····<?= esc($x['bankaccount']) ?></span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a href="<?= base_url('withdrawals/downloadPdf/' . esc($x['id'])) ?>"
+                                           class="btn-pdf" target="_blank">
+                                            <i class="mdi mdi-file-pdf-box"></i> PDF
+                                        </a>
+                                    </td>
+                                </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- content -->
+        <?= view('layouts/footer.php') ?>
+    </div><!-- content-page -->
+</div><!-- wrapper -->
+
+<?= view('layouts/themesettings'); ?>
+<script src="<?= base_url('assets/js/vendor.min.js') ?>"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="<?= base_url('assets/libs/datatables.net/js/jquery.dataTables.min.js') ?>"></script>
+<script src="<?= base_url('assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') ?>"></script>
+<script src="<?= base_url('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') ?>"></script>
+<script src="<?= base_url('assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') ?>"></script>
+<script src="<?= base_url('assets/libs/datatables.net-buttons/js/dataTables.buttons.min.js') ?>"></script>
+<script src="<?= base_url('assets/libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js') ?>"></script>
+<script src="<?= base_url('assets/libs/datatables.net-buttons/js/buttons.html5.min.js') ?>"></script>
+<script src="<?= base_url('assets/libs/datatables.net-buttons/js/buttons.flash.min.js') ?>"></script>
+<script src="<?= base_url('assets/libs/datatables.net-buttons/js/buttons.print.min.js') ?>"></script>
+<script src="<?= base_url('assets/libs/datatables.net-keytable/js/dataTables.keyTable.min.js') ?>"></script>
+<script src="<?= base_url('assets/libs/datatables.net-select/js/dataTables.select.min.js') ?>"></script>
+<script src="<?= base_url('assets/js/pages/datatables.init.js') ?>"></script>
+<script src="<?= base_url('assets/js/app.js') ?>"></script>
+<script>
+$(document).ready(function(){
+    $('#withdrawaltable').DataTable({
+        scrollX: true,
+        scrollY: '60vh',
+        scrollCollapse: true,
+        lengthMenu:[[10,25,50,100,-1],[10,25,50,100,"All"]],
+        pageLength:25,processing:true,responsive:false,
+        language:{search:'',searchPlaceholder:'Search completed…',info:'Showing _START_–_END_ of _TOTAL_'},
+        order:[[2,'desc']],
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert');
+let source = fs.readFileSync('app/Views/payments/sales_ledger.php', 'utf8');
+source = source.slice(source.lastIndexOf('<script>') + 8, source.lastIndexOf('</script>')).replace(/<\?=[\s\S]*?\?>/g, '/payments/reverseSale/');
+const elements = {};
+function element(id) { return elements[id] ||= {value: '', style: {}, disabled: false, listeners: {}, addEventListener(e, fn) { this.listeners[e] = fn; }, setAttribute() {}, focus() {}, click() { this.listeners.click?.(); }}; }
+const csrf = {name: 'csrf_test_name', value: 'old'};
+const document = { getElementById: element, querySelectorAll: () => [csrf], body: {querySelectorAll: () => []} };
+let open, ajax, calls = 0;
+const table = {on() {}};
+function $(target) { return { ready(fn) {fn();}, DataTable() {return table;}, on(e, selector, fn) {open = fn;} }; }
+$.ajax = options => { calls++; ajax = {options}; const chain = {done(fn) {ajax.done = fn; return chain;}, fail(fn) {ajax.fail = fn; return chain;}, always(fn) {ajax.always = fn; return chain;}}; return chain; };
+const bootstrap = {Modal: class {show() {} hide() {}}, Tooltip: class {static getInstance() {return null;}}};
+vm.runInNewContext(source, {$, document, bootstrap, setTimeout: fn => fn(), window: {location: {reload() {}}}, alert() {}});
+const input = element('rev_confirm_input'), button = element('rev_confirm_btn');
+open.call({dataset: {saleId: 'GSIPL-A00005'}});
+assert(button.disabled);
+input.value = '1234'; input.listeners.input.call(input);
+assert(button.disabled);
+assert(element('rev_confirm_hint').textContent.includes('GSIPL-A00005'));
+button.click(); assert.equal(calls, 0);
+input.value = 'GSIPL-A00005'; input.listeners.input.call(input);
+assert(!button.disabled);
+button.click();
+assert.equal(calls, 1);
+assert.equal(ajax.options.data.confirm_sale_id, 'GSIPL-A00005');
+assert.equal(ajax.options.data.csrf_test_name, 'old');
+input.listeners.input.call(input); button.click(); assert.equal(calls, 1);
+let prevented = false;
+element('reverseSaleModal').listeners['hide.bs.modal']({preventDefault() {prevented = true;}});
+assert(prevented);
+ajax.done({success: false, message: 'Retry', csrfName: 'csrf_test_name', csrfHash: 'fresh'}); ajax.always();
+assert(!button.disabled); assert(!input.disabled);
+button.click(); assert.equal(ajax.options.data.csrf_test_name, 'fresh');
+ajax.fail({responseJSON: {message: 'Network failure'}}); ajax.always();
+assert(!button.disabled);
+console.log('PASS: modal validation, exact ID, POST payload, duplicate click guard, busy dismissal guard, CSRF refresh and failure retry.');
