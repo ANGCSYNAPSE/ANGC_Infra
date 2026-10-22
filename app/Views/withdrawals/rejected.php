@@ -16,9 +16,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        :root{--wd-bg:#f0f2f8;--wd-card:#ffffff;--wd-border:#e4e8f0;--wd-text:#1a1f36;--wd-muted:#6b7280;--wd-accent:#4f46e5;--wd-accent-soft:#eef2ff;--wd-green:#10b981;--wd-green-soft:#d1fae5;--wd-amber:#f59e0b;--wd-amber-soft:#fef3c7;--wd-red:#ef4444;--wd-red-soft:#fee2e2;--wd-blue:#3b82f6;--wd-blue-soft:#dbeafe;--wd-shadow:0 4px 16px rgba(0,0,0,.08);--wd-shadow-lg:0 12px 40px rgba(0,0,0,.12);--wd-radius:14px;--wd-radius-sm:8px;}
+        :root{--wd-bg:#f0f2f8;--wd-card:#ffffff;--wd-border:#e4e8f0;--wd-text:#1a1f36;--wd-muted:#6b7280;--wd-accent:#333333;--wd-accent-soft:#fdeee9;--wd-green:#43a88f;--wd-green-soft:#e7f6f1;--wd-amber:#e2b84d;--wd-amber-soft:#fbf3dd;--wd-red:#dd5c7a;--wd-red-soft:#fdecf0;--wd-blue:#f45d3d;--wd-blue-soft:#fbd5cb;--wd-shadow:0 4px 16px rgba(0,0,0,.08);--wd-shadow-lg:0 12px 40px rgba(0,0,0,.12);--wd-radius:14px;--wd-radius-sm:8px;}
         .content-page{background:var(--wd-bg)!important;}.content{padding:0!important;}
-        .wd-hero{padding:32px 32px 80px;position:relative;overflow:hidden;background:linear-gradient(135deg,#1e3a5f 0%,#1d4ed8 55%,#3b82f6 100%);}
+        .wd-hero{padding:32px 32px 80px;position:relative;overflow:hidden;background:linear-gradient(135deg,#1e3a5f 0%,#d94a2b 55%,#f45d3d 100%);}
         .wd-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");}
         .wd-hero-content{position:relative;z-index:1;}
         .wd-breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.5);margin-bottom:12px;font-family:'DM Sans',sans-serif;}
@@ -44,7 +44,7 @@
         .wd-card-title{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;color:var(--wd-text);margin:0;display:flex;align-items:center;gap:8px;}
         .wd-card-title i{color:var(--wd-blue);}
         #withdrawaltable_wrapper .dataTables_filter input{border:1.5px solid var(--wd-border);border-radius:var(--wd-radius-sm);padding:7px 12px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
-        #withdrawaltable_wrapper .dataTables_filter input:focus{border-color:var(--wd-blue);box-shadow:0 0 0 3px rgba(59,130,246,.1);}
+        #withdrawaltable_wrapper .dataTables_filter input:focus{border-color:var(--wd-blue);box-shadow:0 0 0 3px rgba(244,93,61,.1);}
         #withdrawaltable_wrapper .dataTables_length select{border:1.5px solid var(--wd-border);border-radius:var(--wd-radius-sm);padding:6px 10px;font-size:13px;font-family:'DM Sans',sans-serif;}
         #withdrawaltable_wrapper .dataTables_info,#withdrawaltable_wrapper .dataTables_length,#withdrawaltable_wrapper .dataTables_filter{font-size:12.5px;color:var(--wd-muted);font-family:'DM Sans',sans-serif;padding:14px 24px;}
         #withdrawaltable_wrapper .dataTables_paginate{padding:12px 24px;}
@@ -53,22 +53,22 @@
         #withdrawaltable{font-family:'DM Sans',sans-serif;font-size:13px;border-collapse:separate;border-spacing:0;width:100%!important;}
         #withdrawaltable thead tr th{background:#f8f9fc;color:var(--wd-muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:12px 16px;border-bottom:1.5px solid var(--wd-border);border-top:none;white-space:nowrap;}
         #withdrawaltable tbody tr{transition:background .15s;}
-        #withdrawaltable tbody tr:hover{background:#eff6ff!important;}
+        #withdrawaltable tbody tr:hover{background:#fdeee9!important;}
         #withdrawaltable tbody td{padding:13px 16px;border-bottom:1px solid var(--wd-border);vertical-align:middle;color:var(--wd-text);}
         #withdrawaltable tbody tr:last-child td{border-bottom:none;}
         .user-name{font-weight:600;color:var(--wd-text);font-size:13px;display:block;}
         .user-email{font-size:11.5px;color:var(--wd-muted);}
         .amt{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;}.amt .sym{font-size:11px;color:var(--wd-muted);margin-right:1px;}
         .date-text{font-size:12.5px;color:var(--wd-muted);white-space:nowrap;}
-        .txn-chip{font-family:'DM Mono',monospace;font-size:11.5px;font-weight:500;background:var(--wd-blue-soft);color:#1d4ed8;padding:3px 9px;border-radius:6px;}
+        .txn-chip{font-family:'DM Mono',monospace;font-size:11.5px;font-weight:500;background:var(--wd-blue-soft);color:#d94a2b;padding:3px 9px;border-radius:6px;}
         .method-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;border:1px solid;}
-        .method-badge.bank{background:#eff6ff;color:#1e40af;border-color:#bfdbfe;}
-        .method-badge.neft{background:#f0fdf4;color:#166534;border-color:#bbf7d0;}
+        .method-badge.bank{background:#fdeee9;color:#d94a2b;border-color:#fbd5cb;}
+        .method-badge.neft{background:#e7f6f1;color:#1f7a64;border-color:#bfe6da;}
         .method-badge.imps{background:#fdf4ff;color:#7e22ce;border-color:#e9d5ff;}
-        .method-badge.cheque{background:#fefce8;color:#854d0e;border-color:#fef08a;}
+        .method-badge.cheque{background:#fefce8;color:#8a6414;border-color:#fef08a;}
         .bank-cell .bank-name{font-size:13px;font-weight:600;color:var(--wd-text);display:block;}
         .bank-cell .bank-acct{font-size:11.5px;color:var(--wd-muted);}
-        .btn-pdf{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:6px 14px;border-radius:7px;border:1.5px solid #fca5a5;background:var(--wd-red-soft);color:#991b1b;cursor:pointer;transition:all .18s;white-space:nowrap;text-decoration:none;}
+        .btn-pdf{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:6px 14px;border-radius:7px;border:1.5px solid #f6c3cf;background:var(--wd-red-soft);color:#b23a57;cursor:pointer;transition:all .18s;white-space:nowrap;text-decoration:none;}
         .btn-pdf:hover{background:var(--wd-red);color:#fff;border-color:var(--wd-red);}
         @media(max-width:768px){.wd-hero{padding:24px 16px 72px;}.wd-stats-row{padding:0 16px;}.wd-body{padding:24px 16px 40px;}}
     </style>
@@ -110,7 +110,7 @@
             ?>
 
             <!-- HERO -->
-            <div class="wd-hero" style="background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 55%,#dc2626 100%);">
+            <div class="wd-hero" style="background:linear-gradient(135deg,#b23a57 0%,#b23a57 55%,#dd5c7a 100%);">
                 <div class="wd-hero-content">
                     <div class="wd-breadcrumb">
                         <a href="#">angcINFRA</a><span>/</span><a href="#">Withdrawals</a><span>/</span><span>Rejected</span>
@@ -161,8 +161,8 @@
                         <span style="font-size:12px;color:var(--wd-muted);font-family:'DM Sans',sans-serif"><?= $rjCount ?> record(s)</span>
                     </div>
                     <style>
-                        .rj-reason { display:inline-block; max-width:360px; white-space:normal; color:#b91c1c; font-size:12.5px; line-height:1.4; }
-                        tr.rj-target td { background:#fef2f2 !important; }
+                        .rj-reason { display:inline-block; max-width:360px; white-space:normal; color:#b23a57; font-size:12.5px; line-height:1.4; }
+                        tr.rj-target td { background:#fdecf0 !important; }
                     </style>
                     <div style="overflow-x:auto">
                         <table id="withdrawaltable" style="width:100%">
@@ -227,9 +227,7 @@
 <script>
 $(document).ready(function(){
     $('#withdrawaltable').DataTable({
-        scrollX: true,
-        scrollY: '60vh',
-        scrollCollapse: true,
+        autoWidth: false,
         lengthMenu:[[10,25,50,100,-1],[10,25,50,100,"All"]],
         pageLength:25,processing:true,responsive:false,
         language:{search:'',searchPlaceholder:'Search rejected…',info:'Showing _START_–_END_ of _TOTAL_'},

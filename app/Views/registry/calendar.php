@@ -872,7 +872,7 @@
     /* Style for available dates */
     .table-calendar td.available-date {
         font-weight: bold;
-        border: 2px solid #198754; /* Green border for available dates */
+        border: 2px solid #43a88f; /* Green border for available dates */
     }
 
     /* Style for days that are past or greyed out */

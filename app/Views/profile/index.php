@@ -50,19 +50,19 @@ if ($isAdmin) { $disable = 'disabled'; $require = ''; }
     --bg:          #f1f5f9;
     --surface:     #ffffff;
 
-    --blue:        #4f46e5;
-    --blue-lt:     #eef2ff;
-    --blue-dk:     #3730a3;
-    --blue-mid:    #6366f1;
+    --blue:        #333333;
+    --blue-lt:     #fdeee9;
+    --blue-dk:     #d94a2b;
+    --blue-mid:    #333333;
 
-    --green:       #059669;
-    --green-lt:    #d1fae5;
-    --amber:       #d97706;
-    --amber-lt:    #fef3c7;
-    --red:         #dc2626;
-    --red-lt:      #fee2e2;
-    --sky:         #0284c7;
-    --sky-lt:      #e0f2fe;
+    --green:       #43a88f;
+    --green-lt:    #e7f6f1;
+    --amber:       #e2b84d;
+    --amber-lt:    #fbf3dd;
+    --red:         #dd5c7a;
+    --red-lt:      #fdecf0;
+    --sky:         #333333;
+    --sky-lt:      #f0f0f0;
 
     --r:           12px;
     --r-sm:        8px;
@@ -82,7 +82,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
    HERO HEADER  (avatar + name all inside the banner)
 ────────────────────────────────────────────────────────── */
 .pf-hero {
-    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4338ca 70%, #6366f1 100%);
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #d94a2b 70%, #333333 100%);
     position: relative;
     overflow: hidden;
     padding: 36px 32px 28px;
@@ -92,7 +92,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     content: '';
     position: absolute; inset: 0; pointer-events: none;
     background:
-        radial-gradient(ellipse 55% 120% at 5% 60%, rgba(99,102,241,.30) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 120% at 5% 60%, rgba(51,51,51,.30) 0%, transparent 65%),
         radial-gradient(ellipse 40% 70% at 90% 10%, rgba(165,180,252,.20) 0%, transparent 55%);
 }
 .pf-hero::after {
@@ -122,13 +122,13 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .pf-avatar-cam {
     position: absolute; bottom: 2px; right: 0;
     width: 26px; height: 26px;
-    background: #f59e0b;
+    background: #e2b84d;
     border-radius: 50%; border: 2px solid #fff;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; color: #fff; font-size: 11px;
     transition: transform .2s, background .2s;
 }
-.pf-avatar-cam:hover { background: #d97706; transform: scale(1.12); }
+.pf-avatar-cam:hover { background: #e2b84d; transform: scale(1.12); }
 
 .pf-identity { flex: 1; min-width: 0; }
 .pf-name {
@@ -145,9 +145,9 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     display: inline-flex; align-items: center; gap: 4px;
     backdrop-filter: blur(4px);
 }
-.chip-verified { background: rgba(16,185,129,.25); color: #6ee7b7; border: 1px solid rgba(110,231,183,.3); }
-.chip-pending  { background: rgba(245,158,11,.25);  color: #fcd34d; border: 1px solid rgba(252,211,77,.3); }
-.chip-rejected { background: rgba(239,68,68,.25);   color: #fca5a5; border: 1px solid rgba(252,165,165,.3); }
+.chip-verified { background: rgba(67,168,143,.25); color: #6ee7b7; border: 1px solid rgba(110,231,183,.3); }
+.chip-pending  { background: rgba(226, 184, 77,.25);  color: #f0dba3; border: 1px solid rgba(252,211,77,.3); }
+.chip-rejected { background: rgba(221,92,122,.25);   color: #f6c3cf; border: 1px solid rgba(252,165,165,.3); }
 .chip-default  { background: rgba(255,255,255,.12);  color: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.2); }
 .chip-gst      { background: rgba(56,189,248,.2);   color: #7dd3fc; border: 1px solid rgba(125,211,252,.3); }
 .chip-broker   { background: rgba(192,132,252,.2);   color: #e9d5ff; border: 1px solid rgba(233,213,255,.3); }
@@ -166,7 +166,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     color: #fff;
     background:
         linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%),
-        linear-gradient(135deg, #4338ca 0%, #6d28d9 55%, #7c3aed 100%);
+        linear-gradient(135deg, #d94a2b 0%, #222222 55%, #333333 100%);
     border: 1px solid rgba(255,255,255,.22);
     box-shadow: 0 14px 36px rgba(0,0,0,.40), inset 0 1px 0 rgba(255,255,255,.18);
     overflow: hidden;
@@ -180,7 +180,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .pf-cc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 16px; position: relative; z-index: 1; }
 .pf-cc-chip {
     width: 44px; height: 32px; border-radius: 7px; flex-shrink: 0;
-    background: linear-gradient(135deg, #fde68a, #d4a017 55%, #b8860b);
+    background: linear-gradient(135deg, #f0dba3, #e2b84d 55%, #8a6414);
     box-shadow: inset 0 0 0 1px rgba(0,0,0,.15);
     position: relative;
 }
@@ -195,9 +195,9 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;
     backdrop-filter: blur(3px); white-space: nowrap;
 }
-.pf-cc-badge.is-verified { background: rgba(16,185,129,.28); color:#bbf7d0; border:1px solid rgba(167,243,208,.4); }
-.pf-cc-badge.is-pending  { background: rgba(245,158,11,.28); color:#fde68a; border:1px solid rgba(252,211,77,.4); }
-.pf-cc-badge.is-rejected { background: rgba(239,68,68,.28);  color:#fecaca; border:1px solid rgba(252,165,165,.4); }
+.pf-cc-badge.is-verified { background: rgba(67,168,143,.28); color:#bfe6da; border:1px solid rgba(167,243,208,.4); }
+.pf-cc-badge.is-pending  { background: rgba(226, 184, 77,.28); color:#f0dba3; border:1px solid rgba(252,211,77,.4); }
+.pf-cc-badge.is-rejected { background: rgba(221,92,122,.28);  color:#f6c3cf; border:1px solid rgba(252,165,165,.4); }
 .pf-cc-badge.is-default  { background: rgba(255,255,255,.16); color:#fff;   border:1px solid rgba(255,255,255,.3); }
 .pf-cc-number {
     position: relative; z-index: 1;
@@ -225,15 +225,15 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 }
 .pf-cc-avatar-cam {
     position: absolute; bottom: -2px; right: -2px;
-    width: 22px; height: 22px; background: #f59e0b; border-radius: 50%;
+    width: 22px; height: 22px; background: #e2b84d; border-radius: 50%;
     border: 2px solid #fff; display: flex; align-items: center; justify-content: center;
     cursor: pointer; color: #fff; font-size: 10px; transition: transform .2s, background .2s;
 }
-.pf-cc-avatar-cam:hover { background: #d97706; transform: scale(1.12); }
+.pf-cc-avatar-cam:hover { background: #e2b84d; transform: scale(1.12); }
 
 .pf-cc-meta { text-align: right; flex-shrink: 0; }
 .pf-cc-rank { font-size: .82rem; font-weight: 700; line-height: 1.2; }
-.pf-cc-pct { display: inline-block; font-size: .72rem; font-weight: 700; color: #fde68a; margin-left: 2px; }
+.pf-cc-pct { display: inline-block; font-size: .72rem; font-weight: 700; color: #f0dba3; margin-left: 2px; }
 
 /* Contact — full-width, each item kept to a single line */
 .pf-cc-contact { position: relative; z-index: 1; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: .76rem; color: rgba(255,255,255,.85); }
@@ -291,7 +291,10 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     padding: 0 28px;
     gap: 0;
     overflow-x: auto;
+    overflow-y: hidden;          /* the active tab's -2px margin made a stray vertical scrollbar */
+    scrollbar-width: none;       /* swipe / shift-scroll on narrow screens; no visible bar */
 }
+.pf-tabs::-webkit-scrollbar { display: none; }
 .pf-tab {
     padding: 14px 22px;
     font-size: .83rem; font-weight: 600;
@@ -411,7 +414,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
    REFERRAL BOX
 ────────────────────────────────────────────────────────── */
 .ref-box {
-    background: linear-gradient(135deg, #1e1b4b, #4338ca);
+    background: linear-gradient(135deg, #1e1b4b, #d94a2b);
     border-radius: var(--r-sm); padding: 14px 16px; color: #fff; text-align: center;
 }
 .ref-box-lbl  { font-size: .62rem; opacity: .7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
@@ -429,8 +432,8 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 }
 .pf-alert-icon { font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
 .pf-alert strong { display: block; margin-bottom: 2px; }
-.al-warn    { background: var(--amber-lt); border: 1px solid #fcd34d; color: #78350f; }
-.al-danger  { background: var(--red-lt);   border: 1px solid #fca5a5; color: #7f1d1d; }
+.al-warn    { background: var(--amber-lt); border: 1px solid #f0dba3; color: #8a6414; }
+.al-danger  { background: var(--red-lt);   border: 1px solid #f6c3cf; color: #b23a57; }
 .al-info    { background: var(--green-lt); border: 1px solid #6ee7b7; color: #064e3b; }
 .al-neutral { background: #f8fafc;         border: 1px solid var(--border); color: var(--body); }
 
@@ -513,8 +516,8 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     padding: 3px 8px; border-radius: 20px; letter-spacing: .3px;
     pointer-events: none;
 }
-.db-ok  { background: var(--green-lt); color: #065f46; }
-.db-mis { background: var(--red-lt);   color: #991b1b; }
+.db-ok  { background: var(--green-lt); color: #1f7a64; }
+.db-mis { background: var(--red-lt);   color: #b23a57; }
 
 .doc-info { padding: 14px 14px 12px; flex: 1; display: flex; flex-direction: column; }
 .doc-name { font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--ink); margin-bottom: 3px; }
@@ -599,15 +602,15 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 }
 .gst-toggle-opt:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-lt); }
 .gst-toggle-opt.active-yes {
-    border-color: #16a34a; background: #f0fdf4;
-    color: #15803d; box-shadow: 0 0 0 3px rgba(22,163,74,.1);
+    border-color: #43a88f; background: #e7f6f1;
+    color: #15803d; box-shadow: 0 0 0 3px rgba(67,168,143,.1);
 }
 .gst-toggle-opt.active-no {
     border-color: #9ca3af; background: #f3f4f6;
     color: #374151;
 }
 .gst-toggle-icon { font-size: 1rem; line-height: 1; }
-.gst-toggle-icon.yes { color: #16a34a; }
+.gst-toggle-icon.yes { color: #43a88f; }
 .gst-toggle-icon.no  { color: #9ca3af; }
 .gst-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
 .gst-field-lbl { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--faint); margin-bottom: 3px; }
@@ -633,7 +636,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .btn-primary-custom:hover {
     background: var(--blue-dk);
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(79,70,229,.3);
+    box-shadow: 0 6px 16px rgba(51,51,51,.3);
 }
 .btn-outline-custom {
     background: transparent; color: var(--blue);
@@ -652,7 +655,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     display: inline-flex; align-items: center; gap: 6px;
     transition: background .2s;
 }
-.btn-soft-danger:hover { background: #fca5a5; }
+.btn-soft-danger:hover { background: #f6c3cf; }
 .btn-ghost-custom {
     background: transparent; color: var(--muted);
     border: 1.5px solid var(--border); border-radius: var(--r-sm);
@@ -676,11 +679,11 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .fi-error {
     border-color: var(--red) !important;
     background: var(--red-lt) !important;
-    box-shadow: 0 0 0 3px rgba(220,38,38,.12) !important;
+    box-shadow: 0 0 0 3px rgba(221,92,122,.12) !important;
 }
 .fi-success {
     border-color: var(--green) !important;
-    box-shadow: 0 0 0 3px rgba(5,150,105,.10) !important;
+    box-shadow: 0 0 0 3px rgba(67,168,143,.10) !important;
 }
 .kyc-hint {
     font-size: .68rem;
@@ -704,7 +707,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     margin: 0 auto 12px; cursor: pointer;
     transition: background .2s, transform .2s;
 }
-.upload-circle:hover { background: #c7d2fe; transform: scale(1.06); }
+.upload-circle:hover { background: #fbd5cb; transform: scale(1.06); }
 .upload-circle i { font-size: 2rem; color: var(--blue); }
 </style>
 
@@ -809,7 +812,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                             </button>
                         <?php endif; ?>
                         <?php if ($profileComplete && $v == '0'): ?>
-                            <button class="btn-primary-custom submitVerify" style="background:#f59e0b;box-shadow:0 4px 14px rgba(245,158,11,.4);">
+                            <button class="btn-primary-custom submitVerify" style="background:#e2b84d;box-shadow:0 4px 14px rgba(226, 184, 77,.4);">
                                 <i class="uil uil-check-circle"></i> Submit for Verification
                             </button>
                         <?php endif; ?>
@@ -1314,7 +1317,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                         : 'onclick="openDocLightbox(\''.esc($afImg).'\',\'Aadhaar Front\')"')
                                     : '' ?>>
                                 <?php if ($afImg && $isPdf($user['aadharfimage'] ?? null)): ?>
-                                    <div class="doc-missing-placeholder" style="color:#b91c1c;">
+                                    <div class="doc-missing-placeholder" style="color:#b23a57;">
                                         <i class="uil uil-file-alt"></i><span>PDF document</span>
                                     </div>
                                     <div class="doc-view-overlay"><span><i class="uil uil-external-link-alt"></i> Open PDF</span></div>
@@ -1362,7 +1365,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                         : 'onclick="openDocLightbox(\''.esc($abImg).'\',\'Aadhaar Back\')"')
                                     : '' ?>>
                                 <?php if ($abImg && $isPdf($user['aadharbimage'] ?? null)): ?>
-                                    <div class="doc-missing-placeholder" style="color:#b91c1c;">
+                                    <div class="doc-missing-placeholder" style="color:#b23a57;">
                                         <i class="uil uil-file-alt"></i><span>PDF document</span>
                                     </div>
                                     <div class="doc-view-overlay"><span><i class="uil uil-external-link-alt"></i> Open PDF</span></div>
@@ -1410,7 +1413,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                         : 'onclick="openDocLightbox(\''.esc($panImg).'\',\'PAN Card\')"')
                                     : '' ?>>
                                 <?php if ($panImg && $isPdf($user['panimage'] ?? null)): ?>
-                                    <div class="doc-missing-placeholder" style="color:#b91c1c;">
+                                    <div class="doc-missing-placeholder" style="color:#b23a57;">
                                         <i class="uil uil-file-alt"></i><span>PDF document</span>
                                     </div>
                                     <div class="doc-view-overlay"><span><i class="uil uil-external-link-alt"></i> Open PDF</span></div>
@@ -1644,7 +1647,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                 style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;
                                        background:linear-gradient(135deg,var(--blue),var(--blue-mid));color:#fff;
                                        border:none;border-radius:var(--r-sm);font-size:.82rem;font-weight:700;
-                                       cursor:pointer;font-family:var(--font);box-shadow:0 2px 8px rgba(79,70,229,.3);
+                                       cursor:pointer;font-family:var(--font);box-shadow:0 2px 8px rgba(51,51,51,.3);
                                        transition:opacity .15s,transform .15s;"
                                 onmouseenter="this.style.opacity='.88';this.style.transform='translateY(-1px)'"
                                 onmouseleave="this.style.opacity='1';this.style.transform=''">
@@ -1705,7 +1708,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 
                     <?php if (!$isVerified): ?>
                     <!-- Referral links are visible but inactive until the owner verifies. -->
-                    <div style="background:#fef3c7;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:.82rem;display:flex;align-items:center;gap:8px;">
+                    <div style="background:#fbf3dd;border:1px solid #f0dba3;color:#8a6414;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:.82rem;display:flex;align-items:center;gap:8px;">
                         <i class="uil uil-info-circle" style="font-size:1.1rem;"></i>
                         <span><strong>Verify your profile to activate these links.</strong> You can see your referral codes now, but they will only start onboarding brokers/investors once your account is verified.</span>
                     </div>
@@ -1714,7 +1717,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                     <!-- Default referral links (one card per available type) -->
                     <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:12px;margin-bottom:18px;<?= !$isVerified ? 'opacity:.6;pointer-events:none;' : '' ?>">
                         <?php if ($cusShowBroker && $cusDefBroker !== ''): ?>
-                        <div class="ref-box" style="background:linear-gradient(135deg, #78350f, #d97706);text-align:left;">
+                        <div class="ref-box" style="background:linear-gradient(135deg, #8a6414, #e2b84d);text-align:left;">
                             <div class="ref-box-lbl"><i class="uil uil-briefcase"></i> &nbsp;Default Broker Referral URL</div>
                             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;">
                                 <div class="ref-box-url" style="font-size:.85rem;opacity:.95;flex:1;min-width:0;word-break:break-all;font-weight:600;"><?= esc($cusDefBroker) ?></div>
@@ -1817,8 +1820,8 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                     </div>
 
                                     <?php if ($cusShowBroker): ?>
-                                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;background:#fffbeb;border-radius:6px;margin-bottom:5px;">
-                                        <span style="font-size:.68rem;font-weight:700;color:#92400e;background:#fde68a;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;">Broker</span>
+                                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;background:#fbf3dd;border-radius:6px;margin-bottom:5px;">
+                                        <span style="font-size:.68rem;font-weight:700;color:#8a6414;background:#f0dba3;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;">Broker</span>
                                         <div style="flex:1;min-width:160px;font-size:.82rem;color:var(--ink);word-break:break-all;"><?= esc($rowBrUrl) ?></div>
                                         <button type="button" class="btn-outline-custom"
                                                 style="padding:4px 10px;font-size:.7rem;"
@@ -1829,8 +1832,8 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                     <?php endif; ?>
 
                                     <?php if ($cusShowInvestor): ?>
-                                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;background:#eef2ff;border-radius:6px;">
-                                        <span style="font-size:.68rem;font-weight:700;color:#3730a3;background:#c7d2fe;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;">Investor</span>
+                                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;background:#fdeee9;border-radius:6px;">
+                                        <span style="font-size:.68rem;font-weight:700;color:#d94a2b;background:#fbd5cb;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;">Investor</span>
                                         <div style="flex:1;min-width:160px;font-size:.82rem;color:var(--ink);word-break:break-all;"><?= esc($rowInUrl) ?></div>
                                         <button type="button" class="btn-outline-custom"
                                                 style="padding:4px 10px;font-size:.7rem;"
@@ -2077,7 +2080,7 @@ function pfTab(name, btn) {
         const card = document.getElementById('online-kyc');
         if (card) {
             setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
-            card.style.boxShadow = '0 0 0 3px rgba(59,91,219,.25)';
+            card.style.boxShadow = '0 0 0 3px rgba(244,93,61,.25)';
             setTimeout(() => { card.style.boxShadow = ''; }, 4000);
         }
         return;   // Personal Info is already the active tab
@@ -2239,7 +2242,7 @@ function selectGst(val) {
         if (!hint) {
             hint = document.createElement('span');
             hint.id = 'gst-tab-hint';
-            hint.style.cssText = 'font-size:.72rem;color:#16a34a;padding:0 10px;align-self:center;font-weight:600;white-space:nowrap;';
+            hint.style.cssText = 'font-size:.72rem;color:#43a88f;padding:0 10px;align-self:center;font-weight:600;white-space:nowrap;';
             hint.textContent = '✓ Save profile to unlock GST tab';
             if (tabs) tabs.appendChild(hint);
         }
@@ -2419,9 +2422,9 @@ function loadAddonUsersForProfile() {
         }
 
         const statusMap = {
-            '0': { label:'Pending Review', style:'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;' },
-            '1': { label:'Approved',       style:'background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;' },
-            '5': { label:'Rejected',       style:'background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;' },
+            '0': { label:'Pending Review', style:'background:#fbf3dd;color:#8a6414;border:1px solid #f0dba3;' },
+            '1': { label:'Approved',       style:'background:#e7f6f1;color:#1f7a64;border:1px solid #6ee7b7;' },
+            '5': { label:'Rejected',       style:'background:#fdecf0;color:#b23a57;border:1px solid #f6c3cf;' },
         };
 
         let html = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">`;
@@ -2492,9 +2495,9 @@ function openAddonModal(id) {
         const a   = d.data;
         const pic = a.picture ? '<?= base_url() ?>' + a.picture : '<?= base_url('assets/images/dummy-image-grey.jpg') ?>';
         const statusMap = {
-            '0': { label:'Pending Review', cls:'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;' },
-            '1': { label:'Approved',       cls:'background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;' },
-            '5': { label:'Rejected',       cls:'background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;' },
+            '0': { label:'Pending Review', cls:'background:#fbf3dd;color:#8a6414;border:1px solid #f0dba3;' },
+            '1': { label:'Approved',       cls:'background:#e7f6f1;color:#1f7a64;border:1px solid #6ee7b7;' },
+            '5': { label:'Rejected',       cls:'background:#fdecf0;color:#b23a57;border:1px solid #f6c3cf;' },
         };
         const st = statusMap[String(a.verified)] || statusMap['0'];
 
@@ -2515,7 +2518,7 @@ function openAddonModal(id) {
 
         const infoRow = (icon, label, val) =>
             `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1f5f9;">
-                <div style="width:28px;height:28px;border-radius:6px;background:#eef2ff;color:#4f46e5;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;">
+                <div style="width:28px;height:28px;border-radius:6px;background:#fdeee9;color:#333333;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;">
                     <i class="uil uil-${icon}"></i>
                 </div>
                 <div style="flex:1;min-width:0;">
@@ -2525,7 +2528,7 @@ function openAddonModal(id) {
             </div>`;
 
         body.innerHTML = `
-        <div style="display:flex;align-items:center;gap:16px;padding:20px 20px 16px;border-bottom:1px solid #e2e8f0;background:linear-gradient(135deg,#1e1b4b,#4338ca);border-radius:8px 8px 0 0;margin:-16px -16px 20px;">
+        <div style="display:flex;align-items:center;gap:16px;padding:20px 20px 16px;border-bottom:1px solid #e2e8f0;background:linear-gradient(135deg,#1e1b4b,#d94a2b);border-radius:8px 8px 0 0;margin:-16px -16px 20px;">
             <img src="${adEsc(pic)}" onerror="this.src='<?= base_url('assets/images/dummy-image-grey.jpg') ?>'"
                  style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.7);flex-shrink:0;">
             <div style="flex:1;min-width:0;">
@@ -2556,7 +2559,7 @@ function openAddonModal(id) {
         </div>` : ''}
 
         <div style="margin-top:16px;">
-            <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#4f46e5;margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+            <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#333333;margin-bottom:10px;display:flex;align-items:center;gap:8px;">
                 <i class="uil uil-file-alt"></i> KYC Documents
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 24px;">
@@ -2572,9 +2575,9 @@ function openAddonModal(id) {
         </div>
 
         ${(a.verified == '5' && a.rejection_reason) ? `
-        <div style="margin-top:16px;background:#fee2e2;border:1px solid #fca5a5;border-radius:8px;padding:12px 16px;">
-            <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#991b1b;margin-bottom:4px;">Rejection Reason</div>
-            <div style="font-size:.84rem;color:#7f1d1d;">${adEsc(a.rejection_reason)}</div>
+        <div style="margin-top:16px;background:#fdecf0;border:1px solid #f6c3cf;border-radius:8px;padding:12px 16px;">
+            <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#b23a57;margin-bottom:4px;">Rejection Reason</div>
+            <div style="font-size:.84rem;color:#b23a57;">${adEsc(a.rejection_reason)}</div>
         </div>` : ''}
 
         ${a.notes ? `<div style="margin-top:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 16px;">
@@ -2753,7 +2756,7 @@ function addonAddSubmit() {
 
 function addonShowToast(type, title, message) {
     const icons = { success:'✅', error:'❌', info:'ℹ️' };
-    const colors = { success:'#059669', error:'#dc2626', info:'#4f46e5' };
+    const colors = { success:'#43a88f', error:'#dd5c7a', info:'#333333' };
     const wrap = document.createElement('div');
     wrap.style.cssText = `position:fixed;top:20px;right:20px;z-index:9999;
         background:#fff;border-radius:10px;padding:14px 16px;min-width:280px;max-width:380px;
@@ -2823,7 +2826,7 @@ function cusCreate() {
     const name = (input.value || '').trim();
     const localErr = cusValidateLocal(name);
     if (localErr) {
-        hint.innerHTML = '<i class="uil uil-exclamation-circle" style="color:#dc2626;"></i> <span style="color:#dc2626;">' + cusEsc(localErr) + '</span>';
+        hint.innerHTML = '<i class="uil uil-exclamation-circle" style="color:#dd5c7a;"></i> <span style="color:#dd5c7a;">' + cusEsc(localErr) + '</span>';
         input.focus();
         return;
     }
@@ -2869,7 +2872,7 @@ function cusCreate() {
         }
 
         if (res.ok && res.payload && res.payload.ok) {
-            hint.innerHTML = '<i class="uil uil-check-circle" style="color:#059669;"></i> <span style="color:#059669;">Created successfully.</span>';
+            hint.innerHTML = '<i class="uil uil-check-circle" style="color:#43a88f;"></i> <span style="color:#43a88f;">Created successfully.</span>';
             input.value = '';
             cusPrependNewRow(res.payload);
             cusBumpBadge(+1);
@@ -2880,7 +2883,7 @@ function cusCreate() {
         } else {
             const msg = (res.payload && res.payload.message)
                 || (res.status === 403 ? 'Security token expired. Please refresh the page and try again.' : 'Could not create the custom short URL.');
-            hint.innerHTML = '<i class="uil uil-exclamation-circle" style="color:#dc2626;"></i> <span style="color:#dc2626;">' + cusEsc(msg) + '</span>';
+            hint.innerHTML = '<i class="uil uil-exclamation-circle" style="color:#dd5c7a;"></i> <span style="color:#dd5c7a;">' + cusEsc(msg) + '</span>';
             if (typeof addonShowToast === 'function') {
                 addonShowToast('error', 'Could not create', msg);
             }
@@ -2889,7 +2892,7 @@ function cusCreate() {
     .catch(err => {
         btn.disabled = false;
         btn.innerHTML = origHtml;
-        hint.innerHTML = '<i class="uil uil-exclamation-circle" style="color:#dc2626;"></i> <span style="color:#dc2626;">Network error. Please try again.</span>';
+        hint.innerHTML = '<i class="uil uil-exclamation-circle" style="color:#dd5c7a;"></i> <span style="color:#dd5c7a;">Network error. Please try again.</span>';
     });
 }
 
@@ -2919,8 +2922,8 @@ function cusPrependNewRow(payload) {
 
     if (cfg.showBroker && brUrl) {
         html +=
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;background:#fffbeb;border-radius:6px;margin-bottom:5px;">' +
-                '<span style="font-size:.68rem;font-weight:700;color:#92400e;background:#fde68a;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;">Broker</span>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;background:#fbf3dd;border-radius:6px;margin-bottom:5px;">' +
+                '<span style="font-size:.68rem;font-weight:700;color:#8a6414;background:#f0dba3;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;">Broker</span>' +
                 '<div style="flex:1;min-width:160px;font-size:.82rem;color:var(--ink);word-break:break-all;">' + cusEsc(brUrl) + '</div>' +
                 '<button type="button" class="btn-outline-custom cus-copy-btn" data-url="' + cusEsc(brUrl) + '" style="padding:4px 10px;font-size:.7rem;">' +
                     '<i class="uil uil-copy"></i> Copy' +
@@ -2929,8 +2932,8 @@ function cusPrependNewRow(payload) {
     }
     if (cfg.showInvestor && inUrl) {
         html +=
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;background:#eef2ff;border-radius:6px;">' +
-                '<span style="font-size:.68rem;font-weight:700;color:#3730a3;background:#c7d2fe;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;">Investor</span>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;background:#fdeee9;border-radius:6px;">' +
+                '<span style="font-size:.68rem;font-weight:700;color:#d94a2b;background:#fbd5cb;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;">Investor</span>' +
                 '<div style="flex:1;min-width:160px;font-size:.82rem;color:var(--ink);word-break:break-all;">' + cusEsc(inUrl) + '</div>' +
                 '<button type="button" class="btn-outline-custom cus-copy-btn" data-url="' + cusEsc(inUrl) + '" style="padding:4px 10px;font-size:.7rem;">' +
                     '<i class="uil uil-copy"></i> Copy' +
@@ -2982,8 +2985,8 @@ function cusBumpBadge(delta) {
 
     const CHECK_URL    = '<?= site_url('profile/shorturl/checkName') ?>';
     const defaultHint  = '<i class="uil uil-info-circle"></i> 4–32 chars · letters, numbers, hyphen or underscore · must not end in "br" or "in".';
-    const okHtml = (msg)  => '<i class="uil uil-check-circle" style="color:#059669;"></i> <span style="color:#059669;">' + cusEsc(msg) + '</span>';
-    const errHtml = (msg) => '<i class="uil uil-exclamation-circle" style="color:#dc2626;"></i> <span style="color:#dc2626;">' + cusEsc(msg) + '</span>';
+    const okHtml = (msg)  => '<i class="uil uil-check-circle" style="color:#43a88f;"></i> <span style="color:#43a88f;">' + cusEsc(msg) + '</span>';
+    const errHtml = (msg) => '<i class="uil uil-exclamation-circle" style="color:#dd5c7a;"></i> <span style="color:#dd5c7a;">' + cusEsc(msg) + '</span>';
     const busyHtml = (msg)=> '<i class="uil uil-spinner-alt" style="color:#475569;animation:cusSpin 1s linear infinite;display:inline-block;"></i> <span style="color:#475569;">' + cusEsc(msg) + '</span>';
 
     // Setter for the Generate button — only enabled when the name is
@@ -3100,7 +3103,7 @@ function cusBumpBadge(delta) {
             </div>
 
             <!-- Error Banner -->
-            <div id="addonAddErrors" style="display:none;background:#fee2e2;border-bottom:1px solid #fca5a5;padding:10px 22px;font-size:.82rem;color:#991b1b;"></div>
+            <div id="addonAddErrors" style="display:none;background:#fdecf0;border-bottom:1px solid #f6c3cf;padding:10px 22px;font-size:.82rem;color:#b23a57;"></div>
 
             <!-- Body -->
             <div class="modal-body" style="padding:22px 22px 10px;">
@@ -3289,7 +3292,7 @@ function cusBumpBadge(delta) {
         <div class="modal-content" style="border-radius:12px;overflow:hidden;border:none;box-shadow:0 24px 60px rgba(10,14,26,.25);">
             <div class="modal-header" style="border-bottom:1px solid #e2e8f0;padding:14px 20px;">
                 <h5 class="modal-title" style="font-size:.9rem;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:8px;">
-                    <i class="uil uil-user-circle" style="color:#4f46e5;font-size:1.1rem;"></i> Family Member Details
+                    <i class="uil uil-user-circle" style="color:#333333;font-size:1.1rem;"></i> Family Member Details
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>

@@ -104,7 +104,7 @@
         .node-card:hover {
             transform: translateY(-4px);
             box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
-            border-color: #0d6efd !important;
+            border-color: #f45d3d !important;
         }
 
         .canvas-container::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -122,16 +122,16 @@
             --pp-text-primary: #0d1b2a;
             --pp-text-secondary: #5a6a85;
             --pp-text-muted: #8fa0b8;
-            --pp-accent: #3b5bdb;
+            --pp-accent: #f45d3d;
             --pp-accent-light: #eef1fd;
             --pp-accent-hover: #2f4ac2;
-            --pp-success: #0a9e6e;
+            --pp-success: #43a88f;
             --pp-success-bg: #e8faf4;
-            --pp-warning: #d48806;
-            --pp-warning-bg: #fff8e6;
-            --pp-danger: #d63031;
+            --pp-warning: #e2b84d;
+            --pp-warning-bg: #fbf3dd;
+            --pp-danger: #dd5c7a;
             --pp-danger-bg: #fdf0f0;
-            --pp-info: #0984e3;
+            --pp-info: #555555;
             --pp-info-bg: #e8f4fd;
             --pp-shadow-sm: 0 1px 3px rgba(13,27,42,.06), 0 1px 2px rgba(13,27,42,.04);
             --pp-shadow: 0 4px 16px rgba(13,27,42,.08), 0 1px 4px rgba(13,27,42,.05);

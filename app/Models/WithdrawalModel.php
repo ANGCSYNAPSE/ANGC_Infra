@@ -106,6 +106,53 @@ class WithdrawalModel extends Model
     //     ];
     // }
 
+    /**
+     * Money a member has actually had paid out, per calendar month (Jan..Dec), by the month the
+     * withdrawal was completed. Same amount rule as the dashboard's Withdrawn tile.
+     *
+     * @return float[] 12 amounts, index 0 = January
+     */
+    public function monthlyCompleted(int $userId, int $year): array
+    {
+        $rows = $this->db->table($this->table)
+            ->select('MONTH(COALESCE(serviced_at, updated_at, requested_at)) AS m, '
+                . 'SUM(CASE WHEN comments LIKE "%Part payment of%" THEN COALESCE(amount_released, 0) + COALESCE(adjusted_against_creditnote, 0) ELSE COALESCE(amount_requested, 0) END) AS amt', false)
+            ->where('user_id', $userId)
+            ->where('status', 'completed')
+            ->where('YEAR(COALESCE(serviced_at, updated_at, requested_at))', $year, false)
+            ->groupBy('MONTH(COALESCE(serviced_at, updated_at, requested_at))', false)
+            ->get()->getResultArray();
+        $out = array_fill(0, 12, 0.0);
+        foreach ($rows as $r) {
+            $out[max(0, min(11, (int) $r['m'] - 1))] = round((float) $r['amt'], 2);
+        }
+
+        return $out;
+    }
+
+    /**
+     * Everything a member has asked to take out, per calendar month of the REQUEST (completed + processing
+     * + pending). Together with monthlyCompleted() it shows money already paid and money on its way.
+     *
+     * @return float[] 12 amounts, index 0 = January
+     */
+    public function monthlyRequested(int $userId, int $year): array
+    {
+        $rows = $this->db->table($this->table)
+            ->select('MONTH(requested_at) AS m, SUM(COALESCE(amount_requested, 0)) AS amt', false)
+            ->where('user_id', $userId)
+            ->whereIn('status', ['completed', 'processing', 'pending'])
+            ->where('YEAR(requested_at)', $year, false)
+            ->groupBy('MONTH(requested_at)', false)
+            ->get()->getResultArray();
+        $out = array_fill(0, 12, 0.0);
+        foreach ($rows as $r) {
+            $out[max(0, min(11, (int) $r['m'] - 1))] = round((float) $r['amt'], 2);
+        }
+
+        return $out;
+    }
+
     public function getWithdrawalDetails(int $userId, int $usertype) { 
         if ($usertype == '4'){ // Admin
             // Sum total requested for all pending withdrawals

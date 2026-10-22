@@ -23,8 +23,8 @@ class ProjectPlotModel extends Model
     // MUST be listed here — CI4 silently drops anything else, which would leave
     // imported plots with no map geometry.
     protected $allowedFields = [
-        'project_id', 'plot_no', 'plot_kind', 'block', 'size_value', 'size_is_provisional',
-        'facing', 'is_corner', 'status', 'release_phase_id', 'sale_id', 'user_id', 'held_until',
+        'project_id', 'plot_no', 'plot_kind', 'block', 'khasra_no', 'house_type_id', 'size_value', 'size_is_provisional',
+        'facing', 'is_corner', 'plc_type', 'status', 'release_phase_id', 'sale_id', 'user_id', 'held_until',
         'map_poly', 'map_label_x', 'map_label_y',
         // what each side abuts (see add_plot_side_attributes.sql)
         'side_front_type', 'side_front_ref', 'side_front_width_ft',
@@ -112,9 +112,20 @@ class ProjectPlotModel extends Model
         if ($projectId > 0) {
             $b->where('project_id', $projectId);
         }
-        $b->update(['status' => 'available', 'sale_id' => null, 'user_id' => null, 'held_until' => null]);
+        // In a project that sells both, the house type is only assigned by a purchase, so an
+        // abandoned checkout hands the plot back as plain inventory.
+        $bothIds = array_column($this->db->table('projects')->select('id')->where('project_type', 'both')->get()->getResultArray(), 'id');
+        $reset   = ['status' => 'available', 'sale_id' => null, 'user_id' => null, 'held_until' => null];
+        $freed   = 0;
+        if ($bothIds) {
+            $bb = clone $b;
+            $bb->whereIn('project_id', $bothIds)->update($reset + ['house_type_id' => null]);
+            $freed += $this->db->affectedRows();
+            $b->whereNotIn('project_id', $bothIds);
+        }
+        $b->update($reset);
 
-        return $this->db->affectedRows();
+        return $freed + $this->db->affectedRows();
     }
 
     /**
@@ -123,7 +134,7 @@ class ProjectPlotModel extends Model
      *
      * @return array{ok:bool,error:?string,plot:?array}
      */
-    public function holdForSale(int $projectId, int $plotId, string $saleId, int $userId, int $units = 0): array
+    public function holdForSale(int $projectId, int $plotId, string $saleId, int $userId, int $units = 0, int $houseTypeId = 0): array
     {
         if ($projectId <= 0 || $plotId <= 0) {
             return ['ok' => false, 'error' => 'Please select a plot before continuing.', 'plot' => null];
@@ -161,6 +172,23 @@ class ProjectPlotModel extends Model
 
         // Atomic claim: only succeeds if still free (or this same sale already holds it).
         $now = date('Y-m-d H:i:s');
+        $claim = [
+            'status'     => 'held',
+            'sale_id'    => $saleId,
+            'user_id'    => $userId,
+            'held_until' => date('Y-m-d H:i:s', time() + (self::HOLD_MINUTES * 60)),
+        ];
+        // A project that sells both: the buyer's category decides whether this plot becomes a house.
+        $projType = $this->db->table('projects')->select('project_type')->where('id', $projectId)->get()->getRowArray()['project_type'] ?? '';
+        if ($projType === 'both') {
+            if ($houseTypeId > 0) {
+                $ht = $this->db->table('project_house_types')->where('id', $houseTypeId)->where('project_id', $projectId)->get()->getRowArray();
+                if (!$ht || self::billableUnits((float) $ht['size_value']) !== self::billableUnits((float) $plot['size_value'])) {
+                    return ['ok' => false, 'error' => 'That house type does not fit this plot. Please re-select and try again.', 'plot' => $plot];
+                }
+            }
+            $claim['house_type_id'] = $houseTypeId > 0 ? $houseTypeId : null;
+        }
         $this->db->table($this->table)
             ->where('id', $plotId)
             ->where('project_id', $projectId)
@@ -169,12 +197,7 @@ class ProjectPlotModel extends Model
                 ->orGroupStart()->where('status', 'held')->where('sale_id', $saleId)->groupEnd()
                 ->orGroupStart()->where('status', 'held')->where('held_until <', $now)->groupEnd()
             ->groupEnd()
-            ->update([
-                'status'     => 'held',
-                'sale_id'    => $saleId,
-                'user_id'    => $userId,
-                'held_until' => date('Y-m-d H:i:s', time() + (self::HOLD_MINUTES * 60)),
-            ]);
+            ->update($claim);
 
         if ($this->db->affectedRows() < 1) {
             // MySQL reports 0 affected rows for a no-op UPDATE (identical values),
@@ -294,6 +317,99 @@ class ProjectPlotModel extends Model
         return array_column($rows, 'block');
     }
 
+    // ── Housing (built houses: plot cost + building cost, floor plan) ──────
+
+    /** House types of a housing project, each with its total price. */
+    public function houseTypesForProject(int $projectId): array
+    {
+        if ($projectId <= 0 || ! $this->db->tableExists('project_house_types')) {
+            return [];
+        }
+        $rows = $this->db->table('project_house_types')
+            ->where('project_id', $projectId)->orderBy('id', 'ASC')->get()->getResultArray();
+        foreach ($rows as &$r) {
+            $r['total_cost'] = (float) $r['plot_cost'] + (float) $r['building_cost'];
+        }
+        unset($r);
+
+        return $rows;
+    }
+
+    /**
+     * Server-authoritative price of one house: plot + building cost of its type.
+     * `rate` is the per-billable-unit equivalent the payment engine multiplies by
+     * the billed units, so units x rate always equals the total.
+     *
+     * @return array{total:float,rate:float,units:int,type:array}|null
+     */
+    public function housePricing(int $plotId, int $typeId = 0): ?array
+    {
+        if ($plotId <= 0 || ! $this->db->tableExists('project_house_types')) {
+            return null;
+        }
+        $row = $this->db->table($this->table . ' p')
+            ->select('p.size_value, t.*')
+            ->join('project_house_types t', 't.id = p.house_type_id')
+            ->where('p.id', $plotId)->get()->getRowArray();
+        if (! $row && $typeId > 0) {
+            // A project that sells both uses one shared inventory: the plot carries no house
+            // type until it is bought, so price it from the type the buyer picked, if it fits.
+            $plot = $this->db->table($this->table)->select('size_value, project_id')->where('id', $plotId)->get()->getRowArray();
+            $type = $plot ? $this->db->table('project_house_types')->where('id', $typeId)->where('project_id', (int) $plot['project_id'])->get()->getRowArray() : null;
+            if ($plot && $type && self::billableUnits((float) $type['size_value']) === self::billableUnits((float) $plot['size_value'])) {
+                $row = ['size_value' => $plot['size_value']] + $type;
+            }
+        }
+        if (! $row) {
+            return null;
+        }
+        $units = self::billableUnits((float) $row['size_value']);
+        $total = (float) $row['plot_cost'] + (float) $row['building_cost'];
+        if ($units < 1 || $total <= 0) {
+            return null;
+        }
+
+        return ['total' => $total, 'rate' => $total / $units, 'units' => $units, 'type' => $row];
+    }
+
+    /**
+     * Replace the price of a pricing result with the house's own price (housing
+     * projects only). Used by every server-side price check so a house is billed
+     * plot cost + building cost, never the project's per-sq.yd rate.
+     */
+    public static function applyHousePricing(array &$calc, array $project, int $plotId): void
+    {
+        if (!in_array($project['project_type'] ?? '', ['housing', 'both'], true) || $plotId <= 0) {
+            return;
+        }
+        $typeId = 0;
+        if (($project['project_type'] ?? '') === 'both') {
+            $req    = \Config\Services::request();
+            $typeId = (int) ($req->getPost('house_type_id') ?? $req->getGet('house_type') ?? 0);
+        }
+        $hp = (new self())->housePricing($plotId, $typeId);
+        if ($hp === null) {
+            return;
+        }
+        $rate = (int) round($hp['rate']);
+        $calc['current_value_raw'] = $rate;
+        $calc['current_value']     = number_format($rate, 0, '.', '');
+        $calc['house_total']       = $hp['total'];
+    }
+
+    /** Khasra numbers set up for a project (Project form -> Khasra Mapping). */
+    public function khasrasForProject(int $projectId): array
+    {
+        if ($projectId <= 0 || ! $this->db->tableExists('project_khasra_details')) {
+            return [];
+        }
+        $rows = $this->db->table('project_khasra_details')
+            ->select('khasra_no')->where('project_id', $projectId)
+            ->orderBy('id', 'ASC')->get()->getResultArray();
+
+        return array_values(array_unique(array_column($rows, 'khasra_no')));
+    }
+
     /** Distinct plot sizes configured for a project (for the filter dropdown). */
     public function sizesForProject(int $projectId): array
     {
@@ -323,8 +439,9 @@ class ProjectPlotModel extends Model
         }
 
         $b = $this->db->table($this->table . ' p')
-            ->select("p.*, TRIM(CONCAT(COALESCE(u.first_name,''),' ',COALESCE(u.last_name,''))) AS holder_name, u.ref_code AS holder_ref")
+            ->select("p.*, TRIM(CONCAT(COALESCE(u.first_name,''),' ',COALESCE(u.last_name,''))) AS holder_name, u.ref_code AS holder_ref, ht.name AS house_type_name")
             ->join('users u', 'u.id = p.user_id', 'left')
+            ->join('project_house_types ht', 'ht.id = p.house_type_id', 'left')
             ->where('p.project_id', $projectId);
 
         if (!empty($f['status'])) {
@@ -332,6 +449,9 @@ class ProjectPlotModel extends Model
         }
         if (!empty($f['block'])) {
             $b->where('p.block', $f['block']);
+        }
+        if (!empty($f['khasra'])) {
+            $b->where('p.khasra_no', $f['khasra']);
         }
         if (isset($f['size']) && $f['size'] !== '' && $f['size'] !== null) {
             $b->where('p.size_value', (float) $f['size']);
@@ -973,7 +1093,7 @@ class ProjectPlotModel extends Model
         $this->reclaimExpiredHolds($projectId);
 
         return $this->db->table($this->table)
-            ->select('id, plot_no, plot_kind, size_value, size_is_provisional, status, block, facing, is_corner, '
+            ->select('id, plot_no, plot_kind, size_value, size_is_provisional, status, block, khasra_no, facing, is_corner, '
                      . 'side_front_type, side_front_ref, side_front_width_ft, '
                      . 'side_rear_type, side_rear_ref, side_rear_width_ft, '
                      . 'side_left_type, side_left_ref, side_left_width_ft, '

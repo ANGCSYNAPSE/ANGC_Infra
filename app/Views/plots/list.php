@@ -177,6 +177,15 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                     </select>
                                 </div>
                                 <div class="f">
+                                    <label for="khasra">Khasra</label>
+                                    <select name="khasra" id="khasra">
+                                        <option value="">All</option>
+                                        <?php foreach ($khasras ?? [] as $k): ?>
+                                            <option value="<?= esc($k, 'attr') ?>" <?= ($filters['khasra'] ?? '') === $k ? 'selected' : '' ?>><?= esc($k) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="f">
                                     <label for="size">Size</label>
                                     <select name="size" id="size">
                                         <option value="">All</option>
@@ -195,12 +204,44 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                 <div class="f">
                                     <button type="submit" class="pp-btn pp-btn-primary"><i class="bi bi-funnel"></i> Filter</button>
                                 </div>
-                                <?php if (array_filter([$filters['status'] ?? '', $filters['block'] ?? '', $filters['size'] ?? '', $filters['q'] ?? ''], static fn($v) => $v !== '')): ?>
+                                <?php if (array_filter([$filters['status'] ?? '', $filters['block'] ?? '', $filters['khasra'] ?? '', $filters['size'] ?? '', $filters['q'] ?? ''], static fn($v) => $v !== '')): ?>
                                     <div class="f">
                                         <a href="<?= base_url('projectplots/inventory?project_id=' . $projectId) ?>" class="pp-btn pp-btn-ghost">Clear</a>
                                     </div>
                                 <?php endif; ?>
                             </form>
+
+                            <?php if (!empty($khasras)): ?>
+                            <details style="padding:10px 20px; border-bottom:1px solid var(--pp-border, #eee);">
+                                <summary style="cursor:pointer; font-weight:600;"><i class="bi bi-diagram-3"></i> Assign Khasra to plots</summary>
+                                <div style="display:flex; flex-wrap:wrap; gap:18px; margin-top:12px;">
+                                    <form method="post" action="<?= base_url('projectplots/assignkhasra') ?>" class="pp-filters" style="padding:0; border:0; margin:0;">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="project_id" value="<?= (int) $projectId ?>">
+                                        <input type="hidden" name="mode" value="range">
+                                        <div class="f"><label>Khasra</label>
+                                            <select name="khasra_no" required>
+                                                <?php foreach ($khasras as $k): ?><option value="<?= esc($k, 'attr') ?>"><?= esc($k) ?></option><?php endforeach; ?>
+                                            </select></div>
+                                        <div class="f"><label>Block (optional)</label>
+                                            <select name="block"><option value="">All</option>
+                                                <?php foreach ($blocks as $b): ?><option value="<?= esc($b, 'attr') ?>"><?= esc($b) ?></option><?php endforeach; ?>
+                                            </select></div>
+                                        <div class="f"><label>From plot no</label><input type="text" name="from_no" placeholder="A-001" style="width:110px;"></div>
+                                        <div class="f"><label>To plot no</label><input type="text" name="to_no" placeholder="A-040" style="width:110px;"></div>
+                                        <div class="f"><button type="submit" class="pp-btn pp-btn-primary">Assign range</button></div>
+                                    </form>
+                                    <form method="post" action="<?= base_url('projectplots/assignkhasra') ?>" class="pp-filters" style="padding:0; border:0; margin:0;"
+                                          onsubmit="return confirm('Fill every plot that has no khasra into the khasras in order, up to each khasra\'s area?');">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="project_id" value="<?= (int) $projectId ?>">
+                                        <input type="hidden" name="mode" value="auto">
+                                        <div class="f"><button type="submit" class="pp-btn pp-btn-ghost"><i class="bi bi-magic"></i> Auto-fill untagged plots</button></div>
+                                    </form>
+                                </div>
+                                <div class="pp-sub" style="margin-top:8px;">Auto-fill goes in plot order, filling the first khasra up to its mapped area before the next.</div>
+                            </details>
+                            <?php endif; ?>
 
                             <div class="pp-card-body flush">
                                 <?php if (empty($plots)): ?>
@@ -215,6 +256,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                             <tr>
                                                 <th>Plot No</th>
                                                 <th>Block</th>
+                                                <th>Khasra No.</th>
                                                 <th>Size</th>
                                                 <th>Facing</th>
                                                 <th>Status</th>
@@ -233,11 +275,16 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                             <tr>
                                                 <td>
                                                     <span class="pp-user-name"><?= esc($p['plot_no']) ?></span>
+                                                    <?php if (!empty($p['house_type_name'])): ?><span class="pp-sub d-block"><?= esc($p['house_type_name']) ?></span><?php endif; ?>
                                                     <?php if ((int) $p['is_corner'] === 1): ?>
                                                         <span class="pp-status-badge primary" style="margin-left:6px;">Corner</span>
                                                     <?php endif; ?>
+                                                    <?php if (in_array($p['plc_type'] ?? 'none', ['single', 'double'], true)): ?>
+                                                        <span class="pp-status-badge warning" style="margin-left:6px;"><?= $p['plc_type'] === 'double' ? 'Double PLC' : 'Single PLC' ?></span>
+                                                    <?php endif; ?>
                                                 </td>
                                                 <td><span class="pp-mobile-mono"><?= esc($p['block'] ?: '—') ?></span></td>
+                                                <td><span class="pp-mobile-mono"><?= esc(($p['khasra_no'] ?? '') ?: '—') ?></span></td>
                                                 <td data-order="<?= esc($p['size_value'], 'attr') ?>">
                                                     <span class="pp-mobile-mono"><?= rtrim(rtrim(number_format((float) $p['size_value'], 2), '0'), '.') ?></span>
                                                     <span class="pp-sub"><?= esc($unit) ?></span>
@@ -336,7 +383,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                     '<"#pp-dt-toolbar"' + '<"#pp-dt-toolbar-left"l>' + '<"#pp-dt-toolbar-right"f>' + '>' +
                     'rt' +
                     '<"#pp-dt-footer"' + '<"#pp-dt-footer-info"i>' + '<"#pp-dt-footer-paging"p>' + '>',
-                columnDefs: [{ orderable: false, targets: [7] }],
+                columnDefs: [{ orderable: false, targets: [8] }],
                 language: { emptyTable: "No plots found.", zeroRecords: "No matching plots found." }
             });
         });

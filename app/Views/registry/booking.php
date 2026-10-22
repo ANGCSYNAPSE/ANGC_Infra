@@ -34,7 +34,7 @@
                 cursor: pointer;
             }
             .calendar-cell.selected {
-                background-color: #0d6efd !important;
+                background-color: #f45d3d !important;
                 color: white;
             }
             .calendar-cell:not(.selected):hover {

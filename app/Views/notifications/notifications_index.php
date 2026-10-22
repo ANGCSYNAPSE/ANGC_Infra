@@ -17,10 +17,10 @@
     <script src="<?= base_url('assets/js/config.js');?>"></script>
     <style>
         :root {
-            --ds-blue: #2563eb; --ds-blue-soft: #eff6ff;
-            --ds-green: #16a34a; --ds-green-soft: #f0fdf4;
-            --ds-amber: #d97706; --ds-amber-soft: #fef3c7;
-            --ds-red: #dc2626;   --ds-red-soft: #fee2e2;
+            --ds-blue: #f45d3d; --ds-blue-soft: #fdeee9;
+            --ds-green: #43a88f; --ds-green-soft: #e7f6f1;
+            --ds-amber: #e2b84d; --ds-amber-soft: #fbf3dd;
+            --ds-red: #dd5c7a;   --ds-red-soft: #fdecf0;
             --ds-text: #0f172a;  --ds-muted: #64748b;  --ds-border: #e2e8f0;
         }
         .nfu-panel { background:#fff; border:1px solid var(--ds-border); border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.04); overflow:hidden; }
@@ -39,7 +39,7 @@
         .nfu-side { grid-area:side; width:44px; display:flex; align-items:center; justify-content:flex-end; gap:6px; align-self:start; }
         .nfu-row:hover { background:#f8fafc; }
         .nfu-row:last-child { border-bottom:none; }
-        .nfu-row.is-unread { background:linear-gradient(90deg, #eff4ff 0, #fff 60%); }
+        .nfu-row.is-unread { background:linear-gradient(90deg, #fdeee9 0, #fff 60%); }
         .nfu-row.is-unread .nfu-title { color:var(--ds-blue); }
         .nfu-icon {
             width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center;
@@ -56,7 +56,7 @@
             display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:8px;
             font-size:.7rem; color:#94a3b8;
         }
-        .nfu-project { display:inline-flex; align-items:center; font-weight:600; color:var(--ds-blue,#3b5bdb); background:rgba(59,91,219,.10); border-radius:20px; padding:1px 9px; }
+        .nfu-project { display:inline-flex; align-items:center; font-weight:600; color:var(--ds-blue,#f45d3d); background:rgba(244,93,61,.10); border-radius:20px; padding:1px 9px; }
         .nfu-cta {
             display:inline-flex; align-items:center; justify-content:center; gap:4px;
             padding:4px 12px; min-width:64px; height:28px; background:var(--ds-blue); color:#fff; white-space:nowrap;
@@ -126,11 +126,11 @@
                             <?php endif; ?>
                             <span><?= esc($n['time_ago']) ?></span>
                             <?php if ($n['is_unread']): ?>
-                                <span style="color:var(--ds-blue);font-weight:600;">• Unread</span>
+                                <span class="nfu-unread-tag" style="color:var(--ds-blue);font-weight:600;">• Unread</span>
                             <?php endif; ?>
                         </div>
                     </div>
-                    <?php if (!empty($n['link'])): ?>
+                    <?php if (!empty($n['link']) && ($n['kind'] ?? '') !== 'rank_upgraded'): ?>
                         <a href="<?= esc($n['link']) ?>" class="nfu-cta">Open &rsaquo;</a>
                     <?php endif; ?>
                     <div class="nfu-side">
@@ -203,11 +203,31 @@
         });
     });
 
-    // Mark-all-read button
+    // Mark-all-read: update rows and every unread counter at once, then confirm with
+    // the server (and put things back if it fails).
+    function setUnreadCount(n) {
+        var text = n > 99 ? '99+' : String(n), show = n > 0 ? '' : 'none';
+        ['ntf-bell-badge', 'ntf-menu-badge'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) { el.textContent = text; el.style.display = show; }
+        });
+        document.querySelectorAll('.nav-badge-ntf').forEach(function (el) { el.textContent = text; el.style.display = show; });
+    }
     document.getElementById('nfu-mark-all').addEventListener('click', function () {
-        const fd = new FormData();
+        var btn = this;
+        var rows = Array.prototype.slice.call(document.querySelectorAll('.nfu-row.is-unread'));
+        var badge = document.getElementById('ntf-bell-badge');
+        var before = badge ? parseInt(badge.textContent, 10) || 0 : rows.length;
+        rows.forEach(function (r) {
+            r.classList.remove('is-unread');
+            var dot = r.querySelector('.nfu-dot'); if (dot) dot.remove();
+            var tag = r.querySelector('.nfu-unread-tag'); if (tag) tag.remove();
+        });
+        setUnreadCount(0);
+        document.dispatchEvent(new CustomEvent('gsipl:all-notifications-read'));
+        btn.disabled = true;
+        var fd = new FormData();
         fd.append(CSRF_NAME, CSRF_HASH);
-        this.disabled = true;
         fetch(MARK_ALL, {
             method: 'POST', body: fd,
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -216,13 +236,10 @@
             .then(r => r.json())
             .then(d => {
                 if (d && d.csrf_hash) CSRF_HASH = d.csrf_hash;
-                document.querySelectorAll('.nfu-row.is-unread').forEach(r => {
-                    r.classList.remove('is-unread');
-                    const dot = r.querySelector('.nfu-dot');
-                    if (dot) dot.remove();
-                });
+                if (d && d.success === false) throw new Error('failed');
             })
-            .finally(() => { document.getElementById('nfu-mark-all').disabled = false; });
+            .catch(function () { window.location.reload(); })   // server said no: show the true state
+            .finally(function () { btn.disabled = false; });
     });
 
     document.querySelectorAll('[data-dismiss-id]').forEach(function (button) {

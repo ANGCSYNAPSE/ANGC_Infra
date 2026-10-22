@@ -20,7 +20,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Finish Your Account | Nivara Grand</title>
 <style>
-:root{--navy:#173e62;--navy-d:#0f2c47;--ink:#0f172a;--body:#475569;--muted:#64748b;--line:#e2e8f0;--soft:#f7f9fb;--ok:#166534;--warn:#92400e}
+:root{--navy:#173e62;--navy-d:#0f2c47;--ink:#0f172a;--body:#475569;--muted:#64748b;--line:#e2e8f0;--soft:#f7f9fb;--ok:#1f7a64;--warn:#8a6414}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--soft);color:var(--ink);line-height:1.6}
 .top{background:var(--navy);color:#fff;padding:16px 20px}
@@ -50,8 +50,8 @@ input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(23,6
 .btn:hover{background:var(--navy-d);color:#fff}
 .btn.alt{background:#eef2f6;color:var(--navy)}
 .msg{border-radius:9px;padding:12px 14px;font-size:.88rem;margin-bottom:16px}
-.msg.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
-.msg.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.msg.err{background:#fdecf0;border:1px solid #f6c3cf;color:#b23a57}
+.msg.ok{background:#e7f6f1;border:1px solid #bfe6da;color:#1f7a64}
 .note{font-size:.8rem;color:var(--muted);line-height:1.7;margin-top:6px}
 </style>
 </head>

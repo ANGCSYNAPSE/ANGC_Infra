@@ -451,7 +451,7 @@
             }
 
             function renderEligibility(user) {
-                var colorMap = { success: '#198754', danger: '#dc3545', warning: '#ffc107' };
+                var colorMap = { success: '#43a88f', danger: '#dd5c7a', warning: '#e2b84d' };
                 var color    = colorMap[user.cn_badge] || '#6c757d';
                 var eligible = user.cn_eligible
                     ? '<span class="text-muted ms-2 small">\u2014 Eligible for new credit note \u2713</span>'

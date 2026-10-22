@@ -111,6 +111,12 @@ body.ng-site {
 .ng-btn:hover { background: var(--ng-yellow-hover); }
 .ng-btn.ghost { background: transparent; color: var(--ng-cream); border: 1px solid rgba(245,184,0,.5); }
 .ng-btn.ghost:hover { background: var(--ng-yellow); color: var(--ng-black); }
+/* `.ng-site a { color: inherit }` is more specific than .ng-btn and was turning the
+   dark text on the yellow button cream (hard to read). Re-assert the button colours. */
+.ng-site .ng-btn { color: var(--ng-black); }
+.ng-site .ng-btn:hover { color: var(--ng-black); }
+.ng-site .ng-btn.ghost { color: var(--ng-cream); }
+.ng-site .ng-btn.ghost:hover { color: var(--ng-black); }
 
 /* ── Legal / prose ────────────────────────────────────── */
 .ng-prose { color: rgba(233,229,220,.84); }

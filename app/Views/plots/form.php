@@ -120,6 +120,24 @@ $old = static fn($k, $d = '') => old($k, $d);
                                                 <div class="pp-hint">Must be unique within the project.</div>
                                             </div>
 
+                                            <?php if (!empty($houseTypes)): ?>
+                                            <div class="col-md-12">
+                                                <label class="form-label" for="house_type_id">House Type</label>
+                                                <select class="form-select" id="house_type_id" name="house_type_id" <?= empty($housingOptional) ? 'required' : '' ?> <?= $locked ? 'disabled' : '' ?>
+                                                        onchange="var o=this.options[this.selectedIndex]; var s=document.getElementById('size_value'); if(o.getAttribute('data-size')){s.value=o.getAttribute('data-size');}">
+                                                    <?php $curType = (int) $old('house_type_id', $isEdit ? (int) ($plot['house_type_id'] ?? 0) : 0); ?>
+                                                    <?php if (!empty($housingOptional)): ?><option value="" data-size="">Plain plot (no house) &mdash; sold at the project's plot rate</option><?php endif; ?>
+                                                    <?php foreach ($houseTypes as $ht): ?>
+                                                        <option value="<?= (int) $ht['id'] ?>" data-size="<?= esc((float) $ht['size_value'], 'attr') ?>" <?= $curType === (int) $ht['id'] ? 'selected' : '' ?>>
+                                                            <?= esc($ht['name']) ?> &middot; <?= esc((float) $ht['size_value']) ?> sq.yd &middot; &#8377;<?= number_format($ht['total_cost']) ?>
+                                                        </option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                                <?php if ($locked): ?><input type="hidden" name="house_type_id" value="<?= $curType ?>"><?php endif; ?>
+                                                <div class="pp-hint">The size and price (plot + building cost) come from the house type.</div>
+                                            </div>
+                                            <?php endif; ?>
+
                                             <div class="col-md-4">
                                                 <label class="form-label" for="size_value">Size (<?= esc($unit) ?>)</label>
                                                 <input type="number" step="0.01" min="0.01" class="form-control" id="size_value" name="size_value"
@@ -136,9 +154,31 @@ $old = static fn($k, $d = '') => old($k, $d);
                                             </div>
 
                                             <div class="col-md-4">
+                                                <label class="form-label" for="khasra_no">Khasra No.</label>
+                                                <input type="text" class="form-control" id="khasra_no" name="khasra_no" maxlength="100" list="khasraList"
+                                                       placeholder="e.g. 748"
+                                                       value="<?= esc($old('khasra_no', $isEdit ? (string) ($plot['khasra_no'] ?? '') : ''), 'attr') ?>">
+                                                <datalist id="khasraList">
+                                                    <?php foreach ($khasras ?? [] as $k): ?><option value="<?= esc($k, 'attr') ?>"><?php endforeach; ?>
+                                                </datalist>
+                                                <div class="pp-hint">Pick one from the project's Khasra Mapping, or type it.</div>
+                                            </div>
+
+                                            <div class="col-md-4">
                                                 <label class="form-label" for="facing">Facing</label>
                                                 <input type="text" class="form-control" id="facing" name="facing" maxlength="30" placeholder="e.g. East"
                                                        value="<?= esc($old('facing', $isEdit ? (string) $plot['facing'] : ''), 'attr') ?>">
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="plc_type">PLC (Preferential Location Charges)</label>
+                                                <?php $curPlc = (string) $old('plc_type', $isEdit ? (string) ($plot['plc_type'] ?? 'none') : 'none'); ?>
+                                                <select class="form-select" id="plc_type" name="plc_type">
+                                                    <option value="none" <?= $curPlc === 'none' ? 'selected' : '' ?>>None</option>
+                                                    <option value="single" <?= $curPlc === 'single' ? 'selected' : '' ?>>Single PLC</option>
+                                                    <option value="double" <?= $curPlc === 'double' ? 'selected' : '' ?>>Double PLC</option>
+                                                </select>
+                                                <div class="pp-hint">Charged as a % of the basic cost at registry, per the project's PLC rates.</div>
                                             </div>
 
                                             <div class="col-md-12">

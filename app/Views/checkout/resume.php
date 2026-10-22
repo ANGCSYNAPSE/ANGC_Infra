@@ -26,8 +26,8 @@ input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(23,6
   padding:14px;font-size:.95rem;font-weight:700;cursor:pointer}
 .btn:hover{background:var(--navy-d)}
 .msg{border-radius:9px;padding:12px 14px;font-size:.88rem;margin-bottom:16px}
-.msg.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
-.msg.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.msg.err{background:#fdecf0;border:1px solid #f6c3cf;color:#b23a57}
+.msg.ok{background:#e7f6f1;border:1px solid #bfe6da;color:#1f7a64}
 .foot{margin-top:16px;font-size:.86rem;color:var(--body);text-align:center}
 .foot a{color:#2f7db8;font-weight:600;text-decoration:none}
 </style>

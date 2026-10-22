@@ -62,7 +62,7 @@
                 <div class="row">
                     <div class="col-12">
                         <div class="page-title-box">
-                            <h4 class="page-title"><i class="fas fa-chart-line me-2" style="color:#6f42c1;"></i>RoI Codes Management</h4>
+                            <h4 class="page-title"><i class="fas fa-chart-line me-2" style="color:#333333;"></i>RoI Codes Management</h4>
                             <div class="page-title-right">
                                 <ol class="breadcrumb m-0">
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">angcINFRA</a></li>
@@ -91,13 +91,13 @@
                 <!-- Summary Stats -->
                 <div class="row g-3 mb-4">
                     <div class="col-6 col-md-3">
-                        <div class="stat-card" style="background: linear-gradient(135deg,#6f42c1,#8c63d4);">
+                        <div class="stat-card" style="background: linear-gradient(135deg,#333333,#8c63d4);">
                             <div class="stat-number"><?= $stats['total'] ?></div>
                             <div class="stat-label"><i class="fas fa-hashtag me-1"></i>Total Codes</div>
                         </div>
                     </div>
                     <div class="col-6 col-md-3">
-                        <div class="stat-card" style="background: linear-gradient(135deg,#198754,#25a869);">
+                        <div class="stat-card" style="background: linear-gradient(135deg,#43a88f,#25a869);">
                             <div class="stat-number"><?= $stats['active'] ?></div>
                             <div class="stat-label"><i class="fas fa-check-circle me-1"></i>Active</div>
                         </div>
@@ -109,7 +109,7 @@
                         </div>
                     </div>
                     <div class="col-6 col-md-3">
-                        <div class="stat-card" style="background: linear-gradient(135deg,#dc3545,#e8505f);">
+                        <div class="stat-card" style="background: linear-gradient(135deg,#dd5c7a,#e8505f);">
                             <div class="stat-number"><?= $stats['expired'] ?></div>
                             <div class="stat-label"><i class="fas fa-clock me-1"></i>Expired / Inactive</div>
                         </div>
@@ -128,8 +128,8 @@
 
                         <div class="card">
                             <div class="card-header d-flex align-items-center justify-content-between py-3">
-                                <h5 class="mb-0 text-dark"><i class="fas fa-list me-2" style="color:#6f42c1;"></i>All RoI Codes</h5>
-                                <a href="<?= site_url('payments/roi-codes/new') ?>" class="btn btn-sm text-white" style="background:#6f42c1;">
+                                <h5 class="mb-0 text-dark"><i class="fas fa-list me-2" style="color:#333333;"></i>All RoI Codes</h5>
+                                <a href="<?= site_url('payments/roi-codes/new') ?>" class="btn btn-sm text-white" style="background:#333333;">
                                     <i class="fas fa-plus me-1"></i> New RoI Code
                                 </a>
                             </div>
@@ -194,17 +194,17 @@
                                             <tr data-status="<?= $statusLabel ?>" data-percent="<?= $roi['roi_percent'] ?>">
                                                 <td class="px-3 text-muted small"><?= $i + 1 ?></td>
                                                 <td>
-                                                    <span class="badge badge-roi" style="background:#f3f0ff;color:#6f42c1;border:1px solid #d0bfff;">
+                                                    <span class="badge badge-roi" style="background:#f3f0ff;color:#333333;border:1px solid #d0bfff;">
                                                         <?= esc($roi['code']) ?>
                                                     </span>
                                                 </td>
                                                 <td class="small"><?= esc($roi['project_name'] ?? 'Any project') ?></td>
                                                 <td class="text-center">
-                                                    <span class="fw-bold fs-5" style="color:#6f42c1;"><?= number_format($roi['roi_percent'], 2) ?>%</span>
+                                                    <span class="fw-bold fs-5" style="color:#333333;"><?= number_format($roi['roi_percent'], 2) ?>%</span>
                                                 </td>
                                                 <td class="text-center">
                                                     <span class="badge <?= $statusBadge[0] ?> px-2 py-1">
-                                                        <span class="status-dot" style="background:<?= $statusLabel === 'active' ? '#198754' : ($statusLabel === 'expired' ? '#dc3545' : '#6c757d') ?>;"></span>
+                                                        <span class="status-dot" style="background:<?= $statusLabel === 'active' ? '#43a88f' : ($statusLabel === 'expired' ? '#dd5c7a' : '#6c757d') ?>;"></span>
                                                         <?= $statusBadge[1] ?>
                                                     </span>
                                                 </td>
@@ -280,7 +280,7 @@
             </div>
             <div class="modal-body text-center pt-2">
                 <p class="mb-1">Are you sure you want to delete</p>
-                <p class="fw-bold fs-5" id="delete-code-label" style="color:#6f42c1;"></p>
+                <p class="fw-bold fs-5" id="delete-code-label" style="color:#333333;"></p>
                 <p class="text-muted small mb-0">This cannot be undone.</p>
             </div>
             <div class="modal-footer border-0 pt-0 justify-content-center gap-2">
@@ -389,7 +389,7 @@ async function toggleStatus(id, newStatus, btn) {
                 btn.title = 'Deactivate';
                 row.dataset.status = 'active';
                 row.querySelector('.badge[class*="-subtle"]').className = 'badge bg-success-subtle text-success px-2 py-1';
-                row.querySelector('.badge[class*="-subtle"]').innerHTML = '<span class="status-dot" style="background:#198754;"></span>Active';
+                row.querySelector('.badge[class*="-subtle"]').innerHTML = '<span class="status-dot" style="background:#43a88f;"></span>Active';
             }
             applyFilters();
         } else {

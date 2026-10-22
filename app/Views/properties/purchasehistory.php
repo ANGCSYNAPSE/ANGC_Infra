@@ -27,18 +27,18 @@
             --ph-border:      #e4e8f0;
             --ph-text:        #1a1f36;
             --ph-muted:       #6b7280;
-            --ph-accent:      #4f46e5;
-            --ph-accent-soft: #eef2ff;
-            --ph-green:       #10b981;
-            --ph-green-soft:  #d1fae5;
-            --ph-amber:       #f59e0b;
-            --ph-amber-soft:  #fef3c7;
-            --ph-red:         #ef4444;
-            --ph-red-soft:    #fee2e2;
-            --ph-blue:        #3b82f6;
-            --ph-blue-soft:   #dbeafe;
-            --ph-indigo:      #6366f1;
-            --ph-indigo-soft: #e0e7ff;
+            --ph-accent:      #333333;
+            --ph-accent-soft: #dbeafe;
+            --ph-green:       #1d4ed8;
+            --ph-green-soft:  #eff6ff;
+            --ph-amber:       #60a5fa;
+            --ph-amber-soft:  #dbeafe;
+            --ph-red:         #dd5c7a;
+            --ph-red-soft:    #fdecf0;
+            --ph-blue:        #2563eb;
+            --ph-blue-soft:   #bfdbfe;
+            --ph-indigo:      #333333;
+            --ph-indigo-soft: #dbeafe;
             --ph-shadow-sm:   0 1px 3px rgba(0,0,0,.06);
             --ph-shadow:      0 4px 16px rgba(0,0,0,.08);
             --ph-shadow-lg:   0 12px 40px rgba(0,0,0,.12);
@@ -51,7 +51,7 @@
 
         /* ---- Hero Section Styles ---- */
         .ph-hero {
-            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #1d4ed8 100%);
             padding: 32px 32px 80px;
             position: relative;
             overflow: hidden;
@@ -133,7 +133,7 @@
             text-transform: uppercase; letter-spacing: .6px; padding: 12px 16px;
             border-bottom: 1.5px solid var(--ph-border); border-top: none; white-space: nowrap;
         }
-        #purchaseHistoryTable tbody tr:hover { background: #f8f9ff !important; }
+        #purchaseHistoryTable tbody tr:hover { background: #f5f9ff !important; }
         #purchaseHistoryTable tbody td { padding: 14px 16px; border-bottom: 1px solid var(--ph-border); vertical-align: middle; color: var(--ph-text); }
         #purchaseHistoryTable tbody tr:last-child td { border-bottom: none; }
 
@@ -154,42 +154,42 @@
         
         .st-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 5px 11px; border-radius: 20px; }
         .st-badge::before { content:''; width:6px; height:6px; border-radius:50%; flex-shrink:0; }
-        .st-badge.verified   { background: var(--ph-green-soft); color: #065f46; }
+        .st-badge.verified   { background: var(--ph-green-soft); color: #1e40af; }
         .st-badge.verified::before   { background: var(--ph-green); }
-        .st-badge.unverified { background: var(--ph-amber-soft); color: #92400e; }
+        .st-badge.unverified { background: var(--ph-amber-soft); color: #1e40af; }
         .st-badge.unverified::before { background: var(--ph-amber); }
-        .st-badge.rejected   { background: var(--ph-red-soft);   color: #991b1b; }
+        .st-badge.rejected   { background: var(--ph-red-soft);   color: #b23a57; }
         .st-badge.rejected::before   { background: var(--ph-red); }
 
         .tds-cell { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
         .tds-badge { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: .4px; }
-        .tds-badge.paid    { background: var(--ph-green-soft); color: #065f46; }
-        .tds-badge.pending { background: var(--ph-amber-soft); color: #92400e; }
-        .tds-badge.submitted { background: var(--ph-indigo-soft); color: #4338ca; }
+        .tds-badge.paid    { background: var(--ph-green-soft); color: #1e40af; }
+        .tds-badge.pending { background: var(--ph-amber-soft); color: #1e40af; }
+        .tds-badge.submitted { background: var(--ph-indigo-soft); color: #1d4ed8; }
 
         .btn-tds-submit, .btn-tds-view, .btn-detail {
             display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600;
             padding: 5px 12px; border-radius: 7px; transition: all .18s; white-space: nowrap; cursor: pointer;
         }
-        .btn-tds-submit { border: 1.5px solid var(--ph-amber); background: var(--ph-amber-soft); color: #92400e; }
+        .btn-tds-submit { border: 1.5px solid var(--ph-amber); background: var(--ph-amber-soft); color: #1e40af; }
         .btn-tds-submit:hover { background: var(--ph-amber); color: #fff; }
-        .btn-tds-view { border: 1.5px solid #93c5fd; background: var(--ph-blue-soft); color: #1e40af; }
+        .btn-tds-view { border: 1.5px solid #93c5fd; background: var(--ph-blue-soft); color: #1d4ed8; }
         .btn-tds-view:hover { background: var(--ph-blue); color: #fff; border-color: var(--ph-blue); }
-        .btn-detail { border: 1.5px solid #c7d2fe; background: var(--ph-accent-soft); color: var(--ph-accent); padding: 6px 14px; }
+        .btn-detail { border: 1.5px solid #bfdbfe; background: var(--ph-accent-soft); color: var(--ph-accent); padding: 6px 14px; }
         .btn-detail:hover { background: var(--ph-accent); color: #fff; border-color: var(--ph-accent); }
-        .btn-detail.btn-receipt { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
-        .btn-detail.btn-receipt:hover { background: #16a34a; color: #fff; border-color: #16a34a; }
+        .btn-detail.btn-receipt { border-color: #bfdbfe; background: #eff6ff; color: #1e40af; }
+        .btn-detail.btn-receipt:hover { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
 
         .ph-refund-btn {
             display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
             font-size: 11.5px; font-weight: 600; padding: 6px 12px; border-radius: 7px; cursor: pointer;
-            border: 1.5px solid #fca5a5; background: var(--ph-red-soft); color: #b91c1c; transition: all .18s;
+            border: 1.5px solid #f6c3cf; background: var(--ph-red-soft); color: #b23a57; transition: all .18s;
         }
         .ph-refund-btn:hover { background: var(--ph-red); color: #fff; border-color: var(--ph-red); }
         .ph-registered {
             display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
             font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 7px;
-            background: var(--ph-green-soft); color: #047857;
+            background: var(--ph-green-soft); color: #1e40af;
         }
         .ph-na {
             display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
@@ -199,47 +199,47 @@
         .ph-requested {
             display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
             font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 7px;
-            background: var(--ph-amber-soft); color: #92400e;
+            background: var(--ph-amber-soft); color: #1e40af;
         }
         .ph-rejected-refund {
             display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
             font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 7px;
-            background: var(--ph-red-soft); color: #991b1b;
+            background: var(--ph-red-soft); color: #b23a57;
         }
         .ph-refund-actions { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 5px; }
         .ph-doc-btn {
             display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer;
             font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 7px; transition: all .18s;
         }
-        .ph-upload-btn { border: 1.5px solid #93c5fd; background: #eff6ff; color: #1d4ed8; }
+        .ph-upload-btn { border: 1.5px solid #93c5fd; background: #dbeafe; color: #1d4ed8; }
         .ph-upload-btn:hover { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
         .ph-cancel-btn { border: 1.5px solid #e5e7eb; background: #fff; color: #6b7280; }
-        .ph-cancel-btn:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
-        .ph-reapply-btn { border: 1.5px solid #fca5a5; background: #fff; color: #b91c1c; }
-        .ph-reapply-btn:hover { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+        .ph-cancel-btn:hover { background: #dd5c7a; color: #fff; border-color: #dd5c7a; }
+        .ph-reapply-btn { border: 1.5px solid #f6c3cf; background: #fff; color: #b23a57; }
+        .ph-reapply-btn:hover { background: #b23a57; color: #fff; border-color: #b23a57; }
         .ph-doc-ok {
             display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
             font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 7px;
-            background: var(--ph-green-soft); color: #047857;
+            background: var(--ph-green-soft); color: #1e40af;
         }
         .ph-flash {
             margin: 0 0 4px; padding: 12px 16px; border-radius: 10px; font-size: 13px;
             display: flex; align-items: center; gap: 9px; font-family: 'DM Sans', sans-serif;
         }
-        .ph-flash.ok  { background: var(--ph-green-soft); color: #065f46; }
-        .ph-flash.err { background: var(--ph-red-soft);   color: #991b1b; }
+        .ph-flash.ok  { background: var(--ph-green-soft); color: #1e40af; }
+        .ph-flash.err { background: var(--ph-red-soft);   color: #b23a57; }
 
         .date-text { font-size: 12.5px; color: var(--ph-muted); white-space: nowrap; }
 
         /* ---- Parent/Child (consolidated by sale) ---- */
-        .st-badge.partial   { background: var(--ph-blue-soft); color: #1e40af; }
+        .st-badge.partial   { background: var(--ph-blue-soft); color: #1d4ed8; }
         .st-badge.partial::before { background: var(--ph-blue); }
-        .st-badge.refunded  { background: #ede9fe; color: #5b21b6; }
-        .st-badge.refunded::before { background: #7c3aed; }
+        .st-badge.refunded  { background: #ede9fe; color: #222222; }
+        .st-badge.refunded::before { background: #333333; }
 
         .pay-count {
             display: inline-block; min-width: 24px; padding: 3px 9px; border-radius: 20px;
-            background: var(--ph-indigo-soft); color: #4338ca; font-weight: 700; font-size: 11.5px;
+            background: var(--ph-indigo-soft); color: #1d4ed8; font-weight: 700; font-size: 11.5px;
             font-family: 'DM Mono', monospace;
         }
 
@@ -252,11 +252,11 @@
             transition: transform .2s; vertical-align: middle;
         }
         #purchaseHistoryTable tr.shown td.dt-control::before { transform: rotate(90deg); }
-        #purchaseHistoryTable tr.shown { background: #f5f7ff; }
+        #purchaseHistoryTable tr.shown { background: #dbeafe; }
         /* The payment a link/notification pointed at (purchasehistory#payment-ID) */
         .ph-child-table tr.ph-hl > td { animation: ph-hl 5s ease-out 1; }
-        @keyframes ph-hl { 0%, 55% { background: #fff3bf; box-shadow: inset 0 0 0 9999px rgba(255,243,191,.0); } 100% { background: transparent; } }
-        .ph-child-table tr.ph-hl > td:first-child { box-shadow: inset 4px 0 0 #f59f00; }
+        @keyframes ph-hl { 0%, 55% { background: #dbeafe; box-shadow: inset 0 0 0 9999px rgba(255,243,191,.0); } 100% { background: transparent; } }
+        .ph-child-table tr.ph-hl > td:first-child { box-shadow: inset 4px 0 0 #60a5fa; }
 
         /* Child detail block injected into the expanded row */
         .ph-child-wrap { padding: 8px 12px 16px 46px; background: #fafbff; }
@@ -283,12 +283,12 @@
            =========================================================================
         */
         #paymentModel .modal-content { border: none; border-radius: 18px; overflow: hidden; box-shadow: var(--ph-shadow-lg); font-family: 'DM Sans', sans-serif; }
-        #paymentModel .modal-header  { background: linear-gradient(135deg, #1e1b4b, #4338ca); padding: 20px 24px; border: none; }
+        #paymentModel .modal-header  { background: linear-gradient(135deg, #1e1b4b, #1d4ed8); padding: 20px 24px; border: none; }
         #paymentModel .modal-title   { color: #fff; font-size: 16px; font-weight: 700; }
         #paymentModel .modal-body    { padding: 0; }
 
         .pay-modal-hero {
-            background: linear-gradient(135deg, #f8f9ff, #eef2ff); padding: 24px;
+            background: linear-gradient(135deg, #f5f9ff, #dbeafe); padding: 24px;
             display: flex; align-items: center; justify-content: space-between;
             border-bottom: 1px solid var(--ph-border); gap: 16px; flex-wrap: wrap;
         }
@@ -307,7 +307,7 @@
         .pay-modal-user-card {
             margin: 0 24px 0;
             padding: 18px 22px;
-            background: linear-gradient(135deg, #f8f9fc 0%, #eef1ff 100%);
+            background: #dbeafe;
             border: 1px solid var(--ph-border);
             border-radius: 12px;
         }
@@ -396,13 +396,13 @@
 
         /* TDS MODAL SPECIFICS */
         #tdsModal .modal-content { border: none; border-radius: 18px; overflow: hidden; box-shadow: var(--ph-shadow-lg); font-family: 'DM Sans', sans-serif; }
-        #tdsModal .modal-header  { background: linear-gradient(135deg, #064e3b, #059669); padding: 20px 24px; border: none; }
+        #tdsModal .modal-header  { background: linear-gradient(135deg, #1e40af, #1d4ed8); padding: 20px 24px; border: none; }
         #tdsModal .modal-title   { color: #fff; font-size: 16px; font-weight: 700; }
 
-        .tds-summary-strip { background: #f0fdf4; border-bottom: 1px solid #a7f3d0; padding: 16px 24px; display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
+        .tds-summary-strip { background: #eff6ff; border-bottom: 1px solid #bfdbfe; padding: 16px 24px; display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
         .tds-summary-item  { display: flex; flex-direction: column; gap: 2px; }
-        .tds-summary-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #065f46; }
-        .tds-summary-val   { font-size: 15px; font-weight: 700; color: #064e3b; font-family: 'DM Mono', monospace; }
+        .tds-summary-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #1e40af; }
+        .tds-summary-val   { font-size: 15px; font-weight: 700; color: #1e40af; font-family: 'DM Mono', monospace; }
 
         .tds-modal-body { padding: 24px; }
         .tds-form-label { font-size: 12px; font-weight: 600; color: var(--ph-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; display: block; }
@@ -411,13 +411,13 @@
             padding: 10px 14px; font-size: 13.5px; font-family: 'DM Sans', sans-serif;
             color: var(--ph-text); background: #fff; transition: border-color .2s, box-shadow .2s; outline: none;
         }
-        .tds-form-control:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.12); }
+        .tds-form-control:focus { border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(67,168,143,.12); }
 
         .tds-upload-zone {
             border: 2px dashed var(--ph-border); border-radius: var(--ph-radius-sm); padding: 22px;
             text-align: center; cursor: pointer; transition: border-color .2s, background .2s; position: relative; overflow: hidden;
         }
-        .tds-upload-zone:hover { border-color: #10b981; background: #f0fdf4; }
+        .tds-upload-zone:hover { border-color: #1d4ed8; background: #eff6ff; }
         .tds-upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 
         .tds-file-link {
@@ -436,7 +436,7 @@
         #preview_image { max-width: 100%; max-height: 80vh; object-fit: contain; box-shadow: var(--ph-shadow); }
 
         .tds-prog-wrap { margin-top: 14px; background: #e5e7eb; border-radius: 99px; height: 7px; overflow: hidden; }
-        .tds-prog-bar  { height: 7px; border-radius: 99px; background: linear-gradient(90deg, #10b981, #34d399); transition: width .3s; width: 0%; }
+        .tds-prog-bar  { height: 7px; border-radius: 99px; background: linear-gradient(90deg, #1d4ed8, #3b82f6); transition: width .3s; width: 0%; }
 
         @media (max-width: 768px) {
             .ph-hero { padding: 24px 16px 72px; }
@@ -1146,7 +1146,7 @@
                 <div class="modal fade" id="refundReapplyModal" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content" style="border:none;border-radius:18px;overflow:hidden;box-shadow:var(--ph-shadow-lg);font-family:'DM Sans',sans-serif;">
-                            <div class="modal-header" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c);padding:19px 22px;border:none;">
+                            <div class="modal-header" style="background:linear-gradient(135deg,#b23a57,#b23a57);padding:19px 22px;border:none;">
                                 <h5 class="modal-title" style="color:#fff;font-size:16px;font-weight:700;">
                                     <i class="mdi mdi-alert-circle-outline me-2"></i>Refund Rejected — Action Needed
                                 </h5>
@@ -1156,11 +1156,11 @@
                                 <p style="margin:0 0 14px;color:var(--ph-muted);font-size:13px;line-height:1.6;">
                                     Your earlier refund request <strong id="rre_code" style="color:var(--ph-text);">—</strong> was not approved. Please correct the issue below before applying again.
                                 </p>
-                                <div style="border:1px solid #fecaca;background:#fff5f5;border-radius:10px;padding:14px 15px;">
-                                    <div style="font-size:10.5px;font-weight:700;letter-spacing:.55px;text-transform:uppercase;color:#991b1b;margin-bottom:7px;">Administrator's instructions</div>
-                                    <div id="rre_notes" style="white-space:pre-wrap;color:#7f1d1d;font-size:13px;line-height:1.55;">—</div>
+                                <div style="border:1px solid #f6c3cf;background:#fdecf0;border-radius:10px;padding:14px 15px;">
+                                    <div style="font-size:10.5px;font-weight:700;letter-spacing:.55px;text-transform:uppercase;color:#b23a57;margin-bottom:7px;">Administrator's instructions</div>
+                                    <div id="rre_notes" style="white-space:pre-wrap;color:#b23a57;font-size:13px;line-height:1.55;">—</div>
                                 </div>
-                                <div style="display:flex;gap:9px;margin-top:15px;padding:11px 12px;border-radius:9px;background:#eff6ff;color:#1e40af;font-size:12px;line-height:1.5;">
+                                <div style="display:flex;gap:9px;margin-top:15px;padding:11px 12px;border-radius:9px;background:#dbeafe;color:#1d4ed8;font-size:12px;line-height:1.5;">
                                     <i class="mdi mdi-information-outline" style="font-size:17px;line-height:18px;"></i>
                                     <span>When the issue is fixed, continue to choose the units and submit a new refund request. The previous rejected request will remain in your records.</span>
                                 </div>
@@ -1186,21 +1186,21 @@
                 <div class="modal fade" id="refundTncModal" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
                     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                         <div class="modal-content" style="border:none;border-radius:18px;overflow:hidden;box-shadow:var(--ph-shadow-lg);font-family:'DM Sans',sans-serif;">
-                            <div class="modal-header" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c);padding:20px 24px;border:none;">
+                            <div class="modal-header" style="background:linear-gradient(135deg,#b23a57,#b23a57);padding:20px 24px;border:none;">
                                 <h5 class="modal-title" style="color:#fff;font-size:16px;font-weight:700;">
                                     <i class="mdi mdi-cash-refund me-2"></i>Refund Terms &amp; Conditions
                                 </h5>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                             </div>
                             <div class="modal-body" style="padding:0;">
-                                <div style="background:linear-gradient(135deg,#fff5f5,#fee2e2);padding:16px 24px;border-bottom:1px solid var(--ph-border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                                <div style="background:linear-gradient(135deg,#fdecf0,#fdecf0);padding:16px 24px;border-bottom:1px solid var(--ph-border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
                                     <div>
-                                        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#991b1b;letter-spacing:.5px;">Refund Requested For</div>
-                                        <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:600;color:#7f1d1d;" id="rtnc_sale">—</div>
+                                        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#b23a57;letter-spacing:.5px;">Refund Requested For</div>
+                                        <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:600;color:#b23a57;" id="rtnc_sale">—</div>
                                     </div>
                                     <div style="text-align:right;">
-                                        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#991b1b;letter-spacing:.5px;">Units Available</div>
-                                        <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:600;color:#7f1d1d;" id="rtnc_units">—</div>
+                                        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#b23a57;letter-spacing:.5px;">Units Available</div>
+                                        <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:600;color:#b23a57;" id="rtnc_units">—</div>
                                     </div>
                                 </div>
                                 <div style="padding:16px 26px 0;">
@@ -1596,7 +1596,7 @@
                 currentOrderProofUrl = proofUrl;
 
                 const infoCard = (title, body) => `
-                    <div class="p-3 text-start" style="background:linear-gradient(135deg,#f0fdf8,#eff6ff);border-radius:10px;min-height:180px;">
+                    <div class="p-3 text-start" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-radius:10px;min-height:180px;">
                         <div class="fw-bold text-success mb-2"><i class="mdi mdi-check-decagram me-1"></i>${title}</div>
                         <div class="small text-muted">${body}</div>
                     </div>`;
@@ -1705,7 +1705,7 @@
 
     function updateZoneText(id, input) {
         if (input.files[0]) {
-            $('#' + id).text(input.files[0].name).parent().css({'background': '#f0fdf4','border-style': 'solid','border-color': '#10b981'});
+            $('#' + id).text(input.files[0].name).parent().css({'background': '#eff6ff','border-style': 'solid','border-color': '#1d4ed8'});
         }
     }
 

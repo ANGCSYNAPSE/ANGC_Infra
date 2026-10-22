@@ -51,7 +51,7 @@ function ldg_inr(float $v): string {
 .ldg-sum-icon.earned   { background: var(--green-lt); color: var(--green); }
 .ldg-sum-icon.withdrawn{ background: var(--blue-lt); color: var(--blue); }
 .ldg-sum-icon.pending  { background: var(--amber-lt); color: var(--amber); }
-.ldg-sum-icon.balance  { background: #f3e8ff; color: #7c3aed; }
+.ldg-sum-icon.balance  { background: #f3e8ff; color: #333333; }
 .ldg-sum-value { font-size: 1.2rem; font-weight: 700; color: var(--ink); line-height: 1.1; }
 .ldg-sum-label { font-size: .7rem; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin-top: 3px; }
 
@@ -77,7 +77,7 @@ function ldg_inr(float $v): string {
 .ldg-type-badge { display: inline-flex; align-items: center; gap: 5px; font-size: .7rem; font-weight: 600; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
 .ldg-type-direct   { background: var(--green-lt); color: var(--green); }
 .ldg-type-passup   { background: var(--blue-lt); color: var(--blue); }
-.ldg-type-lifetime { background: #f3e8ff; color: #7c3aed; }
+.ldg-type-lifetime { background: #f3e8ff; color: #333333; }
 .ldg-type-reward   { background: var(--amber-lt); color: var(--amber); }
 
 /* ── Income status pills ── */
@@ -85,7 +85,7 @@ function ldg_inr(float $v): string {
 .ldg-is-available  { background: var(--green-lt); color: var(--green); }
 .ldg-is-onhold     { background: var(--amber-lt); color: var(--amber); }
 .ldg-is-withdrawn  { background: #f0f0f7; color: var(--muted); }
-.ldg-is-part       { background: #fff0e6; color: #c05621; }
+.ldg-is-part       { background: #fbf3dd; color: #8a6414; }
 /* ldg-is-duplicate removed — filtered at DB level */
 
 /* ── Withdrawal status badges ── */
@@ -149,7 +149,7 @@ function ldg_inr(float $v): string {
 
     <!-- ══ Income Ledger ══ -->
     <div class="ldg-section-hd">
-        <i class="uil uil-arrow-circle-down" style="color:#0a9e6e;font-size:1.1rem;"></i>
+        <i class="uil uil-arrow-circle-down" style="color:#43a88f;font-size:1.1rem;"></i>
         <h6>Income Ledger</h6>
         <span class="ldg-count"><?= count($ledger_incomes) ?> entries</span>
     </div>
@@ -260,7 +260,7 @@ function ldg_inr(float $v): string {
 
     <!-- ══ Withdrawal Ledger ══ -->
     <div class="ldg-section-hd">
-        <i class="uil uil-arrow-circle-up" style="color:#3b5bdb;font-size:1.1rem;"></i>
+        <i class="uil uil-arrow-circle-up" style="color:#f45d3d;font-size:1.1rem;"></i>
         <h6>Withdrawal History</h6>
         <span class="ldg-count"><?= count($ledger_withdrawals) ?> requests</span>
     </div>
@@ -308,7 +308,7 @@ function ldg_inr(float $v): string {
                         <?php if ((float)$wd['amount_released'] > 0): ?>
                             <span class="ldg-amount-dr"><?= ldg_inr((float)$wd['amount_released']) ?></span>
                             <?php if ((float)$wd['amount_released'] < (float)$wd['amount_requested']): ?>
-                                <div style="font-size:.68rem;color:#d48806;margin-top:2px;">
+                                <div style="font-size:.68rem;color:#e2b84d;margin-top:2px;">
                                     Part: <?= ldg_inr((float)$wd['amount_requested'] - (float)$wd['amount_released']) ?> pending
                                 </div>
                             <?php endif ?>
@@ -321,7 +321,7 @@ function ldg_inr(float $v): string {
                     </td>
                     <td style="font-size:.78rem;">
                         <?php if ((float)($wd['adjusted_against_creditnote'] ?? 0) > 0): ?>
-                            <span style="color:#c05621;font-weight:600;"><?= ldg_inr((float)$wd['adjusted_against_creditnote']) ?></span>
+                            <span style="color:#8a6414;font-weight:600;"><?= ldg_inr((float)$wd['adjusted_against_creditnote']) ?></span>
                         <?php else: ?>
                             <span class="ldg-mono">—</span>
                         <?php endif ?>
@@ -346,13 +346,13 @@ function ldg_inr(float $v): string {
             <tfoot>
                 <tr style="background:#f7f8fc;">
                     <td colspan="3" style="padding:10px 14px;font-size:.78rem;font-weight:700;color:#0d1b2a;">Total</td>
-                    <td style="padding:10px 14px;font-weight:700;color:#0a9e6e;font-size:.85rem;">
+                    <td style="padding:10px 14px;font-weight:700;color:#43a88f;font-size:.85rem;">
                         <?= ldg_inr(array_sum(array_column($ledger_withdrawals, 'amount_requested'))) ?>
                     </td>
-                    <td style="padding:10px 14px;font-weight:700;color:#d63031;font-size:.85rem;">
+                    <td style="padding:10px 14px;font-weight:700;color:#dd5c7a;font-size:.85rem;">
                         <?= ldg_inr(array_sum(array_column($ledger_withdrawals, 'amount_released'))) ?>
                     </td>
-                    <td style="padding:10px 14px;font-weight:700;color:#c05621;font-size:.85rem;">
+                    <td style="padding:10px 14px;font-weight:700;color:#8a6414;font-size:.85rem;">
                         <?= ldg_inr(array_sum(array_column($ledger_withdrawals, 'adjusted_against_creditnote'))) ?>
                     </td>
                     <td colspan="2"></td>

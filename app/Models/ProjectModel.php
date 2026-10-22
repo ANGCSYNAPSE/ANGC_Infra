@@ -48,6 +48,9 @@ class ProjectModel extends Model
         'status_locked',
         'status_note',
         'status_changed_at',
+        // plot payment sheet: list price, inaugural discount and the charges paid at registry
+        'list_unit_price', 'launch_discount_per_unit',
+        'edc_per_sqyd', 'maintenance_amount', 'maintenance_label', 'plc_single_percent', 'plc_double_percent',
     ];
 
     /** Lifecycle states. Only ACTIVE permits a new purchase. */
@@ -242,7 +245,7 @@ class ProjectModel extends Model
             return 0;
         }
 
-        if (($project['project_type'] ?? 'unit') === 'plot') {
+        if (in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
             return (int) (new \App\Models\ProjectPlotModel())
                 ->sellableQuery($projectId)->countAllResults();
         }
@@ -281,7 +284,7 @@ class ProjectModel extends Model
         foreach ($rows as $p) {
             $id = (int) $p['id'];
 
-            if (($p['project_type'] ?? 'unit') === 'plot') {
+            if (in_array($p['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
                 $plots  = new \App\Models\ProjectPlotModel();
                 $total  = (int) $plots->where('project_id', $id)->countAllResults();
                 $sold   = (int) $plots->where('project_id', $id)

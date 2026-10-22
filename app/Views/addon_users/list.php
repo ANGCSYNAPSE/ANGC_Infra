@@ -15,13 +15,13 @@
     <link href="<?= base_url('assets/libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css') ?>" rel="stylesheet"/>
     <link href="<?= base_url('assets/css/icons.min.css') ?>" rel="stylesheet"/>
     <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" id="app-default-stylesheet"/>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     <script src="<?= base_url('assets/js/config.js') ?>"></script>
     <style>
         #addon-table th, #addon-table td { padding: 12px; border: 1px solid #e2e8f0; }
-        .badge-pending  { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:4px 9px; border-radius:20px; font-size:.72rem; font-weight:700; }
-        .badge-approved { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; padding:4px 9px; border-radius:20px; font-size:.72rem; font-weight:700; }
-        .badge-rejected { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; padding:4px 9px; border-radius:20px; font-size:.72rem; font-weight:700; }
+        .badge-pending  { background:#fbf3dd; color:#8a6414; border:1px solid #f0dba3; padding:4px 9px; border-radius:20px; font-size:.72rem; font-weight:700; }
+        .badge-approved { background:#e7f6f1; color:#1f7a64; border:1px solid #6ee7b7; padding:4px 9px; border-radius:20px; font-size:.72rem; font-weight:700; }
+        .badge-rejected { background:#fdecf0; color:#b23a57; border:1px solid #f6c3cf; padding:4px 9px; border-radius:20px; font-size:.72rem; font-weight:700; }
     </style>
 </head>
 <body>

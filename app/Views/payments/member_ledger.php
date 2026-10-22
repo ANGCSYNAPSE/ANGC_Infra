@@ -5,11 +5,11 @@
 <style>
     :root {
         --ml-ink: #1f2a44; --ml-muted: #7a869c; --ml-line: #e7ecf4;
-        --ml-blue-bg: #f3f6fd;  --ml-blue: #3b5bdb;
+        --ml-blue-bg: #f3f6fd;  --ml-blue: #f45d3d;
         --ml-green-bg: #effaf4; --ml-green: #16855a;
-        --ml-amber-bg: #fff8ec; --ml-amber: #b7791f;
+        --ml-amber-bg: #fbf3dd; --ml-amber: #8a6414;
         --ml-rose-bg: #fff3f4;  --ml-rose: #c2334a;
-        --ml-violet-bg: #f5f3ff; --ml-violet: #6d28d9;
+        --ml-violet-bg: #f5f3ff; --ml-violet: #222222;
     }
     .ml-muted { font-size: .78rem; color: var(--ml-muted); }
     .ml-live { font-size: .77rem; color: var(--ml-green); }
@@ -34,7 +34,7 @@
     .ml-sale-right { display: flex; align-items: center; gap: 10px; }
     .ml-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: .74rem; font-weight: 600; }
     .ml-pill.ok     { background: #dcf5e8; color: var(--ml-green); }
-    .ml-pill.wait   { background: #fdefd4; color: var(--ml-amber); }
+    .ml-pill.wait   { background: #fbf3dd; color: var(--ml-amber); }
     .ml-pill.bad    { background: #fde2e5; color: var(--ml-rose); }
 
     .ml-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 14px 18px; }
@@ -55,21 +55,21 @@
     .ml-entry:nth-child(even) { background: #fbfcfe; }
     .ml-entry-review   { background: #fffcf5 !important; }
     .ml-entry-rejected { background: #fff7f8 !important; }
-    .ml-entry:target { outline: 2px solid var(--ml-blue); outline-offset: -2px; background: #eef2ff !important; scroll-margin-top: 100px; }
+    .ml-entry:target { outline: 2px solid var(--ml-blue); outline-offset: -2px; background: #fdeee9 !important; scroll-margin-top: 100px; }
     .ml-entry-label { display: none; margin-bottom: 2px; color: var(--ml-muted); font-size: .66rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
     .ml-entry-value { color: var(--ml-ink); font-size: .84rem; font-weight: 600; word-break: break-word; }
     .ml-entry-note  { color: var(--ml-muted); font-size: .8rem; }
     .ml-entry-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; }
     .ml-head-row { display: grid; grid-template-columns: 52px minmax(130px, 1.1fr) minmax(105px, .9fr) minmax(115px, 1fr) minmax(130px, 1fr) minmax(115px, .9fr) minmax(150px, 1.2fr) 130px; gap: 12px; padding: 7px 14px; font-size: .66rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ml-muted); background: #fafbfd; border-bottom: 1px solid var(--ml-line); }
     /* Icon-only "view proof": an inline SVG, so it never depends on the icon font. */
-    .ml-eye { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; border: 1px solid #d5dbf7; border-radius: 6px; color: #4f46e5; background: #fff; }
-    .ml-eye:hover, .ml-eye:focus-visible { background: #4f46e5; color: #fff; }
+    .ml-eye { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; border: 1px solid #d5dbf7; border-radius: 6px; color: #333333; background: #fff; }
+    .ml-eye:hover, .ml-eye:focus-visible { background: #333333; color: #fff; }
     .ml-btn-receipt { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 6px; font-size: .76rem; font-weight: 600; color: var(--ml-green); background: var(--ml-green-bg); border: 1px solid #c9ecd9; text-decoration: none; }
     .ml-btn-receipt:hover { background: #dcf5e8; color: var(--ml-green); }
     .ml-adjusted { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 999px; background: var(--ml-violet-bg); color: var(--ml-violet); font-size: .66rem; font-weight: 600; }
     .ml-more-row { display: flex; justify-content: center; padding: 6px 14px; border-top: 1px solid var(--ml-line); background: #fafbfd; }
     .ml-more-btn { border: 0; background: transparent; color: var(--ml-blue); font-size: .78rem; font-weight: 600; cursor: pointer; padding: 4px 10px; border-radius: 6px; }
-    .ml-more-btn:hover { background: #eef2ff; }
+    .ml-more-btn:hover { background: #fdeee9; }
     .ml-older[hidden] { display: none; }
     /* Serial numbers: one for the sale, one per payment line. */
     .ml-sale-no { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 10px; background: #fff; border: 1px solid var(--ml-line); color: var(--ml-blue); font-weight: 700; font-size: .9rem; }

@@ -28,7 +28,7 @@
 
     <!-- App CSS -->
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     
     <!-- Premium Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -43,16 +43,16 @@
             --pp-text-primary: #0d1b2a;
             --pp-text-secondary: #5a6a85;
             --pp-text-muted: #8fa0b8;
-            --pp-accent: #3b5bdb;
+            --pp-accent: #f45d3d;
             --pp-accent-light: #eef1fd;
             --pp-accent-hover: #2f4ac2;
-            --pp-success: #0a9e6e;
+            --pp-success: #43a88f;
             --pp-success-bg: #e8faf4;
-            --pp-warning: #d48806;
-            --pp-warning-bg: #fff8e6;
-            --pp-danger: #d63031;
+            --pp-warning: #e2b84d;
+            --pp-warning-bg: #fbf3dd;
+            --pp-danger: #dd5c7a;
             --pp-danger-bg: #fdf0f0;
-            --pp-info: #0984e3;
+            --pp-info: #555555;
             --pp-info-bg: #e8f4fd;
             --pp-shadow-sm: 0 1px 3px rgba(13,27,42,.06), 0 1px 2px rgba(13,27,42,.04);
             --pp-shadow: 0 4px 16px rgba(13,27,42,.08), 0 1px 4px rgba(13,27,42,.05);
@@ -116,8 +116,8 @@
         .pp-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         
         /* Verify Action CTA */
-        .btn-verify-cta { background: linear-gradient(135deg, var(--pp-accent), var(--pp-accent-hover)); color: #fff; border: none; border-radius: var(--pp-radius-xs); padding: 6px 14px; font-size: .8rem; font-weight: 600; font-family: 'Plus Jakarta Sans', sans-serif; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; box-shadow: 0 2px 6px rgba(59,91,219,.25); white-space: nowrap; cursor: pointer; }
-        .btn-verify-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59,91,219,.35); color: #fff; }
+        .btn-verify-cta { background: linear-gradient(135deg, var(--pp-accent), var(--pp-accent-hover)); color: #fff; border: none; border-radius: var(--pp-radius-xs); padding: 6px 14px; font-size: .8rem; font-weight: 600; font-family: 'Plus Jakarta Sans', sans-serif; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; box-shadow: 0 2px 6px rgba(244,93,61,.25); white-space: nowrap; cursor: pointer; }
+        .btn-verify-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(244,93,61,.35); color: #fff; }
         .btn-verified-done { background: #f0f2f7; color: #aab7c9; border: 1px solid var(--pp-border); border-radius: var(--pp-radius-xs); padding: 5px 12px; font-size: .8rem; font-weight: 600; font-family: 'Plus Jakarta Sans', sans-serif; display: inline-flex; align-items: center; gap: 6px; cursor: not-allowed; white-space: nowrap; }
 
         /* General Icon Button */
@@ -126,7 +126,7 @@
 
         /* DataTables overrides */
         .dataTables_wrapper .dataTables_filter input { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 6px 12px 6px 34px !important; font-size: .825rem !important; font-family: 'Plus Jakarta Sans', sans-serif !important; outline: none !important; background: #f7f8fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238fa0b8' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center !important; transition: border-color .2s, box-shadow .2s !important; }
-        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important; }
+        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important; }
         .dataTables_wrapper .dataTables_filter label { font-size: .825rem; color: var(--pp-text-secondary); }
         .dataTables_wrapper .dataTables_length select { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 5px 28px 5px 10px !important; font-size: .825rem !important; font-family: 'Plus Jakarta Sans', sans-serif !important; }
         .dataTables_wrapper .dataTables_length label { font-size: .825rem; color: var(--pp-text-secondary); }
@@ -163,7 +163,7 @@
         /* Form Overrides */
         .pp-modal .form-label { font-size: .75rem !important; font-weight: 700 !important; color: var(--pp-text-secondary) !important; text-transform: uppercase !important; letter-spacing: .05em !important; margin-bottom: 6px !important; }
         .pp-modal .form-control { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; font-size: .875rem !important; font-family: 'Plus Jakarta Sans', sans-serif !important; color: var(--pp-text-primary) !important; padding: 10px 14px !important; transition: border-color .2s, box-shadow .2s !important; }
-        .pp-modal .form-control:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important; outline: none !important; }
+        .pp-modal .form-control:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important; outline: none !important; }
         
         .pp-btn { border-radius: var(--pp-radius-xs) !important; font-family: 'Plus Jakarta Sans', sans-serif !important; font-weight: 600 !important; font-size: .85rem !important; padding: 9px 18px !important; transition: all .15s !important; display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; cursor: pointer; text-decoration: none;}
         .pp-btn-success { background: var(--pp-success) !important; border-color: var(--pp-success) !important; color: #fff !important; }
@@ -179,12 +179,12 @@
         #paymentSlipContainer iframe { width: 100%; height: 420px; border-radius: var(--pp-radius-sm); border: 1px solid var(--pp-border); }
 
         /* Payment Verify Modal specific */
-        .modal-verify .modal-header { background: linear-gradient(135deg, var(--pp-accent-hover), var(--pp-accent)); }
+        .modal-verify .modal-header { background: linear-gradient(135deg, #1f2937, #374151); }
         .modal-verify .modal-header .modal-title, .modal-verify .modal-header .modal-title-sub { color: #fff !important; }
         .modal-verify .btn-close { filter: invert(1) brightness(2); opacity: 0.8; }
 
         .upgrade-banner { background: var(--pp-warning-bg); border-left: 4px solid var(--pp-warning); border-radius: var(--pp-radius-sm); padding: 16px 20px; margin-bottom: 20px; }
-        .upgrade-banner .banner-title { font-weight: 700; color: #92400e; font-size: .95rem; margin-bottom: 8px; }
+        .upgrade-banner .banner-title { font-weight: 700; color: #8a6414; font-size: .95rem; margin-bottom: 8px; }
         .upgrade-banner .breakdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; font-size: .85rem; }
         .upgrade-banner .row-label { color: var(--pp-text-secondary); }
         .upgrade-banner .row-value { font-weight: 600; text-align: right; color: var(--pp-text-primary); font-family: 'JetBrains Mono', monospace; }
@@ -209,11 +209,11 @@
         .warning-note { flex: 1; font-size: .8rem; color: var(--pp-danger); font-weight: 500; display: flex; align-items: center; gap: 8px; }
         
         /* Rejection Modal */
-        .modal-reject .modal-header { background: linear-gradient(135deg, #b91c1c, var(--pp-danger)); }
+        .modal-reject .modal-header { background: linear-gradient(135deg, #b23a57, var(--pp-danger)); }
         .modal-reject .modal-header .modal-title, .modal-reject .modal-header .modal-title-sub { color: #fff !important; }
         .modal-reject .btn-close { filter: invert(1) brightness(2); opacity: 0.8; }
         .modal-reject .modal-body { background: var(--pp-danger-bg); }
-        .modal-reject .modal-footer { background: var(--pp-danger-bg); border-top: 1px solid #fecaca; }
+        .modal-reject .modal-footer { background: var(--pp-danger-bg); border-top: 1px solid #f6c3cf; }
 
         .reject-context-card { background: #fff; border-radius: var(--pp-radius-sm); border-left: 4px solid var(--pp-danger); padding: 16px 20px; margin-bottom: 20px; box-shadow: var(--pp-shadow-sm); }
         .reject-context-card .rc-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--pp-text-muted); margin-bottom: 10px; font-weight: 700; }
@@ -222,7 +222,7 @@
         .reject-context-card .rc-item .rc-key { font-size: .72rem; color: var(--pp-text-muted); font-weight: 600;}
         .reject-context-card .rc-item .rc-val { font-size: .88rem; font-weight: 600; color: var(--pp-text-primary); }
 
-        .reject-textarea { border: 2px solid #fca5a5; border-radius: var(--pp-radius-sm); background: #fff; font-size: .9rem; padding: 14px 16px; resize: vertical; transition: all 0.2s; width: 100%; font-family: 'Plus Jakarta Sans', sans-serif; outline: none;}
+        .reject-textarea { border: 2px solid #f6c3cf; border-radius: var(--pp-radius-sm); background: #fff; font-size: .9rem; padding: 14px 16px; resize: vertical; transition: all 0.2s; width: 100%; font-family: 'Plus Jakarta Sans', sans-serif; outline: none;}
         .reject-textarea:focus { border-color: var(--pp-danger); box-shadow: 0 0 0 3px rgba(214, 48, 49, 0.1); }
 
         /* Shown while a verification decision is being saved, preventing a
@@ -351,7 +351,7 @@
                                             $fullName = htmlspecialchars($payment['first_name'].' '.$payment['last_name']);
                                             $parts    = explode(' ', trim($fullName));
                                             $initials = strtoupper(substr($parts[0] ?? '', 0, 1) . substr($parts[1] ?? '', 0, 1));
-                                            $palette  = ['#3b5bdb','#7c3aed','#0984e3','#0a9e6e','#d48806'];
+                                            $palette  = ['#f45d3d','#333333','#555555','#43a88f','#e2b84d'];
                                             $color    = $palette[ord($initials[0] ?? 'A') % count($palette)];
                                             
                                             $userCellHTML = '
@@ -414,7 +414,7 @@
 
                         <!-- ── Verify Payment Modal ── -->
                         <div class="modal fade pp-modal modal-verify" id="paymentModel" tabindex="-1" aria-labelledby="paymentModelLabel" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
-                            <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
                                 <div class="modal-content">
 
                                     <div class="modal-header">
@@ -506,7 +506,7 @@
                                                 <input type="hidden" name="units" id="units" value="">
                                                 <?php if ($isStageB): ?>
                                                 <!-- Credit-note payments have no bank receipt; shown instead of the picker -->
-                                                <div id="creditNoteNote" style="display:none; width:100%; background:#eef2ff; border:1px solid #c7d2fe; color:#3730a3; border-radius:var(--pp-radius-sm); padding:12px 14px; margin-bottom:12px; font-size:.82rem;">
+                                                <div id="creditNoteNote" style="display:none; width:100%; background:#fdeee9; border:1px solid #fbd5cb; color:#d94a2b; border-radius:var(--pp-radius-sm); padding:12px 14px; margin-bottom:12px; font-size:.82rem;">
                                                     <i class="bi bi-ticket-perforated me-1"></i> This is a <strong>credit-note (coupon) payment</strong> — there is no bank receipt to confirm. Approve to finalise it.
                                                 </div>
                                                 <!-- Stage B: maker-checker recap + bank reconciliation picker -->
@@ -685,7 +685,7 @@
                             </div>
 
                             <!-- Reason Input (Connects with your DB column!) -->
-                            <div style="font-size: .8rem; font-weight: 700; color: #7f1d1d; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                            <div style="font-size: .8rem; font-weight: 700; color: #b23a57; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
                                 <i class="bi bi-pencil-square"></i> Reason for Rejection
                             </div>
                             <textarea
@@ -930,7 +930,7 @@
                         const paidAmount = Number(response.response.payments.amount_paid || 0)
                             .toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                         const gatewayReceiptHtml = `
-                            <div class="border rounded-3 p-3" style="background:linear-gradient(135deg,#f0fdf8,#eff6ff);border-color:#a7f3d0 !important;">
+                            <div class="border rounded-3 p-3" style="background:linear-gradient(135deg,#f0fdf8,#fdeee9);border-color:#bfe6da !important;">
                                 <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
                                     <strong class="text-success"><i class="bi bi-patch-check-fill me-1"></i> Gateway Payment Receipt</strong>
                                     <span class="badge text-bg-success">Transaction recorded</span>

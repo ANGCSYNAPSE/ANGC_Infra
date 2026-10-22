@@ -16,9 +16,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        :root{--wd-bg:#f0f2f8;--wd-card:#ffffff;--wd-border:#e4e8f0;--wd-text:#1a1f36;--wd-muted:#6b7280;--wd-accent:#4f46e5;--wd-accent-soft:#eef2ff;--wd-green:#10b981;--wd-green-soft:#d1fae5;--wd-amber:#f59e0b;--wd-amber-soft:#fef3c7;--wd-red:#ef4444;--wd-red-soft:#fee2e2;--wd-blue:#3b82f6;--wd-blue-soft:#dbeafe;--wd-shadow:0 4px 16px rgba(0,0,0,.08);--wd-shadow-lg:0 12px 40px rgba(0,0,0,.12);--wd-radius:14px;--wd-radius-sm:8px;}
+        :root{--wd-bg:#f0f2f8;--wd-card:#ffffff;--wd-border:#e4e8f0;--wd-text:#1a1f36;--wd-muted:#6b7280;--wd-accent:#333333;--wd-accent-soft:#fdeee9;--wd-green:#43a88f;--wd-green-soft:#e7f6f1;--wd-amber:#e2b84d;--wd-amber-soft:#fbf3dd;--wd-red:#dd5c7a;--wd-red-soft:#fdecf0;--wd-blue:#f45d3d;--wd-blue-soft:#fbd5cb;--wd-shadow:0 4px 16px rgba(0,0,0,.08);--wd-shadow-lg:0 12px 40px rgba(0,0,0,.12);--wd-radius:14px;--wd-radius-sm:8px;}
         .content-page{background:var(--wd-bg)!important;}.content{padding:0!important;}
-        .wd-hero{padding:32px 32px 80px;position:relative;overflow:hidden;background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#4338ca 100%);}
+        .wd-hero{padding:32px 32px 80px;position:relative;overflow:hidden;background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#d94a2b 100%);}
         .wd-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");}
         .wd-hero-content{position:relative;z-index:1;}
         .wd-breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.5);margin-bottom:12px;font-family:'DM Sans',sans-serif;}
@@ -44,7 +44,7 @@
         .wd-card-title{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;color:var(--wd-text);margin:0;display:flex;align-items:center;gap:8px;}
         .wd-card-title i{color:var(--wd-accent);}
         #withdrawaltable_wrapper .dataTables_filter input{border:1.5px solid var(--wd-border);border-radius:var(--wd-radius-sm);padding:7px 12px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
-        #withdrawaltable_wrapper .dataTables_filter input:focus{border-color:var(--wd-accent);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+        #withdrawaltable_wrapper .dataTables_filter input:focus{border-color:var(--wd-accent);box-shadow:0 0 0 3px rgba(51,51,51,.1);}
         #withdrawaltable_wrapper .dataTables_length select{border:1.5px solid var(--wd-border);border-radius:var(--wd-radius-sm);padding:6px 10px;font-size:13px;font-family:'DM Sans',sans-serif;}
         #withdrawaltable_wrapper .dataTables_info,#withdrawaltable_wrapper .dataTables_length,#withdrawaltable_wrapper .dataTables_filter{font-size:12.5px;color:var(--wd-muted);font-family:'DM Sans',sans-serif;padding:14px 24px;}
         #withdrawaltable_wrapper .dataTables_paginate{padding:12px 24px;}
@@ -61,13 +61,13 @@
         .amt{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;}.amt .sym{font-size:11px;color:var(--wd-muted);margin-right:1px;}
         .date-text{font-size:12.5px;color:var(--wd-muted);white-space:nowrap;}
         .actions-cell{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
-        .btn-approve{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:6px 14px;border-radius:7px;border:1.5px solid #fcd34d;background:var(--wd-amber-soft);color:#92400e;cursor:pointer;transition:all .18s;white-space:nowrap;text-decoration:none;}
+        .btn-approve{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:6px 14px;border-radius:7px;border:1.5px solid #f0dba3;background:var(--wd-amber-soft);color:#8a6414;cursor:pointer;transition:all .18s;white-space:nowrap;text-decoration:none;}
         .btn-approve:hover{background:var(--wd-amber);color:#fff;border-color:var(--wd-amber);}
-        .btn-download{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:6px 14px;border-radius:7px;border:1.5px solid #c7d2fe;background:var(--wd-accent-soft);color:var(--wd-accent);cursor:pointer;transition:all .18s;white-space:nowrap;text-decoration:none;}
+        .btn-download{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:6px 14px;border-radius:7px;border:1.5px solid #fbd5cb;background:var(--wd-accent-soft);color:var(--wd-accent);cursor:pointer;transition:all .18s;white-space:nowrap;text-decoration:none;}
         .btn-download:hover{background:var(--wd-accent);color:#fff;border-color:var(--wd-accent);}
         /* Modal */
         #adminProcessModal .modal-content{border:none;border-radius:18px;overflow:hidden;box-shadow:var(--wd-shadow-lg);font-family:'DM Sans',sans-serif;}
-        #adminProcessModal .modal-header{background:linear-gradient(135deg,#1e1b4b,#4338ca);padding:20px 24px;border:none;}
+        #adminProcessModal .modal-header{background:linear-gradient(135deg,#1e1b4b,#d94a2b);padding:20px 24px;border:none;}
         #adminProcessModal .modal-title{color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;}
         #adminProcessModal .modal-body{padding:0;}
         .modal-info-strip{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--wd-border);}
@@ -83,18 +83,18 @@
         .income-type-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:var(--wd-accent-soft);color:var(--wd-accent);padding:3px 8px;border-radius:20px;}
         .income-user{font-size:13px;font-weight:600;color:var(--wd-text);margin-left:6px;}
         .income-meta{font-size:11.5px;color:var(--wd-muted);margin-top:3px;}
-        .income-amt{font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:#065f46;white-space:nowrap;}
-        .cn-callout{background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:16px 18px;margin-bottom:18px;}
-        .cn-callout-title{font-size:13px;font-weight:700;color:#78350f;margin-bottom:4px;display:flex;align-items:center;gap:6px;}
-        .cn-callout-body{font-size:12px;color:#92400e;margin-bottom:10px;}
+        .income-amt{font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:#1f7a64;white-space:nowrap;}
+        .cn-callout{background:#fbf3dd;border:1.5px solid #f0dba3;border-radius:10px;padding:16px 18px;margin-bottom:18px;}
+        .cn-callout-title{font-size:13px;font-weight:700;color:#8a6414;margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+        .cn-callout-body{font-size:12px;color:#8a6414;margin-bottom:10px;}
         .wd-form-label{font-size:12px;font-weight:700;color:var(--wd-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:block;}
         .wd-form-control{width:100%;border:1.5px solid var(--wd-border);border-radius:var(--wd-radius-sm);padding:10px 14px;font-size:13.5px;font-family:'DM Sans',sans-serif;color:var(--wd-text);background:#fff;transition:border-color .2s;outline:none;}
-        .wd-form-control:focus{border-color:var(--wd-accent);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
-        .wd-form-control.danger:focus{border-color:var(--wd-red);box-shadow:0 0 0 3px rgba(239,68,68,.1);}
+        .wd-form-control:focus{border-color:var(--wd-accent);box-shadow:0 0 0 3px rgba(51,51,51,.1);}
+        .wd-form-control.danger:focus{border-color:var(--wd-red);box-shadow:0 0 0 3px rgba(221,92,122,.1);}
         select.wd-form-control{appearance:auto;}
         .section-divider{border:none;border-top:1px solid var(--wd-border);margin:4px 0 18px;}
-        .reject-callout{background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:14px 16px;}
-        .part-callout{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:14px 16px;}
+        .reject-callout{background:#fdecf0;border:1.5px solid #f6c3cf;border-radius:10px;padding:14px 16px;}
+        .part-callout{background:#fdeee9;border:1.5px solid #fbd5cb;border-radius:10px;padding:14px 16px;}
         .modal-action-footer{padding:16px 24px;border-top:1px solid var(--wd-border);display:flex;gap:10px;justify-content:flex-end;background:#fff;}
         .btn-modal-close{padding:10px 20px;border-radius:8px;border:1.5px solid var(--wd-border);background:#fff;color:var(--wd-muted);font-size:13.5px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;}
         .btn-modal-close:hover{background:#f1f5f9;}
@@ -224,7 +224,7 @@
             <div class="modal fade" id="adminProcessModal" tabindex="-1" aria-labelledby="adminProcessModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                     <div class="modal-content" style="border:none;border-radius:18px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.12);font-family:'DM Sans',sans-serif;">
-                        <div class="modal-header" style="background:linear-gradient(135deg,#1e1b4b,#4338ca);padding:20px 24px;border:none;">
+                        <div class="modal-header" style="background:linear-gradient(135deg,#1e1b4b,#d94a2b);padding:20px 24px;border:none;">
                             <h5 class="modal-title" style="color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;" id="adminProcessModalLabel">
                                 <i class="mdi mdi-shield-check-outline"></i> Process Withdrawal Request
                             </h5>
@@ -243,7 +243,7 @@
                                 <div class="modal-info-val" style="font-size:13px" id="adminWithdrawalBank">—</div>
                                 <div class="modal-info-sub">A/c: <strong id="adminWithdrawalAccount">—</strong> &nbsp;|&nbsp; IFSC: <strong id="adminWithdrawalIfsc">—</strong></div>
                             </div>
-                            <div class="modal-info-cell" style="background:#eef2ff;">
+                            <div class="modal-info-cell" style="background:#fdeee9;">
                                 <div class="modal-info-key" style="color:var(--wd-accent)">Amount Requested</div>
                                 <div class="modal-info-val accent" style="font-size:22px">₹<span id="adminWithdrawalAmount">0.00</span></div>
                             </div>
@@ -278,7 +278,7 @@
                                         </div>
                                         <div class="cn-callout-body">You can adjust part or all of the requested withdrawal against the user's outstanding credit notes.</div>
                                         <label class="wd-form-label">Adjust Amount (₹)</label>
-                                        <input type="number" step="0.01" min="0" class="wd-form-control" id="adjust_amount" name="adjust_amount" placeholder="0.00" style="border-color:#fcd34d;">
+                                        <input type="number" step="0.01" min="0" class="wd-form-control" id="adjust_amount" name="adjust_amount" placeholder="0.00" style="border-color:#f0dba3;">
                                     </div>
                                 </div>
 
@@ -297,19 +297,19 @@
                                 <div id="rejectReasonDiv" style="display:none;margin-bottom:16px">
                                     <div class="reject-callout">
                                         <label class="wd-form-label" style="color:var(--wd-red)">Rejection Reason <span>*</span></label>
-                                        <textarea class="wd-form-control danger" id="adminComment" name="admin_comment" rows="3" placeholder="Explain why this request is being rejected…" style="border-color:#fca5a5"></textarea>
+                                        <textarea class="wd-form-control danger" id="adminComment" name="admin_comment" rows="3" placeholder="Explain why this request is being rejected…" style="border-color:#f6c3cf"></textarea>
                                     </div>
                                 </div>
 
                                 <!-- Part payment -->
                                 <div id="partPaymentDiv" style="display:none;margin-bottom:16px">
                                     <div class="part-callout">
-                                        <div style="font-size:13px;font-weight:700;color:#1e40af;margin-bottom:4px;display:flex;align-items:center;gap:6px;">
+                                        <div style="font-size:13px;font-weight:700;color:#d94a2b;margin-bottom:4px;display:flex;align-items:center;gap:6px;">
                                             <i class="mdi mdi-cash-multiple" style="font-size:17px;color:var(--wd-blue)"></i> Part Payment Amount
                                         </div>
-                                        <p style="font-size:12px;color:#1e40af;margin-bottom:10px">Enter the amount being partially released. Status moves to <strong>Processing</strong> and income records are marked <strong>Part Payment</strong>.</p>
+                                        <p style="font-size:12px;color:#d94a2b;margin-bottom:10px">Enter the amount being partially released. Status moves to <strong>Processing</strong> and income records are marked <strong>Part Payment</strong>.</p>
                                         <label class="wd-form-label">Amount to Release Now (₹) <span style="color:var(--wd-red)">*</span></label>
-                                        <input type="number" step="0.01" min="0.01" class="wd-form-control" id="part_payment_amount" name="part_payment_amount" placeholder="0.00" style="border-color:#bfdbfe">
+                                        <input type="number" step="0.01" min="0.01" class="wd-form-control" id="part_payment_amount" name="part_payment_amount" placeholder="0.00" style="border-color:#fbd5cb">
                                         <div style="font-size:11px;color:var(--wd-muted);margin-top:4px">Must be greater than 0 and less than the total requested amount.</div>
                                     </div>
                                 </div>
@@ -360,9 +360,7 @@ wdAjaxForm('adminProcessForm', 'adminProcessModal', function (form) {
 });
 $(document).ready(function(){
     $('#withdrawaltable').DataTable({
-        scrollX: true,
-        scrollY: '60vh',
-        scrollCollapse: true,
+        autoWidth: false,
         lengthMenu:[[10,25,50,100,-1],[10,25,50,100,"All"]],
         pageLength:25, processing:true, responsive:false,
         language:{search:'',searchPlaceholder:'Search requests…',info:'Showing _START_–_END_ of _TOTAL_'},

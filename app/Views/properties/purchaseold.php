@@ -20,7 +20,7 @@
     <!-- Config js -->
     <script src="<?= base_url('assets/js/config.js');?>"></script>
     <style>
-        .pricing{border:2px solid #304FFE;background-color:#f2f5ff}.business{font-size:20px;font-weight:500}.plan{color:#aba4a4}.dollar{font-size:26px;color:#6b6b6f}.amount{font-size:30px;font-weight:500}.year{font-size:20px;color:#6b6b6f;margin-top: 19px}.detail{font-size:22px;font-weight:500}.cvv{height: 44px;width: 73px;border: 2px solid #eee}.cvv:focus{box-shadow: none;border: 2px solid #304FFE}.email-text{height: 55px;border: 2px solid #eee}.email-text:focus{box-shadow: none;border: 2px solid #304FFE}.payment-button{height: 70px;font-size: 20px}
+        .pricing{border:2px solid #f45d3d;background-color:#f2f5ff}.business{font-size:20px;font-weight:500}.plan{color:#aba4a4}.dollar{font-size:26px;color:#6b6b6f}.amount{font-size:30px;font-weight:500}.year{font-size:20px;color:#6b6b6f;margin-top: 19px}.detail{font-size:22px;font-weight:500}.cvv{height: 44px;width: 73px;border: 2px solid #eee}.cvv:focus{box-shadow: none;border: 2px solid #f45d3d}.email-text{height: 55px;border: 2px solid #eee}.email-text:focus{box-shadow: none;border: 2px solid #f45d3d}.payment-button{height: 70px;font-size: 20px}
     </style>
 </head>
 

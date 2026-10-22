@@ -124,7 +124,7 @@ class DashboardController extends BaseApiController
             'by_project' => array_map(static fn($r) => [
                 'project_id'   => (int) $r['project_id'],
                 'project_name' => $r['project_name'],
-                'unit_label'   => ($r['project_type'] ?? 'unit') === 'plot' ? 'plots' : 'units',
+                'unit_label'   => in_array($r['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true) ? 'plots' : 'units',
                 'sold_units'   => (int) $r['sold_units'],
                 'team_units'   => (int) $r['team_units'],
             ], $unitRows),

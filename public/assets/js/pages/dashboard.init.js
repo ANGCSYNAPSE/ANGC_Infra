@@ -83,7 +83,7 @@ function ($) {
                     right: 0
                 }
             },
-            colors: ["#5369f8", "#43d39e", "#f77e53", "#ffbe0b"],
+            colors: ["#5369f8", "#43d39e", "#ecc872", "#e2b84d"],
             tooltip: {
                 theme: 'dark',
                 x: { show: false }
@@ -147,9 +147,9 @@ function ($) {
         }
 
         new ApexCharts(document.querySelector("#today-revenue-chart"), options2).render();
-        // new ApexCharts(document.querySelector("#today-product-sold-chart"), $.extend({}, options2, {colors: ['#f77e53']})).render();
+        // new ApexCharts(document.querySelector("#today-product-sold-chart"), $.extend({}, options2, {colors: ['#ecc872']})).render();
         new ApexCharts(document.querySelector("#today-new-customer-chart"), $.extend({}, options2, {colors: ['#43d39e']})).render();
-        // new ApexCharts(document.querySelector("#today-new-visitors-chart"), $.extend({}, options2, {colors: ['#ffbe0b']})).render();
+        // new ApexCharts(document.querySelector("#today-new-visitors-chart"), $.extend({}, options2, {colors: ['#e2b84d']})).render();
 
         // ------------------- revenue chart
 

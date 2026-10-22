@@ -142,7 +142,7 @@ class PurchaseGatewayService
             if (!$project) {
                 return $this->err(404, 'project_not_found', 'Project not found. Please refresh and try again.');
             }
-            $calc = (new ProjectPricingService($this->db))->calculate($project);
+            $calc = (new ProjectPricingService($this->db))->calculate($project, (int) ($in['plot_id'] ?? 0));
             $unitsLeft = (int) ($calc['units_left_total'] ?? 0);
             if ($unitsLeft < $soldUnits) {
                 return $this->err(409, 'insufficient_inventory',

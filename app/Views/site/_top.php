@@ -21,7 +21,7 @@ $nav = ['/' => ['home', 'Home'], '/about' => ['about', 'About'], '/projects' => 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= base_url('assets/css/angc-site.css') ?>?v=1">
+    <link rel="stylesheet" href="<?= base_url('assets/css/angc-site.css') ?>?v=2">
 </head>
 <body class="ng-site">
 <header class="ng-header" id="ngHeader">
@@ -37,7 +37,6 @@ $nav = ['/' => ['home', 'Home'], '/about' => ['about', 'About'], '/projects' => 
             <?php endforeach ?>
             <?php if ($loggedIn): ?>
                 <a href="<?= site_url('dashboard') ?>" class="ng-btn-outline">Dashboard</a>
-                <a href="<?= site_url('logout') ?>">Logout</a>
             <?php else: ?>
                 <a href="<?= site_url('login') ?>" class="ng-btn-outline">Login</a>
                 <a href="<?= site_url('contact') ?>" class="ng-btn-outline">Inquire &#8599;</a>

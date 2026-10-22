@@ -10,7 +10,7 @@
     <script src="<?= base_url('assets/js/config.js'); ?>"></script>
 
     <style>
-        .roi-accent   { color: #6f42c1; }
+        .roi-accent   { color: #333333; }
         .form-section {
             background: #fff;
             border-radius: 10px;
@@ -22,7 +22,7 @@
         .form-section-title {
             font-size: 0.95rem;
             font-weight: 700;
-            color: #6f42c1;
+            color: #333333;
             text-transform: uppercase;
             letter-spacing: 0.06em;
             margin-bottom: 1.25rem;
@@ -35,7 +35,7 @@
         .code-preview {
             display: inline-block;
             background: #f3f0ff;
-            color: #6f42c1;
+            color: #333333;
             border: 1px solid #d0bfff;
             border-radius: 6px;
             font-size: 1.1rem;
@@ -49,13 +49,13 @@
         .roi-percent-display {
             font-size: 2.4rem;
             font-weight: 800;
-            color: #6f42c1;
+            color: #333333;
             line-height: 1;
         }
 
         /* Toggle switch */
         .form-switch .form-check-input { width: 3em; height: 1.5em; cursor: pointer; }
-        .form-switch .form-check-input:checked { background-color: #6f42c1; border-color: #6f42c1; }
+        .form-switch .form-check-input:checked { background-color: #333333; border-color: #333333; }
 
         /* Flat pill number input */
         input[type=number]::-webkit-inner-spin-button,
@@ -65,7 +65,7 @@
         .is-invalid ~ .invalid-feedback { display: block; }
 
         .btn-roi-primary {
-            background: #6f42c1;
+            background: #333333;
             color: #fff;
             border: none;
         }

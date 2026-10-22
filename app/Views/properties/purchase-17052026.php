@@ -894,7 +894,7 @@
                                                 <li><strong>TDS Amount</strong> is calculated at <strong>1% of the Net Investment</strong> (Gross − Discount). <strong>TDS is paid separately by the user as a self-assessment</strong> — it is NOT deducted from any payment and NOT added to any payment. The user submits TDS to the tax authority directly and notifies the company via the dashboard.</li>
                                             </ul>
                                         </div>
-                                        <div class="blink-warning mt-1"><i class="fas fa-exclamation-triangle me-1"></i>Non-payment of balance forfeits the initial amount</div>
+                                        <div class="blink-warning mt-1"><i class="fas fa-exclamation-triangle me-1"></i>Missed instalments attract a penalty</div>
                                     </div>
 
                                     <!-- COMPANY INSTALMENT PANEL -->

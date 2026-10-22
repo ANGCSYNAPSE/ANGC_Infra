@@ -17,7 +17,7 @@
     <link href="<?= base_url('assets/libs/datatables.net-select-bs4/css/select.bootstrap4.min.css') ?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/icons.min.css') ?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <script src="<?= base_url('assets/js/config.js') ?>"></script>
@@ -30,16 +30,16 @@
             --pp-text-primary: #0d1b2a;
             --pp-text-secondary: #5a6a85;
             --pp-text-muted: #8fa0b8;
-            --pp-accent: #3b5bdb;
+            --pp-accent: #f45d3d;
             --pp-accent-light: #eef1fd;
             --pp-accent-hover: #2f4ac2;
-            --pp-success: #0a9e6e;
+            --pp-success: #43a88f;
             --pp-success-bg: #e8faf4;
-            --pp-warning: #d48806;
-            --pp-warning-bg: #fff8e6;
-            --pp-danger: #d63031;
+            --pp-warning: #e2b84d;
+            --pp-warning-bg: #fbf3dd;
+            --pp-danger: #dd5c7a;
             --pp-danger-bg: #fdf0f0;
-            --pp-info: #0984e3;
+            --pp-info: #555555;
             --pp-info-bg: #e8f4fd;
             --pp-shadow-sm: 0 1px 3px rgba(13,27,42,.06), 0 1px 2px rgba(13,27,42,.04);
             --pp-shadow: 0 4px 16px rgba(13,27,42,.08), 0 1px 4px rgba(13,27,42,.05);
@@ -104,7 +104,7 @@
 
         /* DataTables overrides */
         .dataTables_wrapper .dataTables_filter input { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 6px 12px 6px 34px !important; font-size: .825rem !important; font-family: 'DM Sans', sans-serif !important; outline: none !important; background: #f7f8fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238fa0b8' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center !important; transition: border-color .2s, box-shadow .2s !important; }
-        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important; }
+        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important; }
         .dataTables_wrapper .dataTables_filter label { font-size: .825rem; color: var(--pp-text-secondary); }
         .dataTables_wrapper .dataTables_length select { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 5px 28px 5px 10px !important; font-size: .825rem !important; font-family: 'DM Sans', sans-serif !important; }
         .dataTables_wrapper .dataTables_length label { font-size: .825rem; color: var(--pp-text-secondary); }
@@ -150,7 +150,7 @@
         .pp-modal .form-control,
         .pp-modal .form-select { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; font-size: .875rem !important; font-family: 'DM Sans', sans-serif !important; color: var(--pp-text-primary) !important; padding: 8px 12px !important; transition: border-color .2s, box-shadow .2s !important; }
         .pp-modal .form-control:focus,
-        .pp-modal .form-select:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important; outline: none !important; }
+        .pp-modal .form-select:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important; outline: none !important; }
 
         .pp-doc-label { font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--pp-text-muted); margin-bottom: 4px; }
         .pp-doc-preview-wrap { margin-top: 8px; }
@@ -173,7 +173,7 @@
 
         .pp-reassign-intro { font-size: .82rem; color: var(--pp-text-secondary); line-height: 1.5; margin: 0 0 12px; }
         .pp-reassign-search { width: 100%; border: 1.5px solid var(--pp-border); border-radius: var(--pp-radius-xs); font-size: .85rem; font-family: 'DM Sans', sans-serif; color: var(--pp-text-primary); padding: 9px 12px; margin-bottom: 10px; outline: none; box-sizing: border-box; transition: border-color .2s, box-shadow .2s; }
-        .pp-reassign-search:focus { border-color: var(--pp-accent); box-shadow: 0 0 0 3px rgba(59,91,219,.12); }
+        .pp-reassign-search:focus { border-color: var(--pp-accent); box-shadow: 0 0 0 3px rgba(244,93,61,.12); }
         .pp-reassign-list { max-height: 220px; overflow-y: auto; border: 1.5px solid var(--pp-border); border-radius: var(--pp-radius-xs); background: var(--pp-surface); }
         .pp-reassign-group { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--pp-text-muted); padding: 9px 12px 4px; background: #f7f8fc; }
         .pp-reassign-row { display: flex; align-items: center; gap: 9px; padding: 9px 12px; font-size: .84rem; color: var(--pp-text-primary); cursor: pointer; border-top: 1px solid var(--pp-border); transition: background .12s; }
@@ -290,7 +290,7 @@
                                                 substr($parts[0] ?? '', 0, 1) .
                                                 substr($parts[1] ?? '', 0, 1)
                                             );
-                                            $palette  = ['#3b5bdb','#7c3aed','#0984e3','#0a9e6e','#d48806'];
+                                            $palette  = ['#f45d3d','#333333','#555555','#43a88f','#e2b84d'];
                                             $color    = $palette[ord($initials[0] ?? 'A') % count($palette)];
                                             $isActive = ($user['status'] === 'active');
                                             $isVerified = ((int) ($user['verified'] ?? 0) === 3);
@@ -303,7 +303,7 @@
                                                         <div class="pp-avatar" style="background:linear-gradient(135deg,' . $color . ',' . $color . 'cc);">' . $initials . '</div>
                                                         <span class="pp-user-name">' . $fullName . '<small class="d-block text-muted">' . esc($verificationLabel) . '</small>';
                                             if (!empty($archived) && !empty($user['commission_reassign_to_name'])) {
-                                                echo '<small class="d-block" style="color:#d63031;">Commission &rarr; ' . esc($user['commission_reassign_to_name']) . '</small>';
+                                                echo '<small class="d-block" style="color:#dd5c7a;">Commission &rarr; ' . esc($user['commission_reassign_to_name']) . '</small>';
                                             }
                                             echo '</span>
                                                     </div>
@@ -630,7 +630,7 @@
 
         $('#usersTable tbody').on('click', '.archive-user-btn', async function () {
             const button = this, name = button.dataset.name, userId = button.dataset.id;
-            const first = await Swal.fire({ title: 'Archive ' + name + '?', text: 'The user will lose access and be removed from active users. The record stays visible (greyed out) in the network tree.', icon: 'warning', showCancelButton: true, confirmButtonColor: '#d63031', confirmButtonText: 'Continue' });
+            const first = await Swal.fire({ title: 'Archive ' + name + '?', text: 'The user will lose access and be removed from active users. The record stays visible (greyed out) in the network tree.', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dd5c7a', confirmButtonText: 'Continue' });
             if (!first.isConfirmed) return;
 
             // A member with an active downline needs an explicit choice of
@@ -650,7 +650,7 @@
                             + '<div id="reassignList" class="pp-reassign-list"></div>',
                         showCancelButton: true,
                         confirmButtonText: 'Continue',
-                        confirmButtonColor: '#3b5bdb',
+                        confirmButtonColor: '#f45d3d',
                         didOpen: () => {
                             const listEl = document.getElementById('reassignList');
                             const searchEl = document.getElementById('reassignSearch');
@@ -708,7 +708,7 @@
                 return;
             }
 
-            const second = await Swal.fire({ title: 'Final confirmation', html: 'Type <strong>DELETE</strong> to archive this account.', input: 'text', inputValidator: value => value === 'DELETE' ? undefined : 'Type DELETE exactly to continue.', showCancelButton: true, confirmButtonColor: '#d63031', confirmButtonText: 'Archive user' });
+            const second = await Swal.fire({ title: 'Final confirmation', html: 'Type <strong>DELETE</strong> to archive this account.', input: 'text', inputValidator: value => value === 'DELETE' ? undefined : 'Type DELETE exactly to continue.', showCancelButton: true, confirmButtonColor: '#dd5c7a', confirmButtonText: 'Archive user' });
             if (!second.isConfirmed) return;
             button.disabled = true;
             try {

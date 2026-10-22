@@ -18,7 +18,7 @@
     <!-- App CSS -->
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
     <!-- Bootstrap Icons CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     
     <!-- Premium Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -33,16 +33,16 @@
             --pp-text-primary: #0d1b2a;
             --pp-text-secondary: #5a6a85;
             --pp-text-muted: #8fa0b8;
-            --pp-accent: #3b5bdb;
+            --pp-accent: #f45d3d;
             --pp-accent-light: #eef1fd;
             --pp-accent-hover: #2f4ac2;
-            --pp-success: #0a9e6e;
+            --pp-success: #43a88f;
             --pp-success-bg: #e8faf4;
-            --pp-warning: #d48806;
-            --pp-warning-bg: #fff8e6;
-            --pp-danger: #d63031;
+            --pp-warning: #e2b84d;
+            --pp-warning-bg: #fbf3dd;
+            --pp-danger: #dd5c7a;
             --pp-danger-bg: #fdf0f0;
-            --pp-info: #0984e3;
+            --pp-info: #555555;
             --pp-info-bg: #e8f4fd;
             --pp-shadow-sm: 0 1px 3px rgba(13,27,42,.06), 0 1px 2px rgba(13,27,42,.04);
             --pp-shadow: 0 4px 16px rgba(13,27,42,.08), 0 1px 4px rgba(13,27,42,.05);
@@ -105,7 +105,7 @@
         /* View button matching theme */
         .pp-btn-action.view-user { background: var(--pp-info-bg); color: var(--pp-info); border-color: #baddf9; }
         .pp-btn-action.view-user:hover { background: var(--pp-info); color: #fff; }
-        .pp-btn-action.reverse { background: var(--pp-danger-bg); color: var(--pp-danger); border-color: #fca5a5; }
+        .pp-btn-action.reverse { background: var(--pp-danger-bg); color: var(--pp-danger); border-color: #f6c3cf; }
         .pp-btn-action.reverse:hover { background: var(--pp-danger); color: #fff; border-color: var(--pp-danger); }
 
         /* Summary stat cards */
@@ -121,7 +121,7 @@
         .pp-stat-value { font-size: 1.1rem; font-weight: 700; color: var(--pp-text-primary); font-family: 'JetBrains Mono', monospace; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* Reverse confirmation modal */
-        .pp-reverse-warning { background: var(--pp-danger-bg); border: 1px solid #fca5a5; border-radius: 10px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 18px; }
+        .pp-reverse-warning { background: var(--pp-danger-bg); border: 1px solid #f6c3cf; border-radius: 10px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 18px; }
         .pp-reverse-warning .pp-warn-icon { color: var(--pp-danger); font-size: 1.4rem; flex-shrink: 0; margin-top: 1px; }
         .pp-reverse-warning .pp-warn-text { font-size: .82rem; color: #7a1f1f; line-height: 1.5; }
         .pp-reverse-warning .pp-warn-text strong { color: var(--pp-danger); font-weight: 700; }
@@ -167,7 +167,7 @@
 
         /* DataTables overrides */
         .dataTables_wrapper .dataTables_filter input { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 6px 12px 6px 34px !important; font-size: .825rem !important; font-family: 'Plus Jakarta Sans', sans-serif !important; outline: none !important; background: #f7f8fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238fa0b8' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center !important; transition: border-color .2s, box-shadow .2s !important; }
-        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important; }
+        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important; }
         .dataTables_wrapper .dataTables_filter label { font-size: .825rem; color: var(--pp-text-secondary); }
         .dataTables_wrapper .dataTables_length select { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 5px 28px 5px 10px !important; font-size: .825rem !important; font-family: 'Plus Jakarta Sans', sans-serif !important; }
         .dataTables_wrapper .dataTables_length label { font-size: .825rem; color: var(--pp-text-secondary); }
@@ -204,7 +204,7 @@
         /* Form Overrides */
         .pp-modal .form-label { font-size: .75rem !important; font-weight: 700 !important; color: var(--pp-text-secondary) !important; text-transform: uppercase !important; letter-spacing: .05em !important; margin-bottom: 6px !important; }
         .pp-modal .form-control { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; font-size: .875rem !important; font-family: 'Plus Jakarta Sans', sans-serif !important; color: var(--pp-text-primary) !important; padding: 10px 14px !important; transition: border-color .2s, box-shadow .2s !important; }
-        .pp-modal .form-control:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important; outline: none !important; }
+        .pp-modal .form-control:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important; outline: none !important; }
         
         .pp-btn { border-radius: var(--pp-radius-xs) !important; font-family: 'Plus Jakarta Sans', sans-serif !important; font-weight: 600 !important; font-size: .85rem !important; padding: 9px 18px !important; transition: all .15s !important; display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; cursor: pointer; text-decoration: none;}
         .pp-btn-success { background: var(--pp-success) !important; border-color: var(--pp-success) !important; color: #fff !important; }
@@ -345,7 +345,7 @@
                                         $parts    = explode(' ', $fullName);
                                         $initials = strtoupper(substr($parts[0] ?? '', 0, 1) . substr($parts[1] ?? '', 0, 1));
                                         if ($initials === '') { $initials = '?'; }
-                                        $palette  = ['#3b5bdb','#7c3aed','#0984e3','#0a9e6e','#d48806'];
+                                        $palette  = ['#f45d3d','#333333','#555555','#43a88f','#e2b84d'];
                                         $color    = $palette[ord($initials[0]) % count($palette)];
 
                                         // Status flags
@@ -448,7 +448,7 @@
                     <div class="modal fade pp-modal" id="reverseSaleModal" tabindex="-1" aria-labelledby="reverseSaleModalLabel" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content">
-                                <div class="modal-header" style="background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);">
+                                <div class="modal-header" style="background: linear-gradient(135deg, #b23a57 0%, #b23a57 100%);">
                                     <div>
                                         <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:2px; color:rgba(255,255,255,0.7);">Destructive Action</div>
                                         <h5 class="modal-title mb-0" id="reverseSaleModalLabel" style="color:#fff;">
@@ -692,7 +692,7 @@
                                 icon: 'success',
                                 title: 'Sale Reversed',
                                 text: res.message || 'Sale reversed successfully.',
-                                confirmButtonColor: '#3b5bdb'
+                                confirmButtonColor: '#f45d3d'
                             }).then(function () { window.location.reload(); });
                         } else {
                             alert(res.message || 'Sale reversed successfully.');
@@ -721,7 +721,7 @@
 
             function showError(msg) {
                 if (typeof Swal !== 'undefined') {
-                    Swal.fire({ icon: 'error', title: 'Reversal Failed', text: msg, confirmButtonColor: '#d63031' });
+                    Swal.fire({ icon: 'error', title: 'Reversal Failed', text: msg, confirmButtonColor: '#dd5c7a' });
                 } else {
                     alert(msg);
                 }

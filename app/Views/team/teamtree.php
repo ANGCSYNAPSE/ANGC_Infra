@@ -87,7 +87,7 @@
         .node-card:hover {
             transform: translateY(-4px);
             box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
-            border-color: #0d6efd !important;
+            border-color: #f45d3d !important;
         }
 
         .canvas-container::-webkit-scrollbar { width: 8px; height: 8px; }

@@ -22,8 +22,8 @@
     /* stock bar — one glance at how much of the project is still sellable */
     .bar { display: flex; height: 9px; border-radius: 100px; overflow: hidden; background: #eef1f6; margin-bottom: 14px; }
     .bar i { display: block; height: 100%; }
-    .bar .av { background: #b6bfcc; } .bar .hd { background: #f0b429; }
-    .bar .bk { background: #0984e3; } .bar .sd { background: #e0453e; }
+    .bar .av { background: #b6bfcc; } .bar .hd { background: #e2b84d; }
+    .bar .bk { background: #555555; } .bar .sd { background: #e0453e; }
 
     .mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .mini div { text-align: center; }

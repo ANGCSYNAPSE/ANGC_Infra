@@ -40,14 +40,14 @@ $idParam = $config[1];
 $panLabel  = $isCompany ? 'Company PAN' : 'PAN Card';
 $aadhLabel = $isCompany ? 'Authorized Signatory Aadhaar' : 'Aadhaar Number';
 $badge = [
-    'verified' => ['Verified', '#065f46', '#d1fae5'],
-    'pending'  => ['In Progress', '#92400e', '#fef3c7'],
-    'failed'   => ['Failed', '#991b1b', '#fee2e2'],
+    'verified' => ['Verified', '#1f7a64', '#e7f6f1'],
+    'pending'  => ['In Progress', '#8a6414', '#fbf3dd'],
+    'failed'   => ['Failed', '#b23a57', '#fdecf0'],
 ][$st] ?? ['Not Started', '#334155', '#e2e8f0'];
 if ($isTestBankVerification) {
     // The mock driver is useful for staging, but must never look like a
     // production KYC result to an administrator.
-    $badge = ['Test Mode', '#92400e', '#fef3c7'];
+    $badge = ['Test Mode', '#8a6414', '#fbf3dd'];
 }
 ?>
 <div class="kyc-panel" data-base="<?= esc(site_url($base), 'attr') ?>" data-idparam="<?= esc($idParam, 'attr') ?>" data-id="<?= $id ?>"
@@ -67,7 +67,7 @@ if ($isTestBankVerification) {
                    value="<?= esc($e['pancard'] ?? '') ?>" style="text-transform:uppercase;" <?= $pOk ? 'readonly' : '' ?>>
         </div>
         <div class="kyc-check-state">
-            <?php if ($pOk): ?><span style="color:#059669;font-weight:700;font-size:.8rem;"><i class="uil uil-check-circle"></i> Verified</span>
+            <?php if ($pOk): ?><span style="color:#43a88f;font-weight:700;font-size:.8rem;"><i class="uil uil-check-circle"></i> Verified</span>
             <?php else: ?><button type="button" class="btn btn-sm btn-primary kyc-verify-pan">Verify</button><?php endif; ?>
         </div>
     </div>
@@ -81,7 +81,7 @@ if ($isTestBankVerification) {
                    value="<?= esc($kycGstin ?? '') ?>" style="text-transform:uppercase;" <?= $gOk ? 'readonly' : '' ?>>
         </div>
         <div class="kyc-check-state">
-            <?php if ($gOk): ?><span style="color:#059669;font-weight:700;font-size:.8rem;"><i class="uil uil-check-circle"></i> Verified</span>
+            <?php if ($gOk): ?><span style="color:#43a88f;font-weight:700;font-size:.8rem;"><i class="uil uil-check-circle"></i> Verified</span>
             <?php else: ?><button type="button" class="btn btn-sm btn-primary kyc-verify-gst">Verify</button><?php endif; ?>
         </div>
     </div>
@@ -96,7 +96,7 @@ if ($isTestBankVerification) {
                        value="<?= esc($e['aadhar'] ?? '') ?>" <?= $aOk ? 'readonly' : '' ?>>
             </div>
             <div class="kyc-check-state">
-                <?php if ($aOk): ?><span style="color:#059669;font-weight:700;font-size:.8rem;"><i class="uil uil-check-circle"></i> Verified</span>
+                <?php if ($aOk): ?><span style="color:#43a88f;font-weight:700;font-size:.8rem;"><i class="uil uil-check-circle"></i> Verified</span>
                 <?php else: ?><button type="button" class="btn btn-sm btn-outline-primary kyc-send-otp">Send OTP</button><?php endif; ?>
             </div>
         </div>
@@ -123,8 +123,8 @@ if ($isTestBankVerification) {
                     <?php else: ?>No account has passed live verification yet.<?php endif; ?>
                 </div>
             </div>
-            <?php if ($isTestBankVerification): ?><span style="color:#92400e;background:#fef3c7;font-weight:700;font-size:.75rem;padding:3px 9px;border-radius:20px;"><i class="uil uil-flask"></i> Test mode</span>
-            <?php elseif ($bOk): ?><span style="color:#059669;font-weight:700;font-size:.8rem;"><i class="uil uil-check-circle"></i> Verified</span>
+            <?php if ($isTestBankVerification): ?><span style="color:#8a6414;background:#fbf3dd;font-weight:700;font-size:.75rem;padding:3px 9px;border-radius:20px;"><i class="uil uil-flask"></i> Test mode</span>
+            <?php elseif ($bOk): ?><span style="color:#43a88f;font-weight:700;font-size:.8rem;"><i class="uil uil-check-circle"></i> Verified</span>
             <?php else: ?><span style="color:#94a3b8;font-weight:600;font-size:.78rem;">Not verified</span><?php endif; ?>
         </div>
 
@@ -147,11 +147,11 @@ if ($isTestBankVerification) {
                             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:9px;">
                                 <div style="font-size:.84rem;font-weight:800;color:#0f172a;"><?= esc($bank['bankname'] ?? 'Bank account') ?></div>
                                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                    <?php if ($isDefaultBank): ?><span style="font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:12px;background:#dbeafe;color:#1d4ed8;">Default</span><?php endif; ?>
-                                    <?php if ($bankDisabled): ?><span style="font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:12px;background:#fee2e2;color:#b91c1c;">Disabled</span>
-                                    <?php elseif ($isTestBankVerification && $bankVerified): ?><span style="font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:12px;background:#fef3c7;color:#92400e;">Test result only</span>
-                                    <?php elseif ($bankVerified): ?><span style="font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:12px;background:#d1fae5;color:#047857;">Live verified</span>
-                                    <?php else: ?><span style="font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:12px;background:#fef3c7;color:#92400e;">Under verification</span><?php endif; ?>
+                                    <?php if ($isDefaultBank): ?><span style="font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:12px;background:#fbd5cb;color:#d94a2b;">Default</span><?php endif; ?>
+                                    <?php if ($bankDisabled): ?><span style="font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:12px;background:#fdecf0;color:#b23a57;">Disabled</span>
+                                    <?php elseif ($isTestBankVerification && $bankVerified): ?><span style="font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:12px;background:#fbf3dd;color:#8a6414;">Test result only</span>
+                                    <?php elseif ($bankVerified): ?><span style="font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:12px;background:#e7f6f1;color:#1f7a64;">Live verified</span>
+                                    <?php else: ?><span style="font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:12px;background:#fbf3dd;color:#8a6414;">Under verification</span><?php endif; ?>
                                     <?php if ($bankDisabled && $adminCanEnableBank): ?>
                                         <form action="<?= esc(site_url('userbank/enable/' . (int) $bank['id_bank']), 'attr') ?>" method="post" style="display:inline;"
                                               data-confirm="Enable this bank account for the user?" data-confirm-title="Enable bank account" data-confirm-tone="warning" data-confirm-ok="Enable">
@@ -203,11 +203,11 @@ if ($isTestBankVerification) {
     function msg(panel, ok, text){
         var m = panel.querySelector('.kyc-row-msg');
         m.style.display='block'; m.textContent=text;
-        m.style.background = ok ? '#ecfdf5' : '#fef2f2'; m.style.color = ok ? '#065f46' : '#991b1b';
+        m.style.background = ok ? '#e7f6f1' : '#fdecf0'; m.style.color = ok ? '#1f7a64' : '#b23a57';
     }
     function setBadge(panel, status){
         var b = panel.querySelector('.kyc-status-badge');
-        var map = {verified:['Verified','#065f46','#d1fae5'], pending:['In Progress','#92400e','#fef3c7'], failed:['Failed','#991b1b','#fee2e2']};
+        var map = {verified:['Verified','#1f7a64','#e7f6f1'], pending:['In Progress','#8a6414','#fbf3dd'], failed:['Failed','#b23a57','#fdecf0']};
         var s = map[status] || ['Not Started','#334155','#e2e8f0'];
         b.textContent = s[0]; b.style.color = s[1]; b.style.background = s[2];
     }
@@ -223,7 +223,7 @@ if ($isTestBankVerification) {
     }
     function markVerified(row){
         var st = row.querySelector('.kyc-check-state');
-        if (st) st.innerHTML = '<span style="color:#059669;font-weight:700;font-size:.8rem;"><i class="uil uil-check-circle"></i> Verified</span>';
+        if (st) st.innerHTML = '<span style="color:#43a88f;font-weight:700;font-size:.8rem;"><i class="uil uil-check-circle"></i> Verified</span>';
         var inp = row.querySelector('input'); if (inp) inp.readOnly = true;
     }
     document.querySelectorAll('.kyc-panel').forEach(function(panel){

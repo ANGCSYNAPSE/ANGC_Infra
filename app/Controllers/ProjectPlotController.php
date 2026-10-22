@@ -36,7 +36,7 @@ class ProjectPlotController extends BaseController
     /** Projects that actually hold plot inventory. */
     private function plotProjects(): array
     {
-        return $this->projectModel->where('project_type', 'plot')->orderBy('id', 'ASC')->findAll();
+        return $this->projectModel->whereIn('project_type', ['plot', 'housing', 'both'])->orderBy('id', 'ASC')->findAll();
     }
 
     /**
@@ -109,6 +109,7 @@ class ProjectPlotController extends BaseController
             'project_id' => $projectId,
             'status'     => (string) ($this->request->getGet('status') ?? ''),
             'block'      => (string) ($this->request->getGet('block')  ?? ''),
+            'khasra'     => (string) ($this->request->getGet('khasra') ?? ''),
             'size'       => (string) ($this->request->getGet('size')   ?? ''),
             'q'          => (string) ($this->request->getGet('q')      ?? ''),
         ];
@@ -120,6 +121,7 @@ class ProjectPlotController extends BaseController
             'plots'    => $this->plotModel->listForAdmin($filters),
             'stats'    => $this->plotModel->statsForProject($projectId),
             'blocks'   => $this->plotModel->blocksForProject($projectId),
+            'khasras'  => $this->plotModel->khasrasForProject($projectId),
             'sizes'    => $this->plotModel->sizesForProject($projectId),
             'filters'  => $filters,
         ]);
@@ -358,7 +360,7 @@ class ProjectPlotController extends BaseController
     {
         $projectId = (int) $this->request->getPost('project_id');
         $project   = $this->projectModel->find($projectId);
-        if (!$project || ($project['project_type'] ?? 'unit') !== 'plot') {
+        if (!$project || !in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
             return redirect()->back()->with('error', 'That project does not hold plot inventory.');
         }
 
@@ -399,7 +401,7 @@ class ProjectPlotController extends BaseController
     {
         $projectId = (int) $this->request->getPost('project_id');
         $project   = $this->projectModel->find($projectId);
-        if (!$project || ($project['project_type'] ?? 'unit') !== 'plot') {
+        if (!$project || !in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
             return redirect()->back()->with('error', 'That project does not hold plot inventory.');
         }
 
@@ -592,7 +594,7 @@ class ProjectPlotController extends BaseController
         $back      = '/projectplots/mapmanage?project_id=' . $projectId;
 
         $project = $this->projectModel->find($projectId);
-        if (!$project || ($project['project_type'] ?? 'unit') !== 'plot') {
+        if (!$project || !in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
             return redirect()->to('/projectplots')->with('error', 'That project does not hold plot inventory.');
         }
 
@@ -662,6 +664,9 @@ class ProjectPlotController extends BaseController
             'title'     => 'Add Plot',
             'projects'  => $this->plotProjects(),
             'projectId' => $projectId,
+            'khasras'   => $this->plotModel->khasrasForProject($projectId),
+            'houseTypes' => $this->houseTypesIfHousing($projectId),
+            'housingOptional' => $this->isBothProject($projectId),
             'plot'      => null,
         ]);
     }
@@ -677,8 +682,28 @@ class ProjectPlotController extends BaseController
             'title'     => 'Edit Plot',
             'projects'  => $this->plotProjects(),
             'projectId' => (int) $plot['project_id'],
+            'khasras'   => $this->plotModel->khasrasForProject((int) $plot['project_id']),
+            'houseTypes' => $this->houseTypesIfHousing((int) $plot['project_id']),
+            'housingOptional' => $this->isBothProject((int) $plot['project_id']),
             'plot'      => $plot,
         ]);
+    }
+
+    /** A project that sells both plots and houses: the house type is optional per plot. */
+    private function isBothProject(int $projectId): bool
+    {
+        $p = $this->projectModel->find($projectId);
+
+        return $p && ($p['project_type'] ?? '') === 'both';
+    }
+
+    /** House types when the project is a housing project, otherwise none. */
+    private function houseTypesIfHousing(int $projectId): array
+    {
+        $p = $this->projectModel->find($projectId);
+
+        return ($p && in_array($p['project_type'] ?? '', ['housing', 'both'], true))
+            ? $this->plotModel->houseTypesForProject($projectId) : [];
     }
 
     /** Handles both insert and update (id present = update). */
@@ -692,6 +717,7 @@ class ProjectPlotController extends BaseController
             'plot_no'    => 'required|max_length[50]',
             'size_value' => 'required|greater_than[0]',
             'block'      => 'permit_empty|max_length[20]',
+            'khasra_no'  => 'permit_empty|max_length[100]',
             'facing'     => 'permit_empty|max_length[30]',
         ];
         if (!$this->validate($rules)) {
@@ -703,15 +729,31 @@ class ProjectPlotController extends BaseController
         $size      = (float) $this->request->getPost('size_value');
 
         $project = $this->projectModel->find($projectId);
-        if (!$project || ($project['project_type'] ?? 'unit') !== 'plot') {
+        if (!$project || !in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
             return redirect()->back()->withInput()->with('error', 'That project does not hold plot inventory.');
+        }
+
+        // Housing: every house is of a house type, which fixes its size and price.
+        // (a project that sells both may leave it blank = a plain plot)
+        $isHousingProject = ($project['project_type'] ?? '') === 'housing'
+            || (($project['project_type'] ?? '') === 'both' && (int) $this->request->getPost('house_type_id') > 0);
+        if ($isHousingProject) {
+            $typeId = (int) $this->request->getPost('house_type_id');
+            $type = $this->db_house_type($typeId, $projectId);
+            if (!$type) {
+                return redirect()->back()->withInput()->with('error', 'Choose a house type for this house.');
+            }
+            $size = (float) $type['size_value'];
         }
 
         $data = [
             'project_id' => $projectId,
+            'house_type_id' => isset($type) ? (int) $type['id'] : null,
             'block'      => trim((string) $this->request->getPost('block')) ?: null,
+            'khasra_no'  => trim((string) $this->request->getPost('khasra_no')) ?: null,
             'facing'     => trim((string) $this->request->getPost('facing')) ?: null,
             'is_corner'  => $this->request->getPost('is_corner') ? 1 : 0,
+            'plc_type'   => in_array((string) $this->request->getPost('plc_type'), ['single', 'double'], true) ? (string) $this->request->getPost('plc_type') : 'none',
         ];
 
         // ── what each side abuts ────────────────────────────────────────────
@@ -836,6 +878,110 @@ class ProjectPlotController extends BaseController
             ->with('success', $n > 0 ? "Reclaimed {$n} expired hold(s)." : 'No expired holds to reclaim.');
     }
 
+    /**
+     * Tag existing plots with a khasra, in bulk.
+     *
+     *  mode=range : every plot of the project (optionally one block) whose number
+     *               sorts between "from" and "to" gets the chosen khasra.
+     *  mode=auto  : untagged plots are filled into the project's khasras in order,
+     *               each up to its Khasra Mapping area (less what is already tagged).
+     */
+    public function assignKhasra()
+    {
+        $projectId = (int) $this->request->getPost('project_id');
+        $back      = '/projectplots/inventory?project_id=' . $projectId;
+        $project   = $this->projectModel->find($projectId);
+        if (!$project) {
+            return redirect()->to('/projectplots')->with('error', 'Project not found.');
+        }
+
+        $db      = db_connect();
+        $khasras = $db->table('project_khasra_details')
+            ->where('project_id', $projectId)->orderBy('id', 'ASC')->get()->getResultArray();
+        if (!$khasras) {
+            return redirect()->to($back)->with('error', 'Add khasras to the project first (Edit Project -> Khasra Mapping).');
+        }
+
+        $mode = (string) $this->request->getPost('mode');
+
+        if ($mode === 'range') {
+            $khasra = trim((string) $this->request->getPost('khasra_no'));
+            if (!in_array($khasra, array_column($khasras, 'khasra_no'), true)) {
+                return redirect()->to($back)->with('error', 'Pick one of the project\'s khasras.');
+            }
+            $b = $db->table('project_plots')->where('project_id', $projectId);
+            $block = trim((string) $this->request->getPost('block'));
+            if ($block !== '') {
+                $b->where('block', $block);
+            }
+            $from = trim((string) $this->request->getPost('from_no'));
+            $to   = trim((string) $this->request->getPost('to_no'));
+            if ($from !== '') {
+                $b->where('plot_no >=', $from);
+            }
+            if ($to !== '') {
+                $b->where('plot_no <=', $to);
+            }
+            $b->update(['khasra_no' => $khasra]);
+            $n = $db->affectedRows();
+
+            return redirect()->to($back)->with('success', "Khasra {$khasra} assigned to {$n} plot(s).");
+        }
+
+        // auto: fill in order, never past a khasra's mapped area
+        $plots = $this->plotModel->where('project_id', $projectId)
+            ->orderBy('block', 'ASC')->orderBy('plot_no', 'ASC')->findAll();
+
+        $room = [];
+        foreach ($khasras as $k) {
+            $room[$k['khasra_no']] = (float) $k['total_units'];
+        }
+        foreach ($plots as $p) {                       // area already tagged counts as used
+            if (!empty($p['khasra_no']) && isset($room[$p['khasra_no']])) {
+                $room[$p['khasra_no']] -= (float) $p['size_value'];
+            }
+        }
+
+        $assigned = 0;
+        $left     = 0;
+        foreach ($plots as $p) {
+            if (!empty($p['khasra_no'])) {
+                continue;
+            }
+            $placed = false;
+            foreach ($room as $no => $free) {
+                if ((float) $p['size_value'] <= $free + 0.0001) {
+                    $this->plotModel->update((int) $p['id'], ['khasra_no' => $no]);
+                    $room[$no] -= (float) $p['size_value'];
+                    $assigned++;
+                    $placed = true;
+                    break;
+                }
+            }
+            if (!$placed) {
+                $left++;
+            }
+        }
+
+        $msg = "Assigned {$assigned} plot(s) to khasras.";
+        if ($left > 0) {
+            $msg .= " {$left} plot(s) did not fit in the khasra areas set under Khasra Mapping and were left unassigned.";
+        }
+
+        return redirect()->to($back)->with($left > 0 ? 'error' : 'success', $msg);
+    }
+
+    /** A house type of this project, or null. */
+    private function db_house_type(int $typeId, int $projectId): ?array
+    {
+        if ($typeId <= 0) {
+            return null;
+        }
+
+        return db_connect()->table('project_house_types')
+            ->where('id', $typeId)->where('project_id', $projectId)->get()->getRowArray() ?: null;
+    }
+
     // ── Bulk generate ───────────────────────────────────────────────────────
 
     public function bulk()
@@ -849,6 +995,9 @@ class ProjectPlotController extends BaseController
             'title'     => 'Add Plots in Bulk',
             'projects'  => $this->plotProjects(),
             'projectId' => $projectId,
+            'khasras'   => $this->plotModel->khasrasForProject($projectId),
+            'houseTypes' => $this->houseTypesIfHousing($projectId),
+            'housingOptional' => $this->isBothProject($projectId),
             'stats'     => $this->plotModel->statsForProject($projectId),
         ]);
     }
@@ -862,6 +1011,7 @@ class ProjectPlotController extends BaseController
         $rules = [
             'project_id'  => 'required|is_natural_no_zero',
             'block'       => 'permit_empty|max_length[20]',
+            'khasra_no'   => 'permit_empty|max_length[100]',
             'start_no'    => 'required|is_natural_no_zero',
             'count'       => 'required|is_natural_no_zero|less_than_equal_to[2000]',
             'sizes'       => 'required',
@@ -873,7 +1023,7 @@ class ProjectPlotController extends BaseController
 
         $projectId = (int) $this->request->getPost('project_id');
         $project   = $this->projectModel->find($projectId);
-        if (!$project || ($project['project_type'] ?? 'unit') !== 'plot') {
+        if (!$project || !in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
             return redirect()->back()->withInput()->with('error', 'That project does not hold plot inventory.');
         }
 
@@ -882,11 +1032,24 @@ class ProjectPlotController extends BaseController
         $count   = (int) $this->request->getPost('count');
         $pad     = (int) ($this->request->getPost('pad') ?: 3);
         $facing  = trim((string) $this->request->getPost('facing')) ?: null;
+        $khasra  = trim((string) $this->request->getPost('khasra_no')) ?: null;
+
+        $houseTypeId = null;
+        if (($project['project_type'] ?? '') === 'housing'
+            || (($project['project_type'] ?? '') === 'both' && (int) $this->request->getPost('house_type_id') > 0)) {
+            $type = $this->db_house_type((int) $this->request->getPost('house_type_id'), $projectId);
+            if (!$type) {
+                return redirect()->back()->withInput()->with('error', 'Choose a house type for this run of houses.');
+            }
+            $houseTypeId = (int) $type['id'];
+        }
+        // Housing: the size comes from the house type, whatever the form posted.
+        $sizesRaw = $houseTypeId ? (string) (float) $type['size_value'] : (string) $this->request->getPost('sizes');
 
         // "95,120,150,170,185" → cycled across the run.
         $sizes = array_values(array_filter(array_map(
             static fn($s) => (float) trim($s),
-            explode(',', (string) $this->request->getPost('sizes'))
+            explode(',', $sizesRaw)
         ), static fn($v) => $v > 0));
 
         if (empty($sizes)) {
@@ -918,9 +1081,12 @@ class ProjectPlotController extends BaseController
                 'project_id' => $projectId,
                 'plot_no'    => $plotNo,
                 'block'      => $block !== '' ? $block : null,
+                'khasra_no'  => $khasra,
+                'house_type_id' => $houseTypeId,
                 'size_value' => $sizes[$i % count($sizes)],
                 'facing'     => $facing,
                 'is_corner'  => 0,
+                'plc_type'   => in_array((string) $this->request->getPost('plc_type'), ['single', 'double'], true) ? (string) $this->request->getPost('plc_type') : 'none',
                 'status'     => 'available',
                 'release_phase_id' => $phaseId,
             ];
@@ -950,7 +1116,7 @@ class ProjectPlotController extends BaseController
     public function template()
     {
         $out = fopen('php://temp', 'r+');
-        fputcsv($out, ['plot_no', 'block', 'size_value', 'facing', 'is_corner']);
+        fputcsv($out, ['plot_no', 'block', 'khasra_no', 'size_value', 'facing', 'is_corner']);
         fputcsv($out, ['A-001', 'A', '95', 'East', '0']);
         fputcsv($out, ['A-002', 'A', '120', 'North', '1']);
         rewind($out);
@@ -972,7 +1138,7 @@ class ProjectPlotController extends BaseController
     {
         $projectId = (int) $this->request->getPost('project_id');
         $project   = $this->projectModel->find($projectId);
-        if (!$project || ($project['project_type'] ?? 'unit') !== 'plot') {
+        if (!$project || !in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
             return redirect()->back()->with('error', 'That project does not hold plot inventory.');
         }
 
@@ -1046,9 +1212,11 @@ class ProjectPlotController extends BaseController
                 'project_id' => $projectId,
                 'plot_no'    => mb_substr($plotNo, 0, 50),
                 'block'      => mb_substr($val($r, $cols, 'block'), 0, 20) ?: null,
+                'khasra_no'  => mb_substr($val($r, $cols, 'khasra_no'), 0, 100) ?: null,
                 'size_value' => $size,
                 'facing'     => mb_substr($val($r, $cols, 'facing'), 0, 30) ?: null,
                 'is_corner'  => in_array($corner, ['1', 'y', 'yes', 'true'], true) ? 1 : 0,
+                'plc_type'   => in_array(strtolower($val($r, $cols, 'plc_type')), ['single', 'double'], true) ? strtolower($val($r, $cols, 'plc_type')) : 'none',
                 'status'     => 'available',
                 'release_phase_id' => $this->plotModel->defaultPhaseId($projectId),
             ];
@@ -1090,15 +1258,16 @@ class ProjectPlotController extends BaseController
             'project_id' => $projectId,
             'status'     => (string) ($this->request->getGet('status') ?? ''),
             'block'      => (string) ($this->request->getGet('block')  ?? ''),
+            'khasra'     => (string) ($this->request->getGet('khasra') ?? ''),
             'size'       => (string) ($this->request->getGet('size')   ?? ''),
             'q'          => (string) ($this->request->getGet('q')      ?? ''),
         ]);
 
         $out = fopen('php://temp', 'r+');
-        fputcsv($out, ['plot_no', 'block', 'size_value', 'facing', 'is_corner', 'status', 'sale_id', 'holder', 'holder_ref', 'held_until']);
+        fputcsv($out, ['plot_no', 'block', 'khasra_no', 'size_value', 'facing', 'is_corner', 'status', 'sale_id', 'holder', 'holder_ref', 'held_until']);
         foreach ($plots as $p) {
             fputcsv($out, [
-                $p['plot_no'], $p['block'], $p['size_value'], $p['facing'], $p['is_corner'],
+                $p['plot_no'], $p['block'], $p['khasra_no'] ?? '', $p['size_value'], $p['facing'], $p['is_corner'],
                 $p['status'], $p['sale_id'], $p['holder_name'], $p['holder_ref'], $p['held_until'],
             ]);
         }

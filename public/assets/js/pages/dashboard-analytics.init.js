@@ -85,7 +85,7 @@ var chart = new ApexCharts(
 //
 // seesion-browser
 //
-var colors = ['#5369f8', '#43d39e', '#ff5c75', '#ffbe0b'];
+var colors = ['#5369f8', '#43d39e', '#ff5c75', '#e2b84d'];
 var dataColors = $("#session-browser").data('colors');
 if (dataColors) {
     colors = dataColors.split(",");

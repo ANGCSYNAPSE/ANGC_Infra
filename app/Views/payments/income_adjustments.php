@@ -14,7 +14,7 @@
     <?= view('layouts/_favicon') ?>
     <link href="<?= base_url('assets/css/icons.min.css') ?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <script src="<?= base_url('assets/js/config.js') ?>"></script>
@@ -23,9 +23,9 @@
         :root {
             --pp-bg:#f0f2f7; --pp-surface:#fff; --pp-border:#e4e8f0;
             --pp-text-primary:#0d1b2a; --pp-text-secondary:#5a6a85; --pp-text-muted:#8fa0b8;
-            --pp-accent:#3b5bdb; --pp-accent-light:#eef1fd;
-            --pp-success:#0a9e6e; --pp-success-bg:#e8faf4; --pp-warning:#d48806; --pp-warning-bg:#fff8e6;
-            --pp-danger:#d63031; --pp-danger-bg:#fdf0f0; --pp-info:#0984e3; --pp-info-bg:#e8f4fd;
+            --pp-accent:#f45d3d; --pp-accent-light:#eef1fd;
+            --pp-success:#43a88f; --pp-success-bg:#e8faf4; --pp-warning:#e2b84d; --pp-warning-bg:#fbf3dd;
+            --pp-danger:#dd5c7a; --pp-danger-bg:#fdf0f0; --pp-info:#555555; --pp-info-bg:#e8f4fd;
             --pp-shadow-sm:0 1px 3px rgba(13,27,42,.06),0 1px 2px rgba(13,27,42,.04);
             --pp-shadow:0 4px 16px rgba(13,27,42,.08),0 1px 4px rgba(13,27,42,.05);
             --pp-radius:12px; --pp-radius-sm:8px; --pp-radius-xs:6px;

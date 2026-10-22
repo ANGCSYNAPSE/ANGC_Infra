@@ -16,9 +16,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        :root{--wd-bg:#f0f2f8;--wd-card:#ffffff;--wd-border:#e4e8f0;--wd-text:#1a1f36;--wd-muted:#6b7280;--wd-accent:#4f46e5;--wd-accent-soft:#eef2ff;--wd-green:#10b981;--wd-green-soft:#d1fae5;--wd-amber:#f59e0b;--wd-amber-soft:#fef3c7;--wd-red:#ef4444;--wd-red-soft:#fee2e2;--wd-blue:#3b82f6;--wd-blue-soft:#dbeafe;--wd-shadow:0 4px 16px rgba(0,0,0,.08);--wd-shadow-lg:0 12px 40px rgba(0,0,0,.12);--wd-radius:14px;--wd-radius-sm:8px;}
+        :root{--wd-bg:#f0f2f8;--wd-card:#ffffff;--wd-border:#e4e8f0;--wd-text:#1a1f36;--wd-muted:#6b7280;--wd-accent:#333333;--wd-accent-soft:#fdeee9;--wd-green:#43a88f;--wd-green-soft:#e7f6f1;--wd-amber:#e2b84d;--wd-amber-soft:#fbf3dd;--wd-red:#dd5c7a;--wd-red-soft:#fdecf0;--wd-blue:#f45d3d;--wd-blue-soft:#fbd5cb;--wd-shadow:0 4px 16px rgba(0,0,0,.08);--wd-shadow-lg:0 12px 40px rgba(0,0,0,.12);--wd-radius:14px;--wd-radius-sm:8px;}
         .content-page{background:var(--wd-bg)!important;}.content{padding:0!important;}
-        .wd-hero{padding:32px 32px 80px;position:relative;overflow:hidden;background:linear-gradient(135deg,#064e3b 0%,#065f46 55%,#059669 100%);}
+        .wd-hero{padding:32px 32px 80px;position:relative;overflow:hidden;background:linear-gradient(135deg,#064e3b 0%,#1f7a64 55%,#43a88f 100%);}
         .wd-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");}
         .wd-hero-content{position:relative;z-index:1;}
         .wd-breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.5);margin-bottom:12px;font-family:'DM Sans',sans-serif;}
@@ -44,7 +44,7 @@
         .wd-card-title{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;color:var(--wd-text);margin:0;display:flex;align-items:center;gap:8px;}
         .wd-card-title i{color:var(--wd-green);}
         #withdrawaltable_wrapper .dataTables_filter input{border:1.5px solid var(--wd-border);border-radius:var(--wd-radius-sm);padding:7px 12px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
-        #withdrawaltable_wrapper .dataTables_filter input:focus{border-color:var(--wd-green);box-shadow:0 0 0 3px rgba(16,185,129,.1);}
+        #withdrawaltable_wrapper .dataTables_filter input:focus{border-color:var(--wd-green);box-shadow:0 0 0 3px rgba(67,168,143,.1);}
         #withdrawaltable_wrapper .dataTables_length select{border:1.5px solid var(--wd-border);border-radius:var(--wd-radius-sm);padding:6px 10px;font-size:13px;font-family:'DM Sans',sans-serif;}
         #withdrawaltable_wrapper .dataTables_info,#withdrawaltable_wrapper .dataTables_length,#withdrawaltable_wrapper .dataTables_filter{font-size:12.5px;color:var(--wd-muted);font-family:'DM Sans',sans-serif;padding:14px 24px;}
         #withdrawaltable_wrapper .dataTables_paginate{padding:12px 24px;}
@@ -56,19 +56,19 @@
         #withdrawaltable thead tr th.amber-head{color:var(--wd-amber);}
         #withdrawaltable thead tr th.green-head{color:var(--wd-green);}
         #withdrawaltable tbody tr{transition:background .15s;}
-        #withdrawaltable tbody tr:hover{background:#f0fdf4!important;}
+        #withdrawaltable tbody tr:hover{background:#e7f6f1!important;}
         #withdrawaltable tbody td{padding:13px 16px;border-bottom:1px solid var(--wd-border);vertical-align:middle;color:var(--wd-text);}
         #withdrawaltable tbody tr:last-child td{border-bottom:none;}
         .user-name{font-weight:600;color:var(--wd-text);font-size:13px;display:block;}
         .user-email{font-size:11.5px;color:var(--wd-muted);}
         .amt{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;}.amt .sym{font-size:11px;color:var(--wd-muted);margin-right:1px;}
-        .amt.red{color:#991b1b;}.amt.amber{color:#92400e;}.amt.green{color:#065f46;}
+        .amt.red{color:#b23a57;}.amt.amber{color:#8a6414;}.amt.green{color:#1f7a64;}
         .date-text{font-size:12.5px;color:var(--wd-muted);white-space:nowrap;}
-        .btn-complete{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:6px 14px;border-radius:7px;border:1.5px solid #6ee7b7;background:var(--wd-green-soft);color:#065f46;cursor:pointer;transition:all .18s;white-space:nowrap;text-decoration:none;}
+        .btn-complete{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:6px 14px;border-radius:7px;border:1.5px solid #6ee7b7;background:var(--wd-green-soft);color:#1f7a64;cursor:pointer;transition:all .18s;white-space:nowrap;text-decoration:none;}
         .btn-complete:hover{background:var(--wd-green);color:#fff;border-color:var(--wd-green);}
         /* Complete modal */
         #completeWithdrawalModal .modal-content{border:none;border-radius:18px;overflow:hidden;box-shadow:var(--wd-shadow-lg);font-family:'DM Sans',sans-serif;}
-        #completeWithdrawalModal .modal-header{background:linear-gradient(135deg,#064e3b,#059669);padding:20px 24px;border:none;}
+        #completeWithdrawalModal .modal-header{background:linear-gradient(135deg,#064e3b,#43a88f);padding:20px 24px;border:none;}
         #completeWithdrawalModal .modal-title{color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;}
         .breakdown-card{background:#f8f9fc;border:1px solid var(--wd-border);border-radius:10px;padding:16px 18px;margin-bottom:18px;}
         .breakdown-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--wd-border);font-size:13px;}
@@ -79,14 +79,14 @@
         .breakdown-val.red{color:var(--wd-red);}.breakdown-val.amber{color:var(--wd-amber);}.breakdown-val.green{color:var(--wd-green);}
         .wd-form-label{font-size:12px;font-weight:700;color:var(--wd-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:block;}
         .wd-form-control{width:100%;border:1.5px solid var(--wd-border);border-radius:var(--wd-radius-sm);padding:10px 14px;font-size:13.5px;font-family:'DM Sans',sans-serif;color:var(--wd-text);background:#fff;transition:border-color .2s;outline:none;}
-        .wd-form-control:focus{border-color:var(--wd-green);box-shadow:0 0 0 3px rgba(16,185,129,.1);}
+        .wd-form-control:focus{border-color:var(--wd-green);box-shadow:0 0 0 3px rgba(67,168,143,.1);}
         select.wd-form-control{appearance:auto;}
         .modal-scroll-body{padding:24px;max-height:65vh;overflow-y:auto;}
         .modal-action-footer{padding:16px 24px;border-top:1px solid var(--wd-border);display:flex;gap:10px;justify-content:flex-end;background:#fff;}
         .btn-modal-close{padding:10px 20px;border-radius:8px;border:1.5px solid var(--wd-border);background:#fff;color:var(--wd-muted);font-size:13.5px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;}
         .btn-modal-close:hover{background:#f1f5f9;}
         .btn-modal-submit-green{padding:10px 24px;border-radius:8px;border:none;font-size:13.5px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;background:var(--wd-green);color:#fff;transition:all .15s;}
-        .btn-modal-submit-green:hover{background:#059669;}
+        .btn-modal-submit-green:hover{background:#43a88f;}
         @media(max-width:768px){.wd-hero{padding:24px 16px 72px;}.wd-stats-row{padding:0 16px;}.wd-body{padding:24px 16px 40px;}}
     </style>
 </head>
@@ -260,7 +260,7 @@
             <div class="modal fade" id="completeWithdrawalModal" tabindex="-1" aria-labelledby="completeWithdrawalModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-lg">
                     <div class="modal-content" style="border:none;border-radius:18px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.12);font-family:'DM Sans',sans-serif;">
-                        <div class="modal-header" style="background:linear-gradient(135deg,#064e3b,#059669);padding:20px 24px;border:none;">
+                        <div class="modal-header" style="background:linear-gradient(135deg,#064e3b,#43a88f);padding:20px 24px;border:none;">
                             <h5 class="modal-title" style="color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;" id="completeWithdrawalModalLabel">
                                 <i class="mdi mdi-bank-transfer"></i> Complete Withdrawal
                             </h5>
@@ -287,15 +287,15 @@
                                 </div>
 
                                 <!-- User & bank -->
-                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;background:#f0fdf4;border:1px solid #a7f3d0;border-radius:10px;padding:14px 16px;">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;background:#e7f6f1;border:1px solid #bfe6da;border-radius:10px;padding:14px 16px;">
                                     <div>
-                                        <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#065f46;margin-bottom:3px">User</div>
+                                        <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#1f7a64;margin-bottom:3px">User</div>
                                         <div style="font-size:14px;font-weight:700;color:#064e3b;font-family:'DM Mono',monospace" id="cwUserName">—</div>
                                     </div>
                                     <div>
-                                        <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#065f46;margin-bottom:3px">Transfer To</div>
+                                        <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#1f7a64;margin-bottom:3px">Transfer To</div>
                                         <div style="font-size:13px;font-weight:700;color:#064e3b" id="cwBankName">—</div>
-                                        <div style="font-size:11.5px;color:#065f46">A/c: <strong id="cwBankAccount">—</strong></div>
+                                        <div style="font-size:11.5px;color:#1f7a64">A/c: <strong id="cwBankAccount">—</strong></div>
                                     </div>
                                 </div>
 
@@ -321,7 +321,7 @@
                                 <div style="margin-bottom:4px">
                                     <label class="wd-form-label" for="screenshot">Payment Screenshot <span style="color:var(--wd-red)">*</span></label>
                                     <div style="border:2px dashed var(--wd-border);border-radius:var(--wd-radius-sm);padding:18px;text-align:center;position:relative;overflow:hidden;transition:border-color .2s;cursor:pointer;" id="screenshotZone"
-                                         onmouseover="this.style.borderColor='#10b981'" onmouseout="this.style.borderColor='var(--wd-border)'">
+                                         onmouseover="this.style.borderColor='#43a88f'" onmouseout="this.style.borderColor='var(--wd-border)'">
                                         <input class="wd-form-control" type="file" id="screenshot" name="screenshot" accept="image/png,image/jpeg,image/jpg" required
                                                style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%"
                                                onchange="document.getElementById('screenshotLabel').textContent=this.files[0]?this.files[0].name:'Click or drag to upload'">
@@ -370,9 +370,7 @@
 wdAjaxForm('completeWithdrawalForm', 'completeWithdrawalModal', 'Withdrawal marked as completed. The member has been notified.');
 $(document).ready(function(){
     $('#withdrawaltable').DataTable({
-        scrollX: true,
-        scrollY: '60vh',
-        scrollCollapse: true,
+        autoWidth: false,
         lengthMenu:[[10,25,50,100,-1],[10,25,50,100,"All"]],
         pageLength:25,processing:true,responsive:false,
         language:{search:'',searchPlaceholder:'Search approved…',info:'Showing _START_–_END_ of _TOTAL_'},

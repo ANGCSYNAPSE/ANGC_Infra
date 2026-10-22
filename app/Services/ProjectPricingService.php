@@ -19,7 +19,16 @@ class ProjectPricingService
      * * @param array $project Raw database row of the project
      * @return array Enriched project dataset with calculated pricing metrics
      */
-    public function calculate(array $project): array
+    public function calculate(array $project, int $plotId = 0): array
+    {
+        $out = $this->calculateBase($project);
+        // Housing: the chosen house's own price (plot + building cost).
+        \App\Models\ProjectPlotModel::applyHousePricing($out, $out, $plotId);
+
+        return $out;
+    }
+
+    private function calculateBase(array $project): array
     {
         $approvedSold = (int)$project['units_sold'];
         $basePrice    = (float)$project['unit_base_price'];

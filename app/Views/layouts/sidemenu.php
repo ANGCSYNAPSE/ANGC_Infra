@@ -85,7 +85,7 @@
 
                     #sidebar-menu .side-menu > li > a:hover .sidebar-rupee-icon,
                     #sidebar-menu .side-menu > li > a[aria-expanded="true"] .sidebar-rupee-icon {
-                        color: #5b6af8;
+                        color: #f45d3d;
                     }
 
                     /* Hover States */
@@ -93,14 +93,14 @@
                     #sidebar-menu .side-menu > li > a:focus,
                     #sidebar-menu .side-menu > li > a[aria-expanded="true"] {
                         background-color: rgba(91, 106, 248, 0.08);
-                        color: #5b6af8;
+                        color: #f45d3d;
                     }
 
                     #sidebar-menu .side-menu > li > a:hover i,
                     #sidebar-menu .side-menu > li > a:hover svg,
                     #sidebar-menu .side-menu > li > a[aria-expanded="true"] i,
                     #sidebar-menu .side-menu > li > a[aria-expanded="true"] svg {
-                        color: #5b6af8 !important;
+                        color: #f45d3d !important;
                     }
 
                     /* 3. Submenu (Second Level) Styles - FIXED Background Coverage */
@@ -124,7 +124,7 @@
 
                     .nav-second-level > li > a:hover {
                         background-color: rgba(91, 106, 248, 0.05);
-                        color: #5b6af8;
+                        color: #f45d3d;
                         padding-left: 48px; /* Subtle indent slide on hover */
                     }
 
@@ -203,27 +203,27 @@
                     /* Light palette, one colour family per area */
                     #sidebar-menu.gs-member .gs-t-home              { --gs-bg:#e8f0ff; --gs-fg:#3b6ff6; }
                     #sidebar-menu.gs-member .gs-t-columns,
-                    #sidebar-menu.gs-member .gs-t-box               { --gs-bg:#f1ebff; --gs-fg:#7c3aed; }
-                    #sidebar-menu.gs-member .gs-t-credit-card       { --gs-bg:#e5f8ee; --gs-fg:#16a34a; }
+                    #sidebar-menu.gs-member .gs-t-box               { --gs-bg:#f1ebff; --gs-fg:#333333; }
+                    #sidebar-menu.gs-member .gs-t-credit-card       { --gs-bg:#e5f8ee; --gs-fg:#43a88f; }
                     #sidebar-menu.gs-member .gs-t-users,
-                    #sidebar-menu.gs-member .gs-t-user-check        { --gs-bg:#fff0e5; --gs-fg:#ea6a0c; }
-                    #sidebar-menu.gs-member .gs-t-pie-chart         { --gs-bg:#e2f7f5; --gs-fg:#0d9488; }
+                    #sidebar-menu.gs-member .gs-t-user-check        { --gs-bg:#fbf3dd; --gs-fg:#e2b84d; }
+                    #sidebar-menu.gs-member .gs-t-pie-chart         { --gs-bg:#e2f7f5; --gs-fg:#43a88f; }
                     #sidebar-menu.gs-member .gs-t-arrow-down-circle { --gs-bg:#ffeaee; --gs-fg:#e11d48; }
-                    #sidebar-menu.gs-member .gs-t-bell              { --gs-bg:#fff5d9; --gs-fg:#d97706; }
-                    #sidebar-menu.gs-member .gs-t-file-text         { --gs-bg:#e3f3fd; --gs-fg:#0284c7; }
-                    #sidebar-menu.gs-member .gs-t-clipboard         { --gs-bg:#e8eefc; --gs-fg:#2563eb; }
+                    #sidebar-menu.gs-member .gs-t-bell              { --gs-bg:#fbf3dd; --gs-fg:#e2b84d; }
+                    #sidebar-menu.gs-member .gs-t-file-text         { --gs-bg:#e3f3fd; --gs-fg:#333333; }
+                    #sidebar-menu.gs-member .gs-t-clipboard         { --gs-bg:#e8eefc; --gs-fg:#f45d3d; }
                     #sidebar-menu.gs-member .gs-t-gift              { --gs-bg:#fdebf4; --gs-fg:#db2777; }
-                    #sidebar-menu.gs-member .gs-t-award             { --gs-bg:#fef7d6; --gs-fg:#ca8a04; }
-                    #sidebar-menu.gs-member .gs-t-briefcase         { --gs-bg:#ecefff; --gs-fg:#4f46e5; }
+                    #sidebar-menu.gs-member .gs-t-award             { --gs-bg:#fef7d6; --gs-fg:#8a6414; }
+                    #sidebar-menu.gs-member .gs-t-briefcase         { --gs-bg:#ecefff; --gs-fg:#333333; }
                     #sidebar-menu.gs-member .gs-t-pocket,
                     #sidebar-menu.gs-member .gs-t-server            { --gs-bg:#e0f7fb; --gs-fg:#0891b2; }
-                    #sidebar-menu.gs-member .gs-t-check-circle      { --gs-bg:#e5f8ee; --gs-fg:#16a34a; }
+                    #sidebar-menu.gs-member .gs-t-check-circle      { --gs-bg:#e5f8ee; --gs-fg:#43a88f; }
                     #sidebar-menu.gs-member .gs-t-calendar,
-                    #sidebar-menu.gs-member .gs-t-crop              { --gs-bg:#f3ebff; --gs-fg:#9333ea; }
+                    #sidebar-menu.gs-member .gs-t-crop              { --gs-bg:#f3ebff; --gs-fg:#333333; }
                     #sidebar-menu.gs-member .gs-t-book-open,
                     #sidebar-menu.gs-member .gs-t-monitor,
                     #sidebar-menu.gs-member .gs-t-image             { --gs-bg:#eef2f7; --gs-fg:#475569; }
-                    #sidebar-menu.gs-member .gs-t-log-out           { --gs-bg:#ffeaea; --gs-fg:#dc2626; }
+                    #sidebar-menu.gs-member .gs-t-log-out           { --gs-bg:#ffeaea; --gs-fg:#dd5c7a; }
                     /* Condensed sidebar: keep just the tile, centred */
                     body[data-sidebar-size="condensed"] #sidebar-menu.gs-member .side-menu > li > a span.gs-tile + span { display: none; }
                 </style>
@@ -284,7 +284,7 @@
                     <ul class="side-menu">
 
                         <li <?php echo $isActive('dashboard') ? 'class="active"' : ''; ?>>
-                            <a href="/dashboard" <?php echo $isActive('dashboard') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;"' : ''; ?>>
+                            <a href="/dashboard" <?php echo $isActive('dashboard') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;"' : ''; ?>>
                                 <span class="gs-tile gs-t-home"><i data-feather="home"></i></span>
                                 <span>Dashboard</span>
                             </a>
@@ -310,7 +310,7 @@
                         ?>
                         <?php if ($sidebarRole === 'company' && $companyModules['project-access']): ?>
                             <li <?php echo $isActive('projects/access') ? 'class="active"' : ''; ?>>
-                                <a href="<?= site_url('projects/access') ?>" <?php echo $isActive('projects/access') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;"' : ''; ?>>
+                                <a href="<?= site_url('projects/access') ?>" <?php echo $isActive('projects/access') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;"' : ''; ?>>
                                     <i data-feather="user-check"></i>
                                     <span>Project Access</span>
                                 </a>
@@ -318,7 +318,7 @@
                         <?php endif; ?>
                         <?php if ($sidebarRole === 'company' && $companyModules['user-lists']): ?>
                             <li <?php echo $isActive('userlists') ? 'class="active"' : ''; ?>>
-                                <a href="<?= site_url('userlists') ?>" <?php echo $isActive('userlists') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;"' : ''; ?>>
+                                <a href="<?= site_url('userlists') ?>" <?php echo $isActive('userlists') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;"' : ''; ?>>
                                     <i data-feather="list"></i>
                                     <span>Member Lists</span>
                                 </a>
@@ -330,24 +330,24 @@
                             <?php
                                 $currentPath = str_replace(base_url(), '', current_url(false));
                                 $currentPath = trim($currentPath, '/');
-                                $projectsActive = strpos($currentPath, 'projects') === 0 || strpos($currentPath, 'projectplots') === 0;
+                                $projectsActive = ($currentPath === 'projects' || strpos($currentPath, 'projects/') === 0) || ($currentPath === 'projectplots' || strpos($currentPath, 'projectplots/') === 0);
                             ?>
                             <li <?php echo $projectsActive ? 'class="active"' : ''; ?>>
-                                <a href="#projectsmgmt" data-bs-toggle="collapse" <?php echo $projectsActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;" aria-expanded="true"' : ''; ?>>
+                                <a href="#projectsmgmt" data-bs-toggle="collapse" <?php echo $projectsActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;" aria-expanded="true"' : ''; ?>>
                                     <i data-feather="columns"></i>
                                     <span>Projects</span>
                                     <span class="menu-arrow"></span>
                                 </a>
                                 <div class="collapse <?php echo $projectsActive ? 'show' : ''; ?>" id="projectsmgmt">
                                     <ul class="nav-second-level">
-                                        <li <?php echo $isActive('projects/create') ? 'class="active"' : ''; ?>><a href="/projects/create" <?php echo $isActive('projects/create') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Add Project</a></li>
+                                        <li <?php echo $isActive('projects/create') ? 'class="active"' : ''; ?>><a href="/projects/create" <?php echo $isActive('projects/create') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Add Project</a></li>
                                         <?php
                                             // Highlight "All Projects" if viewing project list or a specific project detail
-                                            $allProjectsHighlight = $isActive('projects/list') || (strpos($currentPath, 'projects/show') === 0);
+                                            $allProjectsHighlight = $isActive('projects/list') || (($currentPath === 'projects/show' || strpos($currentPath, 'projects/show/') === 0));
                                         ?>
-                                        <li <?php echo $allProjectsHighlight ? 'class="active"' : ''; ?>><a href="/projects/list" <?php echo $allProjectsHighlight ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>All Projects</a></li>
-                                        <li <?php echo $isActive('projects/access') ? 'class="active"' : ''; ?>><a href="/projects/access" <?php echo $isActive('projects/access') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Project Access</a></li>
-                                        <li <?php echo $isActive('projectplots') ? 'class="active"' : ''; ?>><a href="/projectplots" <?php echo $isActive('projectplots') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Plot Inventory</a></li>
+                                        <li <?php echo $allProjectsHighlight ? 'class="active"' : ''; ?>><a href="/projects/list" <?php echo $allProjectsHighlight ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>All Projects</a></li>
+                                        <li <?php echo $isActive('projects/access') ? 'class="active"' : ''; ?>><a href="/projects/access" <?php echo $isActive('projects/access') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Project Access</a></li>
+                                        <li <?php echo $isActive('projectplots') ? 'class="active"' : ''; ?>><a href="/projectplots" <?php echo $isActive('projectplots') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Plot Inventory</a></li>
                                     </ul>
                                 </div>
                             </li>
@@ -355,27 +355,27 @@
                             <?php
                                 $currentPath = str_replace(base_url(), '', current_url(false));
                                 $currentPath = trim($currentPath, '/');
-                                $usersActive = strpos($currentPath, 'users') === 0 || strpos($currentPath, 'userlists') === 0;
+                                $usersActive = ($currentPath === 'users' || strpos($currentPath, 'users/') === 0) || ($currentPath === 'userlists' || strpos($currentPath, 'userlists/') === 0);
                             ?>
                             <li <?php echo $usersActive ? 'class="active"' : ''; ?>>
-                                <a href="#sidebarUsers" data-bs-toggle="collapse" <?php echo $usersActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;" aria-expanded="true"' : ''; ?>>
+                                <a href="#sidebarUsers" data-bs-toggle="collapse" <?php echo $usersActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;" aria-expanded="true"' : ''; ?>>
                                     <i data-feather="user-check"></i>
                                     <span>Users</span>
                                     <span class="menu-arrow"></span>
                                 </a>
                                 <div class="collapse <?php echo $usersActive ? 'show' : ''; ?>" id="sidebarUsers">
                                     <ul class="nav-second-level">
-                                        <li <?php echo $isActive('users/vlist') ? 'class="active"' : ''; ?>><a href="/users/vlist" <?php echo $isActive('users/vlist') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Verified Users</a></li>
-                                        <li <?php echo $isActive('users/vlist/investor') ? 'class="active"' : ''; ?>><a href="/users/vlist/investor" style="padding-left:2.4rem;" <?php echo $isActive('users/vlist/investor') ? 'style="padding-left:2.4rem; color: #5b6af8; font-weight: 600;"' : ''; ?>>&#8627; Verified Investors</a></li>
-                                        <li <?php echo $isActive('users/vlist/broker') ? 'class="active"' : ''; ?>><a href="/users/vlist/broker" style="padding-left:2.4rem;" <?php echo $isActive('users/vlist/broker') ? 'style="padding-left:2.4rem; color: #5b6af8; font-weight: 600;"' : ''; ?>>&#8627; Verified Brokers</a></li>
-                                        <li <?php echo $isActive('users/list') ? 'class="active"' : ''; ?>><a href="/users/list" <?php echo $isActive('users/list') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Unverified Users</a></li>
-                                        <li <?php echo $isActive('users/list-all') ? 'class="active"' : ''; ?>><a href="/users/list-all" <?php echo $isActive('users/list-all') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>All Users</a></li>
-                                        <li <?php echo $isActive('users/deleted') ? 'class="active"' : ''; ?>><a href="/users/deleted" <?php echo $isActive('users/deleted') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Deleted Users</a></li>
-                                        <li <?php echo $isActive('users/pplist') ? 'class="active"' : ''; ?>><a href="/users/pplist" <?php echo $isActive('users/pplist') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Pending Payment Users</a></li>
-                                        <li <?php echo $isActive('users/plist') ? 'class="active"' : ''; ?>><a href="/users/plist" <?php echo $isActive('users/plist') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Incomplete KYC</a></li>
-                                        <li <?php echo $isActive('users/rlist') ? 'class="active"' : ''; ?>><a href="/users/rlist" <?php echo $isActive('users/rlist') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Rejected Users</a></li>
-                                        <li <?php echo $isActive('users/clist') ? 'class="active"' : ''; ?>><a href="/users/clist" <?php echo $isActive('users/clist') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Company Users</a></li>
-                                        <li <?php echo $isActive('userlists') ? 'class="active"' : ''; ?>><a href="/userlists" <?php echo $isActive('userlists') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Member Lists</a></li>
+                                        <li <?php echo $isActive('users/vlist') ? 'class="active"' : ''; ?>><a href="/users/vlist" <?php echo $isActive('users/vlist') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Verified Users</a></li>
+                                        <li <?php echo $isActive('users/vlist/investor') ? 'class="active"' : ''; ?>><a href="/users/vlist/investor" style="padding-left:2.4rem;" <?php echo $isActive('users/vlist/investor') ? 'style="padding-left:2.4rem; color: #f45d3d; font-weight: 600;"' : ''; ?>>&#8627; Verified Investors</a></li>
+                                        <li <?php echo $isActive('users/vlist/broker') ? 'class="active"' : ''; ?>><a href="/users/vlist/broker" style="padding-left:2.4rem;" <?php echo $isActive('users/vlist/broker') ? 'style="padding-left:2.4rem; color: #f45d3d; font-weight: 600;"' : ''; ?>>&#8627; Verified Brokers</a></li>
+                                        <li <?php echo $isActive('users/list') ? 'class="active"' : ''; ?>><a href="/users/list" <?php echo $isActive('users/list') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Unverified Users</a></li>
+                                        <li <?php echo $isActive('users/list-all') ? 'class="active"' : ''; ?>><a href="/users/list-all" <?php echo $isActive('users/list-all') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>All Users</a></li>
+                                        <li <?php echo $isActive('users/deleted') ? 'class="active"' : ''; ?>><a href="/users/deleted" <?php echo $isActive('users/deleted') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Deleted Users</a></li>
+                                        <li <?php echo $isActive('users/pplist') ? 'class="active"' : ''; ?>><a href="/users/pplist" <?php echo $isActive('users/pplist') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Pending Payment Users</a></li>
+                                        <li <?php echo $isActive('users/plist') ? 'class="active"' : ''; ?>><a href="/users/plist" <?php echo $isActive('users/plist') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Incomplete KYC</a></li>
+                                        <li <?php echo $isActive('users/rlist') ? 'class="active"' : ''; ?>><a href="/users/rlist" <?php echo $isActive('users/rlist') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Rejected Users</a></li>
+                                        <li <?php echo $isActive('users/clist') ? 'class="active"' : ''; ?>><a href="/users/clist" <?php echo $isActive('users/clist') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Company Users</a></li>
+                                        <li <?php echo $isActive('userlists') ? 'class="active"' : ''; ?>><a href="/userlists" <?php echo $isActive('userlists') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Member Lists</a></li>
                                     </ul>
                                 </div>
                             </li>
@@ -397,10 +397,10 @@
                             <?php
                                 $currentPath = str_replace(base_url(), '', current_url(false));
                                 $currentPath = trim($currentPath, '/');
-                                $paymentsActive = strpos($currentPath, 'payments') === 0;
+                                $paymentsActive = ($currentPath === 'payments' || strpos($currentPath, 'payments/') === 0);
                             ?>
                             <li <?php echo $paymentsActive ? 'class="active"' : ''; ?>>
-                                <a href="#sidebarPayment" data-bs-toggle="collapse" <?php echo $paymentsActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;" aria-expanded="true"' : ''; ?>>
+                                <a href="#sidebarPayment" data-bs-toggle="collapse" <?php echo $paymentsActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;" aria-expanded="true"' : ''; ?>>
                                     <i data-feather="credit-card"></i>
                                     <span>Payment</span>
                                     <?php if (session()->get('isAdmin')): ?>
@@ -468,10 +468,10 @@
                             <?php
                                 $currentPath = str_replace(base_url(), '', current_url(false));
                                 $currentPath = trim($currentPath, '/');
-                                $propertiesActive = strpos($currentPath, 'properties') === 0;
+                                $propertiesActive = ($currentPath === 'properties' || strpos($currentPath, 'properties/') === 0);
                             ?>
                             <li <?php echo $propertiesActive ? 'class="active"' : ''; ?>>
-                                <a href="#sidebarProperty" data-bs-toggle="collapse" <?php echo $propertiesActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;" aria-expanded="true"' : ''; ?>>
+                                <a href="#sidebarProperty" data-bs-toggle="collapse" <?php echo $propertiesActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;" aria-expanded="true"' : ''; ?>>
                                     <i data-feather="box"></i>
                                     <span>Sold Property</span>
                                     <?php if (session()->get('isAdmin')): ?>
@@ -481,9 +481,9 @@
                                 </a>
                                 <div class="collapse <?php echo $propertiesActive ? 'show' : ''; ?>" id="sidebarProperty">
                                     <ul class="nav-second-level">
-                                        <li <?php echo $isActive('properties/soldlist') ? 'class="active"' : ''; ?>><a href="/properties/soldlist" <?php echo $isActive('properties/soldlist') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Sold Properties</a></li>
+                                        <li <?php echo $isActive('properties/soldlist') ? 'class="active"' : ''; ?>><a href="/properties/soldlist" <?php echo $isActive('properties/soldlist') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Sold Properties</a></li>
                                         <li <?php echo $isActive('properties/refunds') ? 'class="active"' : ''; ?>>
-                                            <a href="<?= site_url('properties/refunds') ?>" <?php echo $isActive('properties/refunds') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>
+                                            <a href="<?= site_url('properties/refunds') ?>" <?php echo $isActive('properties/refunds') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>
                                                 Refunds
                                                 <?php if (session()->get('isAdmin')): ?>
                                                     <span class="badge bg-danger rounded-pill float-end" id="nav-badge-refunds" <?= $refundRequestCount > 0 ? '' : 'style="display:none"' ?>><?= $refundRequestCount ?></span>
@@ -497,17 +497,17 @@
                             <?php
                                 $currentPath = str_replace(base_url(), '', current_url(false));
                                 $currentPath = trim($currentPath, '/');
-                                $teamActive = strpos($currentPath, 'team') === 0;
+                                $teamActive = ($currentPath === 'team' || strpos($currentPath, 'team/') === 0);
                             ?>
                             <li <?php echo $teamActive ? 'class="active"' : ''; ?>>
-                                <a href="#sidebarTeam" data-bs-toggle="collapse" <?php echo $teamActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;" aria-expanded="true"' : ''; ?>>
+                                <a href="#sidebarTeam" data-bs-toggle="collapse" <?php echo $teamActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;" aria-expanded="true"' : ''; ?>>
                                     <i data-feather="users"></i>
                                     <span>My Team</span>
                                     <span class="menu-arrow"></span>
                                 </a>
                                 <div class="collapse <?php echo $teamActive ? 'show' : ''; ?>" id="sidebarTeam">
                                     <ul class="nav-second-level">
-                                        <li <?php echo $isActive('team/direct') ? 'class="active"' : ''; ?>><a href="/team/direct" <?php echo $isActive('team/direct') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Direct Team</a></li>
+                                        <li <?php echo $isActive('team/direct') ? 'class="active"' : ''; ?>><a href="/team/direct" <?php echo $isActive('team/direct') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Direct Team</a></li>
                                         <!-- <li><a href="/team/leaderboard">Leader Board</a></li> -->
                                     </ul>
                                 </div>
@@ -516,19 +516,19 @@
                             <?php
                                 $currentPath = str_replace(base_url(), '', current_url(false));
                                 $currentPath = trim($currentPath, '/');
-                                $incomeActive = strpos($currentPath, 'income') === 0;
+                                $incomeActive = ($currentPath === 'income' || strpos($currentPath, 'income/') === 0);
                             ?>
                             <li <?php echo $incomeActive ? 'class="active"' : ''; ?>>
-                                <a href="#sidebarIncome" data-bs-toggle="collapse" <?php echo $incomeActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;" aria-expanded="true"' : ''; ?>>
+                                <a href="#sidebarIncome" data-bs-toggle="collapse" <?php echo $incomeActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;" aria-expanded="true"' : ''; ?>>
                                     <i data-feather="pie-chart"></i>
                                     <span>Income</span>
                                     <span class="menu-arrow"></span>
                                 </a>
                                 <div class="collapse <?php echo $incomeActive ? 'show' : ''; ?>" id="sidebarIncome">
                                     <ul class="nav-second-level">
-                                        <li <?php echo $isActive('income/admindirectincome') ? 'class="active"' : ''; ?>><a href="/income/admindirectincome" <?php echo $isActive('income/admindirectincome') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Direct Income</a></li>
-                                        <li <?php echo $isActive('income/adminpassupincome') ? 'class="active"' : ''; ?>><a href="/income/adminpassupincome" <?php echo $isActive('income/adminpassupincome') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Passive Income</a></li>
-                                        <li <?php echo $isActive('income/adminrankincome') ? 'class="active"' : ''; ?>><a href="/income/adminrankincome" <?php echo $isActive('income/adminrankincome') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Rank Upgrade</a></li>
+                                        <li <?php echo $isActive('income/admindirectincome') ? 'class="active"' : ''; ?>><a href="/income/admindirectincome" <?php echo $isActive('income/admindirectincome') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Direct Income</a></li>
+                                        <li <?php echo $isActive('income/adminpassupincome') ? 'class="active"' : ''; ?>><a href="/income/adminpassupincome" <?php echo $isActive('income/adminpassupincome') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Passive Income</a></li>
+                                        <li <?php echo $isActive('income/adminrankincome') ? 'class="active"' : ''; ?>><a href="/income/adminrankincome" <?php echo $isActive('income/adminrankincome') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Rank Upgrade</a></li>
                                         <?php /* Royalty Income hidden & disabled (route also disabled in Routes.php).
                                         <li><a href="/income/adminlti">Royalty Income</a></li>
                                         */ ?>
@@ -539,7 +539,7 @@
                             <?php
                                 $currentPath = str_replace(base_url(), '', current_url(false));
                                 $currentPath = trim($currentPath, '/');
-                                $withdrawalsActive = strpos($currentPath, 'withdrawals') === 0;
+                                $withdrawalsActive = ($currentPath === 'withdrawals' || strpos($currentPath, 'withdrawals/') === 0);
                             ?>
 <?php
     // Queue sizes, needed for the parent item's badge as well as the sub-items.
@@ -552,7 +552,7 @@
     $wdTotal = $wdPending + $wdApproved;
 ?>
                             <li <?php echo $withdrawalsActive ? 'class="active"' : ''; ?>>
-                                <a href="#sidebarWithdrawal" data-bs-toggle="collapse" <?php echo $withdrawalsActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;" aria-expanded="true"' : ''; ?>>
+                                <a href="#sidebarWithdrawal" data-bs-toggle="collapse" <?php echo $withdrawalsActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;" aria-expanded="true"' : ''; ?>>
                                     <i data-feather="arrow-down-circle"></i>
                                     <span>Withdrawals</span>
                                     <span class="badge badge-notify bg-danger rounded-pill" id="nav-badge-wd-total" <?= $wdTotal > 0 ? '' : 'style="display:none"' ?>><?= $wdTotal ?></span>
@@ -561,10 +561,10 @@
                                 <div class="collapse <?php echo $withdrawalsActive ? 'show' : ''; ?>" id="sidebarWithdrawal">
                                     <ul class="nav-second-level">
                                         
-                                        <li <?php echo $isActive('withdrawals/pending') ? 'class="active"' : ''; ?>><a href="/withdrawals/pending" <?php echo $isActive('withdrawals/pending') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Pending Withdrawals <span class="badge bg-danger rounded-pill float-end" id="nav-badge-wd-pending" <?= $wdPending > 0 ? '' : 'style="display:none"' ?>><?= $wdPending ?></span></a></li>
-                                        <li <?php echo $isActive('withdrawals/approved') ? 'class="active"' : ''; ?>><a href="/withdrawals/approved" <?php echo $isActive('withdrawals/approved') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Approved Withdrawals <span class="badge bg-warning rounded-pill float-end" id="nav-badge-wd-approved" <?= $wdApproved > 0 ? '' : 'style="display:none"' ?>><?= $wdApproved ?></span></a></li>
-                                        <li <?php echo $isActive('withdrawals/completed') ? 'class="active"' : ''; ?>><a href="/withdrawals/completed" <?php echo $isActive('withdrawals/completed') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Completed Withdrawal</a></li>
-                                        <li <?php echo $isActive('withdrawals/rejected') ? 'class="active"' : ''; ?>><a href="/withdrawals/rejected" <?php echo $isActive('withdrawals/rejected') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Rejected Withdrawals</a></li>
+                                        <li <?php echo $isActive('withdrawals/pending') ? 'class="active"' : ''; ?>><a href="/withdrawals/pending" <?php echo $isActive('withdrawals/pending') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Pending Withdrawals <span class="badge bg-danger rounded-pill float-end" id="nav-badge-wd-pending" <?= $wdPending > 0 ? '' : 'style="display:none"' ?>><?= $wdPending ?></span></a></li>
+                                        <li <?php echo $isActive('withdrawals/approved') ? 'class="active"' : ''; ?>><a href="/withdrawals/approved" <?php echo $isActive('withdrawals/approved') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Approved Withdrawals <span class="badge bg-warning rounded-pill float-end" id="nav-badge-wd-approved" <?= $wdApproved > 0 ? '' : 'style="display:none"' ?>><?= $wdApproved ?></span></a></li>
+                                        <li <?php echo $isActive('withdrawals/completed') ? 'class="active"' : ''; ?>><a href="/withdrawals/completed" <?php echo $isActive('withdrawals/completed') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Completed Withdrawal</a></li>
+                                        <li <?php echo $isActive('withdrawals/rejected') ? 'class="active"' : ''; ?>><a href="/withdrawals/rejected" <?php echo $isActive('withdrawals/rejected') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Rejected Withdrawals</a></li>
                                     </ul>
                                 </div>
                             </li>
@@ -572,20 +572,20 @@
                             <?php
                                 $currentPath = str_replace(base_url(), '', current_url(false));
                                 $currentPath = trim($currentPath, '/');
-                                $registryActive = strpos($currentPath, 'registry') === 0;
+                                $registryActive = ($currentPath === 'registry' || strpos($currentPath, 'registry/') === 0);
                             ?>
                             <li <?php echo $registryActive ? 'class="active"' : ''; ?>>
-                                <a href="#sidebarRegistry" data-bs-toggle="collapse" <?php echo $registryActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;" aria-expanded="true"' : ''; ?>>
+                                <a href="#sidebarRegistry" data-bs-toggle="collapse" <?php echo $registryActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;" aria-expanded="true"' : ''; ?>>
                                     <i data-feather="file-text"></i>
                                     <span>Registry Mgmt</span>
                                     <span class="menu-arrow"></span>
                                 </a>
                                 <div class="collapse <?php echo $registryActive ? 'show' : ''; ?>" id="sidebarRegistry">
                                     <ul class="nav-second-level">
-                                        <li <?php echo $isActive('registry/calendar') ? 'class="active"' : ''; ?>><a href="/registry/calendar" <?php echo $isActive('registry/calendar') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Slot Booking</a></li>
-                                        <li <?php echo $isActive('registry/approvedbookings') ? 'class="active"' : ''; ?>><a href="/registry/approvedbookings" <?php echo $isActive('registry/approvedbookings') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Approved Slots</a></li>
-                                        <li <?php echo $isActive('registry/processedbookings') ? 'class="active"' : ''; ?>><a href="/registry/processedbookings" <?php echo $isActive('registry/processedbookings') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Processed Reg</a></li>
-                                        <li <?php echo $isActive('registry/missedbookings') ? 'class="active"' : ''; ?>><a href="/registry/missedbookings" <?php echo $isActive('registry/missedbookings') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Missed / Overdue</a></li>
+                                        <li <?php echo $isActive('registry/calendar') ? 'class="active"' : ''; ?>><a href="/registry/calendar" <?php echo $isActive('registry/calendar') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Slot Booking</a></li>
+                                        <li <?php echo $isActive('registry/approvedbookings') ? 'class="active"' : ''; ?>><a href="/registry/approvedbookings" <?php echo $isActive('registry/approvedbookings') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Approved Slots</a></li>
+                                        <li <?php echo $isActive('registry/processedbookings') ? 'class="active"' : ''; ?>><a href="/registry/processedbookings" <?php echo $isActive('registry/processedbookings') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Processed Reg</a></li>
+                                        <li <?php echo $isActive('registry/missedbookings') ? 'class="active"' : ''; ?>><a href="/registry/missedbookings" <?php echo $isActive('registry/missedbookings') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Missed / Overdue</a></li>
                                         <?php /* Registry Document hidden from sidebar (route left active). <li><a href="/registry/registrydoc">Registry Document</a></li> */ ?>
                                     </ul>
                                 </div>
@@ -604,7 +604,7 @@
                                 </div>
                             </li>-->
                             <li <?php echo $isActive('ranks') ? 'class="active"' : ''; ?>>
-                                <a href="/ranks" <?php echo $isActive('ranks') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;"' : ''; ?>>
+                                <a href="/ranks" <?php echo $isActive('ranks') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;"' : ''; ?>>
                                     <i data-feather="award"></i>
                                     <span>Ranks Mgmt</span>
                                 </a>
@@ -615,16 +615,16 @@
                             <?php
                                 $currentPath = str_replace(base_url(), '', current_url(false));
                                 $currentPath = trim($currentPath, '/');
-                                $isSettingsActive = strpos($currentPath, 'settings') === 0;
+                                $isSettingsActive = ($currentPath === 'settings' || strpos($currentPath, 'settings/') === 0);
                             ?>
                             <li <?php echo $isSettingsActive ? 'class="active"' : ''; ?>>
-                                <a href="/settings/appsettings" <?php echo $isSettingsActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;"' : ''; ?>>
+                                <a href="/settings/appsettings" <?php echo $isSettingsActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;"' : ''; ?>>
                                     <i data-feather="settings"></i>
                                     <span>Settings</span>
                                 </a>
                             </li>
                             <li <?php echo $isActive('admin/notifications') ? 'class="active"' : ''; ?>>
-                                <a href="/admin/notifications" <?php echo $isActive('admin/notifications') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;"' : ''; ?>>
+                                <a href="/admin/notifications" <?php echo $isActive('admin/notifications') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;"' : ''; ?>>
                                     <i data-feather="bell"></i>
                                     <span>Notifications Mgmt</span>
                                 </a>
@@ -633,17 +633,17 @@
                             <?php
                                 $currentPath = str_replace(base_url(), '', current_url(false));
                                 $currentPath = trim($currentPath, '/');
-                                $couponsActive = strpos($currentPath, 'coupons') === 0;
+                                $couponsActive = ($currentPath === 'coupons' || strpos($currentPath, 'coupons/') === 0);
                             ?>
                             <li <?php echo $couponsActive ? 'class="active"' : ''; ?>>
-                                <a href="#sidebarcoupon" data-bs-toggle="collapse" <?php echo $couponsActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;" aria-expanded="true"' : ''; ?>>
+                                <a href="#sidebarcoupon" data-bs-toggle="collapse" <?php echo $couponsActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;" aria-expanded="true"' : ''; ?>>
                                     <i data-feather="tag"></i>
                                     <span>Credit Notes</span>
                                     <span class="menu-arrow"></span>
                                 </a>
                                 <div class="collapse <?php echo $couponsActive ? 'show' : ''; ?>" id="sidebarcoupon">
                                     <ul class="nav-second-level">
-                                        <li <?php echo $isActive('coupons') ? 'class="active"' : ''; ?>><a href="/coupons" <?php echo $isActive('coupons') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Manage Credit Notes</a></li>
+                                        <li <?php echo $isActive('coupons') ? 'class="active"' : ''; ?>><a href="/coupons" <?php echo $isActive('coupons') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Manage Credit Notes</a></li>
                                     </ul>
                                 </div>
                             </li>
@@ -651,17 +651,17 @@
                             <?php
                                 $currentPath = str_replace(base_url(), '', current_url(false));
                                 $currentPath = trim($currentPath, '/');
-                                $roiActive = strpos($currentPath, 'payments/roi') === 0;
+                                $roiActive = ($currentPath === 'payments/roi' || strpos($currentPath, 'payments/roi/') === 0);
                             ?>
                             <li <?php echo $roiActive ? 'class="active"' : ''; ?>>
-                                <a href="#sidebarroi" data-bs-toggle="collapse" <?php echo $roiActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;" aria-expanded="true"' : ''; ?>>
+                                <a href="#sidebarroi" data-bs-toggle="collapse" <?php echo $roiActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;" aria-expanded="true"' : ''; ?>>
                                     <i data-feather="tag"></i>
                                     <span>RoI Codes</span>
                                     <span class="menu-arrow"></span>
                                 </a>
                                 <div class="collapse <?php echo $roiActive ? 'show' : ''; ?>" id="sidebarroi">
                                     <ul class="nav-second-level">
-                                        <li <?php echo $isActive('payments/roi-codes') ? 'class="active"' : ''; ?>><a href="/payments/roi-codes" <?php echo $isActive('payments/roi-codes') ? 'style="color: #5b6af8; font-weight: 600;"' : ''; ?>>Manage RoI Codes</a></li>
+                                        <li <?php echo $isActive('payments/roi-codes') ? 'class="active"' : ''; ?>><a href="/payments/roi-codes" <?php echo $isActive('payments/roi-codes') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Manage RoI Codes</a></li>
                                     </ul>
                                 </div>
                             </li>
@@ -679,7 +679,7 @@
                                 </div>
                             </li> -->
                             <li <?php echo $isActive('banners') ? 'class="active"' : ''; ?>>
-                                <a href="/banners" <?php echo $isActive('banners') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;"' : ''; ?>>
+                                <a href="/banners" <?php echo $isActive('banners') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;"' : ''; ?>>
                                     <i data-feather="image"></i>
                                     <span>Banners Mgmt</span>
                                 </a>
@@ -766,7 +766,7 @@
                             </li>
                             <?php if (esc(session()->get('broker_investor')) == 'Investor'): // Registry is for investors' units ?>
                             <li <?php echo $isActive('properties/registryprocess') ? 'class="active"' : ''; ?>>
-                                <a href="/properties/registryprocess" <?php echo $isActive('properties/registryprocess') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #5b6af8;"' : ''; ?>>
+                                <a href="/properties/registryprocess" <?php echo $isActive('properties/registryprocess') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;"' : ''; ?>>
                                     <span class="gs-tile gs-t-clipboard"><i data-feather="clipboard"></i></span>
                                     <span>Registry Process</span>
                                 </a>

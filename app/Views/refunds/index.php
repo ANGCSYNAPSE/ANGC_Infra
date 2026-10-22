@@ -2,7 +2,7 @@
 
     <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     <script src="<?= base_url('assets/js/config.js');?>"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -10,14 +10,14 @@
     <style>
         :root {
             --rf-bg:#f0f2f8; --rf-card:#fff; --rf-border:#e4e8f0; --rf-text:#1a1f36; --rf-muted:#6b7280;
-            --rf-accent:#4f46e5; --rf-accent-soft:#eef2ff; --rf-green:#10b981; --rf-green-soft:#d1fae5;
-            --rf-amber:#f59e0b; --rf-amber-soft:#fef3c7; --rf-red:#ef4444; --rf-red-soft:#fee2e2;
-            --rf-blue:#3b82f6; --rf-blue-soft:#dbeafe; --rf-shadow:0 4px 16px rgba(0,0,0,.08);
+            --rf-accent:#333333; --rf-accent-soft:#fdeee9; --rf-green:#43a88f; --rf-green-soft:#e7f6f1;
+            --rf-amber:#e2b84d; --rf-amber-soft:#fbf3dd; --rf-red:#dd5c7a; --rf-red-soft:#fdecf0;
+            --rf-blue:#f45d3d; --rf-blue-soft:#fbd5cb; --rf-shadow:0 4px 16px rgba(0,0,0,.08);
             --rf-shadow-lg:0 12px 40px rgba(0,0,0,.12); --rf-radius:14px; --rf-radius-sm:9px;
         }
         body,.content-page{ font-family:'DM Sans',sans-serif !important; background:var(--rf-bg) !important; }
         .content{ padding:0 !important; }
-        .rf-hero{ background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#4338ca 100%); padding:30px 32px 78px; }
+        .rf-hero{ background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#d94a2b 100%); padding:30px 32px 78px; }
         .rf-breadcrumb{ display:flex; gap:6px; font-size:12px; color:rgba(255,255,255,.55); margin-bottom:12px; }
         .rf-breadcrumb a{ color:rgba(255,255,255,.7); text-decoration:none; }
         .rf-hero-title{ font-size:26px; font-weight:700; color:#fff; margin:0 0 4px; letter-spacing:-.4px; }
@@ -31,7 +31,7 @@
         .rf-stat{ background:var(--rf-card); border-radius:var(--rf-radius); padding:18px 20px; box-shadow:var(--rf-shadow); display:flex; align-items:center; gap:14px; }
         .rf-stat-ico{ width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0; }
         .rf-stat-ico.indigo{background:var(--rf-accent-soft);color:var(--rf-accent);} .rf-stat-ico.green{background:var(--rf-green-soft);color:var(--rf-green);}
-        .rf-stat-ico.amber{background:var(--rf-amber-soft);color:#b45309;} .rf-stat-ico.red{background:var(--rf-red-soft);color:#b91c1c;}
+        .rf-stat-ico.amber{background:var(--rf-amber-soft);color:#8a6414;} .rf-stat-ico.red{background:var(--rf-red-soft);color:#b23a57;}
         .rf-stat-val{ font-size:1.4rem; font-weight:700; color:var(--rf-text); font-variant-numeric:tabular-nums; line-height:1.1; }
         .rf-stat-lbl{ font-size:.72rem; font-weight:600; color:var(--rf-muted); text-transform:uppercase; letter-spacing:.05em; margin-top:2px; }
 
@@ -50,29 +50,29 @@
         .ref-muted{ font-size:11px; color:var(--rf-muted); font-family:'DM Mono',monospace; }
 
         .st-badge{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:4px 10px; border-radius:20px; white-space:nowrap; text-transform:capitalize; }
-        .st-badge.pending{ background:var(--rf-amber-soft); color:#92400e; }
-        .st-badge.processing{ background:var(--rf-blue-soft); color:#1d4ed8; }
-        .st-badge.completed{ background:var(--rf-green-soft); color:#065f46; }
-        .st-badge.rejected,.st-badge.cancelled{ background:var(--rf-red-soft); color:#991b1b; }
+        .st-badge.pending{ background:var(--rf-amber-soft); color:#8a6414; }
+        .st-badge.processing{ background:var(--rf-blue-soft); color:#d94a2b; }
+        .st-badge.completed{ background:var(--rf-green-soft); color:#1f7a64; }
+        .st-badge.rejected,.st-badge.cancelled{ background:var(--rf-red-soft); color:#b23a57; }
         .src-badge{ font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; text-transform:capitalize; }
-        .src-badge.refund{ background:var(--rf-accent-soft); color:#4338ca; }
-        .src-badge.cancellation{ background:var(--rf-amber-soft); color:#92400e; }
+        .src-badge.refund{ background:var(--rf-accent-soft); color:#d94a2b; }
+        .src-badge.cancellation{ background:var(--rf-amber-soft); color:#8a6414; }
 
         .rf-btn{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600; padding:6px 11px; border-radius:7px; border:1.5px solid transparent; cursor:pointer; transition:all .15s; }
-        .rf-btn-pay{ background:var(--rf-green-soft); color:#065f46; border-color:#6ee7b7; } .rf-btn-pay:hover{ background:var(--rf-green); color:#fff; }
-        .rf-btn-view{ background:var(--rf-accent-soft); color:var(--rf-accent); border-color:#c7d2fe; } .rf-btn-view:hover{ background:var(--rf-accent); color:#fff; }
-        .rf-btn-init{ background:var(--rf-blue-soft); color:#1d4ed8; border-color:#93c5fd; } .rf-btn-init:hover:not(:disabled){ background:var(--rf-blue); color:#fff; }
+        .rf-btn-pay{ background:var(--rf-green-soft); color:#1f7a64; border-color:#6ee7b7; } .rf-btn-pay:hover{ background:var(--rf-green); color:#fff; }
+        .rf-btn-view{ background:var(--rf-accent-soft); color:var(--rf-accent); border-color:#fbd5cb; } .rf-btn-view:hover{ background:var(--rf-accent); color:#fff; }
+        .rf-btn-init{ background:var(--rf-blue-soft); color:#d94a2b; border-color:#93c5fd; } .rf-btn-init:hover:not(:disabled){ background:var(--rf-blue); color:#fff; }
         .rf-btn:disabled{ opacity:.5; cursor:not-allowed; }
 
-        .held-pill{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px; background:var(--rf-amber-soft); color:#92400e; }
+        .held-pill{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px; background:var(--rf-amber-soft); color:#8a6414; }
         .empty{ text-align:center; color:var(--rf-muted); padding:26px; }
 
         .modal-content{ border:none; border-radius:16px; overflow:hidden; box-shadow:var(--rf-shadow-lg); font-family:'DM Sans',sans-serif; }
-        .modal-header{ background:linear-gradient(135deg,#1e1b4b,#4338ca); border:none; padding:16px 22px; }
+        .modal-header{ background:linear-gradient(135deg,#1e1b4b,#d94a2b); border:none; padding:16px 22px; }
         .modal-title{ color:#fff; font-weight:700; font-size:15px; }
         .rf-form-label{ font-size:11.5px; font-weight:600; color:var(--rf-muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:5px; display:block; }
         .rf-input{ width:100%; border:1.5px solid var(--rf-border); border-radius:var(--rf-radius-sm); padding:10px 12px; font-size:13.5px; font-family:'DM Sans',sans-serif; outline:none; }
-        .rf-input:focus{ border-color:var(--rf-accent); box-shadow:0 0 0 3px rgba(79,70,229,.12); }
+        .rf-input:focus{ border-color:var(--rf-accent); box-shadow:0 0 0 3px rgba(51,51,51,.12); }
     </style>
 </head>
 
@@ -175,7 +175,7 @@
                                                     <?php endif; ?>
                                                     <?php if ($isAdmin && $r['status'] === 'pending'): ?>
                                                     <button class="rf-btn" type="button"
-                                                            style="background:var(--rf-red-soft);color:#b91c1c;border-color:#fca5a5;"
+                                                            style="background:var(--rf-red-soft);color:#b23a57;border-color:#f6c3cf;"
                                                             onclick="rfReject(<?= (int)$r['id'] ?>, '<?= esc($r['refund_code']) ?>')">
                                                         <i class="bi bi-x-circle"></i> Reject
                                                     </button>
@@ -219,7 +219,7 @@
                                             </td>
                                             <td class="right num">₹<?= number_format((float)$l['lien_amount'],2) ?></td>
                                             <td class="right num">₹<?= number_format((float)$l['recovered_amount'],2) ?></td>
-                                            <td class="right num" style="font-weight:700;color:#b45309;">₹<?= number_format($bal,2) ?></td>
+                                            <td class="right num" style="font-weight:700;color:#8a6414;">₹<?= number_format($bal,2) ?></td>
                                             <td class="ref-muted"><?= esc($l['placed_date'] ?? '') ?></td>
                                         </tr>
                                     <?php endforeach; endif; ?>
@@ -286,7 +286,7 @@
                         <label class="rf-form-label">Note (optional)</label>
                         <input type="text" class="rf-input" id="pay_note" placeholder="e.g. first instalment">
                     </div>
-                    <div id="pay_err" style="display:none;color:#b91c1c;font-size:12.5px;margin-top:12px;"></div>
+                    <div id="pay_err" style="display:none;color:#b23a57;font-size:12.5px;margin-top:12px;"></div>
                 </div>
                 <div class="modal-footer" style="border-top:1px solid var(--rf-border);background:#f8f9fc;padding:14px 20px;">
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
@@ -300,24 +300,24 @@
     <div class="modal fade" id="rejectModal" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header" style="background:linear-gradient(135deg,#991b1b,#dc2626);">
+                <div class="modal-header" style="background:linear-gradient(135deg,#b23a57,#dd5c7a);">
                     <h5 class="modal-title"><i class="bi bi-exclamation-octagon me-2"></i>Reject Refund Request</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" style="padding:22px;">
                     <input type="hidden" id="reject_refund_id">
-                    <div style="display:flex;gap:10px;align-items:flex-start;background:var(--rf-red-soft);border:1px solid #fecaca;border-radius:10px;padding:12px 14px;margin-bottom:18px;color:#991b1b;font-size:12.5px;line-height:1.55;">
+                    <div style="display:flex;gap:10px;align-items:flex-start;background:var(--rf-red-soft);border:1px solid #f6c3cf;border-radius:10px;padding:12px 14px;margin-bottom:18px;color:#b23a57;font-size:12.5px;line-height:1.55;">
                         <i class="bi bi-info-circle-fill" style="font-size:16px;margin-top:1px;"></i>
                         <div><strong>Important:</strong> Rejecting <strong id="reject_code">this refund</strong> releases the commission currently locked for review back to the uplines. This action cannot be undone.</div>
                     </div>
-                    <label class="rf-form-label" for="reject_notes">Instructions for the member <span style="color:#dc2626;">*</span></label>
+                    <label class="rf-form-label" for="reject_notes">Instructions for the member <span style="color:#dd5c7a;">*</span></label>
                     <textarea class="rf-input" id="reject_notes" rows="5" maxlength="2000"
                               placeholder="Explain why the refund cannot be processed and what the member should do next."></textarea>
                     <div style="display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:11.5px;color:var(--rf-muted);">
                         <span>This message is saved on the refund record and sent to the member.</span>
                         <span id="reject_count">0 / 2000</span>
                     </div>
-                    <div id="reject_err" style="display:none;color:#b91c1c;font-size:12.5px;margin-top:12px;"></div>
+                    <div id="reject_err" style="display:none;color:#b23a57;font-size:12.5px;margin-top:12px;"></div>
                 </div>
                 <div class="modal-footer" style="border-top:1px solid var(--rf-border);background:#f8f9fc;padding:14px 20px;">
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Keep Refund</button>

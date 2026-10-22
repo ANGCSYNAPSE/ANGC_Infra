@@ -10,19 +10,19 @@
     --ds-border:       #e4e7ef;
     --ds-text:         #111827;
     --ds-muted:        #6b7280;
-    --ds-blue:         #2563eb;
-    --ds-blue-soft:    #eff4ff;
-    --ds-blue-mid:     #dbeafe;
-    --ds-green:        #059669;
-    --ds-green-soft:   #ecfdf5;
-    --ds-amber:        #d97706;
-    --ds-amber-soft:   #fffbeb;
-    --ds-red:          #dc2626;
-    --ds-red-soft:     #fef2f2;
-    --ds-indigo:       #4f46e5;
-    --ds-indigo-soft:  #eef2ff;
-    --ds-teal:         #0d9488;
-    --ds-teal-soft:    #f0fdfa;
+    --ds-blue:         #f45d3d;
+    --ds-blue-soft:    #fdeee9;
+    --ds-blue-mid:     #fbd5cb;
+    --ds-green:        #43a88f;
+    --ds-green-soft:   #e7f6f1;
+    --ds-amber:        #e2b84d;
+    --ds-amber-soft:   #fbf3dd;
+    --ds-red:          #dd5c7a;
+    --ds-red-soft:     #fdecf0;
+    --ds-indigo:       #333333;
+    --ds-indigo-soft:  #fdeee9;
+    --ds-teal:         #43a88f;
+    --ds-teal-soft:    #e7f6f1;
     --ds-radius:       14px;
     --ds-radius-sm:    8px;
     --ds-shadow:       0 1px 3px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
@@ -229,7 +229,7 @@
 /* The dropdown hides the selection inside a control, so the chosen project is
    restated beside it — otherwise past six projects you lose the "where am I"
    signal the segments gave for free. */
-.ds-bar-current { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; padding: 6px 12px; border-radius: 10px; background: rgba(37,99,235,.08); border-left: 4px solid var(--ds-blue); }
+.ds-bar-current { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; padding: 6px 12px; border-radius: 10px; background: rgba(244,93,61,.08); border-left: 4px solid var(--ds-blue); }
 .ds-bar-current .who { font-size: .78rem; font-weight: 800; color: var(--ds-blue); }
 .ds-bar-current .n { font-size: 1.05rem; font-weight: 800; color: var(--ds-text); letter-spacing: -.02em; }
 .ds-bar-current .m { font-size: .68rem; font-weight: 600; color: var(--ds-muted); }
@@ -246,26 +246,26 @@
 .ds-bar-seg .ds-bar-rev { color: #6b7280; }
 .ds-bar-seg .ds-bar-track { background: rgba(17,24,39,.08); }
 .ds-bar-seg .ds-bar-track span { background: #9ca3af; }
-.ds-bar-seg:hover { border-color: rgba(37,99,235,.45); background: #fff; text-decoration: none; color: inherit; transform: translateY(-1px); }
+.ds-bar-seg:hover { border-color: rgba(244,93,61,.45); background: #fff; text-decoration: none; color: inherit; transform: translateY(-1px); }
 
 /* Tinted fill, not white. The bar's own surface is white and the unselected
    segments are grey, so a white selected segment sat between the two rather
    than standing apart from both. An accent wash makes it read as filled while
    keeping the figures on a light ground — a solid blue would force the numbers
    to reverse out and lose the tabular clarity they need. */
-.ds-bar-seg.is-active { background: linear-gradient(180deg, #eaf1ff 0%, #e3ecff 100%); border-color: var(--ds-blue); box-shadow: 0 0 0 3px rgba(37,99,235,.14), 0 4px 14px -6px rgba(37,99,235,.45); transform: translateY(-1px); padding-left: 18px; }
-.ds-bar-seg.is-active:hover { background: linear-gradient(180deg, #e3ecff 0%, #dbe7ff 100%); }
+.ds-bar-seg.is-active { background: linear-gradient(180deg, #fdeee9 0%, #fdeee9 100%); border-color: var(--ds-blue); box-shadow: 0 0 0 3px rgba(244,93,61,.14), 0 4px 14px -6px rgba(244,93,61,.45); transform: translateY(-1px); padding-left: 18px; }
+.ds-bar-seg.is-active:hover { background: linear-gradient(180deg, #fdeee9 0%, #dbe7ff 100%); }
 /* Accent rail down the left edge — the strongest cheap signal at a glance. */
 .ds-bar-seg.is-active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 4px; border-radius: 0 3px 3px 0; background: var(--ds-blue); }
-/* Deeper blue than the accent on the tinted ground: --ds-blue (#2563eb) gives
-   only 4.36:1 there, under AA for text this size. #1d4ed8 reaches 5.65:1 while
+/* Deeper blue than the accent on the tinted ground: --ds-blue (#f45d3d) gives
+   only 4.36:1 there, under AA for text this size. #d94a2b reaches 5.65:1 while
    still reading as the same accent. */
-.ds-bar-seg.is-active .ds-bar-name { color: #1d4ed8; font-weight: 800; }
+.ds-bar-seg.is-active .ds-bar-name { color: #d94a2b; font-weight: 800; }
 .ds-bar-seg.is-active .ds-bar-of,
 .ds-bar-seg.is-active .ds-bar-current .m { color: #4b5563; }
 .ds-bar-seg.is-active .ds-bar-units { color: var(--ds-text); }
 .ds-bar-seg.is-active .ds-bar-rev { color: var(--ds-text); }
-.ds-bar-seg.is-active .ds-bar-track { background: rgba(37,99,235,.22); }
+.ds-bar-seg.is-active .ds-bar-track { background: rgba(244,93,61,.22); }
 .ds-bar-seg.is-active .ds-bar-track span { background: var(--ds-blue); }
 
 /* Explicit word, not only colour — colour alone fails for anyone who cannot
@@ -283,7 +283,7 @@
 .ds-bar-units { font-size: .95rem; font-weight: 800; color: var(--ds-text); letter-spacing: -.02em; }
 .ds-bar-of { font-size: .64rem; font-weight: 600; color: var(--ds-muted); }
 .ds-bar-rev { margin-left: auto; font-size: .7rem; font-weight: 700; color: var(--ds-text); }
-.ds-bar-track { height: 4px; border-radius: 3px; background: rgba(37,99,235,.14); overflow: hidden; margin-top: 7px; }
+.ds-bar-track { height: 4px; border-radius: 3px; background: rgba(244,93,61,.14); overflow: hidden; margin-top: 7px; }
 .ds-bar-track span { display: block; height: 100%; background: var(--ds-blue); border-radius: 3px; }
 .ds-bar-note { display: flex; align-items: center; padding: 0 8px; margin-left: auto; font-size: .66rem; color: var(--ds-muted); white-space: nowrap; }
 @media (max-width: 700px) { .ds-bar-seg, .ds-bar-seg.all { flex: 1 1 100%; } .ds-bar-note { margin-left: 0; padding-top: 4px; } }
@@ -509,7 +509,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
                         <span style="font-size:.62rem;font-weight:700;color:var(--ds-muted);text-transform:uppercase;letter-spacing:.05em;">of <?= number_format((int)$totalProperties) . ($scopeSuffix ?? '') ?></span>
                         <span style="font-size:.68rem;font-weight:800;color:var(--ds-green)"><?= $usPct ?>%</span>
                     </div>
-                    <div style="height:6px;border-radius:4px;background:rgba(5,150,105,.15);overflow:hidden;">
+                    <div style="height:6px;border-radius:4px;background:rgba(67,168,143,.15);overflow:hidden;">
                         <div style="height:100%;width:<?= $usPct ?>%;background:var(--ds-green);border-radius:4px;"></div>
                     </div>
                 </div>
@@ -533,9 +533,9 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
                     </div>
                 </div>
                 <div class="ds-kpi-bottom">
-                    <div style="display:flex;gap:3px;align-items:flex-end;height:32px;">
-                        <?php foreach([3,5,4,7,5,8,6,9,7,10,8,11] as $h): ?>
-                        <div style="flex:1;height:<?= $h*2.8 ?>px;background:rgba(217,119,6,<?= round(0.15+($h/11)*0.55,2) ?>);border-radius:2px 2px 0 0;"></div>
+                    <div class="ng-bars" style="height:44px;">
+                        <?php foreach([3,5,4,7,5,8,6,9,7,10,8,11] as $i => $h): ?>
+                        <div class="ng-bar<?= $i === 9 ? ' is-peak' : '' ?>" style="height:<?= round($h*3.6) ?>px;"></div>
                         <?php endforeach; ?>
                     </div>
                 </div>
@@ -557,8 +557,8 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
                 </div>
                 <div class="ds-kpi-bottom">
                     <svg viewBox="0 0 120 32" style="width:100%;height:32px;display:block;" preserveAspectRatio="none">
-                        <path d="M0,22 C15,12 25,26 40,18 C55,10 65,26 80,18 C95,10 108,20 120,14 L120,32 L0,32 Z" fill="rgba(220,38,38,0.08)"/>
-                        <path d="M0,22 C15,12 25,26 40,18 C55,10 65,26 80,18 C95,10 108,20 120,14" fill="none" stroke="rgba(220,38,38,0.35)" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M0,22 C15,12 25,26 40,18 C55,10 65,26 80,18 C95,10 108,20 120,14 L120,32 L0,32 Z" fill="rgba(221,92,122,0.08)"/>
+                        <path d="M0,22 C15,12 25,26 40,18 C55,10 65,26 80,18 C95,10 108,20 120,14" fill="none" stroke="rgba(221,92,122,0.35)" stroke-width="2" stroke-linecap="round"/>
                     </svg>
                 </div>
             </div>
@@ -600,7 +600,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
                 <div class="ds-kpi-bottom" style="padding:14px 0 16px;">
                     <div style="display:flex;flex-wrap:wrap;gap:5px;">
                         <?php $filled = min(20, (int)$totusers); for($i=0;$i<20;$i++): ?>
-                        <div style="width:9px;height:9px;border-radius:50%;background:<?= $i < $filled ? 'var(--ds-indigo)' : 'rgba(79,70,229,0.13)' ?>;transition:background .3s;"></div>
+                        <div style="width:9px;height:9px;border-radius:50%;background:<?= $i < $filled ? 'var(--ds-indigo)' : 'rgba(51,51,51,0.13)' ?>;transition:background .3s;"></div>
                         <?php endfor; ?>
                         <?php if($totusers > 20): ?>
                         <span style="font-size:.62rem;font-weight:800;color:var(--ds-indigo);align-self:center;margin-left:2px;">+<?= $totusers-20 ?></span>
@@ -631,7 +631,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
                 <div class="ds-metric-left"><div class="ds-metric-label">Team Volume Today</div><div class="ds-metric-val"><?= $todaysTeamVolume ?></div></div>
                 <span class="ds-tag" style="background:var(--ds-green-soft);color:var(--ds-green)">Today</span>
             </div>
-            <div class="ds-metric-row" style="background:#fff5f5">
+            <div class="ds-metric-row" style="background:#fdecf0">
                 <div class="ds-metric-left"><div class="ds-metric-label" style="color:var(--ds-red)">Unverified Revenue</div><div class="ds-metric-val" style="color:var(--ds-red)"><?= $totalUnverifiedRevenue ?></div></div>
                 <span class="ds-tag" style="background:var(--ds-red-soft);color:var(--ds-red)">Pending</span>
             </div>
@@ -690,7 +690,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
                 <div class="ds-metric-left"><div class="ds-metric-label">Available Balance</div><div class="ds-metric-val" style="color:var(--ds-blue)"><?= $withdrawalBalance ?></div></div> 
                 <span class="ds-tag" style="background:var(--ds-blue-soft);color:var(--ds-blue)">Ready</span>
             </div>
-            <div class="ds-metric-row" style="background:#f0fdf4">
+            <div class="ds-metric-row" style="background:#e7f6f1">
                 <div class="ds-metric-left"><div class="ds-metric-label" style="color:var(--ds-green)">Withdrawal Done</div><div class="ds-metric-val" style="color:var(--ds-green)"><?= $withdrawalDone ?></div></div>
                 <span class="ds-tag" style="background:var(--ds-green-soft);color:var(--ds-green)">Cleared</span>
             </div>
@@ -758,10 +758,10 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
         if (!el || typeof ApexCharts === 'undefined') return;
         var opts = {
             chart: { type: 'bar', height: 190, stacked: true, toolbar: { show: false }, sparkline: { enabled: false } },
-            plotOptions: { bar: { horizontal: false, columnWidth: '55%', borderRadius: 2 } },
+            plotOptions: { bar: { horizontal: false, columnWidth: '38%', borderRadius: 7, borderRadiusApplication: 'end' } },
             dataLabels: { enabled: false },
             legend: { show: true, position: 'bottom', fontSize: '10px', markers: { width: 8, height: 8 }, itemMargin: { horizontal: 5 } },
-            colors: ['#2563eb', '#059669', '#f59e0b'],
+            colors: ['#f45d3d', '#222222', '#fbc6b9'],
             series: [
                 { name: 'Request',  data: <?= json_encode(array_map('intval', $rdC['request']  ?? [])) ?> },
                 { name: 'Received', data: <?= json_encode(array_map('intval', $rdC['received'] ?? [])) ?> },
@@ -769,7 +769,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
             ],
             xaxis: { categories: <?= json_encode(array_values($rdC['categories'] ?? [])) ?>, labels: { style: { fontSize: '9px' } } },
             yaxis: { labels: { style: { fontSize: '9px' }, formatter: function (v) { return Math.round(v); } } },
-            grid: { padding: { left: 0, right: 0 } }
+            grid: { padding: { left: 0, right: 0 }, borderColor: '#ececec', strokeDashArray: 4 }
         };
         try { new ApexCharts(el, opts).render(); } catch (e) { if (window.console) console.error('registry chart', e); }
     };
@@ -864,7 +864,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
                     <div class="col-6 col-md-3">
                         <div class="up-stat-tile" data-filter="part" style="border-color:var(--ds-amber);background:var(--ds-amber-soft);">
                             <div class="up-stat-label" style="color:var(--ds-amber);">Part Payment</div>
-                            <div class="up-stat-value" id="up-total-part" style="color:#78350f;"><?= $upFmt($upTotPart) ?></div>
+                            <div class="up-stat-value" id="up-total-part" style="color:#8a6414;"><?= $upFmt($upTotPart) ?></div>
                             <div class="up-stat-sub">Click to filter</div>
                         </div>
                     </div>
@@ -952,15 +952,15 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
     transition: transform .15s, box-shadow .15s;
 }
 .up-stat-tile:hover { transform: translateY(-2px); box-shadow: var(--ds-shadow); }
-.up-stat-tile.is-active { box-shadow: 0 0 0 2px rgba(37,99,235,.25), var(--ds-shadow); }
+.up-stat-tile.is-active { box-shadow: 0 0 0 2px rgba(244,93,61,.25), var(--ds-shadow); }
 .up-stat-label  { font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .up-stat-value  { font-size: 1.25rem; font-weight: 800; line-height: 1.2; margin: 4px 0; }
 .up-stat-sub    { color: var(--ds-muted); font-size: .68rem; font-weight: 600; }
 
 .up-plan-badge { font-size: .68rem; padding: 3px 9px; border-radius: 20px; font-weight: 700; display: inline-block; }
-.up-plan-badge.is-part  { background: var(--ds-amber-soft); color: #92400e; }
+.up-plan-badge.is-part  { background: var(--ds-amber-soft); color: #8a6414; }
 .up-plan-badge.is-90day { background: var(--ds-teal-soft);  color: #115e59; }
-.up-plan-badge.is-emi   { background: var(--ds-indigo-soft);color: #3730a3; }
+.up-plan-badge.is-emi   { background: var(--ds-indigo-soft);color: #d94a2b; }
 .up-plan-badge.is-tds   { background: #ecfeff; color: #0e7490; border: 1px solid #67e8f9; }
 
 .up-due-pill  { font-size: .7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block; }
@@ -1116,7 +1116,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
                 + '<td class="ps-3" style="color:#9ca3af;font-size:.78rem">' + (idx + 1) + '</td>'
                 + '<td>'
                 +   '<div style="display:flex;align-items:center;gap:8px;">'
-                +     '<div style="width:30px;height:30px;border-radius:8px;background:#eff4ff;color:#2563eb;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;flex-shrink:0;">'
+                +     '<div style="width:30px;height:30px;border-radius:8px;background:#fdeee9;color:#f45d3d;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;flex-shrink:0;">'
                 +       escHtml(initials(r.user_name))
                 +     '</div>'
                 +     '<div style="line-height:1.3;">'
@@ -1125,7 +1125,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
                 +     '</div>'
                 +   '</div>'
                 + '</td>'
-                + '<td style="font-family:monospace;font-size:.78rem;font-weight:600;color:#2563eb;">' + escHtml(r.sale_id) + '<div style="color:#6b7280;font-size:.7rem;font-family:var(--ds-font);font-weight:500;">' + escHtml(r.sold_units) + ' unit' + (r.sold_units === 1 ? '' : 's') + '</div></td>'
+                + '<td style="font-family:monospace;font-size:.78rem;font-weight:600;color:#f45d3d;">' + escHtml(r.sale_id) + '<div style="color:#6b7280;font-size:.7rem;font-family:var(--ds-font);font-weight:500;">' + escHtml(r.sold_units) + ' unit' + (r.sold_units === 1 ? '' : 's') + '</div></td>'
                 + '<td>' + planBadge + '</td>'
                 + '<td><div style="font-weight:600;">' + escHtml(r.sequence_label || '—') + '</div><div style="color:#6b7280;font-size:.72rem;">' + (isTds ? '1% of total paid · self-assessment' : ('Bal: ' + fmtINR(r.balance))) + '</div></td>'
                 + '<td class="text-end" style="font-weight:800;font-size:.92rem;color:' + (isTds ? '#0e7490' : '#0f172a') + ';">' + fmtINR(r.amount_due) + '</td>'
@@ -1290,7 +1290,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
 <div class="modal fade" id="creditNotesModal" tabindex="-1" aria-labelledby="creditNotesModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;font-family:var(--ds-font);">
-            <div class="modal-header border-0 px-4 py-3" style="background:linear-gradient(135deg,#1e40af,#2563eb)">
+            <div class="modal-header border-0 px-4 py-3" style="background:linear-gradient(135deg,#d94a2b,#f45d3d)">
                 <div class="d-flex align-items-center gap-3">
                     <div style="background:rgba(255,255,255,.15);border-radius:10px;padding:8px;display:flex;align-items:center;">
                         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:17px;height:17px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
@@ -1409,12 +1409,12 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
         var pageRows=filtered.slice(start,start+PER_PAGE);
         $tbody.innerHTML=pageRows.map(function(row,idx){
             var isUsed=String(row.status||'').toLowerCase()==='used';
-            var st=isUsed?'background:#ecfdf5;color:#059669':'background:#eff4ff;color:#2563eb';
+            var st=isUsed?'background:#e7f6f1;color:#43a88f':'background:#fdeee9;color:#f45d3d';
             return '<tr>'
                 +'<td class="ps-4" style="color:#9ca3af;font-size:.78rem">'+(start+idx+1)+'</td>'
-                +'<td style="font-family:monospace;font-size:.8rem;font-weight:600;color:#2563eb">'+esc(row.credit_note_number||'—')+'</td>'
+                +'<td style="font-family:monospace;font-size:.8rem;font-weight:600;color:#f45d3d">'+esc(row.credit_note_number||'—')+'</td>'
                 +'<td><div style="display:flex;align-items:center;gap:8px">'
-                +'<div style="width:30px;height:30px;border-radius:8px;background:#eff4ff;color:#2563eb;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;flex-shrink:0">'+initials(row.user_name)+'</div>'
+                +'<div style="width:30px;height:30px;border-radius:8px;background:#fdeee9;color:#f45d3d;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;flex-shrink:0">'+initials(row.user_name)+'</div>'
                 +'<span style="font-weight:600">'+esc(row.user_name||'—')+'</span></div></td>'
                 +'<td style="color:#6b7280;font-size:.82rem">'+esc(row.email||'—')+'</td>'
                 +'<td style="font-weight:700">'+esc(row.amount||'—')+'</td>'

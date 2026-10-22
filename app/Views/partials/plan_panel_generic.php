@@ -80,15 +80,15 @@
      * plan added later takes the next palette rather than being left unstyled.
      */
     const PALETTES = {
-        part:    { bg: '#fff8e1', border: '#ffe082', title: '#d97706', icon: 'fa-hand-holding-usd' },
+        part:    { bg: '#fbf3dd', border: '#ecc872', title: '#e2b84d', icon: 'fa-hand-holding-usd' },
         emi:     { bg: '#e8f7ff', border: '#b8e0f7', title: '#0d9ac0', icon: 'fa-calendar-alt' },
         full:    { bg: '#e8f5e9', border: '#a5d6a7', title: '#2e7d32', icon: 'fa-money-bill-wave' },
-        '90day': { bg: '#f3f0ff', border: '#d4c8ff', title: '#6f42c1', icon: 'fa-calendar-check' }
+        '90day': { bg: '#f3f0ff', border: '#d4c8ff', title: '#333333', icon: 'fa-calendar-check' }
     };
     const SPARE = [
-        { bg: '#fff1f2', border: '#fecdd3', title: '#be123c', icon: 'fa-file-invoice-dollar' },
-        { bg: '#f0fdf4', border: '#bbf7d0', title: '#15803d', icon: 'fa-seedling' },
-        { bg: '#fefce8', border: '#fef08a', title: '#a16207', icon: 'fa-coins' }
+        { bg: '#fdecf0', border: '#fecdd3', title: '#b23a57', icon: 'fa-file-invoice-dollar' },
+        { bg: '#e7f6f1', border: '#bfe6da', title: '#15803d', icon: 'fa-seedling' },
+        { bg: '#fefce8', border: '#fef08a', title: '#8a6414', icon: 'fa-coins' }
     ];
 
     function paletteFor(code, index) {
@@ -321,8 +321,8 @@
         rowBorder = pal.border;
 
         let html = row('Gross Amount', inr(q.gross));
-        if (q.roi_discount > 0)    html += row('RoI Discount', '− ' + inr(q.roi_discount), { colour: '#198754' });
-        if (q.coupon_discount > 0) html += row('Credit Note', '− ' + inr(q.coupon_discount), { colour: '#198754' });
+        if (q.roi_discount > 0)    html += row('RoI Discount', '− ' + inr(q.roi_discount), { colour: '#43a88f' });
+        if (q.coupon_discount > 0) html += row('Credit Note', '− ' + inr(q.coupon_discount), { colour: '#43a88f' });
         if (q.roi_discount > 0 || q.coupon_discount > 0) html += row('Net Investment', inr(q.net_investment));
 
         html += row('Paid today', inr(q.payable_today), { colour: '#0d9ac0' });

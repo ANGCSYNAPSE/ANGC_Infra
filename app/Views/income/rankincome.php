@@ -19,7 +19,7 @@
 
     <link href="<?= base_url('assets/css/icons.min.css') ?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <script src="<?= base_url('assets/js/config.js') ?>"></script>
@@ -32,16 +32,16 @@
             --pp-text-primary: #0d1b2a;
             --pp-text-secondary: #5a6a85;
             --pp-text-muted: #8fa0b8;
-            --pp-accent: #3b5bdb;
+            --pp-accent: #f45d3d;
             --pp-accent-light: #eef1fd;
             --pp-accent-hover: #2f4ac2;
-            --pp-success: #0a9e6e;
+            --pp-success: #43a88f;
             --pp-success-bg: #e8faf4;
-            --pp-warning: #d48806;
-            --pp-warning-bg: #fff8e6;
-            --pp-danger: #d63031;
+            --pp-warning: #e2b84d;
+            --pp-warning-bg: #fbf3dd;
+            --pp-danger: #dd5c7a;
             --pp-danger-bg: #fdf0f0;
-            --pp-info: #0984e3;
+            --pp-info: #555555;
             --pp-info-bg: #e8f4fd;
             --pp-shadow-sm: 0 1px 3px rgba(13,27,42,.06), 0 1px 2px rgba(13,27,42,.04);
             --pp-shadow: 0 4px 16px rgba(13,27,42,.08), 0 1px 4px rgba(13,27,42,.05);
@@ -76,8 +76,8 @@
         #rankIncomeTable tbody tr.row-qualified td { background: #fafcff; }
         #rankIncomeTable tbody tr.row-qualified:hover td { background: #f0f6ff !important; }
         /* The member's current rank */
-        #rankIncomeTable tbody tr.row-current td { background: #eef2ff !important; font-weight: 700; }
-        #rankIncomeTable tbody tr.row-current td:first-child { box-shadow: inset 4px 0 0 #4f46e5; }
+        #rankIncomeTable tbody tr.row-current td { background: #fdeee9 !important; font-weight: 700; }
+        #rankIncomeTable tbody tr.row-current td:first-child { box-shadow: inset 4px 0 0 #333333; }
 
         .pp-user-name { font-weight: 700; color: var(--pp-text-primary); font-size: .9rem; }
         .pp-mobile-mono { font-size: .82rem; color: var(--pp-text-primary); font-family: 'DM Mono', monospace; font-weight: 500; }
@@ -106,7 +106,7 @@
 
         /* DataTables overrides */
         .dataTables_wrapper .dataTables_filter input { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 6px 12px 6px 34px !important; font-size: .825rem !important; font-family: 'DM Sans', sans-serif !important; outline: none !important; background: #f7f8fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238fa0b8' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center !important; transition: border-color .2s, box-shadow .2s !important; }
-        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important; }
+        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important; }
         .dataTables_wrapper .dataTables_filter label { font-size: .825rem; color: var(--pp-text-secondary); }
         .dataTables_wrapper .dataTables_length select { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 5px 28px 5px 10px !important; font-size: .825rem !important; font-family: 'DM Sans', sans-serif !important; }
         .dataTables_wrapper .dataTables_length label { font-size: .825rem; color: var(--pp-text-secondary); }
@@ -353,8 +353,8 @@
                                                     : '<i class="bi bi-hourglass-split"></i> ';
 
                                                 $modeClass = $rank->upgrade_mode == 'Auto'
-                                                    ? 'background:#e8faf4;color:#0a9e6e;'
-                                                    : 'background:#eef1fd;color:#3b5bdb;';
+                                                    ? 'background:#e8faf4;color:#43a88f;'
+                                                    : 'background:#eef1fd;color:#f45d3d;';
 
                                                 $upgradedAt = !empty($rank->upgraded_at)
                                                     ? date('d M Y', strtotime($rank->upgraded_at))

@@ -370,7 +370,7 @@ class PaymentController extends BaseController
                 
                 if ($boi == 'Investor'){
                     //Get Latest Project unit cose
-                    $projectData = $this->getCurrentUnitCost($project_id);
+                    $projectData = $this->getCurrentUnitCost($project_id, (int) ($post['plot_id'] ?? 0));
                     $curr_unit_cost = (float)$projectData['current_value'];    
                 }
 
@@ -388,7 +388,7 @@ class PaymentController extends BaseController
                     // back with a clear message instead of charging the wrong
                     // amount.
                     if ($soldUnits > 0) {
-                        $projectInfo = $this->getCurrentUnitCost($project_id);
+                        $projectInfo = $this->getCurrentUnitCost($project_id, (int) ($post['plot_id'] ?? 0));
                         if ($projectInfo) {
                             // Sold-out / not enough inventory left
                             if ((int)$projectInfo['units_left_total'] < $soldUnits) {
@@ -570,7 +570,7 @@ class PaymentController extends BaseController
                 // the payment_method string for known prefixes.
                 $planForRow = strtolower(trim((string)($post['plan'] ?? '')));
                 $planName = strtolower(trim((string)($post['plan_name'] ?? '')));
-                $knownPlans = ['part', '90day', 'emi', 'broker', 'full'];
+                $knownPlans = ['part', '90day', 'emi', 'broker', 'full', 'milestone'];
                 // The purchase page sends the chosen plan as plan_name (there was
                 // no `plan` field on the bank / UPI form), so read that before
                 // guessing. Guessing from the payment method turned a Full Payment
@@ -653,6 +653,7 @@ class PaymentController extends BaseController
                     // one their history did not name, falling through to the
                     // generic 'Initial payment via …' below.
                     'full'   => 'Full Payment initial via ' . $paymentmethod,
+                    'milestone' => 'Milestone Plan initial via ' . $paymentmethod,
                     'broker' => (string)($post['notes'] ?? 'Broker Registration'),
                 ];
                 $planNote = $planNoteMap[$planForRow] ?? ('Initial payment via ' . $paymentmethod);
@@ -781,7 +782,7 @@ class PaymentController extends BaseController
                 $plotIdIn = $isRegistrationPayment ? 0 : (int) ($post['plot_id'] ?? 0);
                 if ($plotIdIn > 0) {
                     $hold = (new \App\Models\ProjectPlotModel())
-                        ->holdForSale($project_id, $plotIdIn, (string) $nextSaleId, (int) $userid, (int) ($post['sold_units'] ?? 0));
+                        ->holdForSale($project_id, $plotIdIn, (string) $nextSaleId, (int) $userid, (int) ($post['sold_units'] ?? 0), (int) ($post['house_type_id'] ?? 0));
                     if (!$hold['ok']) {
                         $this->session->setFlashdata('error', $hold['error']);
                         return redirect()->to('payments/acknowledge');
@@ -961,7 +962,18 @@ class PaymentController extends BaseController
      *   - current_tier_label        : human label e.g. "Tier 1 (1-25000)"
      *   - current_status            : 'Available' | 'SoldOut'
      */
-    public function getCurrentUnitCost($project_id)
+    public function getCurrentUnitCost($project_id, int $plotId = 0)
+    {
+        $calc = $this->computeUnitCost($project_id);
+        if ($calc) {
+            // Housing: the house's own price (plot + building cost), not the project rate.
+            \App\Models\ProjectPlotModel::applyHousePricing($calc, $calc, $plotId);
+        }
+
+        return $calc;
+    }
+
+    private function computeUnitCost($project_id)
     {
         $project = $this->projectModel->where('id', $project_id)->first();
         if (!$project) {
@@ -2046,7 +2058,7 @@ class PaymentController extends BaseController
                     $this->projectModel->update($proj['id'], $pdata);
 
                     // ── PLOT-3: on approval the held plot(s) for this sale become SOLD ──
-                    if (($proj['project_type'] ?? 'unit') === 'plot') {
+                    if (in_array($proj['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
                         $soldPlots = (new \App\Models\ProjectPlotModel())
                             ->markSoldForSale((string) $sale_id, (int) $pay['id_user']);
                         log_message('info', "PLOT-3: marked {$soldPlots} plot(s) sold for sale {$sale_id}");
@@ -3834,7 +3846,7 @@ class PaymentController extends BaseController
             }
 
             if (!$isRegistration && $soldUnits > 0) {
-                $projectInfo = $this->getCurrentUnitCost($projectId);
+                $projectInfo = $this->getCurrentUnitCost($projectId, (int) ($post['plot_id'] ?? 0));
                 if (!$projectInfo) {
                     return $this->response->setJSON([
                         'success' => false,
@@ -4059,6 +4071,16 @@ class PaymentController extends BaseController
             // attack we actually care about: stale tier price.
             //
             // Balance = Net Investment − amount paid today. Simple, plan-agnostic.
+            // ── Milestone plan (built houses): the first payment is the plan's first stage,
+            // a fixed share of the Net Investment — the server's figure, not the page's.
+            if ($plan === 'milestone' && !$isRegistration && $netBilled > 0) {
+                $mKind  = (int) ($post['house_type_id'] ?? 0) > 0 ? 'housing' : 'plot';
+                $mFirst = (new \App\Services\MilestonePlanService())->firstPayment((int) $projectId, (float) $netBilled, $mKind);
+                if ($mFirst > 0 && $mFirst !== (int) $amount) {
+                    $this->_rzpLog('Milestone first payment recomputed — client=' . $amount . ' server=' . $mFirst);
+                    $amount = $mFirst;
+                }
+            }
             $calculated_balance = max(0, $netBilled - $amount);
 
             // ── Full Payment: server-side floor on the FIRST payment ──────────
@@ -4268,7 +4290,7 @@ class PaymentController extends BaseController
             $plotIdIn = (int) ($post['plot_id'] ?? 0);
             if ($plotIdIn > 0) {
                 $hold = (new \App\Models\ProjectPlotModel())
-                    ->holdForSale($projectId, $plotIdIn, (string) $nextSaleId, (int) $userid, $soldUnits);
+                    ->holdForSale($projectId, $plotIdIn, (string) $nextSaleId, (int) $userid, $soldUnits, (int) ($post['house_type_id'] ?? 0));
                 if (!$hold['ok']) {
                     $this->_rzpLog('Rejected: plot hold failed — ' . $hold['error']);
                     return $this->response->setJSON([
@@ -7210,7 +7232,7 @@ class PaymentController extends BaseController
                     'units_sold' => max(0, (int) $project['units_sold'] - $units), 'updated_at' => $now,
                 ]);
                 $this->deallocateUnitsFromKhasras($sale['project_id'], $units);
-                if (($project['project_type'] ?? 'unit') === 'plot') {
+                if (in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
                     (new \App\Models\ProjectPlotModel())->releaseForSale((string) $saleId);
                 }
                 $this->projectModel->syncSoldOut((int) $sale['project_id']);

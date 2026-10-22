@@ -25,8 +25,8 @@ $unit = $project['project_size_unit'] ?? 'sq.yd';
     .ph-counts { display: flex; gap: 18px; flex-wrap: wrap; font-size: .8rem; color: var(--pp-text-secondary); }
     .ph-counts b { font-family: 'DM Mono', monospace; color: var(--pp-text-primary); }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
-    .dot.av { background: #b6bfcc; } .dot.hd { background: #f0b429; }
-    .dot.bk { background: #0984e3; } .dot.sd { background: #e0453e; }
+    .dot.av { background: #b6bfcc; } .dot.hd { background: #e2b84d; }
+    .dot.bk { background: #555555; } .dot.sd { background: #e0453e; }
     .sw-open  { background: var(--pp-success-bg); color: var(--pp-success); }
     .sw-shut  { background: #f1f3f7; color: var(--pp-text-muted); }
 </style>

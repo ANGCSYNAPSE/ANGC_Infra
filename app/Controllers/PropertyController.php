@@ -241,7 +241,7 @@ class PropertyController extends BaseController
 
         // Plot-type projects (e.g. Nova Grid): attach the available plot sizes so
         // the purchase UI can render a plot picker instead of a quantity stepper.
-        if (($project['project_type'] ?? 'unit') === 'plot') {
+        if (in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
             // PLOT-3: expired checkout holds return to inventory before we read it.
             (new \App\Models\ProjectPlotModel())->reclaimExpiredHolds((int) $id);
 
@@ -256,6 +256,63 @@ class PropertyController extends BaseController
                 ->groupBy('ROUND(p.size_value)', false)
                 ->orderBy('ROUND(p.size_value)', 'ASC', false)
                 ->get()->getResultArray();
+        }
+
+        // The staged plot plan (when the admin offers one): shares of the basic cost.
+        $project['plot_stages'] = (new \App\Services\MilestonePlanService())->stagesForProject((int) $id, 'plot');
+
+        // Housing projects: the house types on offer (price = plot + building cost).
+        if (in_array($project['project_type'] ?? '', ['housing', 'both'], true)) {
+            $plotModel = new \App\Models\ProjectPlotModel();
+            $counts = [];
+            $bySize = [];
+            foreach ($plotModel->sellableQuery((int) $id)
+                ->select('p.house_type_id, ROUND(p.size_value) AS sz, COUNT(*) AS available', false)
+                ->groupBy('p.house_type_id, ROUND(p.size_value)', false)->get()->getResultArray() as $c) {
+                $counts[(int) $c['house_type_id']] = ($counts[(int) $c['house_type_id']] ?? 0) + (int) $c['available'];
+                if ((int) $c['house_type_id'] === 0) {
+                    $bySize[(int) $c['sz']] = ($bySize[(int) $c['sz']] ?? 0) + (int) $c['available'];
+                }
+            }
+            $types = [];
+            foreach ($plotModel->houseTypesForProject((int) $id) as $t) {
+                $units = \App\Models\ProjectPlotModel::billableUnits((float) $t['size_value']);
+                $avail = $counts[(int) $t['id']] ?? 0;
+                // A project that sells both shares one inventory: any free plot of the house's size can carry it.
+                if (($project['project_type'] ?? '') === 'both') {
+                    $avail += $bySize[$units] ?? 0;
+                }
+                if ($avail < 1) {
+                    continue;
+                }
+                $types[] = [
+                    'id'            => (int) $t['id'],
+                    'name'          => $t['name'],
+                    'size'          => $units,
+                    'plot_cost'     => (float) $t['plot_cost'],
+                    'building_cost' => (float) $t['building_cost'],
+                    'total'         => (float) $t['total_cost'],
+                    'rate'          => $units > 0 ? (int) round($t['total_cost'] / $units) : 0,
+                    'floor_plan'    => !empty($t['floor_plan']) ? base_url($t['floor_plan']) : null,
+                    'available'     => $avail,
+                    'unit_config'   => $t['unit_config'] ?? null,
+                    'construction_area' => $t['construction_area'] ?? null,
+                    'plot_dimensions'   => $t['plot_dimensions'] ?? null,
+                    'rental_units'  => isset($t['rental_units']) ? (int) $t['rental_units'] : null,
+                    'rent_min'      => isset($t['rent_min']) ? (float) $t['rent_min'] : null,
+                    'rent_max'      => isset($t['rent_max']) ? (float) $t['rent_max'] : null,
+                    'roi_note'      => $t['roi_note'] ?? null,
+                    'plot_cost_mode'     => $t['plot_cost_mode'] ?? 'fixed',
+                    'plot_rate'          => isset($t['plot_rate']) ? (float) $t['plot_rate'] : null,
+                    'building_cost_mode' => $t['building_cost_mode'] ?? 'fixed',
+                    'construction_rate'  => isset($t['construction_rate']) ? (float) $t['construction_rate'] : null,
+                    'construction_sqft'  => isset($t['construction_sqft']) ? (float) $t['construction_sqft'] : null,
+                    'cost_note'          => $t['cost_note'] ?? null,
+                    'construction_gst_percent' => isset($t['construction_gst_percent']) ? (float) $t['construction_gst_percent'] : null,
+                ];
+            }
+            $project['house_types'] = $types;
+            $project['milestones'] = (new \App\Services\MilestonePlanService())->stagesForProject((int) $id);
         }
 
         return $this->response->setJSON($project);
@@ -278,13 +335,63 @@ class PropertyController extends BaseController
 
         // $size arrives as whole sq.yd (the billable unit), so match on the
         // rounded area — the same rule the buyer was quoted.
-        $plots = (new \App\Models\ProjectPlotModel())
+        $q = (new \App\Models\ProjectPlotModel())
             ->sellableQuery($projectId)
-            ->select('p.id, p.plot_no, p.block, p.size_value')
-            ->where('ROUND(p.size_value) = ' . (int) $size, null, false)
-            ->orderBy('p.plot_no', 'ASC')
+            ->select('p.id, p.plot_no, p.block, p.khasra_no, p.size_value, p.plc_type')
+            ->where('ROUND(p.size_value) = ' . (int) $size, null, false);
+        // Housing: only the houses of the chosen house type.
+        $houseType = (int) $this->request->getGet('house_type');
+        if ($houseType > 0) {
+            if ((((new \App\Models\ProjectModel())->find($projectId))['project_type'] ?? '') === 'both') {
+                // shared inventory: free plots of this house's size, whether or not a type was pre-assigned
+                $q->groupStart()->where('p.house_type_id', $houseType)
+                    ->orWhere('p.house_type_id IS NULL', null, false)->orWhere('p.house_type_id', 0)->groupEnd();
+            } else {
+                $q->where('p.house_type_id', $houseType);
+            }
+        }
+        $plots = $q->orderBy('p.plot_no', 'ASC')
             ->limit(300)
             ->get()->getResultArray();
+
+        return $this->response->setJSON(['plots' => $plots]);
+    }
+
+    /**
+     * AJAX: every plot of a project (no geometry) for the buyer's layout popup:
+     * the popup groups them by block and highlights the size being bought.
+     */
+    public function getPlotGrid($projectId = null)
+    {
+        $projectId = (int) $projectId;
+        if ($projectId <= 0) {
+            return $this->response->setJSON(['error' => 'projectId is required'])->setStatusCode(400);
+        }
+        $plotModel = new \App\Models\ProjectPlotModel();
+        $plotModel->reclaimExpiredHolds($projectId);
+
+        $sellable = array_flip(array_column(
+            $plotModel->sellableQuery($projectId)->select('p.id')->get()->getResultArray(), 'id'
+        ));
+        $rows = db_connect()->table('project_plots')
+            ->select('id, plot_no, block, khasra_no, size_value, status')
+            ->where('project_id', $projectId)
+            ->orderBy('block', 'ASC')->orderBy('plot_no', 'ASC')
+            ->limit(3000)->get()->getResultArray();
+
+        $plots = [];
+        foreach ($rows as $r) {
+            $plots[] = [
+                'id'       => (int) $r['id'],
+                'no'       => $r['plot_no'],
+                'block'    => $r['block'],
+                'khasra'   => $r['khasra_no'],
+                'size'     => \App\Models\ProjectPlotModel::billableUnits((float) $r['size_value']),
+                'area'     => (float) $r['size_value'],
+                'status'   => $r['status'],
+                'sellable' => isset($sellable[$r['id']]),
+            ];
+        }
 
         return $this->response->setJSON(['plots' => $plots]);
     }
@@ -329,6 +436,7 @@ class PropertyController extends BaseController
                 'lx'       => $p['map_label_x'],
                 'ly'       => $p['map_label_y'],
                 'facing'   => $p['facing'],
+                'khasra'   => $p['khasra_no'] ?? null,
                 'corner'   => (int) $p['is_corner'] === 1,
                 'sides'    => \App\Models\ProjectPlotModel::describeSides($p),
             ];

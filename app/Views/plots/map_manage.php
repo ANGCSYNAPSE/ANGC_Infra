@@ -23,7 +23,7 @@ $unit = $project['project_size_unit'] ?? 'sq.yd';
               border-bottom: 1px solid var(--pp-border); }
     .rep .r:last-child { border-bottom: none; }
     .rep .r span:last-child { font-family: 'DM Mono', monospace; font-weight: 600; }
-    .rep .r.warn { background: var(--pp-warning-bg); color: #7a4d05; }
+    .rep .r.warn { background: var(--pp-warning-bg); color: #6b4a0f; }
     .rep .r.bad  { background: var(--pp-danger-bg); color: #8a2020; }
     .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
     .chip { font-family: 'DM Mono', monospace; font-size: .72rem; background: #f1f3f7; color: var(--pp-text-secondary);
@@ -69,7 +69,7 @@ $unit = $project['project_size_unit'] ?? 'sq.yd';
                     <?php foreach (['success' => 'check-circle-fill', 'warning' => 'info-circle-fill', 'error' => 'exclamation-triangle-fill'] as $k => $ic):
                         if (!session()->getFlashdata($k)) { continue; }
                         $bg = $k === 'success' ? 'var(--pp-success-bg)' : ($k === 'warning' ? 'var(--pp-warning-bg)' : 'var(--pp-danger-bg)');
-                        $fg = $k === 'success' ? 'var(--pp-success)' : ($k === 'warning' ? '#7a4d05' : 'var(--pp-danger)'); ?>
+                        $fg = $k === 'success' ? 'var(--pp-success)' : ($k === 'warning' ? '#6b4a0f' : 'var(--pp-danger)'); ?>
                         <div class="alert alert-dismissible fade show" role="alert"
                              style="border-radius:var(--pp-radius-sm); border:none; background:<?= $bg ?>; color:<?= $fg ?>;">
                             <i class="bi bi-<?= $ic ?> me-2"></i><?= esc(session()->getFlashdata($k)) ?>
@@ -326,9 +326,9 @@ $unit = $project['project_size_unit'] ?? 'sq.yd';
                                     </div>
 
                                     <?php if (empty($testAreas) && $provisional > 0): ?>
-                                        <div style="border:1px dashed #f5dfa8;background:#fffdf5;border-radius:var(--pp-radius-sm);
+                                        <div style="border:1px dashed #f0dba3;background:#fffdf5;border-radius:var(--pp-radius-sm);
                                                     padding:12px 14px;margin-bottom:16px;">
-                                            <div style="font-size:.83rem;font-weight:600;color:#7a4d05;margin-bottom:3px;">
+                                            <div style="font-size:.83rem;font-weight:600;color:#6b4a0f;margin-bottom:3px;">
                                                 <i class="bi bi-cone-striped me-1"></i> No schedule yet? Use the measured areas to test
                                             </div>
                                             <p class="pp-hint" style="margin:0 0 9px;">

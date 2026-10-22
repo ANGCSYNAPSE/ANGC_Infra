@@ -1407,6 +1407,12 @@ class PaymentModel extends Model
         // Admin-granted delayed schedule (bespoke instalments) — when present it
         // overrides the plan; its own due dates/amounts drive the widget below.
         $customSchedule = (new \App\Models\PaymentScheduleModel())->getForSale($userId, $saleId);
+        if (empty($customSchedule) && $plan === \App\Services\MilestonePlanService::CODE) {
+            // Built-house milestone plan: the stages after the first payment become a dated schedule
+            // the first time the verified sale is read.
+            (new \App\Services\MilestonePlanService())->ensureSchedule($userId, (string) $saleId, $firstRow);
+            $customSchedule = (new \App\Models\PaymentScheduleModel())->getForSale($userId, $saleId);
+        }
         if (!empty($customSchedule)) {
             $plan = 'delayed';
         }
@@ -1475,7 +1481,10 @@ class PaymentModel extends Model
                 $cumulative += (float) $ins['amount'];
                 $isPaid = ($paidTowardSchedule + 1.0) >= $cumulative;
                 $schedule[] = [
-                    'label'    => 'Instalment ' . (int) $ins['instalment_no'] . ' of ' . $n,
+                    // Milestone-plan stages (no admin grantor) carry their own name.
+                    'label'    => (empty($ins['granted_by']) && !empty($ins['note']))
+                        ? (string) $ins['note']
+                        : 'Instalment ' . (int) $ins['instalment_no'] . ' of ' . $n,
                     'due_date' => $ins['due_date'],
                     'amount'   => (float) $ins['amount'],
                     'status'   => $isPaid ? 'paid' : 'due',
@@ -1960,7 +1969,7 @@ class PaymentModel extends Model
     {
         // 1. New dedicated column (primary source of truth)
         $planCol = strtolower(trim((string)($row['plan'] ?? '')));
-        if (in_array($planCol, ['part', '90day', 'emi', 'full'], true)) {
+        if (in_array($planCol, ['part', '90day', 'emi', 'full', 'milestone'], true)) {
             return $planCol;
         }
 

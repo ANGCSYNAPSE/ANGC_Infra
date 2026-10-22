@@ -25,7 +25,7 @@
             overflow: hidden;
         }
         .purchase-card .card-header {
-            background: linear-gradient(135deg, #304FFE 0%, #5574ff 100%);
+            background: #2563eb;
             border: none;
             padding: 18px 20px;
         }
@@ -40,7 +40,7 @@
 
         /* Price display */
         .unit-price-display {
-            background: #f0f4ff;
+            background: #dbeafe;
             border-radius: 10px;
             padding: 14px 16px;
             margin-bottom: 16px;
@@ -56,30 +56,30 @@
         .unit-price-display .value {
             font-size: 1.55rem;
             font-weight: 700;
-            color: #304FFE;
+            color: #2563eb;
         }
         .unit-price-display .value sup { font-size: 0.85rem; font-weight: 600; }
 
         /* Quantity stepper */
-        .qty-stepper { display: flex; align-items: center; gap: 0; border-radius: 10px; overflow: hidden; border: 2px solid #e0e7ff; }
+        .qty-stepper { display: flex; align-items: center; gap: 0; border-radius: 10px; overflow: hidden; border: 2px solid #dbeafe; }
         .qty-stepper button {
-            background: #f0f4ff; border: none; color: #304FFE;
+            background: #dbeafe; border: none; color: #2563eb;
             font-size: 1.3rem; font-weight: 700;
             width: 44px; height: 48px; flex-shrink: 0;
             cursor: pointer; transition: background .15s;
             display: flex; align-items: center; justify-content: center;
         }
-        .qty-stepper button:hover { background: #dbe4ff; }
+        .qty-stepper button:hover { background: #dbeafe; }
         .qty-stepper input {
-            border: none; border-left: 2px solid #e0e7ff; border-right: 2px solid #e0e7ff;
+            border: none; border-left: 2px solid #dbeafe; border-right: 2px solid #dbeafe;
             text-align: center; font-size: 1.2rem; font-weight: 700;
             color: #1a1a2e; width: 100%; min-width: 0; height: 48px;
             background: #fff;
         }
         .qty-stepper input:focus { outline: none; }
         .avl-badge {
-            font-size: 0.72rem; font-weight: 600; color: #dc3545;
-            background: #fff5f5; border: 1px solid #fcc; border-radius: 6px;
+            font-size: 0.72rem; font-weight: 600; color: #dd5c7a;
+            background: #fdecf0; border: 1px solid #fcc; border-radius: 6px;
             padding: 3px 8px; margin-top: 6px; display: inline-block;
         }
 
@@ -104,7 +104,7 @@
         }
         .summary-card .card-header {
             background: #fff;
-            border-bottom: 2px solid #f0f4ff;
+            border-bottom: 2px solid #dbeafe;
             padding: 16px 20px;
         }
         .summary-card .card-header h5 {
@@ -154,8 +154,8 @@
             font-size: 0.78rem; font-weight: 600; border-radius: 0 8px 8px 0 !important;
         }
         .feedback-msg { font-size: 0.75rem; margin-top: 3px; min-height: 1.2em; }
-        .text-ok  { color: #198754; }
-        .text-err { color: #dc3545; }
+        .text-ok  { color: #1d4ed8; }
+        .text-err { color: #dd5c7a; }
 
         /* Plan info boxes */
         .plan-info-box {
@@ -193,14 +193,14 @@
             position: relative;
         }
         .plan-tab:hover {
-            border-color: #304FFE;
-            background: #f5f7ff;
+            border-color: #2563eb;
+            background: #dbeafe;
             transform: translateY(-1px);
         }
         .plan-tab.active {
-            border-color: #304FFE;
-            background: linear-gradient(135deg, #eef1ff, #f5f7ff);
-            box-shadow: 0 2px 8px rgba(48,79,254,.12);
+            border-color: #2563eb;
+            background: #dbeafe;
+            box-shadow: 0 2px 8px rgba(59,130,246,.12);
         }
         .plan-tab i {
             font-size: 1.1rem;
@@ -209,7 +209,7 @@
             color: #aab;
             transition: color .18s;
         }
-        .plan-tab.active i { color: #304FFE; }
+        .plan-tab.active i { color: #2563eb; }
         .plan-tab .plan-tab-title {
             font-size: 0.74rem;
             font-weight: 700;
@@ -217,7 +217,7 @@
             line-height: 1.2;
             display: block;
         }
-        .plan-tab.active .plan-tab-title { color: #304FFE; }
+        .plan-tab.active .plan-tab-title { color: #2563eb; }
         .plan-tab .plan-tab-sub {
             font-size: 0.62rem;
             color: #888;
@@ -239,7 +239,7 @@
             position: absolute;
             top: -6px;
             right: -4px;
-            background: #198754;
+            background: #1d4ed8;
             color: #fff;
             font-size: 0.58rem;
             font-weight: 700;
@@ -255,8 +255,8 @@
 
         /* Plan terms / highlights box */
         .plan-terms-box {
-            background: #f8f9ff;
-            border: 1px solid #e0e7ff;
+            background: #f5f9ff;
+            border: 1px solid #dbeafe;
             border-radius: 10px;
             padding: 10px 12px;
             margin-top: 10px;
@@ -297,7 +297,7 @@
 
         /* Proceed-to-Payment button (Card 2) */
         .btn-proceed-payment {
-            background: linear-gradient(135deg, #304FFE, #5574ff);
+            background: linear-gradient(135deg, #00b09b, #26d0a0);
             color: #fff; border: none; border-radius: 10px;
             padding: 12px; font-size: 0.92rem; font-weight: 700;
             width: 100%; transition: opacity .2s; letter-spacing: 0.02em;
@@ -318,7 +318,7 @@
         }
         .mode-card-outer .card-header {
             background: #fff;
-            border-bottom: 2px solid #f0f4ff;
+            border-bottom: 2px solid #dbeafe;
             padding: 16px 20px;
         }
         .mode-card-outer .card-header h5 {
@@ -337,14 +337,14 @@
             background: #fff;
             min-width: 0;
         }
-        .mode-tile:hover { border-color: #304FFE; background: #f5f7ff; }
+        .mode-tile:hover { border-color: #2563eb; background: #dbeafe; }
         .mode-tile.selected {
-            border-color: #304FFE;
-            background: #eef1ff;
-            box-shadow: 0 0 0 3px rgba(48,79,254,.12);
+            border-color: #2563eb;
+            background: #dbeafe;
+            box-shadow: 0 0 0 3px rgba(59,130,246,.12);
         }
         .mode-tile i { font-size: 1.3rem; display: block; margin-bottom: 4px; color: #aab; transition: color .18s; }
-        .mode-tile.selected i { color: #304FFE; }
+        .mode-tile.selected i { color: #2563eb; }
         .mode-tile span { font-size: 0.7rem; font-weight: 700; color: #444; line-height: 1.2; display: block; }
 
         /* Fee/Free badge under each mode tile */
@@ -360,21 +360,21 @@
             line-height: 1.4;
         }
         .fee-charge {
-            color: #b91c1c;
-            background: #fee2e2;
-            border: 1px solid #fecaca;
+            color: #b23a57;
+            background: #fdecf0;
+            border: 1px solid #f6c3cf;
         }
         .fee-free {
-            color: #15803d;
-            background: #dcfce7;
-            border: 1px solid #bbf7d0;
+            color: #1e40af;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
         }
-        .mode-tile.selected .fee-charge { background: #fef2f2; }
-        .mode-tile.selected .fee-free   { background: #f0fdf4; }
+        .mode-tile.selected .fee-charge { background: #fdecf0; }
+        .mode-tile.selected .fee-free   { background: #eff6ff; }
 
         /* Continue button */
         .btn-continue {
-            background: linear-gradient(135deg, #304FFE, #5574ff);
+            background: #2563eb;
             color: #fff; border: none; border-radius: 10px;
             padding: 12px; font-size: 0.9rem; font-weight: 600;
             width: 100%; transition: opacity .2s;
@@ -384,7 +384,7 @@
         /* ─────────────────────────────────────────
            Transaction details (inside mode card)
         ───────────────────────────────────────── */
-        .txn-section { border-top: 2px solid #f0f4ff; margin-top: 16px; padding-top: 16px; }
+        .txn-section { border-top: 2px solid #dbeafe; margin-top: 16px; padding-top: 16px; }
         .txn-section .txn-title {
             font-size: 0.72rem; font-weight: 700; color: #aaa;
             text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 12px;
@@ -392,7 +392,7 @@
 
         /* Beneficiary box */
         .bene-box {
-            background: #f8f9ff; border: 1px solid #e0e7ff;
+            background: #f5f9ff; border: 1px solid #dbeafe;
             border-radius: 10px; padding: 12px 14px;
             font-size: 0.78rem; margin-bottom: 12px;
         }
@@ -403,7 +403,7 @@
 
         /* UPI box */
         .upi-box {
-            background: #f0faf4; border: 1px solid #b7eacf;
+            background: #eff6ff; border: 1px solid #bfdbfe;
             border-radius: 10px; padding: 14px;
             text-align: center; margin-bottom: 12px; font-size: 0.78rem;
         }
@@ -418,14 +418,14 @@
         }
         .pay-mode-panel .form-label { font-size: 0.78rem; font-weight: 600; color: #495057; margin-bottom: 4px; }
         .pay-mode-panel .form-text  { font-size: 0.7rem; color: #6c757d; margin-top: 2px; }
-        .manual-receipt:focus { border-color: #304FFE; box-shadow: 0 0 0 3px rgba(48,79,254,0.15); }
+        .manual-receipt:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
 
         /* ─────────────────────────────────────────
            Payment Gateway box (NEW)
         ───────────────────────────────────────── */
         .pg-box {
-            background: linear-gradient(135deg, #f0f4ff, #e8ecff);
-            border: 2px solid #c7d2fe;
+            background: #dbeafe;
+            border: 2px solid #bfdbfe;
             border-radius: 12px;
             padding: 18px 16px;
             margin-bottom: 14px;
@@ -433,7 +433,7 @@
         }
         .pg-box .pg-logo {
             font-size: 1.6rem;
-            color: #304FFE;
+            color: #2563eb;
             margin-bottom: 8px;
         }
         .pg-box .pg-title {
@@ -456,15 +456,15 @@
         }
         .pg-method-badge {
             background: #fff;
-            border: 1px solid #d0d7ff;
+            border: 1px solid #bfdbfe;
             border-radius: 6px;
             padding: 4px 10px;
             font-size: 0.7rem;
             font-weight: 600;
-            color: #304FFE;
+            color: #2563eb;
         }
         .btn-pay-gateway {
-            background: linear-gradient(135deg, #304FFE, #5574ff);
+            background: #2563eb;
             color: #fff; border: none; border-radius: 10px;
             padding: 12px 24px; font-size: 0.95rem; font-weight: 700;
             width: 100%; transition: opacity .2s; letter-spacing: 0.02em;
@@ -476,7 +476,7 @@
             color: #aaa;
             margin-top: 8px;
         }
-        .pg-secure-note i { color: #198754; margin-right: 3px; }
+        .pg-secure-note i { color: #1d4ed8; margin-right: 3px; }
 
         /* Form elements inside txn */
         .txn-section .form-label { font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; }
@@ -505,8 +505,9 @@
             cursor: pointer;
         }
         .form-check.terms-check-wrap .form-check-input:checked {
-            background-color: #304FFE;
-            border-color: #304FFE;
+            background-color: #304FFE !important;
+            border-color: #304FFE !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e') !important;
         }
         .form-check.terms-check-wrap .form-check-label {
             font-size: 0.82rem;
@@ -517,7 +518,7 @@
 
         /* Submit button */
         .btn-submit {
-            background: linear-gradient(135deg, #198754, #28a86c);
+            background: linear-gradient(135deg, #1d4ed8, #1d4ed8);
             color: #fff; border: none; border-radius: 10px;
             padding: 12px; font-size: 0.9rem; font-weight: 600;
             width: 100%; margin-top: 4px; transition: opacity .2s;
@@ -537,9 +538,9 @@
             transition: border-color .15s, box-shadow .15s, background .15s;
         }
         .mp-field:focus-within {
-            border-color: #4f46e5;
+            border-color: #333333;
             background: #fafbff;
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, .12);
+            box-shadow: 0 0 0 3px rgba(51, 51, 51, .12);
         }
         .mp-field-label {
             display: flex; align-items: center;
@@ -547,8 +548,8 @@
             letter-spacing: .06em; text-transform: uppercase;
             color: #64748b; margin-bottom: 6px;
         }
-        .mp-field-label .mp-req { color: #dc2626; margin-left: 2px; }
-        .mp-field-label .mp-ico { color: #4f46e5; margin-right: 7px; font-size: .82rem; }
+        .mp-field-label .mp-req { color: #dd5c7a; margin-left: 2px; }
+        .mp-field-label .mp-ico { color: #333333; margin-right: 7px; font-size: .82rem; }
         .mp-input {
             width: 100%; border: none; outline: none; background: transparent;
             padding: 2px 0; font-size: .95rem; font-weight: 600; color: #0f172a;
@@ -561,11 +562,11 @@
         /* Inline field error, shown next to the field it is about rather than
            as a banner at the top of a page the member has been thrown back to. */
         .mp-err {
-            font-size: .72rem; color: #dc2626; margin-top: 6px;
+            font-size: .72rem; color: #dd5c7a; margin-top: 6px;
             font-weight: 600; display: none;
         }
         .mp-err.is-shown { display: block; }
-        .mp-field.has-error { border-color: #dc2626; background: #fef2f2; }
+        .mp-field.has-error { border-color: #dd5c7a; background: #fdecf0; }
 
         /* Custom file uploader — replaces the native input[type=file] which
            renders inconsistently across browsers and breaks the visual flow. */
@@ -591,13 +592,13 @@
             transition: border-color .15s, background .15s;
         }
         .mp-file:hover {
-            border-color: #4f46e5;
-            background: #eef2ff;
+            border-color: #333333;
+            background: #dbeafe;
         }
         .mp-file.is-filled {
-            border-color: #16a34a;
+            border-color: #1d4ed8;
             border-style: solid;
-            background: #f0fdf4;
+            background: #eff6ff;
         }
         .mp-file input[type=file] {
             position: absolute; inset: 0; opacity: 0; cursor: pointer;
@@ -607,12 +608,12 @@
         }
         .mp-file-icon {
             width: 38px; height: 38px; border-radius: 10px;
-            background: #eef2ff; color: #4f46e5;
+            background: #dbeafe; color: #333333;
             display: flex; align-items: center; justify-content: center;
             font-size: 1rem; flex-shrink: 0;
         }
         .mp-file.is-filled .mp-file-icon {
-            background: #dcfce7; color: #16a34a;
+            background: #eff6ff; color: #1d4ed8;
         }
         .mp-file-text { flex: 1; min-width: 0; }
         .mp-file-title {
@@ -626,21 +627,21 @@
         }
         .mp-file-change {
             font-size: .68rem; font-weight: 700;
-            color: #4f46e5; text-transform: uppercase; letter-spacing: .04em;
-            padding: 6px 10px; border: 1px solid #c7d2fe; border-radius: 6px;
+            color: #333333; text-transform: uppercase; letter-spacing: .04em;
+            padding: 6px 10px; border: 1px solid #bfdbfe; border-radius: 6px;
             background: #fff; flex-shrink: 0;
         }
         .mp-file:not(.is-filled) .mp-file-change { display: none; }
         .mp-file.is-filled .mp-file-cta { display: none; }
         .mp-file-cta {
-            font-size: .72rem; color: #4f46e5; font-weight: 600;
+            font-size: .72rem; color: #333333; font-weight: 600;
         }
 
         /* ─────────────────────────────────────────
            Sub-method tiles (Bank / UPI)
         ───────────────────────────────────────── */
         .sub-method-tile {
-            border: 2px solid #e0e7ff;
+            border: 2px solid #dbeafe;
             border-radius: 8px;
             padding: 8px 6px;
             text-align: center;
@@ -648,10 +649,10 @@
             transition: all .15s ease;
             background: #fff;
         }
-        .sub-method-tile:hover { border-color: #304FFE; background: #f5f7ff; }
-        .sub-method-tile.selected { border-color: #304FFE; background: #eef1ff; }
+        .sub-method-tile:hover { border-color: #2563eb; background: #dbeafe; }
+        .sub-method-tile.selected { border-color: #2563eb; background: #dbeafe; }
         .sub-method-tile i { font-size: 1.2rem; display: block; margin-bottom: 4px; color: #aab; }
-        .sub-method-tile.selected i { color: #304FFE; }
+        .sub-method-tile.selected i { color: #2563eb; }
         .sub-method-tile span { font-size: 0.72rem; font-weight: 700; color: #555; }
 
         /* ─────────────────────────────────────────
@@ -660,8 +661,8 @@
         @keyframes blink-red { 0%,100%{opacity:1} 50%{opacity:.4} }
         .blink-warning {
             animation: blink-red 1.5s infinite;
-            color: #dc3545; font-weight: 600; font-size: 0.75rem;
-            border: 1px solid #fcc; background: #fff5f5;
+            color: #dd5c7a; font-weight: 600; font-size: 0.75rem;
+            border: 1px solid #fcc; background: #fdecf0;
             border-radius: 6px; padding: 6px 10px; margin-top: 8px;
             text-align: center;
             margin-bottom: 10px;
@@ -675,29 +676,29 @@
         /* Sold out */
         .soldout-card {
             border-radius: 16px; border: 2px dashed #fcc;
-            background: #fff5f5; padding: 28px 20px; text-align: center;
+            background: #fdecf0; padding: 28px 20px; text-align: center;
         }
 
         /* Broker reg card */
         .broker-reg-card {
             border-radius: 16px;
-            border: 2px solid #ffc107;
+            border: 2px solid #60a5fa;
             box-shadow: 0 2px 16px rgba(255,193,7,.15);
             overflow: hidden;
         }
         .broker-reg-card .card-header {
-            background: linear-gradient(135deg, #ffc107, #ffda6a);
+            background: linear-gradient(135deg, #60a5fa, #60a5fa);
             border: none; padding: 16px 20px;
         }
-        .broker-reg-card .card-header h5 { font-size: 0.95rem; font-weight: 700; color: #5a3e00; margin: 0; }
+        .broker-reg-card .card-header h5 { font-size: 0.95rem; font-weight: 700; color: #1e40af; margin: 0; }
         .broker-reg-card .card-body { padding: 20px; background: #fff; }
         .reg-fee-display {
-            background: #fff9e6; border-radius: 10px; padding: 14px 16px;
+            background: #dbeafe; border-radius: 10px; padding: 14px 16px;
             display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 16px; border: 1px solid #ffe480;
+            margin-bottom: 16px; border: 1px solid #60a5fa;
         }
-        .reg-fee-display .label { font-size: 0.78rem; font-weight: 600; color: #7a5800; }
-        .reg-fee-display .amount { font-size: 1.4rem; font-weight: 800; color: #d97706; }
+        .reg-fee-display .label { font-size: 0.78rem; font-weight: 600; color: #1e40af; }
+        .reg-fee-display .amount { font-size: 1.4rem; font-weight: 800; color: #60a5fa; }
     </style>
 </head>
 
@@ -739,7 +740,7 @@
                 <div class="row">
                     <div class="col-12">
                         <div class="page-title-box">
-                            <h4 class="page-title">Purchase Plot</h4>
+                            <h4 class="page-title" id="purchasePageTitle">Purchase</h4>
                         </div>
                     </div>
                 </div>
@@ -776,11 +777,11 @@
                     .mp-proj-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
                     .mp-proj-badge{font-size:.66rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
                         padding:3px 10px;border-radius:100px}
-                    .mp-proj-badge.open{color:#166534;background:rgba(34,197,94,.12)}
-                    .mp-proj-badge.soldout{color:#991b1b;background:rgba(239,68,68,.1)}
+                    .mp-proj-badge.open{color:#1e40af;background:rgba(67,168,143,.12)}
+                    .mp-proj-badge.soldout{color:#b23a57;background:rgba(221,92,122,.1)}
                     .mp-proj-cta{font-size:.8rem;font-weight:700;color:#173e62}
                     .mp-proj-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;
-                        background:#f7f9fb;border:1px solid #e2e8f0;border-left:4px solid #b6df00;border-radius:10px;
+                        background:#f7f9fb;border:1px solid #e2e8f0;border-left:4px solid #bfe0fb;border-radius:10px;
                         padding:12px 16px;margin-bottom:1.25rem}
                     .mp-proj-header-label{font-size:.64rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#64748b;display:block}
                     .mp-proj-header-name{font-weight:700;color:#173e62;font-size:1.05rem}
@@ -789,6 +790,22 @@
                     .mp-project-detail h5{font-size:1.05rem;margin:0;color:#fff;font-weight:700}.mp-project-detail p{font-size:.83rem;line-height:1.55;color:rgba(255,255,255,.82);margin:8px 0 0;white-space:pre-wrap}
                     .mp-project-detail-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}.mp-project-detail-item{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);border-radius:9px;padding:9px 10px}.mp-project-detail-label{display:block;font-size:.63rem;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.65)}.mp-project-detail-value{display:block;font-weight:700;font-size:.82rem;margin-top:3px;overflow-wrap:anywhere}
                 </style>
+                <?php
+                    // Step 1: pick a project. Step 2 (only when the project sells both plots and
+                    // houses): pick Plot or Housing. Then the purchase screen opens.
+                    $catTypes = static function (array $p): array {
+                        switch ($p['project_type'] ?? 'unit') {
+                            case 'both':    return ['plot', 'housing'];
+                            case 'housing': return ['housing'];
+                            case 'plot':    return ['plot'];
+                            default:        return [];
+                        }
+                    };
+                    $catMeta = [
+                        'plot'    => ['Plot', 'Open plots in the project layout &mdash; pick your plot on the map or by size.', 'fa-map-location-dot'],
+                        'housing' => ['Housing', 'Ready-built houses with floor plans &mdash; priced as plot cost + building cost.', 'fa-house'],
+                    ];
+                ?>
                 <div id="projectChooser" class="mp-chooser d-none">
                     <div class="mp-chooser-head">
                         <h5><i class="fas fa-diagram-project me-2"></i>Select a project to invest in</h5>
@@ -802,9 +819,11 @@
                                 $prCity = esc(trim(($pr['city'] ?? '') . (!empty($pr['state']) ? ', ' . $pr['state'] : '')));
                                 $prLeft = (int) ($pr['total_units'] ?? 0) - (int) ($pr['units_sold'] ?? 0);
                                 $prSold = $prLeft <= 0;
+                                $prTypes = $catTypes($pr);
                             ?>
                             <div class="col-md-6 col-xl-4">
                                 <div class="mp-proj-card <?= $prSold ? 'is-soldout' : '' ?>"
+                                     data-types="<?= esc(implode(',', $prTypes)) ?>"
                                      data-project-id="<?= $prId ?>" data-project-name="<?= $prName ?>"
                                      <?= $prSold ? '' : 'onclick="selectProject(' . $prId . ')"' ?>>
                                     <div class="mp-proj-name"><?= $prName ?></div>
@@ -813,9 +832,31 @@
                                         <?php if ($prSold): ?>
                                             <span class="mp-proj-badge soldout">Sold Out</span>
                                         <?php else: ?>
-                                            <span class="mp-proj-badge open">Available</span>
+                                            <span class="mp-proj-badge open"><?= $prTypes ? esc(implode(' + ', array_map(static fn ($k) => ucfirst($k), $prTypes))) : 'Available' ?></span>
                                             <span class="mp-proj-cta">Select →</span>
                                         <?php endif; ?>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <div id="typeChooser" class="mp-chooser d-none">
+                    <div class="mp-chooser-head">
+                        <?php if (count($projects) > 1): ?>
+                            <button type="button" class="mp-proj-change mb-1" onclick="changeProject()">&larr; Change project</button>
+                        <?php endif; ?>
+                        <h5><i class="fas fa-layer-group me-2"></i>What would you like to buy?</h5>
+                        <p class="text-muted small mb-0" id="typeChooserSub">Choose a category to continue.</p>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <?php foreach ($catMeta as $catKey => [$catName, $catText, $catIcon]): ?>
+                            <div class="col-md-6">
+                                <div class="mp-proj-card" data-cat="<?= $catKey ?>" onclick="selectCategory(this.dataset.cat)">
+                                    <div class="mp-proj-name"><i class="fas <?= $catIcon ?> me-2"></i><?= $catName ?></div>
+                                    <div class="mp-proj-city"><?= $catText ?></div>
+                                    <div class="mp-proj-foot">
+                                        <span class="mp-proj-cta ms-auto">Select &rarr;</span>
                                     </div>
                                 </div>
                             </div>
@@ -827,9 +868,12 @@
                         <span class="mp-proj-header-label">Investing in</span>
                         <span class="mp-proj-header-name" id="projectHeaderName">—</span>
                     </div>
-                    <?php if (count($projects) > 1): ?>
-                        <button type="button" class="mp-proj-change" onclick="changeProject()">Change project</button>
-                    <?php endif; ?>
+                    <div>
+                        <button type="button" class="mp-proj-change d-none me-3" id="changeCategoryBtn" onclick="changeCategory()">Change category</button>
+                        <?php if (count($projects) > 1): ?>
+                            <button type="button" class="mp-proj-change" onclick="changeProject()">Change project</button>
+                        <?php endif; ?>
+                    </div>
                 </div>
                 <section id="projectDetailPanel" class="mp-project-detail d-none" aria-live="polite">
                     <h5 id="projectDetailTitle">Project details</h5>
@@ -884,7 +928,7 @@
                                 <style>
                                     #plot_size_sel,#plot_no_sel{font-size:.95rem}
                                     .plot-list{color:#94a3b8;text-decoration:line-through;font-size:1.1rem;margin-right:.5rem}
-                                    .plot-off{font-size:.78rem;color:#166534;font-weight:600;margin-top:2px}
+                                    .plot-off{font-size:.78rem;color:#1e40af;font-weight:600;margin-top:2px}
                                     .plot-total{margin-top:.6rem;font-size:.95rem;font-weight:700;color:#173e62}
                                     .plot-total small{display:block;font-weight:500;color:#64748b;font-size:.72rem}
                                 </style>
@@ -924,7 +968,7 @@
                                         </button>
 
                                         <div id="plotPickedCard" class="d-none mt-2"
-                                             style="background:#f0f4ff;border:1px solid #c7d2fe;border-radius:10px;padding:11px 13px;">
+                                             style="background:#dbeafe;border:1px solid #bfdbfe;border-radius:10px;padding:11px 13px;">
                                             <div class="d-flex justify-content-between align-items-start" style="gap:10px;">
                                                 <div>
                                                     <div style="font-size:0.95rem;font-weight:700;color:#0f172a;" id="pk_no">—</div>
@@ -945,9 +989,15 @@
                                     <!-- List picker — the only way in when a project has no map -->
                                     <div id="plotListPicker">
                                         <label class="form-label fw-semibold mb-2" style="font-size:0.82rem;">Plot Size</label>
-                                        <select id="plot_size_sel" class="form-select mb-2" onchange="onPlotSizeChange()"></select>
+                                        <select id="plot_size_sel" class="form-select mb-2" onchange="onPlotSizeChange(event)"></select>
                                         <label class="form-label fw-semibold mb-2" style="font-size:0.82rem;">Plot Number</label>
                                         <select id="plot_no_sel" class="form-select mb-1" onchange="onPlotChange()"></select>
+                                        <div id="housePicker" class="d-none">
+                                            <button type="button" class="btn btn-outline-primary w-100 mb-2" onclick="openPlotPopup()">
+                                                <i class="fas fa-border-all me-2"></i><span id="housePickerLabel">View floor plan &amp; choose your house</span>
+                                            </button>
+                                            <div id="housePickedCard" class="d-none"></div>
+                                        </div>
                                     </div>
 
                                     <div class="plot-total" id="plot_total_line"></div>
@@ -960,9 +1010,9 @@
                                      disables it -- so this is a live read-out, not a locked/editable
                                      toggle, and needs no "Change Units" button any more. -->
                                 <div id="locked-summary" style="display:none;" class="mb-3">
-                                    <div style="background:#f0f4ff;border-radius:10px;padding:12px 14px;font-size:0.82rem;">
+                                    <div style="background:#dbeafe;border-radius:10px;padding:12px 14px;font-size:0.82rem;">
                                         <!-- P1-3: restate WHICH project (and plot) before payment -->
-                                        <div class="d-flex justify-content-between mb-1 pb-1" style="border-bottom:1px dashed #c7d2fe;">
+                                        <div class="d-flex justify-content-between mb-1 pb-1" style="border-bottom:1px dashed #bfdbfe;">
                                             <span class="text-muted">Project</span>
                                             <strong id="locked_project" style="color:#173e62;">—</strong>
                                         </div>
@@ -978,7 +1028,7 @@
                                             <span class="text-muted">Per Unit</span>
                                             <strong id="locked_unit_cost">—</strong>
                                         </div>
-                                        <div class="d-flex justify-content-between align-items-baseline pt-2" style="border-top:1px dashed #c7d2fe;">
+                                        <div class="d-flex justify-content-between align-items-baseline pt-2" style="border-top:1px dashed #bfdbfe;">
                                             <span class="text-muted">
                                                 Total
                                                 <small class="d-block text-muted" style="font-size:0.7rem;line-height:1;" id="locked_calc">—</small>
@@ -1038,6 +1088,7 @@
                             <input type="hidden" name="sponsor"               id="f_sponsor">
                             <input type="hidden" name="project_id"            id="f_project_id">
                             <input type="hidden" name="plot_id"               id="f_plot_id">
+                            <input type="hidden" name="house_type_id"         id="f_house_type_id">
                             <input type="hidden" name="plot_no"               id="f_plot_no">
                             <input type="hidden" name="sold_units"            id="f_sold_units">
                             <input type="hidden" name="amount_billed"         id="f_amount_billed">
@@ -1098,6 +1149,11 @@
                                             <span class="plan-tab-title">90 Days Plan</span>
                                             <span class="plan-tab-sub" id="plan-tab-90day-sub">₹91,000 today · 45+45</span>
                                         </div>
+                                        <div class="plan-tab" data-plan="milestone" onclick="selectPlan('milestone')" id="plan-tab-milestone" style="display:none">
+                                            <i class="fas fa-list-check"></i>
+                                            <span class="plan-tab-title" id="plan-tab-milestone-title">Milestone Plan</span>
+                                            <span class="plan-tab-sub" id="plan-tab-milestone-sub">Pay in stages</span>
+                                        </div>
                                     </div>
 
                                     <!-- Common: Gross display row (always visible) -->
@@ -1138,10 +1194,34 @@
                                         <span class="val" id="s_net">—</span>
                                     </div>
                                     <div class="text-muted text-center" style="font-size:0.7rem;margin-top:6px;" id="s_net_sub"></div>
+                                    <div id="registry-charges" class="mt-2" style="display:none;"></div>
 
                                     <!-- ═══════════════════════════════════
                                          Plan Detail Panels
                                     ═══════════════════════════════════ -->
+
+                                    <!-- MILESTONE PANEL (built houses) -->
+                                    <div class="plan-panel" id="panel-milestone">
+                                        <div class="plan-info-box" style="background:#eff6ff;border:1px solid #bfdbfe;">
+                                            <div class="pi-title" style="color:#1d4ed8;"><i class="fas fa-list-check me-1"></i><span id="ms_title">Milestone Payment Plan</span></div>
+                                            <div class="pi-cols">
+                                                <div class="pi-col"><div class="pi-label" id="ms_total_label">Total cost</div><div class="pi-val" style="color:#1d4ed8;" id="ms_total">&mdash;</div></div>
+                                                <div class="pi-col"><div class="pi-label">Pay today (stage 1)</div><div class="pi-val" style="color:#1d4ed8;" id="ms_today">&mdash;</div></div>
+                                            </div>
+                                            <details id="ms_sched" class="mt-2" style="background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:6px 10px;">
+                                            <summary style="cursor:pointer;font-size:.8rem;font-weight:700;color:#1d4ed8;"><span id="ms_sched_sum">Payment schedule</span> <span class="text-muted fw-normal">&mdash; tap to view</span></summary>
+                                            <table class="w-100 mt-2" style="border-collapse:collapse;font-size:0.78rem;">
+                                                <thead><tr style="color:#64748b;text-align:left;">
+                                                    <th style="padding:4px 6px;">When</th><th style="padding:4px 6px;">Stage</th>
+                                                    <th style="padding:4px 6px;text-align:right;">%</th><th style="padding:4px 6px;text-align:right;">Amount</th>
+                                                </tr></thead>
+                                                <tbody id="ms_rows"></tbody>
+                                            </table>
+                                            </details>
+                                            <div class="mt-2" id="ms_house_info"></div>
+                                            <div class="text-muted mt-2" style="font-size:.72rem;">Stage 1 is paid online now. Each later stage appears on your dashboard with its due date. Construction and rental figures are approximate.</div>
+                                        </div>
+                                    </div>
 
                                     <!-- PART PAYMENT PANEL — default active -->
                                     <div class="plan-panel active" id="panel-part">
@@ -1199,7 +1279,7 @@
                                                 <li><strong>TDS Amount</strong> is calculated at <strong>1% of the Net Investment</strong> (Gross − Discount). <strong>TDS is paid separately by the user as a self-assessment</strong> — it is NOT deducted from any payment and NOT added to any payment. The user submits TDS to the tax authority directly and notifies the company via the dashboard.</li>
                                             </ul>
                                         </div>
-                                        <div class="blink-warning mt-1"><i class="fas fa-exclamation-triangle me-1"></i>Non-payment of balance forfeits the initial amount</div>
+                                        <div class="blink-warning mt-1"><i class="fas fa-exclamation-triangle me-1"></i>Missed instalments attract a penalty</div>
                                     </div>
 
                                     <!-- COMPANY INSTALMENT PANEL -->
@@ -1476,7 +1556,7 @@
                         <div class="mode-card-outer card">
                             <div class="card-header d-flex align-items-center gap-2">
                                 <span style="width:28px;height:28px;border-radius:8px;background:#eef1ff;display:inline-flex;align-items:center;justify-content:center;">
-                                    <i class="fas fa-shield-alt text-primary" style="font-size:0.8rem;"></i>
+                                    <i class="mdi mdi-shield-half-full text-primary" style="font-size:0.8rem;"></i>
                                 </span>
                                 <h5>Make Payment</h5>
                             </div>
@@ -1502,7 +1582,7 @@
                                     <div class="row g-2 mb-2" id="pay-mode-tiles">
                                         <div class="col-12">
                                             <div class="mode-tile selected" data-mode="gateway" onclick="selectPayMode('gateway')">
-                                                <i class="fas fa-shield-alt"></i>
+                                                <i class="mdi mdi-shield-half-full"></i>
                                                 <span>Pay Online</span>
                                                 <em class="mode-fee fee-charge">Charges Apply</em>
                                             </div>
@@ -1570,7 +1650,7 @@
                                 <div class="pay-mode-panel" id="pay-panel-gateway">
                                     <div class="pg-box">
                                         <div class="pg-logo">
-                                            <i class="fas fa-shield-alt"></i>
+                                            <i class="mdi mdi-shield-half-full"></i>
                                         </div>
                                         <div class="pg-title">Secure Online Payment</div>
                                         <div class="pg-subtitle">Pay instantly using Cards, UPI, Net Banking &amp; Wallets</div>
@@ -2154,6 +2234,30 @@ window.PROJECT_COUNT       = <?= count($projects) ?>;
 function selectProject(id) {
     id = parseInt(id) || 0;
     if (!id) return;
+    const card = document.querySelector('.mp-proj-card[data-project-id="' + id + '"]');
+    const types = ((card && card.getAttribute('data-types')) || '').split(',').filter(Boolean);
+    if (types.length > 1) {                    // a project that sells both: ask Plot or Housing first
+        window.PENDING_PROJECT_ID = id;
+        const sub = document.getElementById('typeChooserSub');
+        if (sub) sub.textContent = (card.getAttribute('data-project-name') || 'This project') + ' offers both. Choose what you would like to buy.';
+        document.getElementById('projectChooser')?.classList.add('d-none');
+        document.getElementById('typeChooser')?.classList.remove('d-none');
+        return;
+    }
+    openProject(id, types[0] || '');
+}
+
+// Category chosen for the project picked above.
+function selectCategory(cat) {
+    const id = window.PENDING_PROJECT_ID || 0;
+    document.getElementById('typeChooser')?.classList.add('d-none');
+    if (id) openProject(id, cat);
+}
+
+// Lock in project + category, then load pricing / availability.
+window.SELECTED_CATEGORY = '';
+function openProject(id, cat) {
+    window.SELECTED_CATEGORY = cat || '';
     window.SELECTED_PROJECT_ID = id;
     setV('f_project_id', String(id));
 
@@ -2166,12 +2270,31 @@ function selectProject(id) {
     const card = document.querySelector('.mp-proj-card[data-project-id="' + id + '"]');
     const name = card ? card.getAttribute('data-project-name') : ('Project ' + id);
     const hn = document.getElementById('projectHeaderName');
-    if (hn) hn.textContent = name;
+    const both = card && (card.getAttribute('data-types') || '').indexOf(',') !== -1;
+    if (hn) hn.textContent = name + (both && cat ? ' · ' + (cat === 'housing' ? 'Housing' : 'Plot') : '');
+    document.getElementById('changeCategoryBtn')?.classList.toggle('d-none', !both);
+    setPurchaseTitle(cat);
 
     document.getElementById('projectChooser')?.classList.add('d-none');
     document.getElementById('projectHeader')?.classList.remove('d-none');
 
     loadProject(id);   // fetches this project's live price/availability
+}
+
+// Page heading follows what is being bought: "Purchase" until a category is chosen.
+function setPurchaseTitle(cat) {
+    const label = cat === 'housing' ? 'Purchase Housing' : (cat === 'plot' ? 'Purchase Plot' : 'Purchase');
+    const h = document.getElementById('purchasePageTitle');
+    if (h) h.textContent = label;
+    document.title = document.title.replace(/^(Purchase( Plot| Housing)?)(?= \||$)/, label);
+    document.querySelectorAll('.ng-top-title').forEach(function (n) { n.textContent = label; });
+}
+
+// Back to the Plot / Housing choice of the project currently open.
+function changeCategory() {
+    const id = window.SELECTED_PROJECT_ID;
+    changeProject();
+    if (id) selectProject(id);
 }
 
 // Return to the chooser: clears the selection + dependent UI so nothing from the
@@ -2186,7 +2309,7 @@ function changeProject() {
     window.SELECTED_PROJECT_ID = null;
     window.IS_PLOT_PROJECT = false;
     setV('f_project_id', '');
-    setV('f_plot_id', ''); setV('f_plot_no', '');
+    setV('f_plot_id', ''); setV('f_plot_no', ''); setV('f_house_type_id', '');
 
     // Clear both confirmation gates so nothing carries over.
     const _pc = document.getElementById('confirm-project'); if (_pc) _pc.checked = false;
@@ -2196,6 +2319,10 @@ function changeProject() {
     document.getElementById('projectHeader')?.classList.add('d-none');
     document.getElementById('purchaseUnitsCard')?.classList.add('d-none');
     document.getElementById('SoldOut')?.classList.add('d-none');
+    window.SELECTED_CATEGORY = '';
+    window.PENDING_PROJECT_ID = 0;
+    setPurchaseTitle('');
+    document.getElementById('typeChooser')?.classList.add('d-none');
     document.getElementById('projectChooser')?.classList.remove('d-none');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -2206,13 +2333,13 @@ function initProjectSelection() {
     jQuery('#page-loader').hide();
     jQuery('#main-content').fadeIn();
 
-    const openCards = Array.from(document.querySelectorAll('.mp-proj-card:not(.is-soldout)'));
+    const openCards = Array.from(document.querySelectorAll('#projectChooser .mp-proj-card:not(.is-soldout)'));
     if (openCards.length === 0) return;   // e.g. broker registration-first page (no chooser)
 
     const pre = parseInt(new URLSearchParams(window.location.search).get('project')) || 0;
     if (openCards.length === 1) {
         selectProject(parseInt(openCards[0].getAttribute('data-project-id')));
-    } else if (pre && document.querySelector('.mp-proj-card[data-project-id="' + pre + '"]:not(.is-soldout)')) {
+    } else if (pre && document.querySelector('#projectChooser .mp-proj-card[data-project-id="' + pre + '"]:not(.is-soldout)')) {
         selectProject(pre);
     } else {
         document.getElementById('projectChooser')?.classList.remove('d-none');
@@ -2222,13 +2349,33 @@ function initProjectSelection() {
 // ── PLOT-2: plot picker (for project_type = 'plot', e.g. Nova Grid) ───────────
 function renderPlotMode(res) {
     window.IS_PLOT_PROJECT = true;
+    window.IS_HOUSING  = window.SELECTED_CATEGORY ? (window.SELECTED_CATEGORY === 'housing') : (res.project_type === 'housing');
+    window.HOUSE_TYPES = window.IS_HOUSING ? (Array.isArray(res.house_types) ? res.house_types : []) : [];
+    window.MILESTONES  = window.IS_HOUSING ? (Array.isArray(res.milestones) ? res.milestones : []) : (Array.isArray(res.plot_stages) ? res.plot_stages : []);
+    window.PROJECT_CHARGES = { edc: safeNum(res.edc_per_sqyd), maint: safeNum(res.maintenance_amount), maintLabel: res.maintenance_label || '',
+                               plcS: safeNum(res.plc_single_percent), plcD: safeNum(res.plc_double_percent) };
+    const _mt = document.getElementById('plan-tab-milestone-title'); if (_mt) _mt.textContent = window.IS_HOUSING ? 'Milestone Plan' : 'Staged Plan';
+    const _mp = document.getElementById('ms_title'); if (_mp) _mp.textContent = window.IS_HOUSING ? 'Milestone Payment Plan' : 'Staged Payment Plan (shares of the basic cost)';
+    const _ml = document.getElementById('ms_total_label'); if (_ml) _ml.textContent = window.IS_HOUSING ? 'Total cost' : 'Basic cost';
     const eff  = safeNum(res.current_value_raw ?? res.unit_base_price);
     const list = safeNum(res.list_unit_price ?? eff);
     const off  = safeNum(res.launch_discount_per_unit ?? Math.max(0, list - eff));
     window.PLOT_EFFECTIVE = eff; window.PLOT_LIST = list;
 
     const title = document.getElementById('unitsCardTitle');
-    if (title) title.innerHTML = '<i class="fas fa-map-location-dot me-2"></i>Select Your Plot';
+    if (title) title.innerHTML = window.IS_HOUSING
+        ? '<i class="fas fa-house me-2"></i>Select Your House'
+        : '<i class="fas fa-map-location-dot me-2"></i>Select Your Plot';
+    document.querySelectorAll('#plotListPicker label').forEach(function (l, i) {
+        l.textContent = window.IS_HOUSING ? (i === 0 ? 'Choose a House Plan' : 'House Number') : (i === 0 ? 'Plot Size' : 'Plot Number');
+        if (i === 1) l.classList.add('d-none');      // the plot / house is picked in a popup
+    });
+    document.getElementById('plot_no_sel')?.classList.add('d-none');
+    document.getElementById('housePicker')?.classList.remove('d-none');
+    const hpl = document.getElementById('housePickerLabel');
+    if (hpl) hpl.textContent = window.IS_HOUSING ? 'View floor plan & choose your house' : 'Choose your plot on the layout';
+    document.getElementById('housePickedCard')?.classList.add('d-none');
+    document.querySelector('#plotModeBlock > .unit-price-display')?.classList.toggle('d-none', !!window.IS_HOUSING);
     document.getElementById('unitModeBlock')?.classList.add('d-none');
     document.getElementById('plotModeBlock')?.classList.remove('d-none');
 
@@ -2241,7 +2388,7 @@ function renderPlotMode(res) {
     // unit_cost drives calculateTotal + masterGross (qty × unit_cost).
     document.getElementById('unit_cost').value = eff;
 
-    const sizes = Array.isArray(res.plot_sizes) ? res.plot_sizes : [];
+    const sizes = window.IS_HOUSING ? window.HOUSE_TYPES : (Array.isArray(res.plot_sizes) ? res.plot_sizes : []);
     const sizeSel = document.getElementById('plot_size_sel');
     if (!sizes.length) {
         const so = document.getElementById('SoldOut');
@@ -2259,28 +2406,29 @@ function renderPlotMode(res) {
     // purchase action is gated on verification in proceedToPayment().
     document.getElementById('purchaseUnitsCard')?.classList.remove('d-none');
 
-    sizeSel.innerHTML = sizes.map(s => {
-        const sz = Math.round(safeNum(s.size_value));
-        return `<option value="${sz}">${sz} Sq. Yards · ${s.available} available</option>`;
-    }).join('');
+    sizeSel.innerHTML = window.IS_HOUSING
+        ? sizes.map(h => `<option value="${h.id}" data-size="${h.size}" data-rate="${h.rate}">${h.name} · ${h.size} Sq. Yd · ₹${safeNum(h.total).toLocaleString('en-IN')} · ${h.available} available</option>`).join('')
+        : sizes.map(s => {
+            const sz = Math.round(safeNum(s.size_value));
+            return `<option value="${sz}">${sz} Sq. Yards · ${s.available} available</option>`;
+        }).join('');
     onPlotSizeChange();
 
     // Offer the layout map only when this project actually has one loaded.
     const mapWrap = document.getElementById('plotMapPrimary');
     const listWrap = document.getElementById('plotListPicker');
-    if (mapWrap) {
-        mapWrap.classList.add('d-none');
+    if (window.IS_HOUSING) {   // houses are shown by floor plan, never on a layout map
+        if (mapWrap) mapWrap.classList.add('d-none');
+        if (listWrap) listWrap.classList.remove('d-none');
+    } else if (mapWrap) {
+        mapWrap.classList.add('d-none');                  // map-first block replaced by the popup
         if (listWrap) { listWrap.classList.remove('d-none'); }
         jQuery.ajax({
             url: '<?= site_url("properties/plotmap/") ?>' + window.SELECTED_PROJECT_ID,
             type: 'GET', dataType: 'json',
             success(m) {
                 if (!m || !m.plots || !m.plots.length) { return; }
-                window.PLOT_MAP = m;
-                // Map-enabled project: lead with the map, keep the list as a
-                // fallback behind a link.
-                mapWrap.classList.remove('d-none');
-                if (listWrap) { listWrap.classList.add('d-none'); }
+                window.PLOT_MAP = m;       // the popup draws the real map when there is one
             },
             error() { /* no map for this project — the list picker stands alone */ }
         });
@@ -2292,27 +2440,288 @@ function renderPlotMode(res) {
    re-applies the same rule when the plot is held, so the two cannot diverge. */
 function billableUnits(area) { return Math.round(safeNum(area)); }
 
-function onPlotSizeChange() {
-    const size = parseInt(document.getElementById('plot_size_sel').value) || 0;
+function openPlotPopup() {
+    if (window.IS_HOUSING) { openHouseModal(); return; }
+    const size = parseInt(document.getElementById('plot_size_sel')?.value) || 0;
+    window.__pmSize = size;                                  // the map highlights plots of this size
+    if (window.PLOT_MAP && document.getElementById('openPlotMapBtn')) { document.getElementById('openPlotMapBtn').click(); return; }
+    openPlotGridModal(size);
+}
+
+function renderPlotPicked(opt) {
+    const card = document.getElementById('housePickedCard');
+    if (!card) return;
+    if (!opt) { card.classList.add('d-none'); card.innerHTML = ''; return; }
+    const f = n => '₹' + safeNum(n).toLocaleString('en-IN');
+    const no = opt.getAttribute('data-no'), blk = opt.getAttribute('data-block'), kh = opt.getAttribute('data-khasra');
+    const size = parseInt(opt.getAttribute('data-size')) || 0, area = safeNum(opt.getAttribute('data-area'));
+    const rate = safeNum(window.PLOT_EFFECTIVE);
+    card.classList.remove('d-none');
+    card.innerHTML =
+        '<div style="border:1px solid #bfdbfe;background:#dbeafe;border-radius:10px;padding:12px;font-size:.85rem;">' +
+        '<div class="d-flex justify-content-between align-items-start mb-1"><div><strong style="font-size:1rem;">Plot ' + no + '</strong>' +
+        '<div class="text-muted small">' + size + ' sq.yd' + (Math.abs(area - size) > 0.004 ? ' (area ' + area.toFixed(2) + ')' : '') + (blk ? ' · Block ' + blk : '') + (kh ? ' · Khasra ' + kh : '') + '</div></div>' +
+        '<button type="button" class="btn btn-sm btn-link p-0" onclick="openPlotPopup()">Change</button></div>' +
+        '<div class="d-flex justify-content-between"><span>' + size + ' sq.yd × ' + f(rate) + '</span><strong>' + f(size * rate) + '</strong></div>' +
+        '</div>';
+}
+
+// Layout popup for projects without a traced map: every plot grouped by block, the
+// plots of the chosen size highlighted and selectable, everything else dimmed.
+async function openPlotGridModal(size) {
+    const pid = window.SELECTED_PROJECT_ID;
+    const noSel = document.getElementById('plot_no_sel');
+    if (!pid || !noSel) return;
+    closeHouseModal();
+    window.PLOT_GRID = window.PLOT_GRID || {};
+    if (!window.PLOT_GRID[pid]) {
+        try { window.PLOT_GRID[pid] = (await (await fetch('<?= site_url("properties/plotgrid/") ?>' + pid, {credentials: 'same-origin'})).json()).plots || []; }
+        catch (e) { window.PLOT_GRID[pid] = []; }
+    }
+    const plots = window.PLOT_GRID[pid];
+    const available = new Set(Array.from(noSel.options).map(o => o.value));   // sellable plots of this size, fresh from the server
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    const f = n => '₹' + safeNum(n).toLocaleString('en-IN');
+    const rate = safeNum(window.PLOT_EFFECTIVE);
+    const blocks = {};
+    plots.forEach(p => { (blocks[p.block || 'Plots'] = blocks[p.block || 'Plots'] || []).push(p); });
+    let matchCount = 0;
+    const groups = Object.keys(blocks).map(b => {
+        const tiles = blocks[b].map(p => {
+            let cls = 'pg-other', title = p.size + ' sq.yd', dis = ' disabled';
+            if (p.status === 'sold') { cls = 'pg-sold'; title = 'Sold'; }
+            else if (p.status === 'held' || p.status === 'booked') { cls = 'pg-held'; title = 'Not available right now'; }
+            else if (!p.sellable) { cls = 'pg-na'; title = 'Not released yet'; }
+            else if (p.size === size && available.has(String(p.id))) { cls = 'pg-match'; dis = ''; matchCount++; title = 'Available · ' + p.size + ' sq.yd'; }
+            return '<button type="button" class="pg-tile ' + cls + '"' + dis + ' title="' + esc(title) + '" data-id="' + p.id + '" data-size="' + p.size + '"' +
+                   ' data-no="' + esc(p.no) + '" data-block="' + esc(p.block) + '" data-khasra="' + esc(p.khasra) + '"><strong>' + esc(p.no) + '</strong><small>' + p.size + '</small></button>';
+        }).join('');
+        return '<div class="mb-3"><div class="fw-semibold small mb-1">' + (b === 'Plots' ? 'All plots' : 'Block ' + esc(b)) + '</div><div class="pg-tiles">' + tiles + '</div></div>';
+    }).join('');
+
+    const wrap = document.createElement('div');
+    wrap.id = 'houseModal';
+    wrap.innerHTML =
+        '<style>' +
+        '#houseModal{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px}' +
+        '#houseModal .hm-card{background:#fff;border-radius:16px;width:100%;max-width:980px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(15,23,42,.35)}' +
+        '#houseModal .hm-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #e2e8f0}' +
+        '#houseModal .hm-body{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;padding:18px;overflow:auto}' +
+        '#houseModal .pg-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}' +
+        '#houseModal .pg-tile{border:1px solid #cbd5e1;border-radius:8px;padding:6px 2px;text-align:center;line-height:1.15;background:#fff;font-size:.78rem}' +
+        '#houseModal .pg-tile small{display:block;font-size:.62rem;opacity:.8}' +
+        '#houseModal .pg-match{background:#dbeafe;border-color:#93c5fd;color:#1e40af;cursor:pointer;font-weight:600}' +
+        '#houseModal .pg-match:hover{background:#bfdbfe}' +
+        '#houseModal .pg-match.on{background:#bbf7d0;border-color:#4ade80;color:#166534;box-shadow:0 0 0 3px #4ade8055}' +
+        '#houseModal .pg-other{background:#f1f5f9;color:#94a3b8;border-color:#e2e8f0}' +
+        '#houseModal .pg-sold{background:#fdecf0;color:#b23a57;border-color:#f6c3cf}' +
+        '#houseModal .pg-held{background:#fef3c7;color:#92400e;border-color:#fde68a}' +
+        '#houseModal .pg-na{background:#f8fafc;color:#cbd5e1;border:1px dashed #d5dbe5}' +
+        '#houseModal .hm-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #e2e8f0}' +
+        '#houseModal .lg{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;margin-right:12px;color:#475569}' +
+        '#houseModal .lg i{width:12px;height:12px;border-radius:3px;display:inline-block}' +
+        '@media(max-width:760px){#houseModal .hm-body{grid-template-columns:1fr}}' +
+        '</style>' +
+        '<div class="hm-card" role="dialog" aria-modal="true">' +
+        '<div class="hm-head"><div><strong style="font-size:1.05rem">Choose your plot</strong>' +
+        '<div class="text-muted small"><strong>' + size + ' sq.yd</strong> plots are highlighted in blue · ' + matchCount + ' available · ' + f(rate) + ' per sq.yd</div></div>' +
+        '<button type="button" class="btn btn-sm btn-light" id="hmClose" aria-label="Close">&times;</button></div>' +
+        '<div class="hm-body"><div>' +
+        '<div class="mb-3"><span class="lg"><i style="background:#dbeafe;border:1px solid #93c5fd"></i>Your size</span><span class="lg"><i style="background:#f1f5f9;border:1px solid #cbd5e1"></i>Other sizes</span>' +
+        '<span class="lg"><i style="background:#f6c3cf"></i>Sold</span><span class="lg"><i style="background:#fde68a"></i>Held</span><span class="lg"><i style="background:#bbf7d0;border:1px solid #4ade80"></i>Selected</span></div>' +
+        (groups || '<div class="text-muted">No plots found.</div>') + '</div>' +
+        '<div id="pgDetail" class="border rounded-3 p-3" style="align-self:start;background:#f8fafc"><div class="text-muted small">Tap a <strong>light-blue</strong> plot to see its details.</div></div></div>' +
+        '<div class="hm-foot"><button type="button" class="btn btn-light" id="hmCancel">Cancel</button>' +
+        '<button type="button" class="btn btn-primary" id="hmOk" disabled>Select this plot</button></div></div>';
+    document.body.appendChild(wrap);
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', houseModalKey);
+
+    let pick = '';
+    wrap.addEventListener('click', function (e) {
+        if (e.target === wrap || e.target.id === 'hmClose' || e.target.id === 'hmCancel') { closeHouseModal(); return; }
+        const tile = e.target.closest('.pg-match');
+        if (tile) {
+            pick = tile.getAttribute('data-id');
+            wrap.querySelectorAll('.pg-match').forEach(t => t.classList.toggle('on', t === tile));
+            const sz = parseInt(tile.getAttribute('data-size')) || 0, blk = tile.getAttribute('data-block'), kh = tile.getAttribute('data-khasra');
+            wrap.querySelector('#pgDetail').innerHTML =
+                '<div class="fw-bold" style="font-size:1.05rem">Plot ' + esc(tile.getAttribute('data-no')) + '</div>' +
+                '<div class="text-muted small mb-2">' + sz + ' sq.yd' + (blk ? ' · Block ' + esc(blk) : '') + (kh ? ' · Khasra ' + esc(kh) : '') + '</div>' +
+                '<div class="d-flex justify-content-between"><span>' + sz + ' sq.yd × ' + f(rate) + '</span><strong>' + f(sz * rate) + '</strong></div>';
+            wrap.querySelector('#hmOk').disabled = false;
+            return;
+        }
+        if (e.target.id === 'hmOk' && pick) {
+            noSel.value = pick;
+            closeHouseModal();
+            onPlotChange();
+        }
+    });
+}
+
+function currentHouseType() {
+    const v = document.getElementById('plot_size_sel')?.value;
+    return (window.HOUSE_TYPES || []).find(x => String(x.id) === String(v)) || null;
+}
+
+function renderHousePicked(opt) {
+    const card = document.getElementById('housePickedCard');
+    if (!card) return;
+    const h = currentHouseType();
+    if (!opt || !h) { card.classList.add('d-none'); card.innerHTML = ''; return; }
+    const f = n => '₹' + safeNum(n).toLocaleString('en-IN');
+    const no = opt.getAttribute('data-no'), blk = opt.getAttribute('data-block'), kh = opt.getAttribute('data-khasra');
+    card.classList.remove('d-none');
+    card.innerHTML =
+        '<div style="border:1px solid #bfdbfe;background:#dbeafe;border-radius:10px;padding:12px;font-size:.85rem;">' +
+        '<div class="d-flex justify-content-between align-items-start mb-1"><div><strong style="font-size:1rem;">House ' + no + '</strong>' +
+        '<div class="text-muted small">' + h.name + ' · ' + h.size + ' sq.yd' + (blk ? ' · Block ' + blk : '') + (kh ? ' · Khasra ' + kh : '') + '</div></div>' +
+        '<button type="button" class="btn btn-sm btn-link p-0" onclick="openHouseModal()">Change</button></div>' +
+        '<div class="d-flex justify-content-between"><span>Plot cost</span><strong>' + f(h.plot_cost) + '</strong></div>' +
+        '<div class="d-flex justify-content-between"><span>Building cost</span><strong>' + f(h.building_cost) + '</strong></div>' +
+        '<div class="d-flex justify-content-between border-top mt-1 pt-1"><span>Total</span><strong>' + f(h.total) + '</strong></div>' +
+        '</div>';
+}
+
+function closeHouseModal() {
+    document.getElementById('houseModal')?.remove();
+    document.body.style.overflow = '';
+    document.removeEventListener('keydown', houseModalKey);
+}
+function houseModalKey(e) { if (e.key === 'Escape') closeHouseModal(); }
+
+// Popup: the floor plan in full + every available house of the chosen plan to pick from.
+function openHouseModal() {
+    const h = currentHouseType();
+    const noSel = document.getElementById('plot_no_sel');
+    if (!h || !noSel) return;
+    closeHouseModal();
+    const f = n => '₹' + safeNum(n).toLocaleString('en-IN');
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    const opts = Array.from(noSel.options).filter(o => o.value && o.getAttribute('data-no'));
+    const chosen = noSel.value;
+    const tiles = opts.length ? opts.map(o => {
+        const on = o.value === chosen;
+        const blk = o.getAttribute('data-block'), kh = o.getAttribute('data-khasra');
+        return '<button type="button" class="hm-tile' + (on ? ' on' : '') + '" data-id="' + esc(o.value) + '">' +
+               '<strong>' + esc(o.getAttribute('data-no')) + '</strong>' +
+               '<small>' + (blk ? 'Block ' + esc(blk) : '') + (kh ? (blk ? ' · ' : '') + 'Khasra ' + esc(kh) : '') + '</small></button>';
+    }).join('') : '<div class="text-muted">No houses of this plan are available right now.</div>';
+
+    const wrap = document.createElement('div');
+    wrap.id = 'houseModal';
+    wrap.innerHTML =
+        '<style>' +
+        '#houseModal{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px}' +
+        '#houseModal .hm-card{background:#fff;border-radius:16px;width:100%;max-width:980px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(15,23,42,.35)}' +
+        '#houseModal .hm-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #e2e8f0}' +
+        '#houseModal .hm-body{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;padding:18px;overflow:auto}' +
+        '#houseModal .hm-plan{border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;padding:8px;text-align:center}' +
+        '#houseModal .hm-plan img{max-width:100%;max-height:62vh;object-fit:contain;border-radius:8px}' +
+        '#houseModal .hm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:46vh;overflow:auto;padding:2px}' +
+        '#houseModal .hm-tile{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:8px 6px;text-align:center;cursor:pointer;line-height:1.25}' +
+        '#houseModal .hm-tile small{display:block;color:#64748b;font-size:.68rem}' +
+        '#houseModal .hm-tile:hover{border-color:#2563eb}' +
+        '#houseModal .hm-tile.on{border-color:#2563eb;background:#dbeafe;box-shadow:0 0 0 2px #2563eb33}' +
+        '#houseModal .hm-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #e2e8f0}' +
+        '@media(max-width:760px){#houseModal .hm-body{grid-template-columns:1fr}}' +
+        '</style>' +
+        '<div class="hm-card" role="dialog" aria-modal="true">' +
+        '<div class="hm-head"><div><strong style="font-size:1.05rem">' + esc(h.name) + '</strong>' +
+        '<div class="text-muted small">' + h.size + ' sq.yd · plot ' + f(h.plot_cost) + ' + building ' + f(h.building_cost) + ' = <strong>' + f(h.total) + '</strong></div></div>' +
+        '<button type="button" class="btn btn-sm btn-light" id="hmClose" aria-label="Close">&times;</button></div>' +
+        '<div class="hm-body">' +
+        '<div class="hm-plan">' + (h.floor_plan
+            ? '<a href="' + esc(h.floor_plan) + '" target="_blank" rel="noopener"><img src="' + esc(h.floor_plan) + '" alt="Floor plan"></a><div class="small text-muted mt-1">Floor plan · tap to open full size</div>'
+            : '<div class="text-muted py-5">No floor plan uploaded for this plan.</div>') + '<div class="text-start mt-2">' + houseFacts(h) + '</div></div>' +
+        '<div><div class="fw-semibold mb-2">Choose your house <span class="text-muted fw-normal">(' + opts.length + ' available)</span></div><div class="hm-tiles">' + tiles + '</div></div>' +
+        '</div>' +
+        '<div class="hm-foot"><button type="button" class="btn btn-light" id="hmCancel">Cancel</button>' +
+        '<button type="button" class="btn btn-primary" id="hmOk"' + (chosen && opts.some(o => o.value === chosen) ? '' : ' disabled') + '>Select this house</button></div>' +
+        '</div>';
+    document.body.appendChild(wrap);
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', houseModalKey);
+
+    let pick = opts.some(o => o.value === chosen) ? chosen : '';
+    wrap.addEventListener('click', function (e) {
+        if (e.target === wrap || e.target.id === 'hmClose' || e.target.id === 'hmCancel') { closeHouseModal(); return; }
+        const tile = e.target.closest('.hm-tile');
+        if (tile) {
+            pick = tile.getAttribute('data-id');
+            wrap.querySelectorAll('.hm-tile').forEach(t => t.classList.toggle('on', t === tile));
+            wrap.querySelector('#hmOk').disabled = false;
+            return;
+        }
+        if (e.target.id === 'hmOk' && pick) {
+            noSel.value = pick;
+            closeHouseModal();
+            onPlotChange();
+        }
+    });
+}
+
+function showHousePlan(h) {
+    let box = document.getElementById('housePlanBox');
+    if (box) box.innerHTML = '';
+    return;   // the floor plan is shown in the popup (openHouseModal), not inline
+    // eslint-disable-next-line no-unreachable
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'housePlanBox'; box.className = 'mt-2 mb-2';
+        document.getElementById('plot_size_sel').insertAdjacentElement('afterend', box);
+    }
+    if (!window.IS_HOUSING || !h) { box.innerHTML = ''; return; }
+    const f = n => '₹' + safeNum(n).toLocaleString('en-IN');
+    box.innerHTML =
+        '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;background:#f8fafc;font-size:.85rem;">' +
+        '<div class="d-flex justify-content-between"><span>Plot cost (' + h.size + ' sq.yd)</span><strong>' + f(h.plot_cost) + '</strong></div>' +
+        '<div class="d-flex justify-content-between"><span>Building cost</span><strong>' + f(h.building_cost) + '</strong></div>' +
+        '<div class="d-flex justify-content-between border-top mt-1 pt-1"><span>Total</span><strong>' + f(h.total) + '</strong></div>' +
+        (h.floor_plan ? '<a href="' + h.floor_plan + '" target="_blank" rel="noopener"><img src="' + h.floor_plan + '" alt="Floor plan" style="width:100%;max-height:260px;object-fit:contain;margin-top:10px;border-radius:8px;background:#fff;"></a>' +
+                        '<div class="text-center small text-muted">Floor plan &middot; tap to enlarge</div>' : '') +
+        '</div>';
+}
+
+function onPlotSizeChange(ev) {
+    window.__housePopup = !!(ev && ev.isTrusted);   // only a real choice opens the popup
+    const sizeSelEl = document.getElementById('plot_size_sel');
+    let size = parseInt(sizeSelEl.value) || 0;
+    let typeQs = '';
+    if (window.IS_HOUSING) {
+        const opt = sizeSelEl.options[sizeSelEl.selectedIndex];
+        const h = (window.HOUSE_TYPES || []).find(x => String(x.id) === String(sizeSelEl.value));
+        size = opt ? (parseInt(opt.getAttribute('data-size')) || 0) : 0;
+        typeQs = '?house_type=' + encodeURIComponent(sizeSelEl.value);
+        // The house's own price drives the engine: units x rate = plot + building cost.
+        window.PLOT_EFFECTIVE = h ? safeNum(h.rate) : 0;
+        const uc = document.getElementById('unit_cost'); if (uc) uc.value = window.PLOT_EFFECTIVE;
+        showHousePlan(h);
+    }
     const pid  = window.SELECTED_PROJECT_ID;
     const noSel = document.getElementById('plot_no_sel');
     noSel.innerHTML = '<option>Loading…</option>';
     if (!pid || !size) return;
     jQuery.ajax({
-        url: '<?= site_url("properties/getplots/") ?>' + pid + '/' + size,
+        url: '<?= site_url("properties/getplots/") ?>' + pid + '/' + size + typeQs,
         type: 'GET', dataType: 'json',
         success(r) {
             const plots = (r && r.plots) ? r.plots : [];
             if (!plots.length) { noSel.innerHTML = '<option value="">No plots available</option>'; onPlotChange(); return; }
             noSel.innerHTML = plots.map(p =>
-                `<option value="${p.id}" data-no="${p.plot_no}" data-area="${safeNum(p.size_value)}" data-size="${billableUnits(p.size_value)}">${p.plot_no}${p.block ? ' · Block ' + p.block : ''}</option>`).join('');
+                `<option value="${p.id}" data-no="${p.plot_no}" data-block="${p.block || ''}" data-plc="${p.plc_type || 'none'}" data-khasra="${p.khasra_no || ''}" data-area="${safeNum(p.size_value)}" data-size="${billableUnits(p.size_value)}">${p.plot_no}${p.block ? ' · Block ' + p.block : ''}${p.khasra_no ? ' · Khasra ' + p.khasra_no : ''}</option>`).join('');
             // A plot chosen on the map preselects itself here, so the map and the
             // dropdown stay one and the same selection.
             if (window.__mapPickPlotId) {
                 noSel.value = String(window.__mapPickPlotId);
                 window.__mapPickPlotId = null;
+                window.__keepPick = true;
             }
+            if (!window.__keepPick) { noSel.selectedIndex = -1; }   // nothing is chosen until the buyer picks it
+            window.__keepPick = false;
             onPlotChange();
+            if (window.__housePopup) { window.__housePopup = false; openPlotPopup(); }
         },
         error() { noSel.innerHTML = '<option value="">Error loading plots</option>'; }
     });
@@ -2327,6 +2736,8 @@ function onPlotChange() {
 
     setV('f_plot_id', plotId);
     setV('f_plot_no', plotNo);
+    setV('f_house_type_id', (window.IS_HOUSING && plotId) ? (document.getElementById('plot_size_sel')?.value || '') : '');
+    if (window.IS_HOUSING) renderHousePicked(opt && plotId ? opt : null); else renderPlotPicked(opt && plotId ? opt : null);
 
     // Feed the existing engine: proj_units = plot size (unit_cost = effective).
     const projUnits = document.getElementById('proj_units');
@@ -2344,7 +2755,7 @@ function onPlotChange() {
 
     document.getElementById('plot_total_line').innerHTML =
         (size > 0 && plotId)
-          ? `Plot total: ₹${total.toLocaleString('en-IN')}<small>${plotNo} · ${areaTxt} × ₹${eff.toLocaleString('en-IN')}</small>`
+          ? `${window.IS_HOUSING ? 'House total (plot + building)' : 'Plot total'}: ₹${total.toLocaleString('en-IN')}<small>${plotNo} · ${areaTxt} × ₹${eff.toLocaleString('en-IN')}</small>`
           : '';
 
     // Keep the map-first summary card in step with the selection.
@@ -2391,7 +2802,7 @@ function refreshLockedPlot() {
 
 function loadProject(id) {
     jQuery.ajax({
-        url: '<?= site_url("properties/getproject/") ?>' + id,
+        url: '<?= site_url("properties/getproject/") ?>' + id + '?category=' + encodeURIComponent(window.SELECTED_CATEGORY || ''),
         type: 'GET', dataType: 'json',
         success(res) {
             jQuery('#page-loader').hide();
@@ -2401,7 +2812,7 @@ function loadProject(id) {
             renderProjectDetails(res);
 
             // ── PLOT-2: plot-type projects use a plot picker, not a quantity stepper ──
-            if ((res.project_type || 'unit') === 'plot') { return renderPlotMode(res); }
+            if (['plot', 'housing', 'both'].indexOf(res.project_type || 'unit') !== -1) { return renderPlotMode(res); }
 
             // Unit mode (farming): ensure the stepper is shown (e.g. after a
             // "Change project" from a plot project) and the plot cap is off.
@@ -2614,7 +3025,7 @@ function showVerifyProfilePopup() {
     ov.style.cssText = 'position:fixed;inset:0;z-index:10800;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:20px;';
     ov.innerHTML =
         '<div style="background:#fff;max-width:420px;width:100%;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.28);overflow:hidden;font-family:inherit;">' +
-          '<div style="background:linear-gradient(135deg,#4f5bd5,#5b6af8);padding:26px 24px;text-align:center;color:#fff;">' +
+          '<div style="background:linear-gradient(135deg,#4f5bd5,#2563eb);padding:26px 24px;text-align:center;color:#fff;">' +
             '<div style="width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">' +
               '<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>' +
             '</div>' +
@@ -2701,6 +3112,14 @@ function goPayment(type) {
         if (ppc) ppc.style.display = 'block';
         const pmc = document.getElementById('payment-mode-col');
         if (pmc) pmc.style.display = 'none';   // gateway card surfaces on Proceed
+        return;
+    }
+
+    // Plot / housing projects: a plot or house must be chosen (in the popup) first.
+    if (window.IS_PLOT_PROJECT && !document.getElementById('f_plot_id')?.value) {
+        const _m = window.IS_HOUSING ? 'Please choose your house first.' : 'Please choose your plot first.';
+        if (window.Swal) { Swal.fire({ icon: 'info', title: 'Choose your ' + (window.IS_HOUSING ? 'house' : 'plot'), text: _m }); } else { alert(_m); }
+        if (typeof openPlotPopup === 'function') openPlotPopup();
         return;
     }
 
@@ -2846,9 +3265,14 @@ function setupPlanTabs() {
     //   - Company EMI (1–3 units): always available within 1–3, except first-time broker
     //   - 90-Day Plan (10+ units): available for qty 10 and above
     //   - Registration flow (broker reg): no plans — flat ₹5,100 fee
-    const showPart = !isReg && planEligible('part',  qty);
-    const showEmi  = !isReg && planEligible('emi',   qty) && !IS_FIRST_TIME_BROKER;
-    const show90   = !isReg && planEligible('90day', qty);
+    // Built houses are bought on the milestone plan (or paid in full); the plot plans are for plots.
+    const isHouse  = !!window.IS_HOUSING;
+    const showPart = !isReg && !isHouse && planEligible('part',  qty);
+    const showEmi  = !isReg && !isHouse && planEligible('emi',   qty) && !IS_FIRST_TIME_BROKER;
+    const show90   = !isReg && !isHouse && planEligible('90day', qty);
+    const showMs   = !isReg && (window.MILESTONES || []).length > 1;   // houses always; plots when the admin offers the staged plan
+    const tabMs    = document.getElementById('plan-tab-milestone');
+    if (tabMs) { tabMs.classList.toggle('disabled', !showMs); tabMs.style.display = showMs ? '' : 'none'; }
 
     if (tabPart) {
         tabPart.classList.toggle('disabled', !showPart);
@@ -2865,9 +3289,9 @@ function setupPlanTabs() {
 
     // If the currently-selected plan isn't eligible for this qty, switch to
     // the first available eligible one. Order of preference: part, emi, 90day.
-    const eligibleNow = { part: showPart, emi: showEmi, '90day': show90 };
-    if (!eligibleNow[selectedPlan]) {
-        const firstAvail = ['part', 'emi', '90day'].find(p => eligibleNow[p]);
+    const eligibleNow = { part: showPart, emi: showEmi, '90day': show90, milestone: showMs };
+    if (!eligibleNow[selectedPlan] && selectedPlan !== 'full' && !(isHouse && selectedPlan === 'full')) {
+        const firstAvail = (isHouse ? ['milestone', 'part', 'emi', '90day'] : ['part', 'emi', '90day', 'milestone']).find(p => eligibleNow[p]);
         if (firstAvail) {
             selectedPlan = firstAvail;
             activatePlanTabUI(firstAvail);
@@ -3032,6 +3456,147 @@ function unlockUnits() {
     document.getElementById('paymentForm').dataset.submitted = '';
 }
 
+// ── Charges paid at registry (plots): EDC, maintenance, PLC — the company's plot payment sheet ──────────────
+window.PROJECT_CHARGES = { edc: 0, maint: 0, maintLabel: '', plcS: 0, plcD: 0 };
+const money2 = n => '₹' + (Math.round(safeNum(n) * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// Charges for the plot chosen right now, or null when this is not a plot purchase / nothing applies.
+// "2" -> "for 2 years"; anything else is shown as typed.
+function maintPeriod(lbl) {
+    const s = String(lbl || '').trim();
+    if (/^\d+(\.\d+)?$/.test(s)) return 'for ' + s + (parseFloat(s) === 1 ? ' year' : ' years');
+    return s || 'fixed charge';
+}
+
+// Charges for the plot / house chosen right now (plots and houses alike), or null when nothing applies.
+// EDC = plot size x the per-sq.yd rate; maintenance is fixed; PLC is a % of the plot's basic cost
+// (for a house, its plot land cost — the building is not a location charge).
+function registryCharges() {
+    if (!window.IS_PLOT_PROJECT) return null;
+    const c = window.PROJECT_CHARGES || {};
+    const size = parseInt(document.getElementById('proj_units')?.value) || 0;
+    const noSel = document.getElementById('plot_no_sel');
+    const opt = noSel && noSel.selectedIndex >= 0 ? noSel.options[noSel.selectedIndex] : null;
+    if (!opt || !opt.value || size < 1) return null;
+    const plc = opt.getAttribute('data-plc') || 'none';
+    const price = masterGross > 0 ? masterGross : Math.round(size * safeNum(document.getElementById('unit_cost')?.value));
+    const house = window.IS_HOUSING ? currentHouseType() : null;
+    const basic = house ? safeNum(house.plot_cost) : price;   // what PLC is worked out on
+    const pct = plc === 'double' ? safeNum(c.plcD) : (plc === 'single' ? safeNum(c.plcS) : 0);
+    const r2 = n => Math.round(n * 100) / 100;
+    const rows = [];
+    if (safeNum(c.edc) > 0)   rows.push({ label: 'EDC (External Development Charges)', basis: money2(c.edc) + ' × ' + size + ' sq.yd', amount: r2(size * safeNum(c.edc)) });
+    if (safeNum(c.maint) > 0) rows.push({ label: 'Maintenance charge', basis: maintPeriod(c.maintLabel), amount: r2(safeNum(c.maint)) });
+    if (pct > 0)              rows.push({ label: (plc === 'double' ? 'Double' : 'Single') + ' PLC (Preferential Location Charges)', basis: pct + '% of ' + (house ? 'the plot land cost ' + money2(basic) : 'the basic cost'), amount: r2(basic * pct / 100) });
+    if (!rows.length) return null;
+    const total = r2(rows.reduce((s, r) => s + r.amount, 0));
+    return { rows, total, basic, price, grand: r2(price + total), isHouse: !!house };
+}
+
+function renderRegistryCharges() {
+    const box = document.getElementById('registry-charges');
+    if (!box) return;
+    const rc = registryCharges();
+    if (!rc) { box.innerHTML = ''; box.style.display = 'none'; return; }
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    box.style.display = '';
+    box.innerHTML =
+        '<details id="reg_details"' + (window.__regOpen ? ' open' : '') + ' style="border:1px solid #bfdbfe;border-radius:10px;background:#f5f9ff;padding:10px 12px;font-size:.78rem;">' +
+        '<summary style="cursor:pointer;font-weight:700;color:#1d4ed8;">Payable at registry ' + money2(rc.total) +
+        ' <span class="text-muted fw-normal">· ' + (rc.isHouse ? 'total house cost ' : 'total plot cost ') + money2(rc.grand) + ' — tap to view</span></summary><div class="mt-2">' +
+        rc.rows.map(r => '<div class="d-flex justify-content-between gap-2 py-1" style="border-bottom:1px dashed #dbeafe;"><span>' + esc(r.label) + '<small class="d-block text-muted">' + esc(r.basis) + '</small></span><strong class="text-nowrap">' + money2(r.amount) + '</strong></div>').join('') +
+        '<div class="d-flex justify-content-between pt-1"><span>Charges at registry</span><strong>' + money2(rc.total) + '</strong></div>' +
+        '<div class="d-flex justify-content-between pt-1" style="color:#1d4ed8;"><span class="fw-bold">' + (rc.isHouse ? 'Total house cost (price + charges)' : 'Total plot cost (basic + charges)') + '</span><strong>' + money2(rc.grand) + '</strong></div>' +
+        '<div class="text-muted mt-1" style="font-size:.7rem;">Paid at registry, outside the online payment stages.</div></div></details>';
+    const dd = document.getElementById('reg_details');
+    if (dd) dd.addEventListener('toggle', () => { window.__regOpen = dd.open; });
+}
+
+// ── Milestone plan (built houses, and plots when the admin offers a staged plan) ─────────────────────────
+window.MILESTONES = [];
+// Whole-rupee stage amounts, the last stage absorbing the rounding — the same rule as the server's MilestonePlanService.
+function msQuote(net) {
+    const st = window.MILESTONES || [], n = st.length;
+    let run = 0;
+    return st.map((s, i) => {
+        const amt = (i === n - 1) ? Math.round((net - run) * 100) / 100 : Math.round(net * safeNum(s.percent) / 100);   // whole rupees, the last stage takes the remainder (as the server)
+        run += amt;
+        return Object.assign({}, s, { amount: amt });
+    });
+}
+function msNet()   { return Math.max(0, masterGross - roiDiscount - couponDiscount); }
+function msFirst() { const q = msQuote(msNet()); return q.length ? Math.round(q[0].amount) : 0; }
+
+// What a house is sold on: configuration, built-up area, plot size and the rental return.
+function houseFacts(h) {
+    if (!h) return '';
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    const f = n => '₹' + Math.round(safeNum(n)).toLocaleString('en-IN');
+    const rows = [];
+    if (h.unit_config)        rows.push(['Units', h.unit_config]);
+    if (h.construction_area)  rows.push(['Construction area', h.construction_area]);
+    rows.push(['Plot', h.size + ' sq.yd' + (h.plot_dimensions ? ' (' + h.plot_dimensions + ')' : '')]);
+    const u = safeNum(h.rental_units), lo = safeNum(h.rent_min), hi = safeNum(h.rent_max);
+    if (u > 0 && (lo > 0 || hi > 0)) {
+        const mLo = u * lo, mHi = u * (hi || lo), tot = safeNum(h.total);
+        rows.push(['Est. rent per unit', f(lo) + (hi && hi !== lo ? ' to ' + f(hi) : '') + ' / month']);
+        rows.push(['Monthly rent (' + u + ' units)', f(mLo) + (mHi !== mLo ? ' to ' + f(mHi) : '')]);
+        rows.push(['Annual rent', f(mLo * 12) + (mHi !== mLo ? ' to ' + f(mHi * 12) : '')]);
+        if (tot > 0) rows.push(['Approx. annual ROI', (mLo * 12 / tot * 100).toFixed(2) + '%' + (mHi !== mLo ? ' to ' + (mHi * 12 / tot * 100).toFixed(2) + '%' : '')]);
+    }
+    // Plot & construction summary, as on the company's payment sheet.
+    const fmt0 = n => money2(n);
+    const byRate = h.plot_cost_mode === 'rate' && safeNum(h.plot_rate) > 0;
+    const bySqft = h.building_cost_mode === 'per_sqft' && safeNum(h.construction_rate) > 0 && safeNum(h.construction_sqft) > 0;
+    const gstPct = safeNum(h.construction_gst_percent);
+    const consBase = bySqft ? Math.round(safeNum(h.construction_rate) * safeNum(h.construction_sqft)) : safeNum(h.building_cost);
+    const gstOn = bySqft && gstPct > 0;
+    const td = 'style="padding:4px 6px;border-top:1px solid #eef2f7;"', tr_ = 'style="padding:4px 6px;text-align:right;border-top:1px solid #eef2f7;"';
+    const summary =
+        '<table class="w-100 mb-2" style="border-collapse:collapse;font-size:.74rem;"><thead><tr style="color:#64748b;text-align:left;">' +
+        '<th style="padding:4px 6px;">Description</th><th style="padding:4px 6px;">Area</th><th style="padding:4px 6px;text-align:right;">Rate</th><th style="padding:4px 6px;text-align:right;">Amount</th></tr></thead><tbody>' +
+        '<tr><td ' + td + '>Plot land cost</td><td ' + td + '>' + h.size + ' sq.yd</td><td ' + tr_ + '>' + (byRate ? fmt0(h.plot_rate) : 'Fixed') + '</td><td ' + tr_ + '>' + fmt0(h.plot_cost) + '</td></tr>' +
+        '<tr><td ' + td + '>Construction cost</td><td ' + td + '>' + (bySqft ? safeNum(h.construction_sqft).toLocaleString('en-IN') + ' sq.ft' : 'House') + '</td><td ' + tr_ + '>' + (bySqft ? fmt0(h.construction_rate) : 'Fixed') + '</td><td ' + tr_ + '>' + fmt0(gstOn ? consBase : h.building_cost) + '</td></tr>' +
+        (gstOn ? '<tr><td ' + td + '>GST on construction (' + safeNum(h.construction_gst_percent) + '%)</td><td ' + td + '></td><td ' + tr_ + '></td><td ' + tr_ + '>' + fmt0(safeNum(h.building_cost) - consBase) + '</td></tr>' : '') +
+        '<tr style="font-weight:700;"><td ' + td + '>Total cost</td><td ' + td + ' colspan="2">' + h.size + ' sq.yd plot + house</td><td ' + tr_ + '>' + fmt0(h.total) + '</td></tr></tbody></table>' +
+        (h.cost_note ? '<div class="text-muted mb-2" style="font-size:.7rem;">' + esc(h.cost_note) + '</div>' : '');
+    return '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;background:#fff;font-size:.78rem;">' + summary +
+        rows.map(r => '<div class="d-flex justify-content-between gap-3 py-1" style="border-bottom:1px dashed #eef2f7"><span class="text-muted">' + esc(r[0]) + '</span><strong class="text-end">' + esc(r[1]) + '</strong></div>').join('') +
+        (h.roi_note ? '<div class="text-muted mt-1" style="font-size:.72rem;">' + esc(h.roi_note) + '</div>' : '') + '</div>';
+}
+
+function renderMilestonePanel(net) {
+    const tb = document.getElementById('ms_rows');
+    if (!tb) return;
+    const q = msQuote(net), start = Date.now();
+    const f = n => money2(n);
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    tb.innerHTML = q.map((s, i) => {
+        const when = i === 0 ? 'Today' : (s.timeline_label || ('Day ' + s.due_days));
+        const date = i === 0 ? '' : new Date(start + s.due_days * 86400000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        return '<tr style="border-top:1px solid #dbeafe;"><td style="padding:5px 6px;white-space:nowrap;">' + esc(when) + (date ? '<small class="d-block text-muted">' + date + '</small>' : '') + '</td>' +
+            '<td style="padding:5px 6px;">' + esc(s.label) + '</td>' +
+            '<td style="padding:5px 6px;text-align:right;">' + safeNum(s.percent) + '%</td>' +
+            '<td style="padding:5px 6px;text-align:right;font-weight:700;">' + f(s.amount) + '</td></tr>';
+    }).join('');
+    const rc = registryCharges();
+    if (rc) {
+        tb.innerHTML +=
+            '<tr style="border-top:1px solid #dbeafe;"><td style="padding:5px 6px;white-space:nowrap;">At registry</td>' +
+            '<td style="padding:5px 6px;">' + esc(rc.rows.map(r => r.label.replace(/ \(.*\)$/, '')).join(' + ')) + '</td>' +
+            '<td style="padding:5px 6px;text-align:right;">&mdash;</td>' +
+            '<td style="padding:5px 6px;text-align:right;font-weight:700;">' + f(rc.total) + '</td></tr>' +
+            '<tr style="border-top:2px solid #bfdbfe;"><td colspan="3" style="padding:6px;font-weight:700;">' + (rc.isHouse ? 'Total house cost' : 'Total plot cost') + '</td>' +
+            '<td style="padding:6px;text-align:right;font-weight:800;color:#1d4ed8;">' + f(net + rc.total) + '</td></tr>';
+    }
+    const ss = document.getElementById('ms_sched_sum');
+    if (ss) ss.textContent = 'Payment schedule · ' + q.length + ' stages' + (rc ? ' + registry' : '') + ' · Total ' + f(net + (rc ? rc.total : 0));
+    const t = document.getElementById('ms_total');  if (t) t.textContent = f(net);
+    const d = document.getElementById('ms_today');  if (d) d.textContent = q.length ? f(q[0].amount) : '—';
+    const info = document.getElementById('ms_house_info');
+    if (info) info.innerHTML = window.IS_HOUSING ? houseFacts(currentHouseType()) : '';
+}
+
 // ── Net amount calculation ────────────────────────────────────────────────────
 // Returns: { gross, tds, net } where `net` is the amount payable TODAY for the chosen plan
 function calcNet() {
@@ -3071,6 +3636,10 @@ function calcNet() {
         // TDS is calculated on the total Net Investment and paid separately.
         net = PLAN90_INITIAL;
         tds = 0;
+    } else if (selectedPlan === 'milestone') {
+        // Built house: today is stage 1 of the plan, a fixed share of the Net Investment.
+        net = msFirst();
+        tds = 0;
     } else if (selectedPlan === 'full') {
         // Full Payment: today's payment is whatever the member entered, clamped
         // to [floor, total]. Unset (0) defaults to the whole total — the common
@@ -3109,6 +3678,9 @@ function payableToday() {
         return Math.max(0, BROKER_REG_FEE - Math.min(couponDiscount, BROKER_REG_MAX_COUPON));
     }
     const { net } = calcNet();
+    if (selectedPlan === 'milestone') {
+        return Math.max(0, net);   // stage 1 is already a share of the net after RoI and credit note
+    }
     if (selectedPlan === 'full') {
         // Already net of BOTH discounts — fullTotalPayable() subtracts the RoI
         // and the credit note before the member's amount is clamped to it.
@@ -3126,6 +3698,7 @@ function discountCoversToday() {
         return Math.min(couponDiscount, BROKER_REG_MAX_COUPON) >= BROKER_REG_FEE;
     }
     const { net } = calcNet();
+    if (selectedPlan === 'milestone') return false;
     if (selectedPlan === 'full') {
         // net is already post-credit-note, so "the note covers it" means the
         // remaining payable has been reduced to nothing.
@@ -3164,7 +3737,7 @@ function onFullAmountInput() {
     // type=button with JS handlers, so native form validation never runs.
     const box = el.parentElement;
     if (box) {
-        box.style.borderColor = msg ? '#dc2626' : '#a5d6a7';
+        box.style.borderColor = msg ? '#dd5c7a' : '#60a5fa';
     }
 
     // Keep the action buttons in step with what was just typed.
@@ -3277,8 +3850,10 @@ function refreshSummary() {
         emi:    'Pay Today (Initial)',
         '90day':'Pay Today (Day 0 Initial)',
         part:   'Pay Today (Initial)',
+        milestone: 'Pay Today (Stage 1)',
     };
     const subMap = {
+        milestone: 'The remaining stages follow on the dates shown.',
         emi:    'Plus 12 monthly instalments as per schedule.',
         '90day': 'Plus 2 instalments on Day 45 & Day 90.',
         part:   'Balance payable within 30 days.',
@@ -3475,6 +4050,13 @@ function refreshSummary() {
             if (dRow) dRow.style.display = 'none';
             if (nRow) nRow.style.display = 'none';
         }
+    }
+
+    renderRegistryCharges();
+
+    // ── Milestone plan panel data ─────────────────────────────────────────
+    if (selectedPlan === 'milestone') {
+        renderMilestonePanel(discountedTotal);
     }
 
     // PHASE 3b: repaint the generic panel from the plan's terms. It reads the
@@ -4073,7 +4655,8 @@ function proceedToPayment() {
     if (sharedTerms) sharedTerms.checked = false;
 
     // Show the special "Confirm with Credit Note" box if coupon covers the full payable
-    const cartValForPlan = (selectedPlan === 'emi')   ? emiDP() :
+    const cartValForPlan = (selectedPlan === 'milestone') ? msFirst() :
+                           (selectedPlan === 'emi')   ? emiDP() :
                            (selectedPlan === 'part')  ? partInitial() :
                            (selectedPlan === '90day') ? PLAN90_INITIAL :
                            masterGross;
@@ -4255,8 +4838,8 @@ function submitManualPayment(mode) {
         // error outline to the visible wrapper instead.
         const fileWrap = receiptEl ? receiptEl.closest('.mp-file') : null;
         if (fileWrap) {
-            fileWrap.style.borderColor = '#dc2626';
-            fileWrap.style.background  = '#fef2f2';
+            fileWrap.style.borderColor = '#dd5c7a';
+            fileWrap.style.background  = '#fdecf0';
             // Clear the error style as soon as the user picks a file
             const clear = () => {
                 fileWrap.style.borderColor = '';
@@ -4580,6 +5163,7 @@ async function initiateGatewayPaymentBody() {
     // (registration stays 1 until P1-5). PLOT-2: carry the chosen plot.
     fd.append('project_id',        (paymentType === 'registration') ? '0' : (window.SELECTED_PROJECT_ID ? String(window.SELECTED_PROJECT_ID) : ''));
     fd.append('plot_id',           document.getElementById('f_plot_id')?.value || '');
+    fd.append('house_type_id',     document.getElementById('f_house_type_id')?.value || '');
     fd.append('plot_no',           document.getElementById('f_plot_no')?.value || '');
     fd.append('is_registration',   paymentType === 'registration' ? '1' : '0');
     fd.append('roi_code',          document.getElementById('f_roi_code').value);
@@ -4780,7 +5364,7 @@ async function initiateGatewayPaymentBody() {
         notes: {
             sale_id: result.sale_id || '',
         },
-        theme: { color: '#304FFE' },
+        theme: { color: '#2563eb' },
 
         // SAME-SITE verification flow: when the user pays, Razorpay calls
         // this handler in the parent page. We then POST to our server via
@@ -5013,6 +5597,7 @@ async function applyCoupon() {
     // The amount the coupon needs to cover — matches the actual payable for each plan.
     // For broker registration: flat ₹5,100 fee.
     const cartVal = isReg                    ? BROKER_REG_FEE :
+                    selectedPlan === 'milestone' ? msFirst()  :
                     selectedPlan === 'emi'   ? emiDP()        :
                     selectedPlan === 'part'  ? partInitial()  :
                     selectedPlan === '90day' ? PLAN90_INITIAL :
@@ -5218,8 +5803,8 @@ function makeCouponFile(code) {
     c.width = 500; c.height = 120;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#e9ecef'; ctx.fillRect(0, 0, 500, 120);
-    ctx.strokeStyle = '#198754'; ctx.lineWidth = 5; ctx.strokeRect(0, 0, 500, 120);
-    ctx.font = 'bold 26px Arial'; ctx.fillStyle = '#198754';
+    ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 5; ctx.strokeRect(0, 0, 500, 120);
+    ctx.font = 'bold 26px Arial'; ctx.fillStyle = '#1d4ed8';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(`COUPON APPLIED: ${code}`, 250, 55);
     ctx.font = '13px Arial'; ctx.fillStyle = '#6c757d';
@@ -5257,7 +5842,7 @@ function makeCouponFile(code) {
   .pm-detail { padding: 22px 24px; display: flex; flex-direction: column; height: 100%; }
   .pm-plotno { font-size: 1.6rem; font-weight: 800; color: #0f172a; letter-spacing: -.02em; line-height: 1.1; }
   .pm-kind { font-size: .78rem; color: #94a3b8; text-transform: uppercase; letter-spacing: .07em; margin-top: 2px; }
-  .pm-price { background: #f0f4ff; border: 1px solid #dbe3fe; border-radius: 12px; padding: 14px 16px; margin: 16px 0 14px; }
+  .pm-price { background: #dbeafe; border: 1px solid #dbe3fe; border-radius: 12px; padding: 14px 16px; margin: 16px 0 14px; }
   .pm-price-amt { font-size: 1.5rem; font-weight: 800; color: #1e3a8a; line-height: 1.15; }
   .pm-price-sub { font-size: .76rem; color: #64748b; margin-top: 3px; }
   .pm-area { font-size: .86rem; }
@@ -5314,7 +5899,7 @@ function makeCouponFile(code) {
           </div>
           <div class="pm-legend">
             <span><i class="sw" style="background:#b6bfcc"></i>Available</span>
-            <span><i class="sw" style="background:#1f9d55"></i>Selected</span>
+            <span><i class="sw" style="background:#1d4ed8"></i>Selected</span>
             <span><i class="sw" style="background:#e0453e"></i>Sold</span>
             <span><i class="sw" style="background:#eef1f6;border:1px dashed #c7cedb"></i>Not released</span>
           </div>
@@ -5373,8 +5958,11 @@ function makeCouponFile(code) {
     function fillColour(p) {
         if (!p.sellable) {
             return p.status === 'sold' ? '#e0453e'
-                 : (p.status === 'held' || p.status === 'booked') ? '#f0b429'
+                 : (p.status === 'held' || p.status === 'booked') ? '#60a5fa'
                  : '#eef1f6';                       // not released
+        }
+        if (window.__pmSize) {                      // a size was chosen: highlight it, dim the rest
+            return billableUnits(p.size) === window.__pmSize ? '#4f7df3' : '#e3e8ef';
         }
         return '#b6bfcc';                           // available to buy
     }
@@ -5390,7 +5978,7 @@ function makeCouponFile(code) {
 
         plotsG.innerHTML = m.plots.map(function (p) {
             return '<polygon data-id="' + p.id + '" data-no="' + p.no + '" data-size="' + p.size +
-                   '" data-facing="' + (p.facing || '') + '" data-corner="' + (p.corner ? '1' : '0') +
+                   '" data-khasra="' + (p.khasra || '').replace(/"/g, '') + '" data-facing="' + (p.facing || '') + '" data-corner="' + (p.corner ? '1' : '0') +
                    '" data-sides="' + encodeURIComponent(JSON.stringify(p.sides || {})) +
                    '" data-sellable="' + (p.sellable ? '1' : '0') + '" points="' + p.poly +
                    '" fill="' + fillColour(p) + '" stroke="#fff" stroke-width=".6" ' +
@@ -5473,17 +6061,18 @@ function makeCouponFile(code) {
             if (stage.__movedPx && stage.__movedPx() > 6) { return; }   // that was a pan
             var t = e.target.closest('polygon');
             if (!t || t.dataset.sellable !== '1') { return; }
+            if (window.__pmSize && billableUnits(t.dataset.size) !== window.__pmSize) { return; }   // other sizes are not selectable
             selectPlot(t);
         });
 
         function selectPlot(t) {
             if (picked) {
-                picked.setAttribute('fill', '#b6bfcc');
+                picked.setAttribute('fill', window.__pmSize ? '#4f7df3' : '#b6bfcc');
                 var pl = labelsG.querySelector('[data-for="' + picked.dataset.id + '"]');
                 if (pl) { pl.classList.remove('on-sel'); }
             }
             picked = t;
-            t.setAttribute('fill', '#1f9d55');
+            t.setAttribute('fill', '#1d4ed8');
             var lbl = labelsG.querySelector('[data-for="' + t.dataset.id + '"]');
             if (lbl) { lbl.classList.add('on-sel'); }
 
@@ -5506,6 +6095,7 @@ function makeCouponFile(code) {
             try { sides = JSON.parse(decodeURIComponent(t.dataset.sides || '%7B%7D')); } catch (err) { sides = {}; }
             var names = { front: 'Front', rear: 'Rear', left: 'Left', right: 'Right' };
             var rows = '';
+            if (t.dataset.khasra) { rows += '<div><dt>Khasra No.</dt><dd>' + t.dataset.khasra.replace(/</g, '&lt;') + '</dd></div>'; }
             if (t.dataset.facing) { rows += '<div><dt>Facing</dt><dd>' + t.dataset.facing + '</dd></div>'; }
             if (t.dataset.corner === '1') { rows += '<div><dt>Position</dt><dd>Corner plot</dd></div>'; }
             Object.keys(names).forEach(function (k) {

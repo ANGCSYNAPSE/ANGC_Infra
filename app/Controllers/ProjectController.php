@@ -142,6 +142,19 @@ class ProjectController extends BaseController
             if ($id && !$this->projectModel->find($id)) {
                 return redirect()->to('/projects/list')->with('error', 'Project not found.');
             }
+            // The form offers "Plot" and "Housing" as checkboxes; fold them into the one
+            // project_type value (plot / housing / both) the rest of the app works with.
+            if ($this->request->getPost('types_present') && $this->projectTypeLockReason((int) $id) === null) {
+                $wantPlot    = (bool) $this->request->getPost('type_plot');
+                $wantHousing = (bool) $this->request->getPost('type_housing');
+                if (!$wantPlot && !$wantHousing) {
+                    return redirect()->back()->withInput()->with('error', 'Choose at least one project type: Plot, Housing, or both.');
+                }
+                $post = $this->request->getPost();
+                $post['project_type'] = ($wantPlot && $wantHousing) ? 'both' : ($wantHousing ? 'housing' : 'plot');
+                $this->request->setGlobal('post', $post);
+            }
+
             $rules = [
                 'project_name' => 'required|max_length[255]',
                 'project_size' => 'required|numeric|greater_than[0]',
@@ -151,7 +164,7 @@ class ProjectController extends BaseController
                 'project_base_percent' => 'required|numeric|greater_than_equal_to[0]|less_than_equal_to[99.99]',
                 'min_withdrawal_value' => 'required|is_natural',
                 'units_sold' => 'permit_empty|is_natural',
-                'project_type' => 'permit_empty|in_list[unit,plot]',
+                'project_type' => 'permit_empty|in_list[unit,plot,housing,both]',
                 'project_address' => 'permit_empty|max_length[255]',
                 'city' => 'permit_empty|max_length[100]',
                 'state' => 'permit_empty|max_length[100]',
@@ -159,6 +172,144 @@ class ProjectController extends BaseController
                 'country' => 'permit_empty|max_length[100]',
                 'location' => 'permit_empty|max_length[255]',
             ];
+            // Housing is priced per house type (plot + building cost), not per sq.yd.
+            $effType = (string) $this->request->getPost('project_type');
+            if ($effType === '' && $id) {
+                $effType = (string) ($this->projectModel->find($id)['project_type'] ?? '');
+            }
+            $isHousing = in_array($effType, ['housing', 'both'], true);
+
+            // Offered price per sq.yd (the project's base price) = basic selling price less the inaugural discount,
+            // as on the company's sheet (20,950 - 5,000 = 15,950). With no BSP entered, the offered price is typed directly.
+            $offeredPrice = round((float) $this->request->getPost('unit_base_price'), 2);
+            $bspPrice     = round((float) $this->request->getPost('list_unit_price'), 2);
+            $launchDisc   = round(max(0, (float) $this->request->getPost('launch_discount_per_unit')), 2);
+            if ($bspPrice > 0) {
+                if ($launchDisc >= $bspPrice) {
+                    return redirect()->back()->withInput()->with('error', 'The inaugural discount must be less than the basic selling price.');
+                }
+                $offeredPrice = round($bspPrice - $launchDisc, 2);
+            } else {
+                $bspPrice   = null;
+                $launchDisc = 0.0;
+            }
+            $houseRows = [];
+            $stageRows = [];
+            $plotStageRows = [];
+            if ($isHousing) {
+                // (the plot rate is required for housing too: a house's plot cost is size x this rate unless overridden)
+                $names = (array) ($this->request->getPost('house_name') ?? []);
+                foreach ($names as $i => $nm) {
+                    $nm = trim((string) $nm);
+                    $size = (float) (($this->request->getPost('house_size') ?? [])[$i] ?? 0);
+                    $plotCost = (float) (($this->request->getPost('house_plot_cost') ?? [])[$i] ?? 0);
+                    $buildCost = (float) (($this->request->getPost('house_build_cost') ?? [])[$i] ?? 0);
+
+                    // How the two costs are worked out: plot cost = size x rate (or fixed); construction
+                    // cost = built-up sq.ft x rate (so it grows with the size) or fixed. The server works
+                    // them out itself rather than trusting the figures the page computed.
+                    $pm = (string) (($_POST['house_plot_mode'] ?? [])[$i] ?? 'fixed');
+                    $bm = (string) (($_POST['house_build_mode'] ?? [])[$i] ?? 'fixed');
+                    $plotMode  = $pm === 'rate' ? 'rate' : 'fixed';
+                    $buildMode = $bm === 'per_sqft' ? 'per_sqft' : 'fixed';
+                    $plotRate  = max(0, (float) (($_POST['house_plot_rate'] ?? [])[$i] ?? 0));
+                    if ($plotMode === 'rate' && $plotRate <= 0) {
+                        $plotRate = $offeredPrice;   // never a different rate than the project's own unless the admin sets one
+                    }
+                    $consRate  = max(0, (float) (($_POST['house_build_rate'] ?? [])[$i] ?? 0));
+                    $consSqft  = max(0, (float) (($_POST['house_build_sqft'] ?? [])[$i] ?? 0));
+                    $consGst   = min(100, max(0, (float) (($_POST['house_gst'] ?? [])[$i] ?? 0)));
+                    if ($plotMode === 'rate' && $plotRate > 0 && $size > 0) {
+                        $plotCost = (float) round($size * $plotRate);
+                    }
+                    if ($buildMode === 'per_sqft' && $consRate > 0 && $consSqft > 0) {
+                        $buildCost = (float) round($consRate * $consSqft);
+                        $buildCost += (float) round($buildCost * $consGst / 100);   // GST on the construction cost, entered by the admin
+                        // keep the total an exact multiple of the size, so every payment adds up to the price
+                        $uAdj = (int) round($size);
+                        if ($uAdj > 0 && ($rem = fmod($plotCost + $buildCost, $uAdj)) > 0) {
+                            $buildCost += $uAdj - $rem;
+                        }
+                    }
+                    if ($nm === '' && $size <= 0 && $plotCost <= 0 && $buildCost <= 0) {
+                        continue;   // untouched blank row
+                    }
+                    $units = (int) round($size);
+                    $total = $plotCost + $buildCost;
+                    if ($nm === '' || strlen($nm) > 120 || $units < 1 || $total <= 0 || $plotCost < 0 || $buildCost < 0) {
+                        return redirect()->back()->withInput()->with('error', 'Each house type needs a name, a size and costs greater than zero.');
+                    }
+                    if (fmod($total, $units) !== 0.0) {
+                        return redirect()->back()->withInput()->with('error',
+                            'House type "' . $nm . '": plot cost + building cost (' . number_format($total) . ') must divide evenly by its size (' . $units
+                            . ' sq.yd) so every payment adds up to the exact price.');
+                    }
+                    $dx = static fn (string $k, int $max = 255) => mb_substr(trim((string) (($_POST[$k] ?? [])[$i] ?? '')), 0, $max);
+                    $dn = static fn (string $k) => (($_POST[$k] ?? [])[$i] ?? '') === '' ? null : max(0, (float) ($_POST[$k][$i]));
+                    $houseRows[] = [
+                        'details' => [
+                            'unit_config' => $dx('house_unit_config') ?: null, 'construction_area' => $dx('house_area') ?: null,
+                            'plot_dimensions' => $dx('house_dims', 60) ?: null, 'rental_units' => ($u = $dn('house_rental_units')) === null ? null : (int) $u,
+                            'rent_min' => $dn('house_rent_min'), 'rent_max' => $dn('house_rent_max'), 'roi_note' => $dx('house_roi_note') ?: null,
+                            'plot_cost_mode' => $plotMode, 'plot_rate' => $plotRate ?: null,
+                            'building_cost_mode' => $buildMode, 'construction_rate' => $consRate ?: null, 'construction_sqft' => $consSqft ?: null,
+                            'construction_gst_percent' => $buildMode === 'per_sqft' && $consGst > 0 ? $consGst : null,
+                            'cost_note' => $dx('house_cost_note', 120) ?: null,
+                        ],
+                        'id' => (int) (($this->request->getPost('house_id') ?? [])[$i] ?? 0),
+                        'name' => $nm, 'size_value' => $size, 'plot_cost' => $plotCost, 'building_cost' => $buildCost,
+                        'existing_plan' => trim((string) (($this->request->getPost('house_plan_existing') ?? [])[$i] ?? '')),
+                        'index' => $i,
+                    ];
+                }
+                if (!$houseRows) {
+                    return redirect()->back()->withInput()->with('error', 'Add at least one house type for a housing project.');
+                }
+
+                // Payment stages a buyer of a house follows (first stage paid at checkout).
+                $labels = (array) ($this->request->getPost('stage_label') ?? []);
+                foreach ($labels as $si => $sl) {
+                    $sl  = trim((string) $sl);
+                    $pct = (float) (($this->request->getPost('stage_percent') ?? [])[$si] ?? 0);
+                    if ($sl === '' && $pct <= 0) {
+                        continue;
+                    }
+                    if ($sl === '' || strlen($sl) > 160 || $pct <= 0 || $pct > 100) {
+                        return redirect()->back()->withInput()->with('error', 'Each payment stage needs a name and a share between 0 and 100%.');
+                    }
+                    $stageRows[] = [
+                        'label' => $sl, 'percent' => $pct,
+                        'due_days' => max(0, (int) (($this->request->getPost('stage_days') ?? [])[$si] ?? 0)),
+                        'timeline_label' => mb_substr(trim((string) (($this->request->getPost('stage_timeline') ?? [])[$si] ?? '')), 0, 60) ?: null,
+                    ];
+                }
+                if (count($stageRows) < 2 || abs(array_sum(array_column($stageRows, 'percent')) - 100) > 0.001) {
+                    return redirect()->back()->withInput()->with('error', 'Housing payment stages need at least two stages that add up to exactly 100%.');
+                }
+            }
+            // Plot payment plan (company sheet: 10% earnest, then 30% at 30 / 60 / 90 days). Offered only
+            // when the admin switches it on; the shares are of the basic cost and must add up to 100%.
+            $plotPlanOn = in_array($effType, ['plot', 'both'], true) && (bool) $this->request->getPost('plot_staged');
+            if ($plotPlanOn) {
+                foreach ((array) ($this->request->getPost('pstage_label') ?? []) as $si => $sl) {
+                    $sl  = trim((string) $sl);
+                    $pct = (float) (($this->request->getPost('pstage_percent') ?? [])[$si] ?? 0);
+                    if ($sl === '' && $pct <= 0) {
+                        continue;
+                    }
+                    if ($sl === '' || strlen($sl) > 160 || $pct <= 0 || $pct > 100) {
+                        return redirect()->back()->withInput()->with('error', 'Each plot payment stage needs a name and a share between 0 and 100%.');
+                    }
+                    $plotStageRows[] = [
+                        'label' => $sl, 'percent' => $pct,
+                        'due_days' => max(0, (int) (($this->request->getPost('pstage_days') ?? [])[$si] ?? 0)),
+                        'timeline_label' => mb_substr(trim((string) (($this->request->getPost('pstage_timeline') ?? [])[$si] ?? '')), 0, 60) ?: null,
+                    ];
+                }
+                if (count($plotStageRows) < 2 || abs(array_sum(array_column($plotStageRows, 'percent')) - 100) > 0.001) {
+                    return redirect()->back()->withInput()->with('error', 'The plot payment plan needs at least two stages that add up to exactly 100%.');
+                }
+            }
             if (!$this->validateData($this->request->getPost(), $rules)) {
                 return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
             }
@@ -207,7 +358,15 @@ class ProjectController extends BaseController
                 // Plot projects have no unit count: the layout area stands in.
                 'total_units'           => $this->request->getPost('total_units') ?: max(1, (int) ceil((float) $this->request->getPost('project_size'))),
                 'access_mode'           => in_array($this->request->getPost('access_mode'), ['all', 'selected'], true) ? $this->request->getPost('access_mode') : 'all',
-                'unit_base_price'       => $this->request->getPost('unit_base_price'),
+                'unit_base_price'       => $offeredPrice,
+                'list_unit_price'       => $bspPrice,
+                'launch_discount_per_unit' => $launchDisc,
+                // charges paid at registry (EDC per sq.yd, a fixed maintenance charge, PLC as % of the basic cost)
+                'edc_per_sqyd'          => round(max(0, (float) $this->request->getPost('edc_per_sqyd')), 2),
+                'maintenance_amount'    => round(max(0, (float) $this->request->getPost('maintenance_amount')), 2),
+                'maintenance_label'     => mb_substr(trim((string) $this->request->getPost('maintenance_label')), 0, 60) ?: null,
+                'plc_single_percent'    => min(100, round(max(0, (float) $this->request->getPost('plc_single_percent')), 2)),
+                'plc_double_percent'    => min(100, round(max(0, (float) $this->request->getPost('plc_double_percent')), 2)),
                 'project_base_percent'  => $this->request->getPost('project_base_percent'),
                 'min_withdrawal_value'  => $this->request->getPost('min_withdrawal_value'),
                 'is_processing_payment' => $this->request->getPost('is_processing_payment') ?? 0,
@@ -242,7 +401,7 @@ class ProjectController extends BaseController
             // disabled field simply is not submitted, and a crafted POST could
             // name any type it liked. The lock is a server-side rule.
             $postedType = (string) $this->request->getPost('project_type');
-            $postedType = in_array($postedType, ['unit', 'plot'], true) ? $postedType : '';
+            $postedType = in_array($postedType, ['unit', 'plot', 'housing', 'both'], true) ? $postedType : '';
 
             $typeLock = $this->projectTypeLockReason((int) $id);
 
@@ -303,6 +462,56 @@ class ProjectController extends BaseController
                                 'units_sold'  => $khasraSold[$index] ?? 0
                             ]);
                         }
+                    }
+                }
+
+                // 3b. Housing: house types (plot + building cost, floor plan)
+                if ($isHousing) {
+                    $this->db->table('project_milestones')->where('project_id', $projectId)->where('kind', 'housing')->delete();
+                    foreach ($stageRows as $si => $sr) {
+                        $this->db->table('project_milestones')->insert($sr + ['project_id' => $projectId, 'kind' => 'housing', 'stage_no' => $si + 1]);
+                    }
+                    $files = $this->request->getFiles();
+                    $keepIds = [];
+                    foreach ($houseRows as $hr) {
+                        $plan = $hr['existing_plan'] !== '' ? $hr['existing_plan'] : null;
+                        $upl  = $files['house_plan'][$hr['index']] ?? null;
+                        if ($upl && $upl->getError() === UPLOAD_ERR_OK && $upl->isValid() && !$upl->hasMoved()) {
+                            if ($upl->getSize() > 5 * 1024 * 1024
+                                || !in_array($upl->getMimeType(), ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) {
+                                throw new \RuntimeException('Floor plans must be JPG, PNG, WebP or GIF images up to 5 MB.');
+                            }
+                            $newName = $upl->getRandomName();
+                            $upl->move(FCPATH . 'uploads/floorplans', $newName);
+                            $plan = 'uploads/floorplans/' . $newName;
+                        }
+                        $row = [
+                            'project_id' => $projectId, 'name' => $hr['name'], 'size_value' => $hr['size_value'],
+                            'plot_cost' => $hr['plot_cost'], 'building_cost' => $hr['building_cost'], 'floor_plan' => $plan,
+                        ] + $hr['details'];
+                        if ($hr['id'] > 0 && $this->db->table('project_house_types')->where('id', $hr['id'])->where('project_id', $projectId)->countAllResults() > 0) {
+                            $this->db->table('project_house_types')->where('id', $hr['id'])->update($row);
+                            $keepIds[] = $hr['id'];
+                        } else {
+                            $this->db->table('project_house_types')->insert($row);
+                            $keepIds[] = (int) $this->db->insertID();
+                        }
+                    }
+                    // Types removed from the form: drop them unless houses already use them.
+                    $drop = $this->db->table('project_house_types')->select('id')->where('project_id', $projectId)->whereNotIn('id', $keepIds)->get()->getResultArray();
+                    foreach ($drop as $d) {
+                        if ($this->db->table('project_plots')->where('house_type_id', $d['id'])->countAllResults() > 0) {
+                            throw new \RuntimeException('A house type that already has houses cannot be removed.');
+                        }
+                        $this->db->table('project_house_types')->where('id', $d['id'])->delete();
+                    }
+                }
+
+                // 3c. Plot payment plan stages (kind 'plot'); removed when the plan is switched off
+                if ($this->db->tableExists('project_milestones')) {
+                    $this->db->table('project_milestones')->where('project_id', $projectId)->where('kind', 'plot')->delete();
+                    foreach ($plotStageRows as $si => $sr) {
+                        $this->db->table('project_milestones')->insert($sr + ['project_id' => $projectId, 'kind' => 'plot', 'stage_no' => $si + 1]);
                     }
                 }
 
@@ -384,6 +593,9 @@ class ProjectController extends BaseController
         // Fetch child tables relationally for the form
         $data['khasras'] = $this->db->table('project_khasra_details')->where('project_id', $id)->get()->getResultArray();
         $data['tiers'] = $this->db->table('project_pricing_tiers')->where('project_id', $id)->orderBy('start_unit', 'ASC')->get()->getResultArray();
+        $data['houseTypes'] = (new \App\Models\ProjectPlotModel())->houseTypesForProject((int) $id);
+        $data['milestones'] = (new \App\Services\MilestonePlanService())->stagesForProject((int) $id);
+        $data['plotStages'] = (new \App\Services\MilestonePlanService())->stagesForProject((int) $id, 'plot');
 
         // Null while the type is still editable; otherwise why it is not.
         $data['typeLock'] = $this->projectTypeLockReason((int) $id);

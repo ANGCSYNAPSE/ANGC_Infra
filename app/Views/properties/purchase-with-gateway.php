@@ -838,7 +838,7 @@
                                     <div id="bene-pg-box" style="display:none;">
                                         <div class="pg-box">
                                             <div class="pg-logo">
-                                                <i class="fas fa-shield-alt"></i>
+                                                <i class="mdi mdi-shield-half-full"></i>
                                             </div>
                                             <div class="pg-title">Secure Online Payment</div>
                                             <div class="pg-subtitle">Pay instantly using Cards, UPI, Net Banking &amp; Wallets</div>

@@ -9,7 +9,7 @@
 <link href="<?= base_url('assets/libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css') ?>" rel="stylesheet" type="text/css" />
 
 <!-- Bootstrap Icons -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
 
 <!-- Icons CSS -->
 <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />

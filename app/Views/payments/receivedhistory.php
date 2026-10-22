@@ -18,7 +18,7 @@
     <!-- App CSS -->
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
     <!-- Bootstrap Icons CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     
     <!-- Premium Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -33,16 +33,16 @@
             --pp-text-primary: #0d1b2a;
             --pp-text-secondary: #5a6a85;
             --pp-text-muted: #8fa0b8;
-            --pp-accent: #3b5bdb;
+            --pp-accent: #f45d3d;
             --pp-accent-light: #eef1fd;
             --pp-accent-hover: #2f4ac2;
-            --pp-success: #0a9e6e;
+            --pp-success: #43a88f;
             --pp-success-bg: #e8faf4;
-            --pp-warning: #d48806;
-            --pp-warning-bg: #fff8e6;
-            --pp-danger: #d63031;
+            --pp-warning: #e2b84d;
+            --pp-warning-bg: #fbf3dd;
+            --pp-danger: #dd5c7a;
             --pp-danger-bg: #fdf0f0;
-            --pp-info: #0984e3;
+            --pp-info: #555555;
             --pp-info-bg: #e8f4fd;
             --pp-shadow-sm: 0 1px 3px rgba(13,27,42,.06), 0 1px 2px rgba(13,27,42,.04);
             --pp-shadow: 0 4px 16px rgba(13,27,42,.08), 0 1px 4px rgba(13,27,42,.05);
@@ -69,7 +69,7 @@
         .pp-date-field { display: flex; flex-direction: column; gap: 4px; }
         .pp-date-field label { margin: 0; color: var(--pp-text-secondary); font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
         .pp-date-input { width: 142px; min-height: 36px; padding: 7px 10px; border: 1px solid var(--pp-border); border-radius: var(--pp-radius-xs); background: #fff; color: var(--pp-text-primary); font: inherit; font-size: .8rem; cursor: pointer; }
-        .pp-date-input:focus { outline: none; border-color: var(--pp-accent); box-shadow: 0 0 0 3px rgba(59,91,219,.12); }
+        .pp-date-input:focus { outline: none; border-color: var(--pp-accent); box-shadow: 0 0 0 3px rgba(244,93,61,.12); }
         .pp-date-filter .pp-btn { min-height: 36px; padding: 7px 12px !important; font-size: .78rem !important; }
 
         /* Table structural fixes */
@@ -130,7 +130,7 @@
 
         /* DataTables overrides */
         .dataTables_wrapper .dataTables_filter input { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 6px 12px 6px 34px !important; font-size: .825rem !important; font-family: 'Plus Jakarta Sans', sans-serif !important; outline: none !important; background: #f7f8fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238fa0b8' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center !important; transition: border-color .2s, box-shadow .2s !important; }
-        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important; }
+        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important; }
         .dataTables_wrapper .dataTables_filter label { font-size: .825rem; color: var(--pp-text-secondary); }
         .dataTables_wrapper .dataTables_length select { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 5px 28px 5px 10px !important; font-size: .825rem !important; font-family: 'Plus Jakarta Sans', sans-serif !important; }
         .dataTables_wrapper .dataTables_length label { font-size: .825rem; color: var(--pp-text-secondary); }
@@ -167,7 +167,7 @@
         /* Form Overrides */
         .pp-modal .form-label { font-size: .75rem !important; font-weight: 700 !important; color: var(--pp-text-secondary) !important; text-transform: uppercase !important; letter-spacing: .05em !important; margin-bottom: 6px !important; }
         .pp-modal .form-control { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; font-size: .875rem !important; font-family: 'Plus Jakarta Sans', sans-serif !important; color: var(--pp-text-primary) !important; padding: 10px 14px !important; transition: border-color .2s, box-shadow .2s !important; }
-        .pp-modal .form-control:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important; outline: none !important; }
+        .pp-modal .form-control:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important; outline: none !important; }
         
         .pp-btn { border-radius: var(--pp-radius-xs) !important; font-family: 'Plus Jakarta Sans', sans-serif !important; font-weight: 600 !important; font-size: .85rem !important; padding: 9px 18px !important; transition: all .15s !important; display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; cursor: pointer; text-decoration: none;}
         .pp-btn-success { background: var(--pp-success) !important; border-color: var(--pp-success) !important; color: #fff !important; }
@@ -286,7 +286,7 @@
                                             $fullName = htmlspecialchars($payment['first_name'].' '.$payment['last_name']);
                                             $parts    = explode(' ', trim($fullName));
                                             $initials = strtoupper(substr($parts[0] ?? '', 0, 1) . substr($parts[1] ?? '', 0, 1));
-                                            $palette  = ['#3b5bdb','#7c3aed','#0984e3','#0a9e6e','#d48806'];
+                                            $palette  = ['#f45d3d','#333333','#555555','#43a88f','#e2b84d'];
                                             $color    = $palette[ord($initials[0] ?? 'A') % count($palette)];
                                             
                                             $userCellHTML = '
@@ -299,12 +299,12 @@
                                             if ($payment['status'] == 'Rejected') {
                                                 $statusDot = '<span class="pp-status-dot rejected" title="Rejected"></span>';
                                                 $reason = $payment['rejection_reason'] ?? $payment['notes'] ?? 'No rejection reason provided.';
-                                                $primaryActionBtn = '<button class="pp-btn-action view-rejection-btn" style="background:var(--pp-danger-bg); color:var(--pp-danger); border-color:#fca5a5;" data-reason="'.htmlspecialchars($reason).'" data-payment-id="'.esc($payment['id']).'" data-bs-toggle="tooltip" title="View Rejection Reason"><i class="bi bi-info-circle-fill"></i></button>';
-                                                $primaryActionBtn .= '<form method="post" action="'.site_url('payments/reopen-for-review').'" class="d-inline">'.csrf_field().'<input type="hidden" name="payment_id" value="'.(int) $payment['id'].'"><button class="pp-btn-action" style="background:#ecfdf5;color:#047857;border-color:#86efac;" type="submit" data-bs-toggle="tooltip" title="Return to verification"><i class="bi bi-arrow-repeat"></i></button></form>';
+                                                $primaryActionBtn = '<button class="pp-btn-action view-rejection-btn" style="background:var(--pp-danger-bg); color:var(--pp-danger); border-color:#f6c3cf;" data-reason="'.htmlspecialchars($reason).'" data-payment-id="'.esc($payment['id']).'" data-bs-toggle="tooltip" title="View Rejection Reason"><i class="bi bi-info-circle-fill"></i></button>';
+                                                $primaryActionBtn .= '<form method="post" action="'.site_url('payments/reopen-for-review').'" class="d-inline">'.csrf_field().'<input type="hidden" name="payment_id" value="'.(int) $payment['id'].'"><button class="pp-btn-action" style="background:#e7f6f1;color:#1f7a64;border-color:#bfe6da;" type="submit" data-bs-toggle="tooltip" title="Return to verification"><i class="bi bi-arrow-repeat"></i></button></form>';
                                             } else if ($payment['status'] == 'Abandoned') {
                                                 $statusDot = '<span class="pp-status-dot abandoned" title="Abandoned"></span>';
                                                 $primaryActionBtn = '<button class="pp-btn-action view-rejection-btn" style="background:#f1f5f9; color:#64748b; border-color:#cbd5e1;" data-reason="'.htmlspecialchars($payment['notes'] ?? 'Checkout was not completed (abandoned / superseded order).').'" data-payment-id="'.esc($payment['id']).'" data-bs-toggle="tooltip" title="View Details"><i class="bi bi-info-circle-fill"></i></button>';
-                                                $primaryActionBtn .= '<form method="post" action="'.site_url('payments/reopen-for-review').'" class="d-inline">'.csrf_field().'<input type="hidden" name="payment_id" value="'.(int) $payment['id'].'"><button class="pp-btn-action" style="background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;" type="submit" data-bs-toggle="tooltip" title="Return to Stage A verification"><i class="bi bi-arrow-repeat"></i></button></form>';
+                                                $primaryActionBtn .= '<form method="post" action="'.site_url('payments/reopen-for-review').'" class="d-inline">'.csrf_field().'<input type="hidden" name="payment_id" value="'.(int) $payment['id'].'"><button class="pp-btn-action" style="background:#fdeee9;color:#d94a2b;border-color:#93c5fd;" type="submit" data-bs-toggle="tooltip" title="Return to Stage A verification"><i class="bi bi-arrow-repeat"></i></button></form>';
                                             } else {
                                                 $statusDot = '<span class="pp-status-dot approved" title="Approved"></span>';
                                                 $primaryActionBtn = '<button class="pp-btn-action edit view-incomes-btn" data-payment-id="'.$payment['id'].'" data-sale-id="'.esc($payment['sale_id']).'" data-bs-toggle="tooltip" title="View Commission Details"><i class="bi bi-view-list"></i></button>';
@@ -323,7 +323,7 @@
 
                                             if ($isCoupon || $isPlaceholder) {
                                                 $receiptBtn = '<button type="button" class="pp-btn-action view-receipt-btn"
-                                                    style="color:#00b894;border-color:#b2dfdb;background:#e8f8f5;"
+                                                    style="color:#43a88f;border-color:#b2dfdb;background:#e8f8f5;"
                                                     data-receipt-type="coupon"
                                                     data-sale-id="'       . esc($payment['sale_id'])                               . '"
                                                     data-coupon-code="'   . esc($payment['transaction_id'])                        . '"
@@ -357,7 +357,7 @@
 
                                                 $isPdf        = strtolower(pathinfo($rawPath, PATHINFO_EXTENSION)) === 'pdf';
                                                 $receiptIcon  = $isPdf ? 'bi-file-earmark-pdf-fill' : 'bi-image-fill';
-                                                $receiptStyle = $isPdf ? 'color:#e17055;border-color:#fbd3c8;background:#fff5f3;' : 'color:#6c5ce7;border-color:#d9d3f9;background:#f5f3ff;';
+                                                $receiptStyle = $isPdf ? 'color:#e2b84d;border-color:#f0dba3;background:#fff5f3;' : 'color:#333333;border-color:#d9d3f9;background:#f5f3ff;';
                                                 $receiptBtn   = '<button type="button" class="pp-btn-action view-receipt-btn" style="'.$receiptStyle.'"
                                                     data-receipt-type="file"
                                                     data-receipt-url="'.esc($receiptUrl).'"
@@ -377,7 +377,7 @@
                                             $tdsStat = $payment['tds_status'] ?? 'Pending';
                                             if ($tdsStat === 'Paid') {
                                                 $tdsBtn = '<button type="button" class="pp-btn-action tds-paid-view-btn"
-                                                    style="background:#e8faf4; color:var(--pp-success); border-color:#a7f3d0;"
+                                                    style="background:#e8faf4; color:var(--pp-success); border-color:#bfe6da;"
                                                     data-sale-id="'.htmlspecialchars($payment['sale_id']).'"
                                                     data-payment-id="'.htmlspecialchars($payment['id']).'"
                                                     data-tds-status="Paid"
@@ -471,7 +471,7 @@
                         <div class="modal fade pp-modal modal-reject" id="rejectionReasonModal" tabindex="-1" aria-labelledby="rejectionReasonModalLabel" aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content">
-                                    <div class="modal-header" style="background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);">
+                                    <div class="modal-header" style="background: linear-gradient(135deg, #b23a57 0%, #b23a57 100%);">
                                         <div>
                                             <div class="modal-title-sub" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:2px; color:rgba(255,255,255,0.7);">Payment Rejected</div>
                                             <h5 class="modal-title mb-0" id="rejectionReasonModalLabel" style="color:#fff;">
@@ -481,10 +481,10 @@
                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1); opacity:0.8;"></button>
                                     </div>
                                     <div class="modal-body" style="background:var(--pp-bg);">
-                                        <div style="font-size: .8rem; font-weight: 700; color: #7f1d1d; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                                        <div style="font-size: .8rem; font-weight: 700; color: #b23a57; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
                                             <i class="bi bi-card-text"></i> Reason for Rejection
                                         </div>
-                                        <div id="rejectionReasonText" style="background: #fff; border: 1px solid #fca5a5; border-radius: var(--pp-radius-sm); padding: 14px 16px; font-size: .95rem; color: var(--pp-text-primary); min-height: 80px; white-space: pre-wrap; box-shadow: var(--pp-shadow-sm);">
+                                        <div id="rejectionReasonText" style="background: #fff; border: 1px solid #f6c3cf; border-radius: var(--pp-radius-sm); padding: 14px 16px; font-size: .95rem; color: var(--pp-text-primary); min-height: 80px; white-space: pre-wrap; box-shadow: var(--pp-shadow-sm);">
                                             <!-- Reason injected here -->
                                         </div>
                                     </div>
@@ -638,7 +638,7 @@
                         <div class="modal fade pp-modal" id="tdsDetailsModal" tabindex="-1" aria-labelledby="tdsDetailsModalLabel" aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content">
-                                    <div class="modal-header" style="background: linear-gradient(135deg, #065f46 0%, #0a9e6e 100%);">
+                                    <div class="modal-header" style="background: linear-gradient(135deg, #1f7a64 0%, #43a88f 100%);">
                                         <div>
                                             <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:2px;color:rgba(255,255,255,0.7);">Tax Deducted at Source</div>
                                             <h5 class="modal-title mb-0" id="tdsDetailsModalLabel" style="color:#fff;">
@@ -651,7 +651,7 @@
 
                                         <!-- Paid Badge -->
                                         <div class="d-flex align-items-center justify-content-center mb-4">
-                                            <span style="display:inline-flex; align-items:center; gap:8px; background:#e8faf4; color:var(--pp-success); border:1px solid #a7f3d0; border-radius:20px; padding:7px 18px; font-size:.82rem; font-weight:700;">
+                                            <span style="display:inline-flex; align-items:center; gap:8px; background:#e8faf4; color:var(--pp-success); border:1px solid #bfe6da; border-radius:20px; padding:7px 18px; font-size:.82rem; font-weight:700;">
                                                 <i class="bi bi-patch-check-fill"></i> TDS Deposited &amp; Verified
                                             </span>
                                         </div>
@@ -716,7 +716,7 @@
                         <div class="modal fade pp-modal" id="receiptModal" tabindex="-1" aria-hidden="true">
                             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                                 <div class="modal-content">
-                                    <div class="modal-header" id="receiptModalHeader" style="background: linear-gradient(135deg, #4a0e8f 0%, #6c5ce7 100%);">
+                                    <div class="modal-header" id="receiptModalHeader" style="background: linear-gradient(135deg, #4a0e8f 0%, #333333 100%);">
                                         <div>
                                             <div id="receiptModalSubtitle" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px;color:rgba(255,255,255,.7);">Payment Verification</div>
                                             <h5 class="modal-title mb-0" style="color:#fff;">
@@ -1086,7 +1086,7 @@
                 el(IDS.saleId).textContent = '';
                 hide(IDS.download);
                 el(IDS.download).href    = '#';
-                setHeader('linear-gradient(135deg, #4a0e8f 0%, #6c5ce7 100%)', 'Payment Verification', 'Payment Receipt', 'bi bi-receipt me-2 opacity-90');
+                setHeader('linear-gradient(135deg, #4a0e8f 0%, #333333 100%)', 'Payment Verification', 'Payment Receipt', 'bi bi-receipt me-2 opacity-90');
             }
 
             // Both handlers ignore events that are not about a real receipt —
@@ -1119,37 +1119,37 @@
                 const tds = parseFloat(d.tdsAmount || 0);
                 const balance = parseFloat(d.balance || 0);
                 const row = (label, value, color) => `
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed #e0e7ff;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed #fdeee9;">
                         <span style="font-size:.78rem;color:#5a6a85;font-weight:600;text-transform:uppercase;letter-spacing:.04em;">${label}</span>
                         <span style="font-size:.88rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:${color||'#0d1b2a'};">${value}</span>
                     </div>`;
                 return `
                 <div style="max-width:460px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.12);font-family:'Plus Jakarta Sans',sans-serif;">
-                    <div style="background:linear-gradient(135deg,#00b894,#00cec9);padding:22px 26px 18px;">
+                    <div style="background:linear-gradient(135deg,#43a88f,#00cec9);padding:22px 26px 18px;">
                         <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.75);margin-bottom:4px;">Credit Note Settlement</div>
                         <div style="font-size:1.25rem;font-weight:800;color:#fff;letter-spacing:-.02em;">Payment via Credit Note</div>
                         <div style="font-size:.82rem;color:rgba(255,255,255,.85);margin-top:4px;">${d.name} &nbsp;·&nbsp; ${d.bi}</div>
                     </div>
                     <div style="display:flex;align-items:center;margin:0 20px;">
                         <div style="width:18px;height:18px;border-radius:50%;background:#f0f2f7;margin-left:-29px;flex-shrink:0;"></div>
-                        <div style="flex:1;border-top:2px dashed #e0e7ff;margin:0 4px;"></div>
+                        <div style="flex:1;border-top:2px dashed #fdeee9;margin:0 4px;"></div>
                         <div style="width:18px;height:18px;border-radius:50%;background:#f0f2f7;margin-right:-29px;flex-shrink:0;"></div>
                     </div>
                     <div style="padding:6px 26px 22px;">
                         <div style="text-align:center;margin:14px 0 18px;">
-                            <span style="display:inline-flex;align-items:center;gap:8px;background:#e8f8f5;color:#00b894;border:1.5px solid #b2dfdb;border-radius:20px;padding:5px 16px;font-size:.78rem;font-weight:700;">
+                            <span style="display:inline-flex;align-items:center;gap:8px;background:#e8f8f5;color:#43a88f;border:1.5px solid #b2dfdb;border-radius:20px;padding:5px 16px;font-size:.78rem;font-weight:700;">
                                 <i class="bi bi-ticket-perforated-fill"></i> Credit Note: <span style="font-family:'JetBrains Mono',monospace;letter-spacing:.05em;">${d.couponCode}</span>
                             </span>
                         </div>
-                        ${row('Sale ID',             d.saleId,         '#3b5bdb')}
+                        ${row('Sale ID',             d.saleId,         '#f45d3d')}
                         ${row('Payment Date',        d.date,           '#0d1b2a')}
                         ${row('Amount Billed',       fmt(billed),      '#0d1b2a')}
-                        ${row('Credit Note Applied', '− '+fmt(coupon), '#00b894')}
-                        ${tds > 0 ? row('TDS ('+d.tdsPct+'%)', '− '+fmt(tds), '#d63031') : ''}
-                        ${row('Balance Due',         fmt(balance),     balance > 0 ? '#d48806' : '#0a9e6e')}
+                        ${row('Credit Note Applied', '− '+fmt(coupon), '#43a88f')}
+                        ${tds > 0 ? row('TDS ('+d.tdsPct+'%)', '− '+fmt(tds), '#dd5c7a') : ''}
+                        ${row('Balance Due',         fmt(balance),     balance > 0 ? '#e2b84d' : '#43a88f')}
                         <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 15px;margin-top:12px;background:linear-gradient(135deg,#e8f8f5,#f0fdfb);border-radius:10px;border:1.5px solid #b2dfdb;">
-                            <span style="font-size:.78rem;font-weight:700;color:#00b894;text-transform:uppercase;letter-spacing:.04em;">Settled via Credit Note</span>
-                            <span style="font-size:1.05rem;font-weight:800;color:#00b894;font-family:'JetBrains Mono',monospace;">${fmt(coupon)}</span>
+                            <span style="font-size:.78rem;font-weight:700;color:#43a88f;text-transform:uppercase;letter-spacing:.04em;">Settled via Credit Note</span>
+                            <span style="font-size:1.05rem;font-weight:800;color:#43a88f;font-family:'JetBrains Mono',monospace;">${fmt(coupon)}</span>
                         </div>
                     </div>
                     <div style="background:#f7f8fc;padding:10px 26px;text-align:center;border-top:1px solid #e4e8f0;">
@@ -1171,14 +1171,14 @@
                 el(IDS.saleId).textContent = saleId;
 
                 if (type === 'coupon') {
-                    setHeader('linear-gradient(135deg, #00695c 0%, #00b894 100%)', 'Credit Note Settlement', 'Credit Note Receipt', 'bi bi-ticket-perforated-fill me-2 opacity-90');
+                    setHeader('linear-gradient(135deg, #00695c 0%, #43a88f 100%)', 'Credit Note Settlement', 'Credit Note Receipt', 'bi bi-ticket-perforated-fill me-2 opacity-90');
                     el(IDS.coupon).innerHTML = buildCouponCard({
                         saleId: saleId, couponCode: btn.dataset.couponCode, amountBilled: btn.dataset.amountBilled, couponAmount: btn.dataset.couponAmount,
                         tdsAmount: btn.dataset.tdsAmount, tdsPct: btn.dataset.tdsPct, balance: btn.dataset.balance, name: btn.dataset.name, date: btn.dataset.date, bi: btn.dataset.bi,
                     });
                     hide(IDS.loader); show(IDS.coupon);
                 } else {
-                    setHeader('linear-gradient(135deg, #4a0e8f 0%, #6c5ce7 100%)', 'Payment Verification', 'Payment Receipt', 'bi bi-receipt me-2 opacity-90');
+                    setHeader('linear-gradient(135deg, #4a0e8f 0%, #333333 100%)', 'Payment Verification', 'Payment Receipt', 'bi bi-receipt me-2 opacity-90');
                     const urls = [...new Set([btn.dataset.receiptUrl, btn.dataset.fallbackUrl, btn.dataset.publicUrl])];
                     const isPdf = btn.dataset.isPdf === '1';
 

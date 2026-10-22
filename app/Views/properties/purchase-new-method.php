@@ -19,35 +19,35 @@
             transition: opacity 0.3s ease;
         }
         .step-header {
-            background: #304FFE; /* Solid blue header as per screenshot */
+            background: #f45d3d; /* Solid blue header as per screenshot */
             padding: 18px 20px; display: flex; align-items: center; gap: 12px;
         }
         .step-header h5 { font-size: 1rem; font-weight: 700; color: #fff; margin: 0; }
         .step-icon { color: #fff; font-size: 1.1rem; }
 
         /* Unit Price Display */
-        .unit-price-display { background: #f0f4ff; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+        .unit-price-display { background: #fdeee9; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
         .unit-price-display .label { font-size: 0.75rem; font-weight: 600; color: #6c757d; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
-        .unit-price-display .value { font-size: 1.6rem; font-weight: 700; color: #304FFE; }
+        .unit-price-display .value { font-size: 1.6rem; font-weight: 700; color: #f45d3d; }
         
         /* Stepper */
-        .qty-stepper { display: flex; align-items: center; border: 1px solid #e0e7ff; border-radius: 10px; overflow: hidden; background: #fff; }
+        .qty-stepper { display: flex; align-items: center; border: 1px solid #fdeee9; border-radius: 10px; overflow: hidden; background: #fff; }
         .qty-stepper button { 
-            width: 48px; height: 48px; border: none; background: #f0f4ff; color: #304FFE; font-weight: bold; font-size: 1.2rem; cursor: pointer;
+            width: 48px; height: 48px; border: none; background: #fdeee9; color: #f45d3d; font-weight: bold; font-size: 1.2rem; cursor: pointer;
         }
         .qty-stepper input { flex: 1; border: none; text-align: center; font-weight: 700; font-size: 1.1rem; height: 48px; outline: none; }
 
         /* Plan Tiles */
         .plan-tile {
-            border: 2px solid #eef1ff; border-radius: 12px; padding: 12px 6px;
+            border: 2px solid #fdeee9; border-radius: 12px; padding: 12px 6px;
             cursor: pointer; transition: all 0.2s; text-align: center; position: relative; height: 100%;
         }
-        .plan-tile:hover { border-color: #304FFE; background: #f8faff; }
-        .plan-tile.selected { border-color: #304FFE; background: #f0f4ff; box-shadow: 0 4px 12px rgba(48,79,254,0.1); }
+        .plan-tile:hover { border-color: #f45d3d; background: #f8faff; }
+        .plan-tile.selected { border-color: #f45d3d; background: #fdeee9; box-shadow: 0 4px 12px rgba(244,93,61,0.1); }
         .plan-tile i { font-size: 1rem; color: #aab; margin-bottom: 4px; display: block; }
-        .plan-tile.selected i { color: #304FFE; }
+        .plan-tile.selected i { color: #f45d3d; }
         .plan-tile .plan-name { font-size: 0.72rem; font-weight: 700; color: #444; line-height: 1.2; }
-        .plan-tile.selected .plan-name { color: #304FFE; }
+        .plan-tile.selected .plan-name { color: #f45d3d; }
 
         /* Detailed Plan Boxes */
         .plan-info-box { border-radius: 10px; padding: 12px 14px; margin-top: 12px; font-size: 0.78rem; }
@@ -67,7 +67,7 @@
             padding: 16px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center;
         }
         .sum-total .label { font-weight: 700; color: #0d7a5f; font-size: 0.82rem; text-transform: uppercase; }
-        .sum-total .val { font-size: 1.4rem; font-weight: 800; color: #198754; }
+        .sum-total .val { font-size: 1.4rem; font-weight: 800; color: #43a88f; }
 
         /* Apply Discount Section (Restored to Screenshot 120021) */
         .discount-wrap {
@@ -94,7 +94,7 @@
         }
 
         /* Locked Summary Box (Screenshot 115822) */
-        .locked-summary-box { background: #f0f4ff; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+        .locked-summary-box { background: #fdeee9; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
         .locked-summary-box .locked-row { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px; }
         .locked-summary-box .locked-row:last-child { margin-bottom: 0; }
         .locked-summary-box .locked-label { color: #6c757d; }
@@ -107,13 +107,13 @@
 
         /* Mode Tiles */
         .mode-tile {
-            border: 2px solid #eef1ff; border-radius: 12px; padding: 15px 5px;
+            border: 2px solid #fdeee9; border-radius: 12px; padding: 15px 5px;
             text-align: center; cursor: pointer; transition: all 0.2s; background: #fff;
         }
-        .mode-tile:hover { border-color: #304FFE; }
-        .mode-tile.selected { border-color: #304FFE; background: #f0f4ff; }
+        .mode-tile:hover { border-color: #f45d3d; }
+        .mode-tile.selected { border-color: #f45d3d; background: #fdeee9; }
         .mode-tile i { font-size: 1.4rem; color: #aab; margin-bottom: 6px; display: block; }
-        .mode-tile.selected i { color: #304FFE; }
+        .mode-tile.selected i { color: #f45d3d; }
         .mode-tile span { font-size: 0.72rem; font-weight: 700; color: #444; }
 
         /* ─────────────────────────────────────────
@@ -129,7 +129,7 @@
         .bene-bank-card {
             background: #f0f7ff; border: 1px solid #d0e5ff; border-radius: 12px; padding: 16px; margin-bottom: 16px;
         }
-        .bene-header { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #304FFE; font-size: 0.85rem; margin-bottom: 12px; }
+        .bene-header { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #f45d3d; font-size: 0.85rem; margin-bottom: 12px; }
         .bene-grid { display: grid; grid-template-columns: 60px 1fr; row-gap: 4px; font-size: 0.82rem; }
         .bene-label { color: #888; }
         .bene-val { font-weight: 700; color: #333; }
@@ -138,20 +138,20 @@
         .bene-upi-card {
             background: #f0faf4; border: 1px solid #c9eada; border-radius: 12px; padding: 16px; margin-bottom: 16px; text-align: center;
         }
-        .upi-header { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; color: #198754; font-size: 0.85rem; margin-bottom: 12px; }
+        .upi-header { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; color: #43a88f; font-size: 0.85rem; margin-bottom: 12px; }
         .upi-qr-img { width: 120px; border: 1px solid #eee; border-radius: 8px; background: #fff; padding: 4px; margin-bottom: 12px; }
         .upi-copy-wrap { display: flex; max-width: 240px; margin: 0 auto; gap: 4px; }
         .upi-copy-wrap .form-control { border-radius: 8px !important; text-align: center; font-weight: 600; font-size: 0.8rem; }
 
         /* Buttons */
         .btn-action {
-            background: linear-gradient(135deg, #304FFE, #5574ff);
+            background: #f45d3d;
             color: #fff; border: none; border-radius: 10px; padding: 12px;
             width: 100%; font-weight: 600; font-size: 0.9rem; transition: opacity 0.2s;
         }
         .btn-action:hover { opacity: 0.9; color: #fff; }
         .btn-submit-payment {
-            background: linear-gradient(135deg, #198754, #28a86c);
+            background: linear-gradient(135deg, #43a88f, #28a86c);
             color: #fff; border: none; border-radius: 10px; padding: 13px;
             width: 100%; font-weight: 700; font-size: 0.95rem; margin-top: 8px;
             display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -166,14 +166,14 @@
         #payment-processing-overlay.show { display: flex; }
 
         .blink-warning {
-            animation: blinker 1.5s linear infinite; background: #fff5f5; border: 1px solid #fcc;
-            padding: 8px; border-radius: 8px; font-size: 0.7rem; color: #dc3545; margin-top: 10px;
+            animation: blinker 1.5s linear infinite; background: #fdecf0; border: 1px solid #fcc;
+            padding: 8px; border-radius: 8px; font-size: 0.7rem; color: #dd5c7a; margin-top: 10px;
         }
         @keyframes blinker { 50% { opacity: 0.5; } }
 
         .feedback-msg { font-size: 0.75rem; margin-top: 4px; min-height: 1.2em; }
-        .text-ok { color: #198754; font-weight: 600; }
-        .text-err { color: #dc3545; font-weight: 600; }
+        .text-ok { color: #43a88f; font-weight: 600; }
+        .text-err { color: #dd5c7a; font-weight: 600; }
     </style>
 </head>
 
@@ -301,8 +301,8 @@
                                             <span class="sum-val" id="s_gross">₹0.00</span>
                                         </div>
                                         <div class="sum-row d-none" id="s_roi_row">
-                                            <span class="sum-label" style="color:#6f42c1;">ROI Discount (<span id="s_roi_pct">0</span>%)</span>
-                                            <span class="sum-val" style="color:#6f42c1;" id="s_roi_amt">- ₹0.00</span>
+                                            <span class="sum-label" style="color:#333333;">ROI Discount (<span id="s_roi_pct">0</span>%)</span>
+                                            <span class="sum-val" style="color:#333333;" id="s_roi_amt">- ₹0.00</span>
                                         </div>
                                         <div class="sum-row d-none" id="s_coupon_row">
                                             <span class="sum-label text-success">Credit Note</span>
@@ -342,11 +342,11 @@
                                                 </tr>
                                                 <tr style="border-bottom:1px solid #cde8f5;">
                                                     <td style="padding:5px 6px;color:#6c757d;">Interest Rate</td>
-                                                    <td style="padding:5px 6px;font-weight:700;text-align:right;color:#dc3545;">12% p.a.</td>
+                                                    <td style="padding:5px 6px;font-weight:700;text-align:right;color:#dd5c7a;">12% p.a.</td>
                                                 </tr>
                                                 <tr style="border-bottom:1px solid #cde8f5;">
                                                     <td style="padding:5px 6px;color:#6c757d;">Interest Amount</td>
-                                                    <td style="padding:5px 6px;font-weight:700;text-align:right;color:#dc3545;" id="emi_plan_interest">—</td>
+                                                    <td style="padding:5px 6px;font-weight:700;text-align:right;color:#dd5c7a;" id="emi_plan_interest">—</td>
                                                 </tr>
                                                 <tr style="border-bottom:1px solid #cde8f5;">
                                                     <td style="padding:5px 6px;color:#6c757d;">Monthly EMI</td>
@@ -354,7 +354,7 @@
                                                 </tr>
                                                 <tr style="border-bottom:1px solid #cde8f5;">
                                                     <td style="padding:5px 6px;color:#6c757d;">Admin Fee</td>
-                                                    <td style="padding:5px 6px;font-weight:700;text-align:right;color:#d97706;" id="emi_plan_procfee">—</td>
+                                                    <td style="padding:5px 6px;font-weight:700;text-align:right;color:#e2b84d;" id="emi_plan_procfee">—</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -362,11 +362,11 @@
                                     </div>
 
                                     <div id="plan90-box" class="plan-info-box d-none" style="background:#f3f0ff;border:1px solid #d4c8ff;">
-                                        <div class="pi-title" style="color:#6f42c1;"><i class="fas fa-calendar-check me-1"></i>90-Day Payment Schedule</div>
+                                        <div class="pi-title" style="color:#333333;"><i class="fas fa-calendar-check me-1"></i>90-Day Payment Schedule</div>
                                         <div class="pi-cols">
                                             <div class="pi-col">
                                                 <div class="pi-label">Now</div>
-                                                <div class="pi-val" style="color:#6f42c1;">₹99,000</div>
+                                                <div class="pi-val" style="color:#333333;">₹99,000</div>
                                             </div>
                                             <div class="pi-col">
                                                 <div class="pi-label">Day 45</div>
@@ -379,12 +379,12 @@
                                         </div>
                                     </div>
 
-                                    <div id="plan-part-box" class="plan-info-box d-none" style="background:#fff8e1;border:1px solid #ffe082;">
-                                        <div class="pi-title" style="color:#d97706;"><i class="fas fa-hand-holding-usd me-1"></i>Part Payment Plan</div>
+                                    <div id="plan-part-box" class="plan-info-box d-none" style="background:#fbf3dd;border:1px solid #ecc872;">
+                                        <div class="pi-title" style="color:#e2b84d;"><i class="fas fa-hand-holding-usd me-1"></i>Part Payment Plan</div>
                                         <div class="pi-cols">
                                             <div class="pi-col">
                                                 <div class="pi-label">Pay Now</div>
-                                                <div class="pi-val" style="color:#d97706;">₹11,000</div>
+                                                <div class="pi-val" style="color:#e2b84d;">₹11,000</div>
                                             </div>
                                             <div class="pi-col">
                                                 <div class="pi-label">Balance</div>
@@ -392,7 +392,7 @@
                                             </div>
                                             <div class="pi-col">
                                                 <div class="pi-label">Due By</div>
-                                                <div class="pi-val" style="color:#d97706;" id="part_due_date">—</div>
+                                                <div class="pi-val" style="color:#e2b84d;" id="part_due_date">—</div>
                                             </div>
                                         </div>
                                         <div class="blink-warning mt-2"><i class="fas fa-exclamation-triangle me-1"></i>Non-payment forfeits booking amount</div>
@@ -402,10 +402,10 @@
                                     <div class="discount-wrap">
                                         <div class="section-title">Apply Discount</div>
                                         <div class="discount-input-row roi-field-wrap">
-                                            <label style="color:#6f42c1;"><i class="fas fa-chart-line me-1"></i> Discount Code</label>
+                                            <label style="color:#333333;"><i class="fas fa-chart-line me-1"></i> Discount Code</label>
                                             <div class="input-group">
                                                 <input type="text" class="form-control" id="inp_roi_code" placeholder="Enter Discount Code">
-                                                <button class="btn text-white" type="button" style="background:#6f42c1;" onclick="applyRoi()">Apply</button>
+                                                <button class="btn text-white" type="button" style="background:#333333;" onclick="applyRoi()">Apply</button>
                                             </div>
                                             <div id="roi-feedback" class="feedback-msg"></div>
                                         </div>
@@ -495,7 +495,7 @@
                                             All transfers are subject to realization. TDS is deducted as per regulations.
                                         </div>
 
-                                        <div class="form-check terms-check-wrap mb-3" style="background:#f0f4ff; border:1px solid #c7d2fe; border-radius:8px; padding:10px 12px 10px 36px;">
+                                        <div class="form-check terms-check-wrap mb-3" style="background:#fdeee9; border:1px solid #fbd5cb; border-radius:8px; padding:10px 12px 10px 36px;">
                                             <input class="form-check-input" type="checkbox" id="terms-check">
                                             <label class="form-check-label fw-bold text-primary" for="terms-check">I accept the Terms & Conditions.</label>
                                         </div>

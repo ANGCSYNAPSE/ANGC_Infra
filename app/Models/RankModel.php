@@ -27,6 +27,14 @@ class RankModel extends Model
      */
     public function canonicalProjectId(): int
     {
+        // The ladder is wherever the rank rows actually are, so deleting or re-creating projects can
+        // never hide it. Only an empty ranks table falls back to the first project (for a brand-new ladder).
+        $held = $this->db->table('ranks')->select('project_id')->where('project_id >', 0)
+            ->orderBy('project_id', 'ASC')->get(1)->getRow();
+        if ($held) {
+            return (int) $held->project_id;
+        }
+
         return (int) ($this->db->table('projects')
             ->orderBy('id', 'ASC')->get(1)->getRow()->id ?? 0);
     }

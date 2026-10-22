@@ -10,15 +10,15 @@
     <style>
         :root {
             --rf-bg:#f0f2f8; --rf-card:#fff; --rf-border:#e4e8f0; --rf-text:#1a1f36; --rf-muted:#6b7280;
-            --rf-accent:#4f46e5; --rf-accent-soft:#eef2ff; --rf-green:#10b981; --rf-green-soft:#d1fae5;
-            --rf-amber:#f59e0b; --rf-amber-soft:#fef3c7; --rf-red:#ef4444; --rf-red-soft:#fee2e2;
-            --rf-blue:#3b82f6; --rf-blue-soft:#dbeafe; --rf-indigo:#6366f1; --rf-indigo-soft:#e0e7ff;
+            --rf-accent:#333333; --rf-accent-soft:#fdeee9; --rf-green:#43a88f; --rf-green-soft:#e7f6f1;
+            --rf-amber:#e2b84d; --rf-amber-soft:#fbf3dd; --rf-red:#dd5c7a; --rf-red-soft:#fdecf0;
+            --rf-blue:#f45d3d; --rf-blue-soft:#fbd5cb; --rf-indigo:#333333; --rf-indigo-soft:#fdeee9;
             --rf-shadow:0 4px 16px rgba(0,0,0,.08); --rf-shadow-lg:0 12px 40px rgba(0,0,0,.12); --rf-radius:14px;
         }
         .content-page { background: var(--rf-bg) !important; }
         .content { padding: 0 !important; }
 
-        .rf-hero { background: linear-gradient(135deg,#7f1d1d 0%,#991b1b 55%,#b91c1c 100%); padding: 32px 32px 80px; position: relative; overflow: hidden; }
+        .rf-hero { background: linear-gradient(135deg,#b23a57 0%,#b23a57 55%,#b23a57 100%); padding: 32px 32px 80px; position: relative; overflow: hidden; }
         .rf-hero-content { position: relative; z-index: 1; }
         .rf-breadcrumb { display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.55);margin-bottom:12px;font-family:'DM Sans',sans-serif; }
         .rf-breadcrumb a { color:rgba(255,255,255,.7);text-decoration:none; }
@@ -43,7 +43,7 @@
 
         .role-pill { display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:20px; }
         .role-pill.broker { background:#f1f5f9;color:#475569; }
-        .role-pill.investor { background:var(--rf-blue-soft);color:#1d4ed8; }
+        .role-pill.investor { background:var(--rf-blue-soft);color:#d94a2b; }
 
         /* Commission table */
         .rf-table { width:100%; border-collapse:separate; border-spacing:0; font-family:'DM Sans',sans-serif; font-size:13px; }
@@ -54,10 +54,10 @@
         .amt { font-family:'DM Mono',monospace;font-weight:500; }
         .amt .sym { font-size:11px;color:var(--rf-muted);margin-right:1px; }
         .type-badge { display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;text-transform:capitalize; }
-        .type-badge.direct { background:var(--rf-accent-soft);color:#4338ca; }
-        .type-badge.passup { background:var(--rf-indigo-soft);color:#4338ca; }
-        .type-badge.lifetime { background:var(--rf-blue-soft);color:#1d4ed8; }
-        .type-badge.reward { background:var(--rf-amber-soft);color:#92400e; }
+        .type-badge.direct { background:var(--rf-accent-soft);color:#d94a2b; }
+        .type-badge.passup { background:var(--rf-indigo-soft);color:#d94a2b; }
+        .type-badge.lifetime { background:var(--rf-blue-soft);color:#d94a2b; }
+        .type-badge.reward { background:var(--rf-amber-soft);color:#8a6414; }
         .pct-chip { font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:var(--rf-text); }
         .refcode { font-family:'DM Mono',monospace;font-size:11.5px;color:var(--rf-muted); }
 
@@ -71,13 +71,13 @@
         .rf-settle-val { font-family:'DM Mono',monospace;font-size:14.5px;font-weight:600;color:var(--rf-text); }
         .rf-settle-val.minus { color: var(--rf-red); }
 
-        .rf-final-card { background:linear-gradient(135deg,#064e3b,#059669);border-radius:var(--rf-radius);padding:26px;color:#fff;display:flex;flex-direction:column;justify-content:center; }
+        .rf-final-card { background:linear-gradient(135deg,#064e3b,#43a88f);border-radius:var(--rf-radius);padding:26px;color:#fff;display:flex;flex-direction:column;justify-content:center; }
         .rf-final-label { font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:rgba(255,255,255,.8);margin-bottom:8px; }
         .rf-final-amount { font-family:'DM Mono',monospace;font-size:34px;font-weight:600;line-height:1; }
         .rf-final-amount .sym { font-size:20px;opacity:.85;margin-right:3px; }
         .rf-final-note { font-size:11.5px;color:rgba(255,255,255,.78);margin-top:14px;line-height:1.5; }
 
-        .rf-alert { background:var(--rf-amber-soft);border:1px solid #fcd34d;border-radius:10px;padding:12px 16px;font-size:12.5px;color:#92400e;display:flex;gap:9px;align-items:flex-start;margin-top:18px; }
+        .rf-alert { background:var(--rf-amber-soft);border:1px solid #f0dba3;border-radius:10px;padding:12px 16px;font-size:12.5px;color:#8a6414;display:flex;gap:9px;align-items:flex-start;margin-top:18px; }
         .rf-alert i { font-size:17px;line-height:1.2; }
         /* Flash messages. Three of the four ways this form can be refused send
            the member back to this page, and until now none of them said so:
@@ -85,8 +85,8 @@
         .rf-flash { border-radius:10px;padding:13px 17px;font-size:13px;display:flex;gap:10px;
                     align-items:flex-start;margin-bottom:18px;font-family:'DM Sans',sans-serif; }
         .rf-flash i { font-size:18px;line-height:1.2;flex-shrink:0; }
-        .rf-flash.err { background:#fef2f2;border:1px solid #fecaca;color:#991b1b; }
-        .rf-flash.ok  { background:#f0fdf4;border:1px solid #bbf7d0;color:#166534; }
+        .rf-flash.err { background:#fdecf0;border:1px solid #f6c3cf;color:#b23a57; }
+        .rf-flash.ok  { background:#e7f6f1;border:1px solid #bfe6da;color:#1f7a64; }
 
         .rf-actions { display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap; }
         .rf-btn { display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:11px 22px;border-radius:9px;cursor:pointer;border:1.5px solid transparent;text-decoration:none;transition:all .18s; }
@@ -272,9 +272,9 @@
                                             <td style="text-align:right;"><span class="amt"><span class="sym">&#8377;</span><?= number_format((float) $c['amount'], 2) ?></span></td>
                                             <td style="text-align:center;">
                                                 <?php if (!empty($c['recoverable'])): ?>
-                                                    <span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:12px;font-weight:600;">Available for lien</span>
+                                                    <span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#e7f6f1;color:#15803d;font-size:12px;font-weight:600;">Available for lien</span>
                                                 <?php else: ?>
-                                                    <span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:12px;font-weight:600;" title="<?= esc(ucfirst($c['status'] ?? '')) ?> — cannot be recovered directly, will be placed under lien">Not available (<?= esc(ucfirst($c['status'] ?? 'n/a')) ?>)</span>
+                                                    <span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#fdecf0;color:#b23a57;font-size:12px;font-weight:600;" title="<?= esc(ucfirst($c['status'] ?? '')) ?> — cannot be recovered directly, will be placed under lien">Not available (<?= esc(ucfirst($c['status'] ?? 'n/a')) ?>)</span>
                                                 <?php endif; ?>
                                             </td>
                                         </tr>
@@ -325,16 +325,16 @@
                                     </div>
                                     <?php if (($commissionLien ?? 0) > 0.001): ?>
                                     <div class="rf-settle-row">
-                                        <span class="rf-settle-label" style="color:#b91c1c;font-weight:700;">
+                                        <span class="rf-settle-label" style="color:#b23a57;font-weight:700;">
                                             Commission Not Recoverable
-                                            <small style="color:#b91c1c;">Already withdrawn &amp; unrecoverable — adjusted against your refund</small>
+                                            <small style="color:#b23a57;">Already withdrawn &amp; unrecoverable — adjusted against your refund</small>
                                         </span>
                                         <span class="rf-settle-val minus">&minus; <span class="sym">&#8377;</span><?= number_format((float) $commissionLien, 2) ?></span>
                                     </div>
                                     <?php endif; ?>
 
                                     <!-- Commission-recovery explanation (in red for emphasis) -->
-                                    <div style="margin-top:14px;padding:12px 14px;border:1px solid #fecaca;background:#fef2f2;border-radius:10px;color:#b91c1c;font-size:13px;line-height:1.55;">
+                                    <div style="margin-top:14px;padding:12px 14px;border:1px solid #f6c3cf;background:#fdecf0;border-radius:10px;color:#b23a57;font-size:13px;line-height:1.55;">
                                         <i class="mdi mdi-alert-circle-outline"></i>
                                         <strong>How the commission is settled:</strong> When you press <strong>Submit Refund Request</strong>, the system automatically places a <strong>lien on every member who received commission</strong> from this sale to recover the <span class="sym">&#8377;</span><?= number_format((float) $totalCommission, 2) ?>.
                                         <?php if (($commissionLien ?? 0) > 0.001): ?>
@@ -368,7 +368,7 @@
                             <!-- Submitted, commission held, awaiting signed documents -->
                             <div class="rf-card">
                                 <div class="rf-card-header" style="background:var(--rf-amber-soft);">
-                                    <h5 class="rf-card-title" style="color:#92400e;"><i class="mdi mdi-timer-sand" style="color:#b45309;"></i> Refund initiated — upload your signed documents</h5>
+                                    <h5 class="rf-card-title" style="color:#8a6414;"><i class="mdi mdi-timer-sand" style="color:#8a6414;"></i> Refund initiated — upload your signed documents</h5>
                                 </div>
                                 <div class="rf-card-body">
                                     <div style="font-size:13px;color:var(--rf-text);line-height:1.6;margin-bottom:6px;">
@@ -376,7 +376,7 @@
                                         <strong>commission is now on hold</strong>. Download the forms above (if you haven't already),
                                         print on the required stamp paper, complete &amp; sign every page, then upload the single scanned PDF here.
                                     </div>
-                                    <div class="rf-alert" style="margin-top:8px;background:var(--rf-amber-soft);border-color:#fcd34d;color:#92400e;">
+                                    <div class="rf-alert" style="margin-top:8px;background:var(--rf-amber-soft);border-color:#f0dba3;color:#8a6414;">
                                         <i class="mdi mdi-calendar-alert"></i>
                                         <span><strong>Deadline: <?= esc($refundDeadline) ?></strong>
                                         <?php if ($refundDaysLeft !== null): ?>(<?= (int) $refundDaysLeft ?> day<?= $refundDaysLeft == 1 ? '' : 's' ?> left)<?php endif; ?>.
@@ -430,7 +430,7 @@
                                 </div>
                                 <div class="rf-card-body">
                                     <!-- Step 1 — Download the forms -->
-                                    <div class="rf-alert" style="margin-top:0;background:#eef2ff;border-color:#c7d2fe;color:#3730a3;">
+                                    <div class="rf-alert" style="margin-top:0;background:#fdeee9;border-color:#fbd5cb;color:#d94a2b;">
                                         <i class="mdi mdi-file-download-outline"></i>
                                         <span><strong>Step 1 — Download your pre-filled refund form set.</strong> Your
                                         registration, payment details and refundable amount are already filled in. Print on the
@@ -438,13 +438,13 @@
                                         <strong>scan everything into a single PDF</strong>. Downloading does <strong>not</strong> start the refund.</span>
                                     </div>
                                     <div style="margin:4px 0 18px;">
-                                        <a href="<?= esc($refundFormUrl) ?>" class="rf-btn" style="background:#2563eb;color:#fff;border-color:#2563eb;display:inline-flex;">
+                                        <a href="<?= esc($refundFormUrl) ?>" class="rf-btn" style="background:#f45d3d;color:#fff;border-color:#f45d3d;display:inline-flex;">
                                             <i class="mdi mdi-download"></i> Download Pre-filled Refund Forms (PDF)
                                         </a>
                                     </div>
 
                                     <!-- Step 2 — Submit the request (this is the commitment) -->
-                                    <div class="rf-alert" style="margin-top:0;background:var(--rf-blue-soft);border-color:#93c5fd;color:#1e40af;">
+                                    <div class="rf-alert" style="margin-top:0;background:var(--rf-blue-soft);border-color:#93c5fd;color:#d94a2b;">
                                         <i class="mdi mdi-cash-lock"></i>
                                         <span><strong>Step 2 — Submit your refund request.</strong> This is the step that <strong>starts your refund and places the commission on hold</strong>. You may attach the signed, scanned PDF now, or <strong>upload it later within <?= (int) $uploadDays ?> days</strong>.</span>
                                     </div>

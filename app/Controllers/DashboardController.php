@@ -427,6 +427,16 @@ class DashboardController extends BaseController
         $withdrawalBalance = $this->moneyFormatIndia($rawWithdrawalBalance);
 
         $totalIncome = $this->moneyFormatIndia($tw);
+        // Month-by-month income for the Total Income tile's bar chart (this calendar year).
+        $incomeMonthly = $role === 'User'
+            ? $this->incomeModel->monthlyIncome((int) $userid, (int) date('Y'), $projectScope)
+            : array_fill(0, 12, 0.0);
+        $withdrawnMonthly = $role === 'User'
+            ? $this->withdrawalModel->monthlyCompleted((int) $userid, (int) date('Y'))
+            : array_fill(0, 12, 0.0);
+        $withdrawnRequestedMonthly = $role === 'User'
+            ? $this->withdrawalModel->monthlyRequested((int) $userid, (int) date('Y'))
+            : array_fill(0, 12, 0.0);
         $activeBanners = $this->bannerModel->getActiveBanners();
         $availableIncomes = $this->incomeModel->getAvailableIncomes($userid);
 
@@ -522,6 +532,11 @@ class DashboardController extends BaseController
             'withdrawalsUsedThisMonth' => $withdrawalsUsedThisMonth,
             'withdrawalLimitPerMonth'  => $withdrawalLimitPerMonth,
             'totalIncome' => $totalIncome,
+            'incomeMonthly' => $incomeMonthly,
+            'withdrawnMonthly' => $withdrawnMonthly,
+            'withdrawnInProcess' => $this->moneyFormatIndia(round((float) ($userWithdrawalpending ?? 0) + (float) ($withdrawalProcessingValue ?? 0), 2)),
+            'withdrawnInProcessRaw' => round((float) ($userWithdrawalpending ?? 0) + (float) ($withdrawalProcessingValue ?? 0), 2),
+            'withdrawnRequestedMonthly' => $withdrawnRequestedMonthly,
             'activeBanners' => $activeBanners,
             'appstatus' => $appstatus['value'] ?? 'false',
             'creditNoteVolume' => $this->moneyFormatIndia(round($creditNoteVolume, 2)),
@@ -830,7 +845,7 @@ class DashboardController extends BaseController
         $cards = [];
         foreach ($this->projectModel->orderBy('id', 'ASC')->findAll() as $p) {
             $id     = (int) $p['id'];
-            $isPlot = ($p['project_type'] ?? 'unit') === 'plot';
+            $isPlot = in_array($p['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true);
 
             if ($isPlot) {
                 $total     = (int) ($plotTotals[$id]['total'] ?? 0);

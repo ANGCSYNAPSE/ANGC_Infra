@@ -18,10 +18,10 @@
     <script src="<?= base_url('assets/js/config.js');?>"></script>
     <style>
         :root {
-            --ds-blue: #2563eb; --ds-blue-soft: #eff6ff;
-            --ds-green: #16a34a; --ds-green-soft: #f0fdf4;
-            --ds-amber: #d97706; --ds-amber-soft: #fef3c7;
-            --ds-red: #dc2626;   --ds-red-soft: #fee2e2;
+            --ds-blue: #f45d3d; --ds-blue-soft: #fdeee9;
+            --ds-green: #43a88f; --ds-green-soft: #e7f6f1;
+            --ds-amber: #e2b84d; --ds-amber-soft: #fbf3dd;
+            --ds-red: #dd5c7a;   --ds-red-soft: #fdecf0;
             --ds-text: #0f172a;  --ds-muted: #64748b;  --ds-border: #e2e8f0;
         }
         .nfx-panel { background:#fff; border:1px solid var(--ds-border); border-radius:12px; padding:22px; box-shadow:0 2px 10px rgba(0,0,0,.04); }
@@ -32,15 +32,15 @@
             transition:border-color .15s, background .15s, transform .15s;
         }
         .nfx-target-tile:hover { border-color:var(--ds-blue); background:#fafbff; transform:translateY(-1px); }
-        .nfx-target-tile.is-active { border-color:var(--ds-blue); background:#eef4ff; box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+        .nfx-target-tile.is-active { border-color:var(--ds-blue); background:#eef4ff; box-shadow:0 0 0 3px rgba(244,93,61,.12); }
         .nfx-target-tile .nfx-target-title { font-size:.85rem; font-weight:700; color:var(--ds-text); }
         .nfx-target-tile .nfx-target-count { font-size:.7rem; color:var(--ds-muted); font-weight:600; margin-top:2px; }
         .nfx-sev-pill { display:inline-block; padding:4px 10px; border-radius:14px; font-size:.7rem; font-weight:700; cursor:pointer; border:1.5px solid transparent; }
         .nfx-sev-pill input { display:none; }
-        .nfx-sev-info    { background:var(--ds-blue-soft);  color:#1e40af; }
-        .nfx-sev-success { background:var(--ds-green-soft); color:#166534; }
-        .nfx-sev-warning { background:var(--ds-amber-soft); color:#92400e; }
-        .nfx-sev-danger  { background:var(--ds-red-soft);   color:#991b1b; }
+        .nfx-sev-info    { background:var(--ds-blue-soft);  color:#d94a2b; }
+        .nfx-sev-success { background:var(--ds-green-soft); color:#1f7a64; }
+        .nfx-sev-warning { background:var(--ds-amber-soft); color:#8a6414; }
+        .nfx-sev-danger  { background:var(--ds-red-soft);   color:#b23a57; }
         .nfx-sev-pill.is-active { border-color:currentColor; }
         .nfx-send-btn { background:var(--ds-blue); color:#fff; border:none; padding:11px 24px; border-radius:8px; font-weight:700; font-size:.88rem; transition:opacity .15s; }
         .nfx-send-btn:hover { opacity:.9; }

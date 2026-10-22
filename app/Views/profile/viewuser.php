@@ -55,19 +55,19 @@ $verifiedLabel = match((string)$v) {
     --bg:          #f1f5f9;
     --surface:     #ffffff;
 
-    --blue:        #4f46e5;
-    --blue-lt:     #eef2ff;
-    --blue-dk:     #3730a3;
-    --blue-mid:    #6366f1;
+    --blue:        #333333;
+    --blue-lt:     #fdeee9;
+    --blue-dk:     #d94a2b;
+    --blue-mid:    #333333;
 
-    --green:       #059669;
-    --green-lt:    #d1fae5;
-    --amber:       #d97706;
-    --amber-lt:    #fef3c7;
-    --red:         #dc2626;
-    --red-lt:      #fee2e2;
-    --sky:         #0284c7;
-    --sky-lt:      #e0f2fe;
+    --green:       #43a88f;
+    --green-lt:    #e7f6f1;
+    --amber:       #e2b84d;
+    --amber-lt:    #fbf3dd;
+    --red:         #dd5c7a;
+    --red-lt:      #fdecf0;
+    --sky:         #333333;
+    --sky-lt:      #f0f0f0;
 
     --r:           12px;
     --r-sm:        8px;
@@ -85,14 +85,14 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 
 /* ── HERO ── */
 .pf-hero {
-    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4338ca 70%, #6366f1 100%);
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #d94a2b 70%, #333333 100%);
     position: relative; overflow: hidden;
     padding: 36px 32px 28px;
 }
 .pf-hero::before {
     content: ''; position: absolute; inset: 0; pointer-events: none;
     background:
-        radial-gradient(ellipse 55% 120% at 5% 60%, rgba(99,102,241,.30) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 120% at 5% 60%, rgba(51,51,51,.30) 0%, transparent 65%),
         radial-gradient(ellipse 40% 70% at 90% 10%, rgba(165,180,252,.20) 0%, transparent 55%);
 }
 .pf-hero::after {
@@ -129,9 +129,9 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     display: inline-flex; align-items: center; gap: 4px;
     backdrop-filter: blur(4px);
 }
-.chip-verified { background: rgba(16,185,129,.25); color: #6ee7b7; border: 1px solid rgba(110,231,183,.3); }
-.chip-pending  { background: rgba(245,158,11,.25);  color: #fcd34d; border: 1px solid rgba(252,211,77,.3); }
-.chip-rejected { background: rgba(239,68,68,.25);   color: #fca5a5; border: 1px solid rgba(252,165,165,.3); }
+.chip-verified { background: rgba(67,168,143,.25); color: #6ee7b7; border: 1px solid rgba(110,231,183,.3); }
+.chip-pending  { background: rgba(226, 184, 77,.25);  color: #f0dba3; border: 1px solid rgba(252,211,77,.3); }
+.chip-rejected { background: rgba(221,92,122,.25);   color: #f6c3cf; border: 1px solid rgba(252,165,165,.3); }
 .chip-default  { background: rgba(255,255,255,.12);  color: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.2); }
 .chip-gst      { background: rgba(56,189,248,.2);   color: #7dd3fc; border: 1px solid rgba(125,211,252,.3); }
 .chip-broker   { background: rgba(192,132,252,.2);   color: #e9d5ff; border: 1px solid rgba(233,213,255,.3); }
@@ -143,21 +143,21 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     border-radius: 16px; padding: 20px 22px 18px; color: #fff;
     background:
         linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%),
-        linear-gradient(135deg, #4338ca 0%, #6d28d9 55%, #7c3aed 100%);
+        linear-gradient(135deg, #d94a2b 0%, #222222 55%, #333333 100%);
     border: 1px solid rgba(255,255,255,.22);
     box-shadow: 0 14px 36px rgba(0,0,0,.40), inset 0 1px 0 rgba(255,255,255,.18);
     overflow: hidden;
 }
 .pf-cc-sheen { position: absolute; top: -60%; left: -25%; width: 55%; height: 220%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent); transform: rotate(18deg); pointer-events: none; }
 .pf-cc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 16px; position: relative; z-index: 1; }
-.pf-cc-chip { width: 44px; height: 32px; border-radius: 7px; flex-shrink: 0; background: linear-gradient(135deg, #fde68a, #d4a017 55%, #b8860b); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); position: relative; }
+.pf-cc-chip { width: 44px; height: 32px; border-radius: 7px; flex-shrink: 0; background: linear-gradient(135deg, #f0dba3, #e2b84d 55%, #8a6414); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); position: relative; }
 .pf-cc-chip::before, .pf-cc-chip::after { content:''; position:absolute; left:6px; right:6px; height:1px; background: rgba(0,0,0,.22); }
 .pf-cc-chip::before { top: 11px; } .pf-cc-chip::after { top: 20px; }
 .pf-cc-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .pf-cc-badge { font-size: .64rem; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; backdrop-filter: blur(3px); white-space: nowrap; }
-.pf-cc-badge.is-verified { background: rgba(16,185,129,.28); color:#bbf7d0; border:1px solid rgba(167,243,208,.4); }
-.pf-cc-badge.is-pending  { background: rgba(245,158,11,.28); color:#fde68a; border:1px solid rgba(252,211,77,.4); }
-.pf-cc-badge.is-rejected { background: rgba(239,68,68,.28);  color:#fecaca; border:1px solid rgba(252,165,165,.4); }
+.pf-cc-badge.is-verified { background: rgba(67,168,143,.28); color:#bfe6da; border:1px solid rgba(167,243,208,.4); }
+.pf-cc-badge.is-pending  { background: rgba(226, 184, 77,.28); color:#f0dba3; border:1px solid rgba(252,211,77,.4); }
+.pf-cc-badge.is-rejected { background: rgba(221,92,122,.28);  color:#f6c3cf; border:1px solid rgba(252,165,165,.4); }
 .pf-cc-badge.is-default  { background: rgba(255,255,255,.16); color:#fff;   border:1px solid rgba(255,255,255,.3); }
 .pf-cc-badge.is-type { background: rgba(255,255,255,.2); color: #fff; border: 1px solid rgba(255,255,255,.4); font-style: italic; letter-spacing: .6px; }
 .pf-cc-number { position: relative; z-index: 1; font-family: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.5rem; font-weight: 500; letter-spacing: 3px; text-shadow: 0 1px 2px rgba(0,0,0,.35); line-height: 1.1; word-break: break-word; }
@@ -169,7 +169,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .pf-cc-avatar { width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); object-fit: cover; display: block; background: rgba(255,255,255,.2); box-shadow: 0 4px 14px rgba(0,0,0,.35); flex-shrink: 0; }
 .pf-cc-meta { text-align: right; flex-shrink: 0; }
 .pf-cc-rank { font-size: .82rem; font-weight: 700; line-height: 1.2; }
-.pf-cc-pct { display: inline-block; font-size: .72rem; font-weight: 700; color: #fde68a; margin-left: 2px; }
+.pf-cc-pct { display: inline-block; font-size: .72rem; font-weight: 700; color: #f0dba3; margin-left: 2px; }
 .pf-cc-contact { position: relative; z-index: 1; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: .76rem; color: rgba(255,255,255,.85); }
 .pf-cc-contact > span { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; }
 .pf-cc-contact > span > .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -271,7 +271,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .j-step.active .j-lbl { color: var(--amber); }
 
 /* ── REFERRAL BOX ── */
-.ref-box { background: linear-gradient(135deg, #1e1b4b, #4338ca); border-radius: var(--r-sm); padding: 14px 16px; color: #fff; text-align: center; }
+.ref-box { background: linear-gradient(135deg, #1e1b4b, #d94a2b); border-radius: var(--r-sm); padding: 14px 16px; color: #fff; text-align: center; }
 .ref-box-lbl  { font-size: .62rem; opacity: .7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
 .ref-box-code { font-size: 1.25rem; font-weight: 800; letter-spacing: 6px; font-family: 'Courier New', monospace; }
 .ref-box-url  { font-size: .65rem; opacity: .6; margin-top: 5px; word-break: break-all; }
@@ -316,8 +316,8 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .doc-view-overlay { position: absolute; inset: 0; background: rgba(15,23,42,.45); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s; color: #fff; font-size: .8rem; font-weight: 700; letter-spacing: .3px; }
 .doc-img-wrap:hover .doc-view-overlay { opacity: 1; }
 .doc-badge { position: absolute; top: 8px; right: 8px; font-size: .62rem; font-weight: 700; padding: 3px 8px; border-radius: 20px; letter-spacing: .3px; }
-.db-ok  { background: rgba(5,150,105,.85); color: #fff; }
-.db-mis { background: rgba(220,38,38,.75); color: #fff; }
+.db-ok  { background: rgba(67,168,143,.85); color: #fff; }
+.db-mis { background: rgba(221,92,122,.75); color: #fff; }
 .doc-info { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; }
 .doc-name { font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--ink); margin-bottom: 3px; }
 .doc-num  { font-size: .75rem; color: var(--faint); font-family: 'Courier New', monospace; margin-bottom: 12px; min-height: 16px; flex: 1; }
@@ -352,15 +352,15 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 
 /* ── BUTTONS ── */
 .btn-primary-custom { background: var(--blue); color: #fff; border: none; border-radius: var(--r-sm); padding: 10px 22px; font-size: .84rem; font-weight: 700; cursor: pointer; font-family: var(--font); letter-spacing: .2px; display: inline-flex; align-items: center; gap: 7px; transition: background .2s, transform .15s, box-shadow .2s; text-decoration: none; }
-.btn-primary-custom:hover { background: var(--blue-dk); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(79,70,229,.3); color: #fff; }
+.btn-primary-custom:hover { background: var(--blue-dk); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(51,51,51,.3); color: #fff; }
 .btn-outline-custom { background: transparent; color: var(--blue); border: 1.5px solid var(--blue); border-radius: var(--r-sm); padding: 9px 20px; font-size: .84rem; font-weight: 700; cursor: pointer; font-family: var(--font); display: inline-flex; align-items: center; gap: 7px; transition: all .2s; text-decoration: none; }
 .btn-outline-custom:hover { background: var(--blue); color: #fff; }
 .btn-soft-danger { background: var(--red-lt); color: var(--red); border: none; border-radius: var(--r-sm); padding: 9px 18px; font-size: .84rem; font-weight: 700; cursor: pointer; font-family: var(--font); display: inline-flex; align-items: center; gap: 6px; transition: background .2s; text-decoration: none; }
-.btn-soft-danger:hover { background: #fca5a5; color: var(--red); }
+.btn-soft-danger:hover { background: #f6c3cf; color: var(--red); }
 .btn-ghost-custom { background: transparent; color: var(--muted); border: 1.5px solid var(--border); border-radius: var(--r-sm); padding: 9px 18px; font-size: .84rem; font-weight: 600; cursor: pointer; font-family: var(--font); display: inline-flex; align-items: center; gap: 6px; transition: all .2s; text-decoration: none; }
 .btn-ghost-custom:hover { border-color: var(--muted); color: var(--ink); }
-.btn-amber-custom { background: #f59e0b; color: #fff; border: none; border-radius: var(--r-sm); padding: 10px 22px; font-size: .84rem; font-weight: 700; cursor: pointer; font-family: var(--font); display: inline-flex; align-items: center; gap: 7px; transition: background .2s, transform .15s; text-decoration: none; }
-.btn-amber-custom:hover { background: #d97706; transform: translateY(-1px); color: #fff; }
+.btn-amber-custom { background: #e2b84d; color: #fff; border: none; border-radius: var(--r-sm); padding: 10px 22px; font-size: .84rem; font-weight: 700; cursor: pointer; font-family: var(--font); display: inline-flex; align-items: center; gap: 7px; transition: background .2s, transform .15s; text-decoration: none; }
+.btn-amber-custom:hover { background: #e2b84d; transform: translateY(-1px); color: #fff; }
 
 /* ── MODAL ── */
 .modal-content { border-radius: var(--r) !important; overflow: hidden; border: none !important; box-shadow: var(--shadow-lg) !important; }
@@ -371,13 +371,13 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .rank-upgrade-select option:disabled { color: #cbd5e1; background: #f8fafc; font-style: italic; }
 .rank-downgrade-warn {
     display: none; margin-top: 10px;
-    background: #fff5f5; border: 1px solid #fecaca; border-left: 4px solid #dc2626;
+    background: #fdecf0; border: 1px solid #f6c3cf; border-left: 4px solid #dd5c7a;
     border-radius: var(--r-sm); padding: 10px 14px;
-    color: #7f1d1d; font-size: .8rem; font-weight: 600;
+    color: #b23a57; font-size: .8rem; font-weight: 600;
     align-items: center; gap: 8px;
 }
 .rank-downgrade-warn.show { display: flex; }
-.rank-downgrade-warn i { font-size: 1rem; color: #dc2626; flex-shrink: 0; }
+.rank-downgrade-warn i { font-size: 1rem; color: #dd5c7a; flex-shrink: 0; }
 
 /* ═══════════════════════════════════════════════════════
    CUSTOM CONFIRM DIALOG
@@ -408,10 +408,10 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     display: flex; align-items: center; justify-content: center;
     font-size: 1.6rem; margin-bottom: 16px; flex-shrink: 0;
 }
-.cf-warn   .pf-cficon { background: #fef3c7; color: #d97706; box-shadow: 0 0 0 8px #fffbeb; }
-.cf-danger .pf-cficon { background: #fee2e2; color: #dc2626; box-shadow: 0 0 0 8px #fff5f5; }
-.cf-green  .pf-cficon { background: #d1fae5; color: #059669; box-shadow: 0 0 0 8px #f0fdf4; }
-.cf-blue   .pf-cficon { background: #eef2ff; color: #4f46e5; box-shadow: 0 0 0 8px #f5f3ff; }
+.cf-warn   .pf-cficon { background: #fbf3dd; color: #e2b84d; box-shadow: 0 0 0 8px #fbf3dd; }
+.cf-danger .pf-cficon { background: #fdecf0; color: #dd5c7a; box-shadow: 0 0 0 8px #fdecf0; }
+.cf-green  .pf-cficon { background: #e7f6f1; color: #43a88f; box-shadow: 0 0 0 8px #e7f6f1; }
+.cf-blue   .pf-cficon { background: #fdeee9; color: #333333; box-shadow: 0 0 0 8px #f5f3ff; }
 
 .pf-cftitle {
     font-size: 1.05rem; font-weight: 700; color: var(--ink);
@@ -426,10 +426,10 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     font-size: .75rem; font-weight: 700; padding: 4px 12px;
     border-radius: 20px; margin-top: 8px;
 }
-.cf-warn   .pf-cfbadge { background: #fef3c7; color: #92400e; }
-.cf-danger .pf-cfbadge { background: #fee2e2; color: #991b1b; }
-.cf-green  .pf-cfbadge { background: #d1fae5; color: #065f46; }
-.cf-blue   .pf-cfbadge { background: #eef2ff; color: #3730a3; }
+.cf-warn   .pf-cfbadge { background: #fbf3dd; color: #8a6414; }
+.cf-danger .pf-cfbadge { background: #fdecf0; color: #b23a57; }
+.cf-green  .pf-cfbadge { background: #e7f6f1; color: #1f7a64; }
+.cf-blue   .pf-cfbadge { background: #fdeee9; color: #d94a2b; }
 
 .pf-cfactions {
     display: flex; gap: 10px; padding: 14px 20px 20px;
@@ -444,14 +444,14 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     background: #f1f5f9; color: var(--muted); border: 1.5px solid var(--border) !important;
 }
 .pf-cfbtn-cancel:hover { background: var(--border); color: var(--ink); }
-.cf-warn   .pf-cfbtn-ok { background: #d97706; color: #fff; box-shadow: 0 4px 14px rgba(217,119,6,.35); }
-.cf-warn   .pf-cfbtn-ok:hover { background: #b45309; }
-.cf-danger .pf-cfbtn-ok { background: #dc2626; color: #fff; box-shadow: 0 4px 14px rgba(220,38,38,.35); }
-.cf-danger .pf-cfbtn-ok:hover { background: #b91c1c; }
-.cf-green  .pf-cfbtn-ok { background: #059669; color: #fff; box-shadow: 0 4px 14px rgba(5,150,105,.35); }
-.cf-green  .pf-cfbtn-ok:hover { background: #047857; }
-.cf-blue   .pf-cfbtn-ok { background: #4f46e5; color: #fff; box-shadow: 0 4px 14px rgba(79,70,229,.35); }
-.cf-blue   .pf-cfbtn-ok:hover { background: #3730a3; }
+.cf-warn   .pf-cfbtn-ok { background: #e2b84d; color: #fff; box-shadow: 0 4px 14px rgba(226, 184, 77,.35); }
+.cf-warn   .pf-cfbtn-ok:hover { background: #8a6414; }
+.cf-danger .pf-cfbtn-ok { background: #dd5c7a; color: #fff; box-shadow: 0 4px 14px rgba(221,92,122,.35); }
+.cf-danger .pf-cfbtn-ok:hover { background: #b23a57; }
+.cf-green  .pf-cfbtn-ok { background: #43a88f; color: #fff; box-shadow: 0 4px 14px rgba(67,168,143,.35); }
+.cf-green  .pf-cfbtn-ok:hover { background: #1f7a64; }
+.cf-blue   .pf-cfbtn-ok { background: #333333; color: #fff; box-shadow: 0 4px 14px rgba(51,51,51,.35); }
+.cf-blue   .pf-cfbtn-ok:hover { background: #d94a2b; }
 
 /* ═══════════════════════════════════════════════════════
    IMPROVED ALERT BANNERS
@@ -470,12 +470,12 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .pf-alert-body { flex: 1; min-width: 0; }
 .pf-alert-body strong { display: block; font-weight: 700; margin-bottom: 3px; font-size: .86rem; }
 .pf-alert-body p { margin: 0; }
-.al-warn   { background: #fffbeb; border-color: #fde68a; color: #78350f; border-left: 4px solid #d97706; }
-.al-warn   .pf-alert-iw { background: #fef3c7; color: #d97706; }
-.al-danger { background: #fff5f5; border-color: #fecaca; color: #7f1d1d; border-left: 4px solid #dc2626; }
-.al-danger .pf-alert-iw { background: #fee2e2; color: #dc2626; }
-.al-info   { background: #f0fdf4; border-color: #bbf7d0; color: #064e3b; border-left: 4px solid #059669; }
-.al-info   .pf-alert-iw { background: #d1fae5; color: #059669; }
+.al-warn   { background: #fbf3dd; border-color: #f0dba3; color: #8a6414; border-left: 4px solid #e2b84d; }
+.al-warn   .pf-alert-iw { background: #fbf3dd; color: #e2b84d; }
+.al-danger { background: #fdecf0; border-color: #f6c3cf; color: #b23a57; border-left: 4px solid #dd5c7a; }
+.al-danger .pf-alert-iw { background: #fdecf0; color: #dd5c7a; }
+.al-info   { background: #e7f6f1; border-color: #bfe6da; color: #064e3b; border-left: 4px solid #43a88f; }
+.al-info   .pf-alert-iw { background: #e7f6f1; color: #43a88f; }
 .al-neutral { background: #f8fafc; border-color: var(--border); color: var(--body); border-left: 4px solid var(--faint); }
 .al-neutral .pf-alert-iw { background: #e2e8f0; color: var(--muted); }
 </style>
@@ -565,7 +565,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                             <form method="POST" action="<?= site_url('profile/userVerified') ?>" class="d-inline" id="form-approve-hero" data-cf="approve">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="selectedId" value="<?= $user['id'] ?>">
-                                <button type="submit" class="btn-primary-custom" style="background:#059669;box-shadow:0 4px 14px rgba(5,150,105,.4);">
+                                <button type="submit" class="btn-primary-custom" style="background:#43a88f;box-shadow:0 4px 14px rgba(67,168,143,.4);">
                                     <i class="uil uil-check-circle"></i> Approve
                                 </button>
                             </form>
@@ -818,8 +818,8 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                     <!-- Broker / Investor referral links -->
                                     <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
                                         <?php if ($vuRenderBrokerRow): ?>
-                                        <div id="vuBrokerUrlRow" style="<?= $vuShowBroker ? 'display:flex' : 'display:none' ?>;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r-sm);">
-                                            <span style="font-size:.62rem;font-weight:700;color:#92400e;background:#fde68a;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;"><i class="uil uil-briefcase"></i> Broker</span>
+                                        <div id="vuBrokerUrlRow" style="<?= $vuShowBroker ? 'display:flex' : 'display:none' ?>;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#fbf3dd;border:1px solid #f0dba3;border-radius:var(--r-sm);">
+                                            <span style="font-size:.62rem;font-weight:700;color:#8a6414;background:#f0dba3;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;"><i class="uil uil-briefcase"></i> Broker</span>
                                             <div style="flex:1;min-width:140px;font-size:.78rem;color:var(--ink);word-break:break-all;font-weight:600;"><?= esc($vuBrokerUrl) ?></div>
                                             <button type="button" class="btn-outline-custom" style="padding:4px 10px;font-size:.7rem;" onclick="vuCopyRef('<?= esc($vuBrokerUrl, 'js') ?>', this)">
                                                 <i class="uil uil-copy"></i> Copy
@@ -828,8 +828,8 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                         <?php endif; ?>
 
                                         <?php if ($vuShowInvestor && $vuInvestorUrl !== ''): ?>
-                                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:var(--r-sm);">
-                                            <span style="font-size:.62rem;font-weight:700;color:#3730a3;background:#c7d2fe;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;"><i class="uil uil-chart-pie"></i> Investor</span>
+                                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#fdeee9;border:1px solid #fbd5cb;border-radius:var(--r-sm);">
+                                            <span style="font-size:.62rem;font-weight:700;color:#d94a2b;background:#fbd5cb;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;"><i class="uil uil-chart-pie"></i> Investor</span>
                                             <div style="flex:1;min-width:140px;font-size:.78rem;color:var(--ink);word-break:break-all;font-weight:600;"><?= esc($vuInvestorUrl) ?></div>
                                             <button type="button" class="btn-outline-custom" style="padding:4px 10px;font-size:.7rem;" onclick="vuCopyRef('<?= esc($vuInvestorUrl, 'js') ?>', this)">
                                                 <i class="uil uil-copy"></i> Copy
@@ -869,7 +869,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                     <form method="POST" action="<?= site_url('profile/userVerified') ?>" class="d-inline" id="form-approve-mobile" data-cf="approve">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="selectedId" value="<?= $user['id'] ?>">
-                                        <button type="submit" class="btn-primary-custom" style="background:#059669;">
+                                        <button type="submit" class="btn-primary-custom" style="background:#43a88f;">
                                             <i class="uil uil-check-circle"></i> Approve
                                         </button>
                                     </form>
@@ -1241,7 +1241,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                             <form method="POST" action="<?= site_url('profile/userVerified') ?>" id="form-approve-admin" data-cf="approve">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="selectedId" value="<?= $user['id'] ?>">
-                                                <button type="submit" class="btn-primary-custom" style="background:#059669;box-shadow:0 4px 14px rgba(5,150,105,.3);">
+                                                <button type="submit" class="btn-primary-custom" style="background:#43a88f;box-shadow:0 4px 14px rgba(67,168,143,.3);">
                                                     <i class="uil uil-check-circle"></i> Approve User
                                                 </button>
                                             </form>
@@ -1271,8 +1271,8 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 
                             <!-- Rejected User Actions — only for verified == 5 -->
                             <?php if ($v == '5'): ?>
-                            <div class="pf-card" style="border-color:#fca5a5;">
-                                <div class="pf-card-head" style="background:#fff5f5;border-bottom-color:#fca5a5;">
+                            <div class="pf-card" style="border-color:#f6c3cf;">
+                                <div class="pf-card-head" style="background:#fdecf0;border-bottom-color:#f6c3cf;">
                                     <h4 class="pf-card-title" style="color:var(--red);"><span class="ct-icon" style="background:var(--red-lt);color:var(--red);"><i class="uil uil-times-circle"></i></span> Rejected User Actions</h4>
                                 </div>
                                 <div class="pf-card-body">
@@ -1290,7 +1290,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                     <form method="POST" action="<?= site_url('profile/userVerified') ?>" id="form-approve-rejected" data-cf="approve">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="selectedId" value="<?= $user['id'] ?>">
-                                        <button type="submit" class="btn-primary-custom" style="background:#059669;box-shadow:0 4px 14px rgba(5,150,105,.3);">
+                                        <button type="submit" class="btn-primary-custom" style="background:#43a88f;box-shadow:0 4px 14px rgba(67,168,143,.3);">
                                             <i class="uil uil-check-circle"></i> Approve &amp; Re-activate Profile
                                         </button>
                                     </form>
@@ -1451,8 +1451,8 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                         Allow this user to issue credit notes to their own team members, capped at their
                                         available withdrawal balance. They cannot create bulk credit notes.
                                     </p>
-                                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:var(--r-sm);">
-                                        <span style="font-size:.62rem;font-weight:700;color:#065f46;background:#bbf7d0;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;"><i class="uil uil-wallet"></i> Available to issue</span>
+                                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:#e7f6f1;border:1px solid #bfe6da;border-radius:var(--r-sm);">
+                                        <span style="font-size:.62rem;font-weight:700;color:#1f7a64;background:#bfe6da;padding:2px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;"><i class="uil uil-wallet"></i> Available to issue</span>
                                         <span style="font-size:1rem;font-weight:800;color:var(--green);">₹ <?= number_format($cnBalance, 2) ?></span>
                                     </div>
                                     <div style="padding:10px 12px;background:#f8fafc;border:1px dashed var(--border);border-radius:var(--r-sm);">
@@ -1684,7 +1684,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                                 </div>
                                             </div>
                                             <div id="vuDpsPreview" style="font-size:.72rem;color:var(--faint);margin-top:8px;"></div>
-                                            <button type="button" id="vuDpsGrantBtn" class="btn-outline-custom" style="font-size:.8rem;padding:8px 16px;margin-top:10px;background:#7c3aed;color:#fff;border-color:#7c3aed;" onclick="vuDpsGrant()">
+                                            <button type="button" id="vuDpsGrantBtn" class="btn-outline-custom" style="font-size:.8rem;padding:8px 16px;margin-top:10px;background:#333333;color:#fff;border-color:#333333;" onclick="vuDpsGrant()">
                                                 <i class="uil uil-calendar-alt"></i> Grant Schedule
                                             </button>
                                         </div>
@@ -1694,7 +1694,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                             const vuDpsFmt    = n => '₹' + Math.round(n).toLocaleString('en-IN');
                                             function vuDpsCsrf(fd){ const c=document.querySelector('input[name^="csrf_"]'); if(c&&c.name&&c.value) fd.append(c.name,c.value); }
                                             function vuDpsRefreshCsrf(p){ if(p&&p.csrf_name&&p.csrf_hash) document.querySelectorAll('input[name^="csrf_"]').forEach(i=>{i.name=p.csrf_name;i.value=p.csrf_hash;}); }
-                                            function vuDpsMsg(txt,ok){ const m=document.getElementById('vuDpsMsg'); m.style.display='block'; m.style.background=ok?'#ecfdf5':'#fef2f2'; m.style.color=ok?'#059669':'#dc2626'; m.textContent=txt; }
+                                            function vuDpsMsg(txt,ok){ const m=document.getElementById('vuDpsMsg'); m.style.display='block'; m.style.background=ok?'#e7f6f1':'#fdecf0'; m.style.color=ok?'#43a88f':'#dd5c7a'; m.textContent=txt; }
                                             function vuDpsSelectedBalance(){ const o=document.getElementById('vuDpsSale').selectedOptions[0]; return o?parseFloat(o.getAttribute('data-balance'))||0:0; }
                                             function vuDpsPreview(){
                                                 const bal=vuDpsSelectedBalance(); const n=Math.max(2,parseInt(document.getElementById('vuDpsCount').value||'0'));
@@ -1706,9 +1706,9 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                             function vuDpsRenderExisting(){
                                                 const sale=document.getElementById('vuDpsSale').value; const rows=(vuDpsData&&vuDpsData[sale])||[]; const box=document.getElementById('vuDpsExisting');
                                                 if(!rows.length){ box.style.display='none'; box.innerHTML=''; return; }
-                                                let h='<div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;"><div style="background:#f5f3ff;color:#5b21b6;font-size:.72rem;font-weight:700;padding:6px 10px;">Active schedule ('+rows.length+' instalments)</div><table style="width:100%;font-size:.72rem;border-collapse:collapse;">';
+                                                let h='<div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;"><div style="background:#f5f3ff;color:#222222;font-size:.72rem;font-weight:700;padding:6px 10px;">Active schedule ('+rows.length+' instalments)</div><table style="width:100%;font-size:.72rem;border-collapse:collapse;">';
                                                 rows.forEach(r=>{ h+='<tr><td style="padding:4px 10px;border-top:1px solid #f1f1f1;">#'+r.instalment_no+'</td><td style="padding:4px 10px;border-top:1px solid #f1f1f1;">'+new Date(r.due_date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+'</td><td style="padding:4px 10px;border-top:1px solid #f1f1f1;text-align:right;font-weight:600;">'+vuDpsFmt(parseFloat(r.amount))+'</td></tr>'; });
-                                                h+='</table><div style="padding:8px 10px;text-align:right;"><button type="button" class="btn-outline-custom" style="font-size:.72rem;padding:5px 12px;color:#dc2626;border-color:#dc2626;" onclick="vuDpsRevoke()">Revoke schedule</button></div></div>';
+                                                h+='</table><div style="padding:8px 10px;text-align:right;"><button type="button" class="btn-outline-custom" style="font-size:.72rem;padding:5px 12px;color:#dd5c7a;border-color:#dd5c7a;" onclick="vuDpsRevoke()">Revoke schedule</button></div></div>';
                                                 box.innerHTML=h; box.style.display='block';
                                             }
                                             function vuDpsSelect(){ const s=document.getElementById('vuDpsStart'); if(!s.value){ const t=new Date(); t.setDate(t.getDate()+7); s.value=t.toISOString().slice(0,10); } vuDpsRenderExisting(); vuDpsPreview(); }
@@ -1745,7 +1745,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                             <!-- Admin income-adjustment modal (self-contained overlay) -->
                             <div id="vuIaOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:center;justify-content:center;">
                                 <div style="background:#fff;border-radius:10px;max-width:640px;width:92%;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);">
-                                    <div style="padding:14px 18px;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;display:flex;justify-content:space-between;align-items:center;border-radius:10px 10px 0 0;">
+                                    <div style="padding:14px 18px;background:linear-gradient(135deg,#1f7a64,#14b8a6);color:#fff;display:flex;justify-content:space-between;align-items:center;border-radius:10px 10px 0 0;">
                                         <strong><i class="uil uil-money-withdraw"></i> Adjust Income Against Pending Payment</strong>
                                         <span style="cursor:pointer;font-size:1.4rem;line-height:1;" onclick="vuIaClose()">&times;</span>
                                     </div>
@@ -1757,12 +1757,12 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                             <div>Balance: <strong id="vuIaBal">₹0</strong></div>
                                             <div>Selected: <strong id="vuIaSel">₹0</strong></div>
                                         </div>
-                                        <div id="vuIaLien" style="display:none;color:#dc2626;font-size:.76rem;margin-bottom:8px;"></div>
+                                        <div id="vuIaLien" style="display:none;color:#dd5c7a;font-size:.76rem;margin-bottom:8px;"></div>
                                         <div id="vuIaRows" style="max-height:34vh;overflow:auto;border:1px solid #eee;border-radius:6px;"></div>
                                     </div>
                                     <div style="padding:12px 18px;border-top:1px solid #eee;display:flex;justify-content:flex-end;gap:8px;">
                                         <button class="btn-outline-custom" style="font-size:.8rem;padding:8px 14px;" onclick="vuIaClose()">Cancel</button>
-                                        <button id="vuIaSubmit" class="btn-outline-custom" style="font-size:.8rem;padding:8px 14px;background:#0f766e;color:#fff;border-color:#0f766e;" disabled onclick="vuIaSubmit()">Apply Adjustment</button>
+                                        <button id="vuIaSubmit" class="btn-outline-custom" style="font-size:.8rem;padding:8px 14px;background:#1f7a64;color:#fff;border-color:#1f7a64;" disabled onclick="vuIaSubmit()">Apply Adjustment</button>
                                     </div>
                                 </div>
                             </div>
@@ -1772,7 +1772,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                 function num(n) { return (Math.round((n || 0) * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
                                 function fmt(n) { return '₹' + num(n); }
                                 function esc(s) { var d = document.createElement('div'); d.textContent = (s == null ? '' : s); return d.innerHTML; }
-                                function msg(t, c) { var m = document.getElementById('vuIaMsg'); if (!t) { m.style.display = 'none'; return; } m.style.display = 'block'; m.textContent = t; m.style.background = c === 'ok' ? '#dcfce7' : (c === 'warn' ? '#fef9c3' : '#fee2e2'); m.style.color = c === 'ok' ? '#166534' : (c === 'warn' ? '#854d0e' : '#991b1b'); }
+                                function msg(t, c) { var m = document.getElementById('vuIaMsg'); if (!t) { m.style.display = 'none'; return; } m.style.display = 'block'; m.textContent = t; m.style.background = c === 'ok' ? '#e7f6f1' : (c === 'warn' ? '#fef9c3' : '#fdecf0'); m.style.color = c === 'ok' ? '#1f7a64' : (c === 'warn' ? '#8a6414' : '#b23a57'); }
                                 window.vuIaClose = function () { document.getElementById('vuIaOverlay').style.display = 'none'; };
                                 window.vuIaOpen = function (uid) {
                                     st.uid = uid; msg('', '');
@@ -1877,8 +1877,8 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                             </div>
 
                             <!-- Danger Zone -->
-                            <div class="pf-card" style="border-color:#fca5a5;">
-                                <div class="pf-card-head" style="background:#fff5f5;border-bottom-color:#fca5a5;">
+                            <div class="pf-card" style="border-color:#f6c3cf;">
+                                <div class="pf-card-head" style="background:#fdecf0;border-bottom-color:#f6c3cf;">
                                     <h4 class="pf-card-title" style="color:var(--red);"><span class="ct-icon" style="background:var(--red-lt);color:var(--red);"><i class="uil uil-exclamation-triangle"></i></span> Danger Zone</h4>
                                 </div>
                                 <div class="pf-card-body">
@@ -2037,7 +2037,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 <div class="modal fade" id="downgradeRankModal" tabindex="-1" aria-labelledby="downgradeRankModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header" style="background:linear-gradient(135deg,#7f1d1d,#dc2626);color:#fff;">
+            <div class="modal-header" style="background:linear-gradient(135deg,#b23a57,#dd5c7a);color:#fff;">
                 <h5 class="modal-title text-white" id="downgradeRankModalLabel" style="font-family:var(--font);font-size:.95rem;font-weight:700;">
                     <i class="uil uil-arrow-down me-2"></i>Downgrade User Rank
                 </h5>
@@ -2137,7 +2137,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                      font-size:.82rem;font-family:var(--font);resize:vertical;background:#fff;"></textarea>
                     <button id="vam-btn-do-reject" type="button"
                             style="margin-top:6px;padding:7px 18px;font-size:.8rem;font-weight:700;
-                                   background:#dc2626;color:#fff;border:none;border-radius:8px;cursor:pointer;
+                                   background:#dd5c7a;color:#fff;border:none;border-radius:8px;cursor:pointer;
                                    display:inline-flex;align-items:center;gap:6px;">
                         <i class="uil uil-times-circle"></i> Confirm Reject
                     </button>
@@ -2145,7 +2145,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 
                 <button id="vam-btn-delete" type="button"
                         style="padding:7px 16px;font-size:.8rem;font-weight:700;background:#fff;
-                               color:#dc2626;border:1px solid #fca5a5;border-radius:8px;cursor:pointer;
+                               color:#dd5c7a;border:1px solid #f6c3cf;border-radius:8px;cursor:pointer;
                                display:inline-flex;align-items:center;gap:6px;margin-right:auto;">
                     <i class="uil uil-trash-alt"></i> Delete
                 </button>
@@ -2154,7 +2154,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 
                 <button id="vam-btn-reject" type="button"
                         style="padding:7px 16px;font-size:.8rem;font-weight:700;background:#fff;
-                               color:#92400e;border:1px solid #fcd34d;border-radius:8px;cursor:pointer;
+                               color:#8a6414;border:1px solid #f0dba3;border-radius:8px;cursor:pointer;
                                display:inline-flex;align-items:center;gap:6px;">
                     <i class="uil uil-times-circle"></i> Reject
                 </button>
@@ -2277,7 +2277,7 @@ function vuToggleBrokerUrl(el) {
             const row = document.getElementById('vuBrokerUrlRow');
             if (row) row.style.display = res.payload.enabled ? 'flex' : 'none';
             if (hint) {
-                hint.style.color = '#059669';
+                hint.style.color = '#43a88f';
                 hint.textContent = res.payload.message;
                 setTimeout(() => { hint.style.color = ''; hint.textContent = VU_BROKER_HINT_DEFAULT; }, 2500);
             }
@@ -2285,13 +2285,13 @@ function vuToggleBrokerUrl(el) {
             // Revert the checkbox on failure.
             el.checked = !el.checked;
             const msg = (res.payload && res.payload.message) ? res.payload.message : 'Could not save the change.';
-            if (hint) { hint.style.color = '#dc2626'; hint.textContent = msg; }
+            if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = msg; }
         }
     })
     .catch(() => {
         el.disabled = false;
         el.checked = !el.checked;
-        if (hint) { hint.style.color = '#dc2626'; hint.textContent = 'Network error. Please try again.'; }
+        if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = 'Network error. Please try again.'; }
     });
 }
 
@@ -2335,7 +2335,7 @@ function vuToggleCreditNote(el) {
 
         if (res.ok && res.payload && res.payload.ok) {
             if (hint) {
-                hint.style.color = '#059669';
+                hint.style.color = '#43a88f';
                 hint.textContent = res.payload.message;
                 setTimeout(() => { hint.style.color = ''; hint.textContent = VU_CN_HINT_DEFAULT; }, 2500);
             }
@@ -2343,13 +2343,13 @@ function vuToggleCreditNote(el) {
             // Revert the checkbox on failure.
             el.checked = !el.checked;
             const msg = (res.payload && res.payload.message) ? res.payload.message : 'Could not save the change.';
-            if (hint) { hint.style.color = '#dc2626'; hint.textContent = msg; }
+            if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = msg; }
         }
     })
     .catch(() => {
         el.disabled = false;
         el.checked = !el.checked;
-        if (hint) { hint.style.color = '#dc2626'; hint.textContent = 'Network error. Please try again.'; }
+        if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = 'Network error. Please try again.'; }
     });
 }
 
@@ -2390,20 +2390,20 @@ function vuToggleRankUpgrade(el) {
         }
         if (res.ok && res.payload && res.payload.ok) {
             if (hint) {
-                hint.style.color = '#059669';
+                hint.style.color = '#43a88f';
                 hint.textContent = res.payload.message;
                 setTimeout(() => { hint.style.color = ''; hint.textContent = VU_RU_HINT_DEFAULT; }, 2500);
             }
         } else {
             el.checked = !el.checked;
             const msg = (res.payload && res.payload.message) ? res.payload.message : 'Could not save the change.';
-            if (hint) { hint.style.color = '#dc2626'; hint.textContent = msg; }
+            if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = msg; }
         }
     })
     .catch(() => {
         el.disabled = false;
         el.checked = !el.checked;
-        if (hint) { hint.style.color = '#dc2626'; hint.textContent = 'Network error. Please try again.'; }
+        if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = 'Network error. Please try again.'; }
     });
 }
 
@@ -2444,20 +2444,20 @@ function vuTogglePayIncome(el) {
         }
         if (res.ok && res.payload && res.payload.ok) {
             if (hint) {
-                hint.style.color = '#059669';
+                hint.style.color = '#43a88f';
                 hint.textContent = res.payload.message;
                 setTimeout(() => { hint.style.color = ''; hint.textContent = VU_PWI_HINT_DEFAULT; }, 2500);
             }
         } else {
             el.checked = !el.checked;
             const msg = (res.payload && res.payload.message) ? res.payload.message : 'Could not save the change.';
-            if (hint) { hint.style.color = '#dc2626'; hint.textContent = msg; }
+            if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = msg; }
         }
     })
     .catch(() => {
         el.disabled = false;
         el.checked = !el.checked;
-        if (hint) { hint.style.color = '#dc2626'; hint.textContent = 'Network error. Please try again.'; }
+        if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = 'Network error. Please try again.'; }
     });
 }
 
@@ -2479,7 +2479,7 @@ function vuSaveRefundCharge(btn) {
             }
             const good = res.ok && res.p && res.p.ok;
             const msg  = (res.p && res.p.message) ? res.p.message : 'Could not save the change.';
-            if (hint) { hint.style.color = good ? '#059669' : '#dc2626'; hint.textContent = msg; }
+            if (hint) { hint.style.color = good ? '#43a88f' : '#dd5c7a'; hint.textContent = msg; }
             if (window.gsAlert) gsAlert(msg, good ? 'success' : 'danger');
         })
         .catch(() => { if (window.gsAlert) gsAlert('Network error. Please try again.', 'danger'); })
@@ -2522,20 +2522,20 @@ function vuToggleRefundRequest(el) {
         }
         if (res.ok && res.payload && res.payload.ok) {
             if (hint) {
-                hint.style.color = '#059669';
+                hint.style.color = '#43a88f';
                 hint.textContent = res.payload.message;
                 setTimeout(() => { hint.style.color = ''; hint.textContent = VU_RR_HINT_DEFAULT; }, 2500);
             }
         } else {
             el.checked = !el.checked;
             const msg = (res.payload && res.payload.message) ? res.payload.message : 'Could not save the change.';
-            if (hint) { hint.style.color = '#dc2626'; hint.textContent = msg; }
+            if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = msg; }
         }
     })
     .catch(() => {
         el.disabled = false;
         el.checked = !el.checked;
-        if (hint) { hint.style.color = '#dc2626'; hint.textContent = 'Network error. Please try again.'; }
+        if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = 'Network error. Please try again.'; }
     });
 }
 
@@ -2567,7 +2567,7 @@ function vuToggleOnlineKyc(el) {
         el.disabled = false;
         if (!res.ok) {
             el.checked = !el.checked;
-            if (hint) { hint.style.color = '#dc2626'; hint.textContent = res.message || 'Could not save.'; }
+            if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = res.message || 'Could not save.'; }
             return;
         }
         if (hint) {
@@ -2583,7 +2583,7 @@ function vuToggleOnlineKyc(el) {
     .catch(() => {
         el.disabled = false;
         el.checked = !el.checked;
-        if (hint) { hint.style.color = '#dc2626'; hint.textContent = 'Network error. Please try again.'; }
+        if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = 'Network error. Please try again.'; }
     });
 }
 
@@ -2812,9 +2812,9 @@ window.pfConfirm = function(cfKey, formEl) {
 const _VBASE  = '<?= base_url() ?>';
 const _VDUMMY = '<?= base_url('assets/images/dummy-image-grey.jpg') ?>';
 const _VSTMAP = {
-    '0': { label:'Pending',  bg:'#fef3c7', color:'#92400e', border:'#fcd34d', icon:'⏳' },
-    '1': { label:'Approved', bg:'#d1fae5', color:'#065f46', border:'#6ee7b7', icon:'✓'  },
-    '5': { label:'Rejected', bg:'#fee2e2', color:'#991b1b', border:'#fca5a5', icon:'✗'  },
+    '0': { label:'Pending',  bg:'#fbf3dd', color:'#8a6414', border:'#f0dba3', icon:'⏳' },
+    '1': { label:'Approved', bg:'#e7f6f1', color:'#1f7a64', border:'#6ee7b7', icon:'✓'  },
+    '5': { label:'Rejected', bg:'#fdecf0', color:'#b23a57', border:'#f6c3cf', icon:'✗'  },
 };
 
 let _vAddonLoaded = false;
@@ -2883,7 +2883,7 @@ function loadAddonUsers() {
                         View &amp; Manage <i class="uil uil-angle-right"></i>
                     </span>
                 </div>
-                ${a.verified == 5 ? `<div style="background:#fee2e2;padding:6px 16px;font-size:.73rem;color:#991b1b;border-top:1px solid #fca5a5;">
+                ${a.verified == 5 ? `<div style="background:#fdecf0;padding:6px 16px;font-size:.73rem;color:#b23a57;border-top:1px solid #f6c3cf;">
                     ✗ ${_vaEsc(a.rejection_reason||'Rejected')}</div>` : ''}
             </div>`;
         });
@@ -2983,7 +2983,7 @@ function openAddonAdminModal(id) {
         </div>` : ''}
 
         ${a.verified == 5 && a.rejection_reason ? `
-        <div style="background:#fee2e2;border:1px solid #fca5a5;border-radius:8px;padding:12px 16px;font-size:.82rem;color:#991b1b;margin-top:4px;">
+        <div style="background:#fdecf0;border:1px solid #f6c3cf;border-radius:8px;padding:12px 16px;font-size:.82rem;color:#b23a57;margin-top:4px;">
             <strong>Rejection Reason:</strong> ${_vaEsc(a.rejection_reason)}
         </div>` : ''}
         ${a.notes ? `

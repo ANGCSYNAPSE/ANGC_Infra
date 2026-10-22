@@ -1,10 +1,10 @@
 <?= view('layouts/header'); ?>
 <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
 <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
 <script src="<?= base_url('assets/js/config.js');?>"></script>
 <style>
-    .ucn-balance { background: linear-gradient(135deg,#065f46,#059669); color:#fff; border-radius:12px; padding:18px 22px; }
+    .ucn-balance { background: linear-gradient(135deg,#1f7a64,#43a88f); color:#fff; border-radius:12px; padding:18px 22px; }
     .ucn-balance .amt { font-size:1.8rem; font-weight:800; }
     .ucn-search-results { border:1px solid #e2e8f0; border-radius:8px; margin-top:4px; max-height:260px; overflow:auto; display:none; }
     .ucn-result { padding:9px 12px; cursor:pointer; border-bottom:1px solid #f1f5f9; }
@@ -12,9 +12,9 @@
     .ucn-result:hover { background:#f8fafc; }
     .ucn-result .nm { font-weight:600; color:#0f172a; }
     .ucn-result .meta { font-size:.78rem; color:#64748b; }
-    .ucn-badge-ok { background:#d1fae5; color:#065f46; }
-    .ucn-badge-no { background:#fee2e2; color:#991b1b; }
-    .ucn-chosen { background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:12px 14px; display:none; }
+    .ucn-badge-ok { background:#e7f6f1; color:#1f7a64; }
+    .ucn-badge-no { background:#fdecf0; color:#b23a57; }
+    .ucn-chosen { background:#fdeee9; border:1px solid #fbd5cb; border-radius:8px; padding:12px 14px; display:none; }
 </style>
 </head>
 <body>

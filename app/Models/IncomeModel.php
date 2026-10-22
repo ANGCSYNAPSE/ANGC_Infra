@@ -79,6 +79,32 @@ class IncomeModel extends Model
     /**
      * Fetches all Direct Incomes for a user and calculates cumulative totals.
      */
+    /**
+     * Income earned per calendar month (Jan..Dec) for one member, the same rows the Total Income
+     * tile adds up (direct + pass-up + lifetime, duplicates excluded). Index 0 = January.
+     *
+     * @return float[] 12 amounts
+     */
+    public function monthlyIncome(int $id_user, int $year, ?int $projectId = null): array
+    {
+        $b = $this->db->table($this->table)
+            ->select('MONTH(created_at) AS m, SUM(income_amount) AS amt', false)
+            ->where('id_user', $id_user)
+            ->whereIn('income_type', ['direct', 'passup', 'lifetime'])
+            ->where('status !=', 'duplicate')
+            ->where('YEAR(created_at)', $year)
+            ->groupBy('MONTH(created_at)', false);
+        if ($projectId !== null) {
+            $b->where('project_id', $projectId);
+        }
+        $out = array_fill(0, 12, 0.0);
+        foreach ($b->get()->getResultArray() as $r) {
+            $out[max(0, min(11, (int) $r['m'] - 1))] = round((float) $r['amt'], 2);
+        }
+
+        return $out;
+    }
+
     public function GetDirectIncome(int $id_user, int $usertype, ?int $projectId = null): array
     {
         // Optional project scope. NULL = every project — the historic behaviour

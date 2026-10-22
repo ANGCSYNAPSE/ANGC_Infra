@@ -20,7 +20,7 @@ Apex = {
             right: 0
         }
     },
-    colors: ['#5369f8', '#43d39e', '#f77e53', '#1ce1ac', '#25c2e3', '#ffbe0b'],
+    colors: ['#5369f8', '#43d39e', '#ecc872', '#1ce1ac', '#25c2e3', '#e2b84d'],
     tooltip: {
         theme: 'dark',
         x: { show: false }

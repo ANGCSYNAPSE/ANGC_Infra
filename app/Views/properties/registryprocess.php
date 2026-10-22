@@ -33,7 +33,7 @@
             flex-direction: column;
             width: 100px;
             height: 110px;
-            background-color: #198754; /* Green */
+            background-color: #43a88f; /* Green */
             color: white;
             box-shadow: 0 4px 8px rgba(25, 135, 84, 0.2);
             border: 2px solid transparent;
@@ -46,7 +46,7 @@
         }
 
         .calendar-cell.selected {
-            background-color: #0d6efd !important; /* Blue for selected */
+            background-color: #f45d3d !important; /* Blue for selected */
             color: white !important;
             box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.3);
             transform: scale(1.05);
@@ -55,8 +55,8 @@
 
         /* Custom styles for time slots */
         .slot-btn {
-            border: 2px solid #0d6efd;
-            color: #0d6efd;
+            border: 2px solid #f45d3d;
+            color: #f45d3d;
             background-color: transparent;
             padding: 8px 16px;
             border-radius: 8px;
@@ -68,15 +68,15 @@
             background-color: #eaf1fa;
         }
         .slot-btn.selected {
-            background-color: #0d6efd;
+            background-color: #f45d3d;
             color: white;
             box-shadow: 0 4px 6px rgba(13, 110, 253, 0.2);
         }
         
         /* Styles for already booked slots */
         .slot-btn.booked {
-            border-color: #dc3545;
-            color: #dc3545;
+            border-color: #dd5c7a;
+            color: #dd5c7a;
             background-color: #f8d7da;
             cursor: not-allowed;
             opacity: 0.8;
@@ -255,8 +255,8 @@
 
                                                 <!-- Color Legend -->
                                                 <div class="mt-3 text-muted small border-top pt-3 d-flex align-items-center gap-4">
-                                                    <span><span class="d-inline-block rounded-circle me-2" style="width:12px;height:12px;background-color:#fff;border:2px solid #0d6efd;"></span> Available Slot</span>
-                                                    <span><span class="d-inline-block rounded-circle me-2" style="width:12px;height:12px;background-color:#f8d7da;border:2px solid #dc3545;"></span> Booked Slot</span>
+                                                    <span><span class="d-inline-block rounded-circle me-2" style="width:12px;height:12px;background-color:#fff;border:2px solid #f45d3d;"></span> Available Slot</span>
+                                                    <span><span class="d-inline-block rounded-circle me-2" style="width:12px;height:12px;background-color:#f8d7da;border:2px solid #dd5c7a;"></span> Booked Slot</span>
                                                 </div>
                                             </div>
 
@@ -418,8 +418,8 @@
             text: "You already have a booking scheduled for the future. Do you want to cancel your previous booking and secure this new slot instead?",
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#198754',
-            cancelButtonColor: '#dc3545',
+            confirmButtonColor: '#43a88f',
+            cancelButtonColor: '#dd5c7a',
             confirmButtonText: 'Yes, cancel & rebook',
             cancelButtonText: 'No, keep my old booking'
         }).then((result) => {

@@ -427,7 +427,7 @@
         .btn-submit { background: #080808; color: #F5B800; border-radius: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: .22em; padding: 14px; }
         .btn-submit::after { display: none; }
         .btn-submit:hover { background: #F5B800; color: #080808; box-shadow: none; }
-        .auth-footer { border-top: 1px solid #E4E4E4; color: #5F5F5A; }
+        .auth-footer { border-top: 1px solid #E4E4E4; color: #5F5F5A; margin-top: 28px; padding-top: 18px; }
         .alert { border-radius: 0; }
         .alert-danger  { background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; }
         .alert-success { background: #F0FDF4; border: 1px solid #BBF7D0; color: #15803D; }
@@ -736,7 +736,7 @@
             </form>
 
             <div class="auth-footer">
-                <p>Already registered? <a href="/login">Sign in</a> &nbsp;·&nbsp; <a href="/">Back to Nivara Grand</a></p>
+                <p>Already registered? <a href="/login">Sign in</a> &nbsp;·&nbsp; <a href="/">Back to ANGC Infra</a></p>
             </div>
 
         </div>

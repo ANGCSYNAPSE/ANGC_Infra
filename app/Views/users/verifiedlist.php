@@ -25,7 +25,7 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
     <link href="<?= base_url('assets/libs/datatables.net-select-bs4/css/select.bootstrap4.min.css') ?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/icons.min.css') ?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <script src="<?= base_url('assets/js/config.js') ?>"></script>
@@ -38,16 +38,16 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
             --pp-text-primary: #0d1b2a;
             --pp-text-secondary: #5a6a85;
             --pp-text-muted: #8fa0b8;
-            --pp-accent: #3b5bdb;
+            --pp-accent: #f45d3d;
             --pp-accent-light: #eef1fd;
             --pp-accent-hover: #2f4ac2;
-            --pp-success: #0a9e6e;
+            --pp-success: #43a88f;
             --pp-success-bg: #e8faf4;
-            --pp-warning: #d48806;
-            --pp-warning-bg: #fff8e6;
-            --pp-danger: #d63031;
+            --pp-warning: #e2b84d;
+            --pp-warning-bg: #fbf3dd;
+            --pp-danger: #dd5c7a;
             --pp-danger-bg: #fdf0f0;
-            --pp-info: #0984e3;
+            --pp-info: #555555;
             --pp-info-bg: #e8f4fd;
             --pp-shadow-sm: 0 1px 3px rgba(13,27,42,.06), 0 1px 2px rgba(13,27,42,.04);
             --pp-shadow: 0 4px 16px rgba(13,27,42,.08), 0 1px 4px rgba(13,27,42,.05);
@@ -100,7 +100,7 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
            being viewed gets a ring so the page says where you are. */
         a.pp-stat-link { color: inherit; text-decoration: none; cursor: pointer; }
         a.pp-stat-link:hover { transform: translateY(-2px); box-shadow: var(--pp-shadow); }
-        a.pp-stat-link.is-active { border-color: var(--pp-accent); box-shadow: 0 0 0 3px rgba(59,91,219,.12); }
+        a.pp-stat-link.is-active { border-color: var(--pp-accent); box-shadow: 0 0 0 3px rgba(244,93,61,.12); }
         /* One card on the investor / broker pages: sized like a card, not
            stretched across the whole strip. */
         .pp-stats-row--single { grid-template-columns: minmax(200px, 320px); }
@@ -116,7 +116,7 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
 
         /* Verified type badge */
         .pp-verified-badge { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 600; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
-        .pp-verified-badge.broker   { background: #fff0e6; color: #c05621; }
+        .pp-verified-badge.broker   { background: #fbf3dd; color: #8a6414; }
         .pp-verified-badge.investor { background: var(--pp-info-bg); color: var(--pp-info); }
         .pp-verified-badge.other    { background: var(--pp-success-bg); color: var(--pp-success); }
 
@@ -131,16 +131,16 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
         .pp-actions { display: flex; align-items: center; gap: 6px; }
         .pp-btn-action { width: 34px; height: 34px; border-radius: var(--pp-radius-xs); border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; font-size: .9rem; cursor: pointer; transition: all .15s; text-decoration: none; }
         .pp-btn-action:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,.12); }
-        .pp-btn-action.view     { background: var(--pp-warning-bg); color: var(--pp-warning); border-color: #fde68a; }
-        .pp-btn-action.view:hover { background: #f59e0b; color: #fff; }
-        .pp-btn-action.tree     { background: #f3e8ff; color: #7c3aed; border-color: #ddd6fe; }
-        .pp-btn-action.tree:hover { background: #7c3aed; color: #fff; }
+        .pp-btn-action.view     { background: var(--pp-warning-bg); color: var(--pp-warning); border-color: #f0dba3; }
+        .pp-btn-action.view:hover { background: #e2b84d; color: #fff; }
+        .pp-btn-action.tree     { background: #f3e8ff; color: #333333; border-color: #ddd6fe; }
+        .pp-btn-action.tree:hover { background: #333333; color: #fff; }
         .pp-btn-action.whatsapp { background: var(--pp-success-bg); color: var(--pp-success); border-color: #b7f0d8; }
         .pp-btn-action.whatsapp:hover { background: #25d366; color: #fff; }
 
         /* ── DataTables overrides ── */
         .dataTables_wrapper .dataTables_filter input { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 6px 12px 6px 34px !important; font-size: .825rem !important; font-family: 'DM Sans', sans-serif !important; outline: none !important; background: #f7f8fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238fa0b8' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center !important; transition: border-color .2s, box-shadow .2s !important; }
-        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important; }
+        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important; }
         .dataTables_wrapper .dataTables_filter label { font-size: .825rem; color: var(--pp-text-secondary); }
         .dataTables_wrapper .dataTables_length select { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 5px 28px 5px 10px !important; font-size: .825rem !important; font-family: 'DM Sans', sans-serif !important; }
         .dataTables_wrapper .dataTables_length label { font-size: .825rem; color: var(--pp-text-secondary); }
@@ -197,13 +197,13 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
         @keyframes ppSlideIn { from { opacity:0; transform:translateX(30px) scale(.97); } to { opacity:1; transform:translateX(0) scale(1); } }
         @keyframes ppFadeOut { to { opacity:0; transform:translateX(20px) scale(.95); } }
         /* ── Partial Payment ── */
-        .pp-btn-action.partial-pay-on  { background: #e8faf4; color: #0a9e6e; border-color: #b7f0d8; }
-        .pp-btn-action.partial-pay-on:hover  { background: #0a9e6e; color: #fff; }
-        .pp-btn-action.partial-pay-off { background: #fdf0f0; color: #d63031; border-color: #fecaca; }
-        .pp-btn-action.partial-pay-off:hover { background: #d63031; color: #fff; }
+        .pp-btn-action.partial-pay-on  { background: #e8faf4; color: #43a88f; border-color: #b7f0d8; }
+        .pp-btn-action.partial-pay-on:hover  { background: #43a88f; color: #fff; }
+        .pp-btn-action.partial-pay-off { background: #fdf0f0; color: #dd5c7a; border-color: #f6c3cf; }
+        .pp-btn-action.partial-pay-off:hover { background: #dd5c7a; color: #fff; }
         .pp-pp-badge { display:inline-flex; align-items:center; gap:5px; font-size:.72rem; font-weight:600; padding:4px 10px; border-radius:20px; white-space:nowrap; }
-        .pp-pp-badge.allowed  { background:#e8faf4; color:#0a9e6e; }
-        .pp-pp-badge.blocked  { background:#fdf0f0; color:#d63031; }
+        .pp-pp-badge.allowed  { background:#e8faf4; color:#43a88f; }
+        .pp-pp-badge.blocked  { background:#fdf0f0; color:#dd5c7a; }
         .pp-pp-badge.none     { background:#f0f0f7; color:#8fa0b8; }
 
         /* ── Partial Pay Modal extras ── */
@@ -494,7 +494,7 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
                     render: function(data) {
                         const parts    = (data || '').trim().split(' ');
                         const initials = parts.map(p => p[0] || '').join('').toUpperCase().slice(0, 2);
-                        const palette  = ['#3b5bdb','#7c3aed','#0984e3','#0a9e6e','#d48806'];
+                        const palette  = ['#f45d3d','#333333','#555555','#43a88f','#e2b84d'];
                         const color    = palette[initials.charCodeAt(0) % palette.length];
                         return `<div style="display:flex;align-items:center;gap:10px;">
                                     <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,${color},${color}cc);color:#fff;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${initials}</div>

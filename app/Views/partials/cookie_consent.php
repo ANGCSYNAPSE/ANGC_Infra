@@ -113,18 +113,18 @@
 .gsipl-cc-card{background:#fff;color:#1f2b38;border:1px solid #e6ebf1;border-radius:16px;
   box-shadow:0 22px 60px rgba(15,44,71,.3);padding:22px 22px 18px}
 .gsipl-cc-head{display:flex;align-items:center;gap:11px;margin-bottom:11px}
-.gsipl-cc-ico{flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:rgba(245,184,0,.18);
+.gsipl-cc-ico{flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:rgba(226, 184, 77,.18);
   color:#173e62;display:flex;align-items:center;justify-content:center}
 .gsipl-cc-title{margin:0;font-size:1.08rem;font-weight:700;color:#080808;line-height:1.2}
 .gsipl-cc-text{margin:0 0 16px;font-size:.85rem;line-height:1.6;color:#475569}
-.gsipl-cc a,.gsipl-cm a{color:#8a6500;font-weight:600;text-decoration:none}
+.gsipl-cc a,.gsipl-cm a{color:#6b4a0f;font-weight:600;text-decoration:none}
 .gsipl-cc a:hover,.gsipl-cm a:hover{text-decoration:underline}
 .gsipl-cc-actions{display:flex;gap:10px}
 .gsipl-cc-btn{font:inherit;font-size:.82rem;font-weight:700;letter-spacing:.02em;cursor:pointer;
   padding:12px 18px;border-radius:9px;border:1px solid transparent;transition:.2s;white-space:nowrap}
 .gsipl-cc-actions .gsipl-cc-btn{flex:1;text-align:center}
-.gsipl-cc-accept{background:#F5B800;color:#080808;border-color:#F5B800}
-.gsipl-cc-accept:hover{background:#d9a300}
+.gsipl-cc-accept{background:#e2b84d;color:#080808;border-color:#e2b84d}
+.gsipl-cc-accept:hover{background:#8a6414}
 .gsipl-cc-close{background:#eef2f6;color:#334155;border-color:#e2e8f0}
 .gsipl-cc-close:hover{background:#e2e8f0}
 .gsipl-cc-save{background:#2f7d32;color:#fff;border-color:#2f7d32}
@@ -155,7 +155,7 @@
 .gsipl-cm-slider{position:absolute;inset:0;background:#cbd5e1;border-radius:100px;transition:.2s}
 .gsipl-cm-slider::before{content:"";position:absolute;height:18px;width:18px;left:3px;top:3px;background:#fff;
   border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.gsipl-cm-switch input:checked+.gsipl-cm-slider{background:#F5B800}
+.gsipl-cm-switch input:checked+.gsipl-cm-slider{background:#e2b84d}
 .gsipl-cm-switch input:checked+.gsipl-cm-slider::before{transform:translateX(20px)}
 .gsipl-cm-switch input:disabled+.gsipl-cm-slider{background:#9db5c9;cursor:not-allowed}
 .gsipl-cm-switch input:focus-visible+.gsipl-cm-slider{outline:2px solid #b6df00;outline-offset:2px}

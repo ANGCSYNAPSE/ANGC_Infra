@@ -5,20 +5,22 @@
     .rc-top { position:relative; height:165px; overflow:visible; color:#fff; background:linear-gradient(120deg,#344054 0%,#41557a 60%,#527BB8 100%); }
     .rc-top:after { content:''; position:absolute; width:132%; height:94px; left:-16%; bottom:-68px; border-radius:50% 50% 0 0; background:#fff; }
     .rc-medal { position:absolute; z-index:2; left:50%; bottom:-37px; width:120px; height:120px; transform:translateX(-50%); display:grid; place-items:center; isolation:isolate; filter:drop-shadow(0 8px 8px rgba(73,35,141,.25)); }
-    .rc-medal:before { content:''; position:absolute; z-index:1; inset:0; background:#ffd253; clip-path:polygon(50% 0,61% 10%,75% 6%,82% 20%,96% 24%,91% 38%,100% 50%,91% 62%,96% 76%,82% 80%,75% 94%,61% 90%,50% 100%,39% 90%,25% 94%,18% 80%,4% 76%,9% 62%,0 50%,9% 38%,4% 24%,18% 20%,25% 6%,39% 10%); }
-    .rc-medal:after { content:''; position:absolute; z-index:2; inset:22px; border:5px solid rgba(239,171,35,.75); border-radius:50%; background:#ffd85b; }
+    .rc-medal:before { content:''; position:absolute; z-index:1; inset:0; background:#ecc872; clip-path:polygon(50% 0,61% 10%,75% 6%,82% 20%,96% 24%,91% 38%,100% 50%,91% 62%,96% 76%,82% 80%,75% 94%,61% 90%,50% 100%,39% 90%,25% 94%,18% 80%,4% 76%,9% 62%,0 50%,9% 38%,4% 24%,18% 20%,25% 6%,39% 10%); }
+    .rc-medal:after { content:''; position:absolute; z-index:2; inset:22px; border:5px solid rgba(239,171,35,.75); border-radius:50%; background:#ecc872; }
     .rc-medal svg { position:relative; z-index:3; width:51px; height:51px; color:#fff; }
     .rc-ribbon { position:absolute; z-index:0; bottom:-29px; width:31px; height:69px; background:linear-gradient(135deg,#C5A568,#A8884D); clip-path:polygon(0 0,100% 0,77% 100%,50% 82%,24% 100%); }
     .rc-ribbon.left { left:20px; transform:rotate(23deg); } .rc-ribbon.right { right:20px; transform:rotate(-23deg); }
-    .rc-confetti { position:absolute; z-index:1; width:8px; height:8px; border-radius:2px; background:#ffd54d; transform:rotate(18deg); }
-    .rc-confetti.c1 { top:32px; left:42px; width:5px; height:16px; background:#ffd54d; transform:rotate(-34deg); }
-    .rc-confetti.c2 { top:50px; right:48px; width:7px; height:7px; border-radius:50%; background:#f78a6c; }
+    .rc-confetti { position:absolute; z-index:1; width:8px; height:8px; border-radius:2px; background:#ecc872; transform:rotate(18deg); }
+    .rc-confetti.c1 { top:32px; left:42px; width:5px; height:16px; background:#ecc872; transform:rotate(-34deg); }
+    .rc-confetti.c2 { top:50px; right:48px; width:7px; height:7px; border-radius:50%; background:#ecc872; }
     .rc-confetti.c3 { top:83px; left:82px; width:9px; height:9px; background:#fff06d; transform:rotate(30deg); }
-    .rc-confetti.c4 { top:72px; right:88px; width:6px; height:15px; background:#ff8f71; transform:rotate(-25deg); }
+    .rc-confetti.c4 { top:72px; right:88px; width:6px; height:15px; background:#ecc872; transform:rotate(-25deg); }
     .rc-confetti.c5 { top:23px; right:118px; width:9px; height:9px; border:2px solid #fff; background:transparent; border-radius:50%; }
     .rc-spark { position:absolute; z-index:1; color:#fff6a7; font-size:31px; line-height:1; }
-    .rc-spark.left { top:43px; left:17px; } .rc-spark.right { top:33px; right:17px; color:#ff9b7b; }
-    .rc-close { position:absolute; z-index:4; right:14px; top:14px; width:34px; height:34px; border:0; border-radius:50%; background:rgba(255,255,255,.16); color:#fff; font-size:21px; cursor:pointer; }
+    .rc-spark.left { top:43px; left:17px; } .rc-spark.right { top:33px; right:17px; color:#ecc872; }
+    .rc-close { position:absolute; z-index:4; right:14px; top:14px; width:34px; height:34px; border:0; border-radius:50%; background:rgba(255,255,255,.16); color:#fff; padding:0; font-size:0; line-height:0; cursor:pointer; }
+    .rc-close::before, .rc-close::after { content:''; position:absolute; left:50%; top:50%; width:14px; height:2px; margin:-1px 0 0 -7px; border-radius:2px; background:currentColor; }
+    .rc-close::before { transform:rotate(45deg); } .rc-close::after { transform:rotate(-45deg); }
     .rc-card-body { padding:75px 30px 28px; }
     .rc-eyebrow { margin:0 0 7px; color:#527BB8; font-size:.82rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; }
     .rc-title { margin:0; color:#172033; font-size:1.48rem; font-weight:800; }
@@ -68,8 +70,19 @@
     var closeButton = document.getElementById('rcClose');
     var lastFocus = null;
 
-    function dismissed() { try { return window.localStorage.getItem(KEY); } catch (e) { return null; } }
-    function remember() { try { window.localStorage.setItem(KEY, id); } catch (e) {} }
+    // Closed ids are kept as a list, so every upgrade stays hidden once the member closed it.
+    function list() { try { return JSON.parse(window.localStorage.getItem(KEY + '.list') || '[]') || []; } catch (e) { return []; } }
+    function dismissed(v) {
+        try { if (window.localStorage.getItem(KEY) === String(v)) return true; } catch (e) {}
+        return list().indexOf(String(v)) !== -1;
+    }
+    function remember() {
+        try {
+            var l = list(); if (l.indexOf(String(id)) === -1) l.push(String(id));
+            window.localStorage.setItem(KEY + '.list', JSON.stringify(l.slice(-50)));
+            window.localStorage.setItem(KEY, id);
+        } catch (e) {}
+    }
     function close() {
         remember(); overlay.classList.remove('is-open'); document.body.classList.remove('rc-lock');
         document.removeEventListener('keydown', onKey);
@@ -92,7 +105,7 @@
     function showRankUpgrade(notification) {
         if (!notification || notification.kind !== 'rank_upgraded') return;
         var nextId = String(notification.id || '');
-        if (!nextId || dismissed() === nextId) return;
+        if (!nextId || dismissed(nextId)) return;
         // Content is filled in when this celebration's turn comes, not when it
         // arrives, so one waiting behind another dialog never overwrites it.
         function start() {

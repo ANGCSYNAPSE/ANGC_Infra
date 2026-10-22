@@ -19,7 +19,7 @@
 
     <link href="<?= base_url('assets/css/icons.min.css') ?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <script src="<?= base_url('assets/js/config.js') ?>"></script>
@@ -33,16 +33,16 @@
             --pp-text-primary: #0d1b2a;
             --pp-text-secondary: #5a6a85;
             --pp-text-muted: #8fa0b8;
-            --pp-accent: #3b5bdb;
+            --pp-accent: #f45d3d;
             --pp-accent-light: #eef1fd;
             --pp-accent-hover: #2f4ac2;
-            --pp-success: #0a9e6e;
+            --pp-success: #43a88f;
             --pp-success-bg: #e8faf4;
-            --pp-warning: #d48806;
-            --pp-warning-bg: #fff8e6;
-            --pp-danger: #d63031;
+            --pp-warning: #e2b84d;
+            --pp-warning-bg: #fbf3dd;
+            --pp-danger: #dd5c7a;
             --pp-danger-bg: #fdf0f0;
-            --pp-info: #0984e3;
+            --pp-info: #555555;
             --pp-info-bg: #e8f4fd;
             --pp-shadow-sm: 0 1px 3px rgba(13,27,42,.06), 0 1px 2px rgba(13,27,42,.04);
             --pp-shadow: 0 4px 16px rgba(13,27,42,.08), 0 1px 4px rgba(13,27,42,.05);
@@ -217,7 +217,7 @@
         .pp-avatar {
             width: 34px; height: 34px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--pp-accent) 0%, #5c7cfa 100%);
+            background: linear-gradient(135deg, var(--pp-accent) 0%, #f45d3d 100%);
             color: #fff;
             font-size: .75rem; font-weight: 700;
             display: flex; align-items: center; justify-content: center;
@@ -246,7 +246,7 @@
             font-size: .75rem; font-weight: 600;
             padding: 3px 10px; border-radius: 20px;
         }
-        .pp-type-badge.broker   { background: #fff0e6; color: #c05621; }
+        .pp-type-badge.broker   { background: #fbf3dd; color: #8a6414; }
         .pp-type-badge.investor { background: var(--pp-info-bg); color: var(--pp-info); }
         .pp-type-badge.other    { background: #f0f0f5; color: #555; }
 
@@ -286,8 +286,8 @@
         .pp-btn-action.email  { background: var(--pp-accent-light); color: var(--pp-accent); border-color: #c8d5fb; }
         .pp-btn-action.email:hover:not(:disabled)  { background: var(--pp-accent); color: #fff; }
 
-        .pp-btn-action.cn     { background: var(--pp-warning-bg); color: var(--pp-warning); border-color: #fde68a; }
-        .pp-btn-action.cn:hover:not(:disabled)     { background: #f59e0b; color: #fff; }
+        .pp-btn-action.cn     { background: var(--pp-warning-bg); color: var(--pp-warning); border-color: #f0dba3; }
+        .pp-btn-action.cn:hover:not(:disabled)     { background: #e2b84d; color: #fff; }
         .pp-btn-action.cn:disabled { background: #f5f5f5; color: #bbb; border-color: #e5e5e5; }
 
         .pp-btn-action.whatsapp { background: var(--pp-success-bg); color: var(--pp-success); border-color: #b7f0d8; }
@@ -309,7 +309,7 @@
         }
         .dataTables_wrapper .dataTables_filter input:focus {
             border-color: var(--pp-accent) !important;
-            box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important;
+            box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important;
         }
         .dataTables_wrapper .dataTables_filter label { font-size: .825rem; color: var(--pp-text-secondary); }
         .dataTables_wrapper .dataTables_length select {
@@ -474,7 +474,7 @@
         .pp-modal .form-control:focus,
         .pp-modal .form-select:focus {
             border-color: var(--pp-accent) !important;
-            box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important;
+            box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important;
             outline: none !important;
         }
         .pp-modal .form-control[readonly] { background: #f7f8fc !important; color: var(--pp-text-secondary) !important; }
@@ -482,10 +482,10 @@
 
         /* Credit note header */
         .pp-cn-modal-header {
-            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-            border-bottom: 1px solid #fde68a !important;
+            background: linear-gradient(135deg, #fbf3dd 0%, #fbf3dd 100%);
+            border-bottom: 1px solid #f0dba3 !important;
         }
-        .pp-cn-modal-header .modal-title { color: #92400e !important; }
+        .pp-cn-modal-header .modal-title { color: #8a6414 !important; }
         .pp-cn-modal-header .btn-close { filter: none !important; }
 
         /* Section divider in CN modal */
@@ -522,8 +522,8 @@
         .pp-btn-primary:hover { background: var(--pp-accent-hover) !important; border-color: var(--pp-accent-hover) !important; }
         .pp-btn-success { background: var(--pp-success) !important; border-color: var(--pp-success) !important; color: #fff !important; }
         .pp-btn-success:hover { background: #07815a !important; }
-        .pp-btn-warning { background: #f59e0b !important; border-color: #f59e0b !important; color: #fff !important; }
-        .pp-btn-warning:hover { background: #d97706 !important; }
+        .pp-btn-warning { background: #e2b84d !important; border-color: #e2b84d !important; color: #fff !important; }
+        .pp-btn-warning:hover { background: #e2b84d !important; }
 
         /* ── Toast ── */
         .pp-toast {

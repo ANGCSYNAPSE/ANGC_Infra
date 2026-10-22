@@ -2,7 +2,7 @@
 
     <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     <script src="<?= base_url('assets/js/config.js');?>"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@
 .pp-preview table { width:100%; }
 .pp-preview td    { padding:3px 0; }
 .pp-preview td:last-child { text-align:right; font-weight:700; font-family:'DM Mono',monospace; }
-.pp-warn      { background:#fff4e5; border:1px solid #ffd9a0; color:#8a5a00; border-radius:8px;
+.pp-warn      { background:#fbf3dd; border:1px solid #f0dba3; color:#6b4a0f; border-radius:8px;
                 padding:9px 12px; font-size:.78rem; margin-top:10px; }
 .pp-hist      { font-size:.74rem; color:#6c757d; padding:8px 18px 14px; }
 .pp-hist code { font-family:'DM Mono',monospace; }

@@ -351,6 +351,7 @@ $routes->group('settings', ['filter' => ['auth', 'permission:settings:manage']],
 $routes->group('properties', ['filter' => ['auth', 'permission:property-manage:view']], function($routes) {
     $routes->get('getproject/(:num)', 'PropertyController::getProject');
     $routes->get('getplots/(:num)/(:num)', 'PropertyController::getPlots/$1/$2'); // available plots of a size (plot projects)
+    $routes->get('plotgrid/(:num)', 'PropertyController::getPlotGrid/$1');         // block-by-block layout popup (projects without a map)
     $routes->get('plotmap/(:num)', 'PropertyController::getPlotMap/$1');           // MAP step 2: buyer's layout-map picker
     $routes->get('purchase', 'PropertyController::purchaseProperty'); // Requires Properties:view
     $routes->get('listbyuser/(:num)', 'PropertyController::listByUser/$1'); // Requires Properties:view
@@ -826,6 +827,7 @@ $routes->group('projectplots', ['filter' => ['auth', 'permission:project-manage:
     // 3. Bulk generate a numbered run of plots
     $routes->get('bulk', 'ProjectPlotController::bulk', ['filter' => 'permission:project-manage:create']);
     $routes->post('generate', 'ProjectPlotController::generate', ['filter' => 'permission:project-manage:create']);
+    $routes->post('assignkhasra', 'ProjectPlotController::assignKhasra', ['filter' => 'permission:project-manage:edit']);
     // 4. CSV import / template / export
     $routes->post('import', 'ProjectPlotController::import', ['filter' => 'permission:project-manage:create']);
     $routes->get('template', 'ProjectPlotController::template', ['filter' => 'permission:project-manage:view']);

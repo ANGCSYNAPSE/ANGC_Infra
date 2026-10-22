@@ -55,6 +55,7 @@
                         <option value="unit" <?= $currentType === 'unit' ? 'selected' : '' ?>>Unit — sold by quantity</option>
                         <?php endif; ?>
                         <option value="plot" <?= $currentType === 'plot' ? 'selected' : '' ?>>Plot — named plots on a layout map</option>
+                        <option value="housing" <?= $currentType === 'housing' ? 'selected' : '' ?>>Housing — named houses on a layout map</option>
                     </select>
                     <?php if ($typeLocked): ?>
                         <div class="form-text text-warning-emphasis">
@@ -63,7 +64,7 @@
                         </div>
                     <?php else: ?>
                         <div class="form-text">
-                            <strong>Plot</strong> projects sell named plots and need inventory
+                            <strong>Plot</strong> and <strong>Housing</strong> projects sell named plots / houses and need inventory
                             (Plot Inventory &rarr; import a layout map or CSV) before anything
                             can be bought. Choose carefully — this is locked once the project
                             has payments or plots.

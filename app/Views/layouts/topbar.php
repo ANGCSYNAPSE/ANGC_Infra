@@ -1,9 +1,6 @@
 <?php
-// Member (investor / broker) panel theme: white, black and yellow like the home page.
-// Admin and staff panels keep their own look. Inlined (not a <link>) so it is applied
-// with the page and cannot interfere with the template stylesheet's own @import.
-if (strtolower((string) session()->get('role_name')) === 'user'): ?>
-<style id="angc-panel-theme"><?= @file_get_contents(FCPATH . 'assets/css/angc-panel.css') ?></style>
+// Panel theme (all roles): inlined by layouts/_theme.php. This block adds the smooth section-switching loader.
+if (true): ?>
 <div id="ang-loader" aria-hidden="true"><span class="ang-bar"></span><div class="ang-veil"><span class="ang-spin"></span></div></div>
 <script>
 // Section switching: show a loader straight away and keep the sidebar exactly where it was,
@@ -34,7 +31,7 @@ if (strtolower((string) session()->get('role_name')) === 'user'): ?>
         if (!href || href.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(href)) return;
         var url; try { url = new URL(a.href, location.href); } catch (err) { return; }
         if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
-        remember(); show();
+        a.classList.add('is-pending'); remember(); show();
     }, true);
     window.addEventListener('pageshow', function () { hide(); restore(); });
     window.addEventListener('beforeunload', remember);
@@ -163,14 +160,14 @@ if (strtolower((string) session()->get('role_name')) === 'user'): ?>
             }
             /* Soft-filled pills — cohesive and calm rather than two loud solids. */
             .topbar-btn-warning {
-                background-color: #fff4e0;
-                color: #b45f06;
-                border-color: #fbe3bd;
+                background-color: #fbf3dd;
+                color: #8a6414;
+                border-color: #f0dba3;
             }
-            .topbar-btn-warning:hover { background-color: #ffedcc; }
+            .topbar-btn-warning:hover { background-color: #fbf3dd; }
             .topbar-btn-primary {
-                background-color: #eceffe;
-                color: #4338ca;
+                background-color: #fdeee9;
+                color: #d94a2b;
                 border-color: #d8ddfd;
             }
             .topbar-btn-primary:hover { background-color: #e2e7fe; }
@@ -248,7 +245,7 @@ if (strtolower((string) session()->get('role_name')) === 'user'): ?>
                 border-radius: 0.375rem;
             }
             .button-menu-mobile:focus-visible {
-                outline: 3px solid rgba(79, 70, 229, 0.35);
+                outline: 3px solid rgba(51, 51, 51, 0.35);
                 outline-offset: -3px;
             }
             @media (min-width: 992px) {
@@ -400,14 +397,14 @@ if (strtolower((string) session()->get('role_name')) === 'user'): ?>
                                         style="background:none;border:none;padding:0;cursor:pointer;color:#94a3b8;display:flex;">
                                         <i data-feather="check-circle" style="width:17px;height:17px;"></i>
                                     </button>
-                                    <a href="<?= site_url('notifications') ?>" style="font-size:.72rem;color:#2563eb;text-decoration:none;font-weight:600;">View all</a>
+                                    <a href="<?= site_url('notifications') ?>" style="font-size:.72rem;color:#f45d3d;text-decoration:none;font-weight:600;">View all</a>
                                 </div>
                             </div>
 
                             <div style="padding:0 18px;display:flex;gap:22px;border-bottom:1px solid #eef1f6;">
                                 <button type="button" class="ntf-tab-btn ntf-tab-active" data-tab="all"
                                     style="background:none;border:none;padding:0 0 10px;font-size:.78rem;font-weight:600;
-                                           color:#0f172a;cursor:pointer;border-bottom:2px solid #2563eb;">
+                                           color:#0f172a;cursor:pointer;border-bottom:2px solid #f45d3d;">
                                     All <span id="ntf-tab-all-count" style="color:#94a3b8;font-weight:600;"></span>
                                 </button>
                                 <button type="button" class="ntf-tab-btn" data-tab="unread"
@@ -551,7 +548,7 @@ if (strtolower((string) session()->get('role_name')) === 'user'): ?>
                     +   '<div style="position:relative;flex-shrink:0;">'
                     +     '<div style="width:38px;height:38px;border-radius:50%;background:' + ico[2] + ';color:' + ico[1] + ';display:flex;align-items:center;justify-content:center;">'
                     +       '<i data-feather="' + ico[0] + '" style="width:17px;height:17px;"></i></div>'
-                    +     (n.is_unread ? '<span style="position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #fff;"></span>' : '')
+                    +     (n.is_unread ? '<span style="position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;background:#43a88f;border:2px solid #fff;"></span>' : '')
                     +   '</div>'
                     +   '<div style="flex:1;min-width:0;">'
                     +     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">'
@@ -559,7 +556,7 @@ if (strtolower((string) session()->get('role_name')) === 'user'): ?>
                     +       '<div style="font-size:.68rem;color:#94a3b8;white-space:nowrap;flex-shrink:0;padding-top:1px;">' + esc(n.time_ago) + '</div>'
                     +     '</div>'
                     +     '<div style="font-size:.76rem;color:#64748b;line-height:1.45;margin-top:2px;max-height:38px;overflow:hidden;">' + esc(n.body) + '</div>'
-                    +     (n.project_name ? '<span style="display:inline-block;margin-top:6px;font-size:.68rem;color:#3b5bdb;font-weight:600;background:rgba(59,91,219,.10);border-radius:20px;padding:2px 9px;">' + esc(n.project_name) + '</span>' : '')
+                    +     (n.project_name ? '<span style="display:inline-block;margin-top:6px;font-size:.68rem;color:#f45d3d;font-weight:600;background:rgba(244,93,61,.10);border-radius:20px;padding:2px 9px;">' + esc(n.project_name) + '</span>' : '')
                     +   '</div>'
                     + '</div>';
                 }
@@ -594,7 +591,7 @@ if (strtolower((string) session()->get('role_name')) === 'user'): ?>
                             $tabBtns.forEach(function (b) {
                                 var active = b === btn;
                                 b.style.color = active ? '#0f172a' : '#94a3b8';
-                                b.style.borderBottomColor = active ? '#2563eb' : 'transparent';
+                                b.style.borderBottomColor = active ? '#f45d3d' : 'transparent';
                             });
                             renderList();
                         });
@@ -602,7 +599,16 @@ if (strtolower((string) session()->get('role_name')) === 'user'): ?>
                 }
 
                 if ($markAll) {
+                    // The Notifications page marked everything read: reflect it in the dropdown at once.
+                    document.addEventListener('gsipl:all-notifications-read', function () {
+                        currentFeed.forEach(function (n) { n.is_unread = false; });
+                        renderTabCounts(); renderList();
+                    });
                     $markAll.addEventListener('click', function () {
+                        // Instant: clear the dropdown and the counters first, confirm with the server after.
+                        currentFeed.forEach(function (n) { n.is_unread = false; });
+                        renderTabCounts(); renderList();
+                        $badge.style.display = 'none';
                         var fd = new FormData(); fd.append(CSRF_NAME, CSRF_HASH);
                         fetch('<?= site_url('notifications/markAllRead') ?>', {
                             method: 'POST', body: fd,
@@ -661,7 +667,7 @@ if (strtolower((string) session()->get('role_name')) === 'user'): ?>
                 // Toasts stack in one container so simultaneous events never overlap.
                 var seenIds = {};
                 var toastHost = null;
-                var toastColour = { success: '#15803d', danger: '#b91c1c', warning: '#b45309', info: '#0f172a' };
+                var toastColour = { success: '#15803d', danger: '#b23a57', warning: '#8a6414', info: '#0f172a' };
                 function showRealtimeNotice(n) {
                     if (n.id) { if (seenIds[n.id]) return false; seenIds[n.id] = true; }
                     if (!toastHost) {

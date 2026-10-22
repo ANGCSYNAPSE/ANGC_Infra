@@ -1,13 +1,13 @@
 <?= view('layouts/header'); ?>
     <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     <script src="<?= base_url('assets/js/config.js');?>"></script>
     <style>
         .up-status { font-size: .7rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
-        .up-status.overdue   { background: #fdf0f0; color: #d63031; }
-        .up-status.due_today { background: #fff8e6; color: #d48806; }
-        .up-status.upcoming  { background: #e8f4fd; color: #0984e3; }
+        .up-status.overdue   { background: #fdf0f0; color: #dd5c7a; }
+        .up-status.due_today { background: #fbf3dd; color: #e2b84d; }
+        .up-status.upcoming  { background: #e8f4fd; color: #555555; }
         .up-days { font-variant-numeric: tabular-nums; }
         tr.up-overdue td { background: #fffafa; }
         .up-filter .form-select, .up-filter .form-control { min-width: 140px; }

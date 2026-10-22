@@ -13,7 +13,7 @@
             document.body.appendChild(host);
         }
         var t = document.createElement('div');
-        var colour = {success: '#15803d', danger: '#b91c1c', warning: '#b45309'}[type] || '#0f172a';
+        var colour = {success: '#15803d', danger: '#b23a57', warning: '#8a6414'}[type] || '#0f172a';
         t.style.cssText = 'color:#fff;border-radius:12px;padding:14px 16px;font:600 13px/1.4 "DM Sans",sans-serif;box-shadow:0 14px 36px rgba(15,23,42,.28);background:' + colour;
         t.textContent = message;
         host.appendChild(t);

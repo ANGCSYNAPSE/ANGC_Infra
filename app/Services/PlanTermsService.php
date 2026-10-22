@@ -49,7 +49,7 @@ class PlanTermsService
     /** Bumped when any terms below change, so a snapshot says which vintage it froze. */
     public const TERMS_VERSION = 2;   // 2: added overdue_window_days
 
-    public const PLANS = ['full', 'part', '90day', 'emi', 'broker'];
+    public const PLANS = ['full', 'part', '90day', 'emi', 'broker', 'milestone'];
 
     /**
      * The plan assumed when a row carries none.
@@ -77,6 +77,7 @@ class PlanTermsService
             '90day'  => $this->ninetyDay(),
             'emi'    => $this->emi(),
             'broker' => $this->broker(),
+            'milestone' => $this->milestone(),
             default  => null,
         };
     }
@@ -105,6 +106,23 @@ class PlanTermsService
             'discount_rule' => 'on_today',
             'roi_multiplier' => null,   // n/a: the discount is taken today
             'overdue_window_days' => 7,
+            'eligibility'   => ['min_qty' => 1, 'max_qty' => null],
+        ];
+    }
+
+    /** Milestone plan (built houses): stages are per project (project_milestones); the first is paid at checkout. */
+    private function milestone(): array
+    {
+        return [
+            'code'          => 'milestone',
+            'label'         => 'Milestone Plan',
+            'down_payment'  => ['type' => 'setting'],   // stage 1, a share of the net — priced by MilestonePlanService
+            'instalments'   => ['type' => 'none'],      // the dated stages live in payment_schedules
+            'interest'      => ['type' => 'none'],
+            'admin_fee'     => ['type' => 'none'],
+            'discount_rule' => 'on_balance',
+            'roi_multiplier' => 1.0,
+            'overdue_window_days' => 30,
             'eligibility'   => ['min_qty' => 1, 'max_qty' => null],
         ];
     }

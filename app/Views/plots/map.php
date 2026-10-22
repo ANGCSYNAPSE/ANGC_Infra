@@ -27,8 +27,8 @@ foreach ($plots as $p) { if ((int) $p['size_is_provisional'] === 1) { $provision
 
     .plot { stroke: #ffffff; stroke-width: .6; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .12s; }
     .plot.available { fill: #b6bfcc; }
-    .plot.held      { fill: #f0b429; }
-    .plot.booked    { fill: #f0b429; }
+    .plot.held      { fill: #e2b84d; }
+    .plot.booked    { fill: #e2b84d; }
     .plot.sold      { fill: #e0453e; }
     .plot.selected  { fill: #1f9d55; }
     .plot.shop.available { fill: #cbd3de; }
@@ -66,7 +66,7 @@ foreach ($plots as $p) { if ((int) $p['size_is_provisional'] === 1) { $provision
     .plot-card .row span:last-child { font-family: 'DM Mono', monospace; color: var(--pp-text-primary); }
     .plot-card .close { position: absolute; top: 10px; right: 12px; border: none; background: none;
                         font-size: 1.1rem; color: var(--pp-text-muted); cursor: pointer; }
-    .prov-note { background: var(--pp-warning-bg); border: 1px solid #f5dfa8; color: #7a4d05;
+    .prov-note { background: var(--pp-warning-bg); border: 1px solid #f0dba3; color: #6b4a0f;
                  border-radius: var(--pp-radius-sm); padding: 12px 14px; font-size: .82rem; line-height: 1.55; margin-bottom: 18px; }
 </style>
 
@@ -201,7 +201,7 @@ foreach ($plots as $p) { if ((int) $p['size_is_provisional'] === 1) { $provision
                         <div class="legend">
                             <div class="k"><span class="sw" style="background:#b6bfcc"></span> Available</div>
                             <div class="k"><span class="sw" style="background:#1f9d55"></span> Selected</div>
-                            <div class="k"><span class="sw" style="background:#f0b429"></span> Held / Booked</div>
+                            <div class="k"><span class="sw" style="background:#e2b84d"></span> Held / Booked</div>
                             <div class="k"><span class="sw" style="background:#e0453e"></span> Sold</div>
                             <div class="k" style="margin-left:auto; color:var(--pp-text-muted)">
                                 Scroll or pinch to zoom · drag to pan · click a plot for details
@@ -361,7 +361,7 @@ foreach ($plots as $p) { if ((int) $p['size_is_provisional'] === 1) { $provision
             var el = Array.prototype.find.call(
                 document.querySelectorAll('.plot'),
                 function (n) { return n.dataset.no.toUpperCase() === q; });
-            if (!el) { this.style.borderColor = '#d63031'; return; }
+            if (!el) { this.style.borderColor = '#dd5c7a'; return; }
             this.style.borderColor = '';
             var bb = el.getBBox();
             view.w = Math.max(VB.w / 40, bb.width * 14);

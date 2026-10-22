@@ -6,24 +6,24 @@
 
 :root {
     --ds-font:         'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --ds-page-bg:      #f7faf8;
-    --ds-border:       #e1ebe5;
+    --ds-page-bg:      #eff6ff;
+    --ds-border:       #dbeafe;
     --ds-text:         #111827;
     --ds-muted:        #6b7280;
     --ds-blue:         #2563eb;
-    --ds-blue-soft:    #eff4ff;
-    --ds-blue-mid:     #dbeafe;
-    --ds-green:        #059669;
-    --ds-green-soft:   #ecfdf5;
-    --ds-amber:        #d97706;
-    --ds-amber-soft:   #fffbeb;
-    --ds-red:          #dc2626;
-    --ds-red-soft:     #fef2f2;
-    --ds-indigo:       #4f46e5;
-    --ds-indigo-soft:  #eef2ff;
-    --ds-teal:         #0d9488;
-    --ds-teal-soft:    #f0fdfa;
-    --ds-violet:       #7c3aed;
+    --ds-blue-soft:    #dbeafe;
+    --ds-blue-mid:     #bfdbfe;
+    --ds-green:        #1d4ed8;
+    --ds-green-soft:   #eff6ff;
+    --ds-amber:        #60a5fa;
+    --ds-amber-soft:   #dbeafe;
+    --ds-red:          #dd5c7a;
+    --ds-red-soft:     #fdecf0;
+    --ds-indigo:       #333333;
+    --ds-indigo-soft:  #dbeafe;
+    --ds-teal:         #1d4ed8;
+    --ds-teal-soft:    #eff6ff;
+    --ds-violet:       #333333;
     --ds-violet-soft:  #f5f3ff;
     --ds-radius:       14px;
     --ds-radius-sm:    8px;
@@ -31,7 +31,7 @@
     --ds-shadow-hover: 0 4px 16px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.05);
 }
 
-.user-portal, .user-portal .content-page { background: #f7faf8 !important; }
+.user-portal, .user-portal .content-page { background: #eff6ff !important; }
 .uds-wrap * { font-family: var(--ds-font); box-sizing: border-box; }
 .uds-wrap { background: var(--ds-page-bg); padding: 2px 0 8px; }
 
@@ -60,8 +60,8 @@
 /* ── Welcome hero ───────────────────────────────────────── */
 .uds-hero {
     background: #ffffff;
-    border: 1px solid #dceae1;
-    border-top: 4px solid #4f8b62;
+    border: 1px solid #dbeafe;
+    border-top: 4px solid #1d4ed8;
     border-radius: var(--ds-radius);
     padding: 28px 28px 0 28px;
     position: relative;
@@ -75,7 +75,7 @@
     top: -40px; right: -40px;
     width: 200px; height: 200px;
     border-radius: 50%;
-    background: #edf7ef;
+    background: #eff6ff;
 }
 .uds-hero::after {
     content: '';
@@ -83,15 +83,15 @@
     bottom: -20px; left: 40%;
     width: 260px; height: 260px;
     border-radius: 50%;
-    background: #f4faf5;
+    background: #eff6ff;
 }
 .uds-hero-tag {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: #eef8f0;
-    border: 1px solid #cfe7d5;
-    color: #307144;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
     font-size: .7rem;
     font-weight: 600;
     letter-spacing: .04em;
@@ -102,7 +102,7 @@
 .uds-hero-name {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #1d3c29;
+    color: #1e40af;
     line-height: 1.2;
     margin-bottom: 4px;
 }
@@ -115,20 +115,20 @@
 .uds-hero-vol span {
     font-size: 1.4rem;
     font-weight: 700;
-    color: #1d3c29;
+    color: #1e40af;
     font-variant-numeric: tabular-nums;
 }
 .uds-hero-trend {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #f3f8f4;
-    border: 1px solid #dceae1;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
     border-radius: 20px;
     padding: 5px 12px;
     font-size: .75rem;
     font-weight: 500;
-    color: #456451;
+    color: #1d4ed8;
     margin-bottom: 20px;
 }
 .uds-hero-trophy {
@@ -315,8 +315,8 @@
 
 /* App promo */
 .uds-app-promo {
-    background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
-    border: 1px solid #bbf7d0;
+    background: linear-gradient(135deg, #eff6ff, #eff6ff);
+    border: 1px solid #bfdbfe;
     border-radius: var(--ds-radius);
     padding: 14px 18px;
     display: flex;
@@ -796,7 +796,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                     </div>
                     <div class="d-flex gap-4 text-center">
                         <div><div style="font-size:1.3rem;font-weight:800;"><?= (int) $bcnSummary['total'] ?></div><div style="font-size:.64rem;text-transform:uppercase;letter-spacing:.4px;color:var(--ds-muted);">Total</div></div>
-                        <div><div style="font-size:1.3rem;font-weight:800;color:#059669;"><?= (int) $bcnSummary['available'] ?></div><div style="font-size:.64rem;text-transform:uppercase;letter-spacing:.4px;color:var(--ds-muted);">Available</div></div>
+                        <div><div style="font-size:1.3rem;font-weight:800;color:#1d4ed8;"><?= (int) $bcnSummary['available'] ?></div><div style="font-size:.64rem;text-transform:uppercase;letter-spacing:.4px;color:var(--ds-muted);">Available</div></div>
                         <div><div style="font-size:1.3rem;font-weight:800;color:#2563eb;"><?= (int) $bcnSummary['used'] ?></div><div style="font-size:.64rem;text-transform:uppercase;letter-spacing:.4px;color:var(--ds-muted);">Redeemed</div></div>
                         <div class="align-self-center"><span class="badge bg-success">View &amp; Download <i class="fas fa-arrow-right ms-1"></i></span></div>
                     </div>
@@ -833,7 +833,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
         <div class="col-12">
             <div class="upp-list-head">
                 <h5 class="upp-list-title">
-                    <i class="fas fa-file-invoice-dollar me-1"></i><?= $pendingCount > 1 ? 'Your Due Payments' : 'Pending Payment' ?>
+                    <?= $pendingCount > 1 ? 'Your Due Payments' : 'Pending Payment' ?>
                     <?php if ($pendingCount > 1): ?><span class="upp-list-count"><?= $pendingCount ?></span><?php endif; ?>
                 </h5>
                 <?php if ($pendingCount > 1): ?>
@@ -1211,7 +1211,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
     <div class="modal fade" id="iaModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header" style="background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;">
+                <div class="modal-header" style="background:linear-gradient(135deg,#1e40af,#1d4ed8);color:#fff;">
                     <div>
                         <h5 class="modal-title fw-bold mb-0"><i class="fas fa-coins me-2"></i>Pay with Income</h5>
                         <div style="font-size:.78rem;opacity:.9;margin-top:2px;" id="iaSaleLabel"></div>
@@ -1302,7 +1302,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
             document.querySelectorAll('.ia-chk:checked').forEach(function (c) { sum += parseFloat(c.getAttribute('data-amt')) || 0; ids.push(c.value); });
             document.getElementById('iaSelected').textContent = iaFmt(sum);
             var over = (sum - iaState.balance) > 0.01;
-            document.getElementById('iaSelected').style.color = over ? '#dc2626' : '';
+            document.getElementById('iaSelected').style.color = over ? '#dd5c7a' : '';
             document.getElementById('iaSubmit').disabled = (ids.length === 0 || over);
             iaShowMsg(over ? 'warning' : '', over ? 'Selected income exceeds the balance due. Deselect some entries.' : '');
         };
@@ -1357,10 +1357,10 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                 </div>
                 <div class="uds-hero-trend">
                     <?php if($totalTeamVolumeRaw > 0): ?>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5" style="width:13px;height:13px"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5" style="width:13px;height:13px"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
                         Great increase! 🚀
                     <?php else: ?>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5" style="width:13px;height:13px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5" style="width:13px;height:13px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                         Push for growth! 🚀
                     <?php endif; ?>
                 </div>
@@ -1392,11 +1392,21 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                     <div class="uds-kpi-sub" style="background:var(--ds-green-soft);color:var(--ds-green)">Earned</div>
                 </div>
                 <div class="uds-kpi-bottom">
-                    <div style="display:flex;gap:3px;align-items:flex-end;height:36px;">
-                        <?php foreach([3,5,4,7,5,8,6,9,7,10,8,11] as $h): ?>
-                        <div style="flex:1;height:<?= $h*3 ?>px;background:rgba(37,99,235,<?= round(0.15+($h/11)*0.55,2) ?>);border-radius:2px 2px 0 0;"></div>
+                    <?php
+                        // Real income per calendar month (Jan..Dec) for this member.
+                        $mi      = array_map('floatval', (array) ($incomeMonthly ?? array_fill(0, 12, 0)));
+                        $miMax   = max($mi) > 0 ? max($mi) : 0.0;
+                        $miPeak  = $miMax > 0 ? array_search($miMax, $mi, true) : -1;
+                        $miNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                    ?>
+                    <div class="ng-bars" data-real="1" style="height:44px;">
+                        <?php foreach ($mi as $i => $v): ?>
+                        <div class="ng-bar<?= $i === $miPeak ? ' is-peak' : '' ?>"
+                             style="height:<?= $miMax > 0 ? max(5, (int) round($v / $miMax * 44)) : 5 ?>px;"
+                             title="<?= $miNames[$i] ?> <?= date('Y') ?>: ₹<?= number_format($v, 2) ?>"></div>
                         <?php endforeach; ?>
                     </div>
+
                 </div>
             </div>
         </div>
@@ -1415,10 +1425,9 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                     <div class="uds-kpi-sub" style="background:var(--ds-red-soft);color:var(--ds-red)">Done</div>
                 </div>
                 <div class="uds-kpi-bottom">
-                    <svg viewBox="0 0 120 36" style="width:100%;height:36px;display:block;" preserveAspectRatio="none">
-                        <path d="M0,24 C15,14 25,30 40,20 C55,10 65,28 80,20 C95,12 108,24 120,16 L120,36 L0,36 Z" fill="rgba(220,38,38,0.08)"/>
-                        <path d="M0,24 C15,14 25,30 40,20 C55,10 65,28 80,20 C95,12 108,24 120,16" fill="none" stroke="rgba(220,38,38,0.35)" stroke-width="2" stroke-linecap="round"/>
-                    </svg>
+                    <?php // Real payouts per calendar month (Jan..Dec); drawn by assets/js/angc-charts.js ?>
+                    <div class="ng-line-data" data-year="<?= date('Y') ?>" data-now="<?= (int) date('n') ?>"
+                         data-values='<?= json_encode(array_map('floatval', (array) ($withdrawnMonthly ?? array_fill(0, 12, 0))), JSON_NUMERIC_CHECK) ?>'></div>
                 </div>
             </div>
         </div>
@@ -1443,7 +1452,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                 $unitsBreakdown[] = [
                     'name'  => $r['project_name'] ?? ('Project #' . $r['project_id']),
                     'count' => (int) ($isBrokerUser ? $r['team_units'] : $r['sold_units']),
-                    'noun'  => ($r['project_type'] ?? 'unit') === 'plot' ? 'plots' : 'units',
+                    'noun'  => in_array($r['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true) ? 'plots' : 'units',
                 ];
             }
         }
@@ -1494,7 +1503,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                 <div class="uds-kpi-bottom" style="padding: 14px 0 16px;">
                     <div style="display:flex;flex-wrap:wrap;gap:5px;">
                         <?php $filled = min(20, (int)$totTeamusers); for($i=0;$i<20;$i++): ?>
-                        <div style="width:9px;height:9px;border-radius:50%;background:<?= $i < $filled ? 'var(--ds-green)' : 'rgba(5,150,105,0.13)' ?>;"></div>
+                        <div style="width:9px;height:9px;border-radius:50%;background:<?= $i < $filled ? 'var(--ds-green)' : 'rgba(67,168,143,0.13)' ?>;"></div>
                         <?php endfor; ?>
                         <?php if($totTeamusers > 20): ?>
                         <span style="font-size:.62rem;font-weight:800;color:var(--ds-green);align-self:center;margin-left:2px;">+<?= $totTeamusers-20 ?></span>
@@ -1529,7 +1538,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                 <div class="uds-metric-left"><div class="uds-metric-label">Team Volume Today</div><div class="uds-metric-val"><?= $todaysTeamVolume ?></div></div>
                 <span class="uds-tag" style="background:var(--ds-green-soft);color:var(--ds-green)">Today</span>
             </div>
-            <div class="uds-metric-row" style="background:#fff5f5">
+            <div class="uds-metric-row" style="background:#fdecf0">
                 <div class="uds-metric-left"><div class="uds-metric-label" style="color:var(--ds-red)">Unverified Revenue</div><div class="uds-metric-val" style="color:var(--ds-red)"><?= $totalUnverifiedRevenue ?></div></div>
                 <span class="uds-tag" style="background:var(--ds-red-soft);color:var(--ds-red)">Pending</span>
             </div>
@@ -1589,8 +1598,8 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                         <span style="font-size:.65rem;font-weight:600;color:var(--ds-muted);text-transform:uppercase;letter-spacing:.04em;">Self</span>
                     </div>
                     <div style="height:10px;border-radius:6px;overflow:hidden;display:flex;gap:2px;background:var(--ds-border);">
-                        <div style="height:100%;width:<?= $pctTeam ?>%;background:linear-gradient(90deg,#d97706,#fbbf24);border-radius:6px 0 0 6px;min-width:<?= ($pctTeam > 0 ? '4px' : '0') ?>;"></div>
-                        <div style="height:100%;width:<?= $pctSelf ?>%;background:linear-gradient(90deg,#4f46e5,#818cf8);border-radius:0 6px 6px 0;min-width:<?= ($pctSelf > 0 ? '4px' : '0') ?>;"></div>
+                        <div style="height:100%;width:<?= $pctTeam ?>%;background:linear-gradient(90deg,#60a5fa,#60a5fa);border-radius:6px 0 0 6px;min-width:<?= ($pctTeam > 0 ? '4px' : '0') ?>;"></div>
+                        <div style="height:100%;width:<?= $pctSelf ?>%;background:linear-gradient(90deg,#333333,#818cf8);border-radius:0 6px 6px 0;min-width:<?= ($pctSelf > 0 ? '4px' : '0') ?>;"></div>
                     </div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
@@ -1618,20 +1627,20 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                     <svg viewBox="0 0 240 40" style="width:100%;height:40px;display:block;" preserveAspectRatio="none">
                         <defs>
                             <linearGradient id="volGradT" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="rgba(217,119,6,0.25)"/>
-                                <stop offset="100%" stop-color="rgba(217,119,6,0)"/>
+                                <stop offset="0%" stop-color="rgba(169, 201, 242,0.25)"/>
+                                <stop offset="100%" stop-color="rgba(169, 201, 242,0)"/>
                             </linearGradient>
                             <linearGradient id="volGradS" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="rgba(79,70,229,0.18)"/>
-                                <stop offset="100%" stop-color="rgba(79,70,229,0)"/>
+                                <stop offset="0%" stop-color="rgba(51,51,51,0.18)"/>
+                                <stop offset="100%" stop-color="rgba(51,51,51,0)"/>
                             </linearGradient>
                         </defs>
                         <path d="M0,30 C25,22 50,34 75,18 C100,8 125,26 150,14 C175,4 205,20 240,10 L240,40 L0,40 Z" fill="url(#volGradT)"/>
-                        <path d="M0,30 C25,22 50,34 75,18 C100,8 125,26 150,14 C175,4 205,20 240,10" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M0,30 C25,22 50,34 75,18 C100,8 125,26 150,14 C175,4 205,20 240,10" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                         <path d="M0,34 C30,28 60,36 95,26 C130,18 160,32 195,24 C215,18 230,26 240,20 L240,40 L0,40 Z" fill="url(#volGradS)"/>
-                        <path d="M0,34 C30,28 60,36 95,26 C130,18 160,32 195,24 C215,18 230,26 240,20" fill="none" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
-                        <circle cx="240" cy="10" r="3" fill="#d97706"/>
-                        <circle cx="240" cy="20" r="2.5" fill="#4f46e5"/>
+                        <path d="M0,34 C30,28 60,36 95,26 C130,18 160,32 195,24 C215,18 230,26 240,20" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                        <circle cx="240" cy="10" r="3" fill="#60a5fa"/>
+                        <circle cx="240" cy="20" r="2.5" fill="#333333"/>
                     </svg>
                 </div>
                 <?php endif; ?>
@@ -1713,8 +1722,8 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                         <span style="font-size:.65rem;font-weight:600;color:var(--ds-muted);text-transform:uppercase;letter-spacing:.04em;">Passup</span>
                     </div>
                     <div style="height:10px;border-radius:6px;overflow:hidden;display:flex;gap:2px;background:var(--ds-border);">
-                        <div style="height:100%;width:<?= $pctDirect ?>%;background:linear-gradient(90deg,#059669,#34d399);border-radius:6px 0 0 6px;transition:width .6s ease;min-width:<?= ($pctDirect > 0 ? '4px' : '0') ?>;"></div>
-                        <div style="height:100%;width:<?= $pctPassup ?>%;background:linear-gradient(90deg,#0d9488,#2dd4bf);border-radius:0 6px 6px 0;transition:width .6s ease;min-width:<?= ($pctPassup > 0 ? '4px' : '0') ?>;"></div>
+                        <div style="height:100%;width:<?= $pctDirect ?>%;background:linear-gradient(90deg,#1d4ed8,#3b82f6);border-radius:6px 0 0 6px;transition:width .6s ease;min-width:<?= ($pctDirect > 0 ? '4px' : '0') ?>;"></div>
+                        <div style="height:100%;width:<?= $pctPassup ?>%;background:linear-gradient(90deg,#1d4ed8,#3b82f6);border-radius:0 6px 6px 0;transition:width .6s ease;min-width:<?= ($pctPassup > 0 ? '4px' : '0') ?>;"></div>
                     </div>
                 </div>
                 <!-- Legend rows with amounts -->
@@ -1743,8 +1752,8 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                     <svg viewBox="0 0 240 40" style="width:100%;height:40px;display:block;" preserveAspectRatio="none">
                         <defs>
                             <linearGradient id="incGradD" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="rgba(5,150,105,0.25)"/>
-                                <stop offset="100%" stop-color="rgba(5,150,105,0)"/>
+                                <stop offset="0%" stop-color="rgba(67,168,143,0.25)"/>
+                                <stop offset="100%" stop-color="rgba(67,168,143,0)"/>
                             </linearGradient>
                             <linearGradient id="incGradP" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stop-color="rgba(13,148,136,0.18)"/>
@@ -1753,12 +1762,12 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                         </defs>
                         <!-- Direct income area -->
                         <path d="M0,32 C20,24 40,34 60,20 C80,10 100,28 120,16 C140,6 160,26 180,14 C200,4 220,18 240,10 L240,40 L0,40 Z" fill="url(#incGradD)"/>
-                        <path d="M0,32 C20,24 40,34 60,20 C80,10 100,28 120,16 C140,6 160,26 180,14 C200,4 220,18 240,10" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M0,32 C20,24 40,34 60,20 C80,10 100,28 120,16 C140,6 160,26 180,14 C200,4 220,18 240,10" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                         <!-- Passive income area (offset below) -->
                         <path d="M0,36 C30,30 60,36 90,28 C120,20 150,34 180,26 C210,18 228,28 240,22 L240,40 L0,40 Z" fill="url(#incGradP)"/>
-                        <path d="M0,36 C30,30 60,36 90,28 C120,20 150,34 180,26 C210,18 228,28 240,22" fill="none" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
-                        <circle cx="240" cy="10" r="3" fill="#059669"/>
-                        <circle cx="240" cy="22" r="2.5" fill="#0d9488"/>
+                        <path d="M0,36 C30,30 60,36 90,28 C120,20 150,34 180,26 C210,18 228,28 240,22" fill="none" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                        <circle cx="240" cy="10" r="3" fill="#1d4ed8"/>
+                        <circle cx="240" cy="22" r="2.5" fill="#1d4ed8"/>
                     </svg>
                 </div>
                 <?php endif; ?>
@@ -1854,8 +1863,8 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                  The button above gates on the same data; this chip just
                  explains WHY when the button is disabled. -->
             <?php if ($usedMo > 0 || $capHit): ?>
-            <div class="uds-metric-row" style="padding:8px 16px;background:<?= $capHit ? '#fef2f2' : '#f8fafc' ?>;border-bottom:1px solid var(--ds-border);">
-                <div style="font-size:.72rem;color:<?= $capHit ? '#991b1b' : 'var(--ds-muted)' ?>;display:flex;align-items:center;gap:8px;">
+            <div class="uds-metric-row" style="padding:8px 16px;background:<?= $capHit ? '#fdecf0' : '#f8fafc' ?>;border-bottom:1px solid var(--ds-border);">
+                <div style="font-size:.72rem;color:<?= $capHit ? '#b23a57' : 'var(--ds-muted)' ?>;display:flex;align-items:center;gap:8px;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex-shrink:0">
                         <?php if ($capHit): ?>
                             <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
@@ -1877,7 +1886,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                 </div>
             </div>
             <?php endif; ?>
-            <div class="uds-metric-row" style="background:#f0fdf4;border-bottom:1px solid var(--ds-border);">
+            <div class="uds-metric-row" style="background:#eff6ff;border-bottom:1px solid var(--ds-border);">
                 <div class="uds-metric-left"><div class="uds-metric-label" style="color:var(--ds-green)">Withdrawal Done</div><div class="uds-metric-val" style="color:var(--ds-green)"><?= $withdrawalDone ?></div></div>
                 <span class="uds-tag" style="background:var(--ds-green-soft);color:var(--ds-green)">Cleared</span>
             </div>
@@ -1925,8 +1934,8 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                     </div>
                     <div style="height:10px;border-radius:6px;overflow:hidden;display:flex;gap:2px;background:var(--ds-border);">
                         <div style="height:100%;width:<?= $pctAvail ?>%;background:linear-gradient(90deg,#2563eb,#60a5fa);border-radius:6px 0 0 6px;min-width:<?= ($pctAvail > 0 ? '4px' : '0') ?>;"></div>
-                        <div style="height:100%;width:<?= $pctDone ?>%;background:linear-gradient(90deg,#059669,#34d399);min-width:<?= ($pctDone > 0 ? '4px' : '0') ?>;"></div>
-                        <div style="height:100%;width:<?= $pctPend ?>%;background:linear-gradient(90deg,#dc2626,#f87171);border-radius:0 6px 6px 0;min-width:<?= ($pctPend > 0 ? '4px' : '0') ?>;"></div>
+                        <div style="height:100%;width:<?= $pctDone ?>%;background:linear-gradient(90deg,#1d4ed8,#3b82f6);min-width:<?= ($pctDone > 0 ? '4px' : '0') ?>;"></div>
+                        <div style="height:100%;width:<?= $pctPend ?>%;background:linear-gradient(90deg,#dd5c7a,#f87171);border-radius:0 6px 6px 0;min-width:<?= ($pctPend > 0 ? '4px' : '0') ?>;"></div>
                     </div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
@@ -1954,20 +1963,20 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                     <svg viewBox="0 0 240 40" style="width:100%;height:40px;display:block;" preserveAspectRatio="none">
                         <defs>
                             <linearGradient id="walGradA" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="rgba(37,99,235,0.22)"/>
-                                <stop offset="100%" stop-color="rgba(37,99,235,0)"/>
+                                <stop offset="0%" stop-color="rgba(59,130,246,0.22)"/>
+                                <stop offset="100%" stop-color="rgba(59,130,246,0)"/>
                             </linearGradient>
                             <linearGradient id="walGradD" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="rgba(5,150,105,0.18)"/>
-                                <stop offset="100%" stop-color="rgba(5,150,105,0)"/>
+                                <stop offset="0%" stop-color="rgba(67,168,143,0.18)"/>
+                                <stop offset="100%" stop-color="rgba(67,168,143,0)"/>
                             </linearGradient>
                         </defs>
                         <path d="M0,28 C20,20 45,32 70,18 C95,8 120,24 150,12 C175,4 210,18 240,10 L240,40 L0,40 Z" fill="url(#walGradA)"/>
                         <path d="M0,28 C20,20 45,32 70,18 C95,8 120,24 150,12 C175,4 210,18 240,10" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                         <path d="M0,34 C35,28 70,36 105,28 C140,20 175,32 210,26 C225,22 235,28 240,24 L240,40 L0,40 Z" fill="url(#walGradD)"/>
-                        <path d="M0,34 C35,28 70,36 105,28 C140,20 175,32 210,26 C225,22 235,28 240,24" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                        <path d="M0,34 C35,28 70,36 105,28 C140,20 175,32 210,26 C225,22 235,28 240,24" fill="none" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
                         <circle cx="240" cy="10" r="3" fill="#2563eb"/>
-                        <circle cx="240" cy="24" r="2.5" fill="#059669"/>
+                        <circle cx="240" cy="24" r="2.5" fill="#1d4ed8"/>
                     </svg>
                 </div>
                 <?php endif; ?>
@@ -1990,7 +1999,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
         <!-- Power Leg -->
         <div class="col-md-6 col-xl-4">
             <a href="<?= (($unVerifiedUsers > 0) && (esc(session()->get('role_name')) == 'User')) ? site_url('users/Team70percent') : 'javascript:void(0);' ?>" class="text-decoration-none">
-                <div class="uds-team-card" style="background:linear-gradient(135deg,#eff4ff,#e0e7ff);border-color:#c7d2fe;">
+                <div class="uds-team-card" style="background:linear-gradient(135deg,#dbeafe,#dbeafe);border-color:#bfdbfe;">
                     <div class="uds-team-badge" style="background:var(--ds-blue);color:#fff;">
                         ⚡ Power Leg (70%)
                     </div>
@@ -2010,7 +2019,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
         <!-- Other Members -->
         <div class="col-md-6 col-xl-4">
             <a href="<?= (($unVerifiedUsers > 0) && (esc(session()->get('role_name')) == 'User')) ? site_url('users/Team100percent') : 'javascript:void(0);' ?>" class="text-decoration-none">
-                <div class="uds-team-card" style="background:linear-gradient(135deg,#f0fdfa,#ccfbf1);border-color:#99f6e4;">
+                <div class="uds-team-card" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#60a5fa;">
                     <div class="uds-team-badge" style="background:var(--ds-teal);color:#fff;">
                         👥 Other Members
                     </div>
@@ -2172,13 +2181,13 @@ function uddToggleOtherBank(value) {
                     <!-- No verified account yet: say so up front, with the way to
                          fix it, rather than after a submit that was always going
                          to be refused. -->
-                    <div class="alert border-0 rounded-3 mb-4 d-flex align-items-start gap-3" style="background:var(--ds-amber-soft);border:1px solid #fcd34d!important;color:#92400e;font-size:.83rem;">
+                    <div class="alert border-0 rounded-3 mb-4 d-flex align-items-start gap-3" style="background:var(--ds-amber-soft);border:1px solid #bfdbfe!important;color:#1e40af;font-size:.83rem;">
                         <div style="font-size:1.1rem;line-height:1;">🏦</div>
                         <div class="flex-grow-1">
                             <div class="fw-bold mb-1">A verified bank account is needed for payout.</div>
                             <div><?= !$wdHasAny ? 'You have not added a bank account yet.' : 'Your bank account is under verification. You can request a withdrawal once it is verified.' ?>
                                 <?= !$wdHasAny ? 'Add an account to begin verification.' : '' ?></div>
-                            <a href="<?= site_url('userbank') ?>" class="btn btn-sm rounded-pill px-3 fw-semibold mt-2" style="background:#d97706;color:#fff;border:none;">
+                            <a href="<?= site_url('userbank') ?>" class="btn btn-sm rounded-pill px-3 fw-semibold mt-2" style="background:#60a5fa;color:#fff;border:none;">
                                 <?= !$wdHasAny ? 'Add a bank account' : 'View verification status' ?> &rsaquo;
                             </a>
                         </div>
@@ -2210,7 +2219,7 @@ function uddToggleOtherBank(value) {
                     </div>
                 </div>
                 <?php if (!empty($refundHold) && (float) $refundHold > 0): ?>
-                    <div class="p-2 px-3 mb-3 rounded-3" style="background:var(--ds-amber-soft);border:1px solid #fcd34d;color:#92400e;font-size:.8rem;">
+                    <div class="p-2 px-3 mb-3 rounded-3" style="background:var(--ds-amber-soft);border:1px solid #bfdbfe;color:#1e40af;font-size:.8rem;">
                         <strong>₹<?= number_format((float) $refundHold, 2) ?> is on hold</strong> against a refund and is not available for withdrawal. Your total selected amount cannot exceed the available balance above.
                     </div>
                 <?php endif; ?>
@@ -2300,7 +2309,7 @@ function uddToggleOtherBank(value) {
                                             <?php if ($isVerified): ?>
                                                 <span class="uds-tag" style="background:var(--ds-green-soft);color:var(--ds-green);">✓ Verified</span>
                                             <?php else: ?>
-                                                <a href="<?= site_url('userbank') ?>" class="uds-tag" style="background:var(--ds-amber-soft);color:#92400e;text-decoration:none;">Under verification &middot; View status &rsaquo;</a>
+                                                <a href="<?= site_url('userbank') ?>" class="uds-tag" style="background:var(--ds-amber-soft);color:#1e40af;text-decoration:none;">Under verification &middot; View status &rsaquo;</a>
                                             <?php endif; ?>
                                         </label>
                                     <?php endforeach; ?>
@@ -2424,7 +2433,7 @@ document.addEventListener('DOMContentLoaded', function() {
         box.tabIndex = -1;
         box.innerHTML =
             '<div class="modal-dialog modal-dialog-centered" style="max-width:420px;"><div class="modal-content border-0 rounded-4 text-center p-4">' +
-            '<div style="width:64px;height:64px;border-radius:50%;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:30px;">&#10003;</div>' +
+            '<div style="width:64px;height:64px;border-radius:50%;background:#eff6ff;color:#1e40af;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:30px;">&#10003;</div>' +
             '<h5 class="fw-bold mb-2">Withdrawal request submitted</h5>' +
             '<p class="text-muted mb-1" style="font-size:.9rem;">Your request for <strong></strong> has been received.</p>' +
             '<p class="text-muted mb-3" style="font-size:.82rem;">Our team will review it shortly. You will be notified here at every step, and you can follow it under Withdrawals &rsaquo; Pending.</p>' +

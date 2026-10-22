@@ -8,7 +8,7 @@
     <!-- App CSS -->
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Config js -->
@@ -21,16 +21,16 @@
             --pp-text-primary: #0d1b2a;
             --pp-text-secondary: #5a6a85;
             --pp-text-muted: #8fa0b8;
-            --pp-accent: #3b5bdb;
+            --pp-accent: #f45d3d;
             --pp-accent-light: #eef1fd;
             --pp-accent-hover: #2f4ac2;
-            --pp-success: #0a9e6e;
+            --pp-success: #43a88f;
             --pp-success-bg: #e8faf4;
-            --pp-warning: #d48806;
-            --pp-warning-bg: #fff8e6;
-            --pp-danger: #d63031;
+            --pp-warning: #e2b84d;
+            --pp-warning-bg: #fbf3dd;
+            --pp-danger: #dd5c7a;
             --pp-danger-bg: #fdf0f0;
-            --pp-info: #0984e3;
+            --pp-info: #555555;
             --pp-info-bg: #e8f4fd;
             --pp-shadow-sm: 0 1px 3px rgba(13,27,42,.06), 0 1px 2px rgba(13,27,42,.04);
             --pp-shadow: 0 4px 16px rgba(13,27,42,.08), 0 1px 4px rgba(13,27,42,.05);
@@ -92,8 +92,8 @@
         /* Action buttons */
         .pp-btn-action { width: 34px; height: 34px; border-radius: var(--pp-radius-xs); border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; font-size: .9rem; cursor: pointer; transition: all .15s; text-decoration: none; }
         .pp-btn-action:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,.12); }
-        .pp-btn-action.view     { background: var(--pp-warning-bg); color: var(--pp-warning); border-color: #fde68a; }
-        .pp-btn-action.view:hover { background: #f59e0b; color: #fff; }
+        .pp-btn-action.view     { background: var(--pp-warning-bg); color: var(--pp-warning); border-color: #f0dba3; }
+        .pp-btn-action.view:hover { background: #e2b84d; color: #fff; }
 
         /* Initiate Refund action */
         .pp-btn-refund {
@@ -109,7 +109,7 @@
         .pp-btn-commission {
             display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
             font-size: .76rem; font-weight: 600; padding: 6px 12px; border-radius: var(--pp-radius-xs);
-            border: 1.5px solid #c7d2fe; background: var(--pp-accent-light); color: var(--pp-accent);
+            border: 1.5px solid #fbd5cb; background: var(--pp-accent-light); color: var(--pp-accent);
             cursor: pointer; transition: all .15s;
         }
         .pp-btn-commission:hover { background: var(--pp-accent); color: #fff; border-color: var(--pp-accent); }
@@ -130,7 +130,7 @@
         .pp-comm-section-title { font-size: .8rem; font-weight: 700; color: var(--pp-text-secondary); text-transform: uppercase; letter-spacing: .06em; margin: 4px 0 12px; display: flex; align-items: center; gap: 8px; }
         .pp-type-badge { display: inline-block; font-size: .66rem; font-weight: 700; padding: 3px 8px; border-radius: 20px; text-transform: capitalize; }
         .pp-type-badge.direct   { background: var(--pp-accent-light); color: var(--pp-accent); }
-        .pp-type-badge.passup   { background: #e0e7ff; color: #4338ca; }
+        .pp-type-badge.passup   { background: #fdeee9; color: #d94a2b; }
         .pp-type-badge.lifetime { background: var(--pp-info-bg); color: var(--pp-info); }
         .pp-type-badge.reward   { background: var(--pp-warning-bg); color: var(--pp-warning); }
         .pp-pay-tag { font-family: 'DM Mono', monospace; font-size: .72rem; font-weight: 600; color: var(--pp-accent); }
@@ -138,7 +138,7 @@
 
         /* ── DataTables overrides ── */
         .dataTables_wrapper .dataTables_filter input { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 6px 12px 6px 34px !important; font-size: .825rem !important; font-family: 'DM Sans', sans-serif !important; outline: none !important; background: #f7f8fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238fa0b8' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center !important; transition: border-color .2s, box-shadow .2s !important; }
-        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(59,91,219,.12) !important; }
+        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--pp-accent) !important; box-shadow: 0 0 0 3px rgba(244,93,61,.12) !important; }
         .dataTables_wrapper .dataTables_filter label { font-size: .825rem; color: var(--pp-text-secondary); }
         .dataTables_wrapper .dataTables_length select { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 5px 28px 5px 10px !important; font-size: .825rem !important; font-family: 'DM Sans', sans-serif !important; }
         .dataTables_wrapper .dataTables_length label { font-size: .825rem; color: var(--pp-text-secondary); }
@@ -199,7 +199,7 @@
         /* ── Parent/Child (consolidated by sale) ── */
         .pp-units-badge.pp-count { background: var(--pp-accent-light); color: var(--pp-accent); font-family: 'DM Mono', monospace; }
         .pp-status-badge.partial { background: var(--pp-info-bg); color: var(--pp-info); }
-        .pp-status-badge.refunded { background: #ede9fe; color: #5b21b6; }
+        .pp-status-badge.refunded { background: #ede9fe; color: #222222; }
         .pp-paid       { font-weight: 600; color: var(--pp-text-primary); font-variant-numeric: tabular-nums; }
         .pp-user-name  { font-weight: 600; color: var(--pp-text-primary); font-size: .82rem; }
         .pp-user-ref   { font-size: .7rem; color: var(--pp-text-muted); font-family: 'DM Mono', monospace; }

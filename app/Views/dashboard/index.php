@@ -161,7 +161,7 @@
                     <?php if ($showVerifyPopup): ?>
                     <div id="verifyProfileOverlay" style="position:fixed;inset:0;z-index:10800;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:20px;">
                         <div style="background:#fff;max-width:420px;width:100%;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.28);overflow:hidden;font-family:'DM Sans',sans-serif;">
-                            <div style="background:linear-gradient(135deg,#4f5bd5,#5b6af8);padding:26px 24px;text-align:center;color:#fff;">
+                            <div style="background:linear-gradient(135deg,#4f5bd5,#f45d3d);padding:26px 24px;text-align:center;color:#fff;">
                                 <div style="width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
                                 </div>
@@ -200,7 +200,7 @@
                     <?php if ($kycReminder !== null): ?>
                     <div id="kycReminderOverlay" role="dialog" aria-modal="true" aria-labelledby="kycReminderTitle" style="position:fixed;inset:0;z-index:10800;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px;">
                         <div style="background:#fff;max-width:420px;width:100%;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.28);overflow:hidden;font-family:'DM Sans',sans-serif;">
-                            <div style="background:linear-gradient(135deg,#4f5bd5,#5b6af8);padding:26px 24px;text-align:center;color:#fff;">
+                            <div style="background:linear-gradient(135deg,#4f5bd5,#f45d3d);padding:26px 24px;text-align:center;color:#fff;">
                                 <div style="width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px;"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="M6.5 16c.6-1.4 1.6-2 2.5-2s1.9.6 2.5 2"></path><path d="M14 10h4M14 13h3"></path></svg>
                                 </div>

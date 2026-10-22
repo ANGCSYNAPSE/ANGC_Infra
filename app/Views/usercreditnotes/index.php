@@ -1,7 +1,7 @@
 <?= view('layouts/header'); ?>
 <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
 <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
 <script src="<?= base_url('assets/js/config.js');?>"></script>
 <style>
     .ucn-stat { border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; background:#fff; }

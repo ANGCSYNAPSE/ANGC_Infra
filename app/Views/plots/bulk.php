@@ -109,6 +109,15 @@ $unit = $curProject['project_size_unit'] ?? 'sq.yd';
                                                 <div class="pp-hint">Leave blank for unblocked numbering.</div>
                                             </div>
                                             <div class="col-md-4">
+                                                <label class="form-label" for="khasra_no">Khasra No.</label>
+                                                <input type="text" class="form-control" id="khasra_no" name="khasra_no" maxlength="100" list="khasraList"
+                                                       placeholder="e.g. 748" value="<?= esc(old('khasra_no', ''), 'attr') ?>">
+                                                <datalist id="khasraList">
+                                                    <?php foreach ($khasras ?? [] as $k): ?><option value="<?= esc($k, 'attr') ?>"><?php endforeach; ?>
+                                                </datalist>
+                                                <div class="pp-hint">Optional. Every plot in this run gets this khasra.</div>
+                                            </div>
+                                            <div class="col-md-4">
                                                 <label class="form-label" for="start_no">Start Number</label>
                                                 <input type="number" min="1" class="form-control" id="start_no" name="start_no"
                                                        value="<?= esc(old('start_no', '1'), 'attr') ?>" required>
@@ -120,6 +129,36 @@ $unit = $curProject['project_size_unit'] ?? 'sq.yd';
                                                 <div class="pp-hint">Up to 2,000 per run.</div>
                                             </div>
 
+                                            <?php if (!empty($houseTypes) && !empty($housingOptional)): ?>
+                                            <div class="col-md-12">
+                                                <label class="form-label" for="house_type_id">House Type</label>
+                                                <select class="form-select" id="house_type_id" name="house_type_id"
+                                                        onchange="var o=this.options[this.selectedIndex], s=document.getElementById('sizes'); if(o.value){s.value=o.getAttribute('data-size');s.readOnly=true;}else{s.readOnly=false;}">
+                                                    <option value="" data-size="">Plain plots (no house) &mdash; sold at the project's plot rate</option>
+                                                    <?php foreach ($houseTypes as $ht): ?>
+                                                        <option value="<?= (int) $ht['id'] ?>" data-size="<?= esc((float) $ht['size_value'], 'attr') ?>">
+                                                            <?= esc($ht['name']) ?> &middot; <?= esc((float) $ht['size_value']) ?> sq.yd &middot; &#8377;<?= number_format($ht['total_cost']) ?>
+                                                        </option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                                <div class="pp-hint">Leave on "Plain plots" for land, or pick a house type to add houses of that type.</div>
+                                            </div>
+                                            <?php endif; ?>
+                                            <?php if (!empty($houseTypes) && empty($housingOptional)): ?>
+                                            <div class="col-md-8">
+                                                <label class="form-label" for="house_type_id">House Type</label>
+                                                <select class="form-select" id="house_type_id" name="house_type_id" required
+                                                        onchange="var o=this.options[this.selectedIndex]; document.getElementById('sizes').value=o.getAttribute('data-size')||''; document.getElementById('sizes').dispatchEvent(new Event('input',{bubbles:true}));">
+                                                    <?php foreach ($houseTypes as $ht): ?>
+                                                        <option value="<?= (int) $ht['id'] ?>" data-size="<?= esc((float) $ht['size_value'], 'attr') ?>">
+                                                            <?= esc($ht['name']) ?> &middot; <?= esc((float) $ht['size_value']) ?> sq.yd &middot; &#8377;<?= number_format($ht['total_cost']) ?>
+                                                        </option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                                <input type="hidden" id="sizes" name="sizes" value="<?= esc((float) $houseTypes[0]['size_value'], 'attr') ?>">
+                                                <div class="pp-hint">Every house in this run is of this type: its size and price (plot + building cost) come from the project's House Types.</div>
+                                            </div>
+                                            <?php else: ?>
                                             <div class="col-md-8">
                                                 <label class="form-label" for="sizes">Plot Sizes (<?= esc($unit) ?>)</label>
                                                 <input type="text" class="form-control" id="sizes" name="sizes"
@@ -129,6 +168,7 @@ $unit = $curProject['project_size_unit'] ?? 'sq.yd';
                                                     <code>95,120,150,170,185</code> over 100 plots gives 20 of each.
                                                 </div>
                                             </div>
+                                            <?php endif; ?>
                                             <div class="col-md-4">
                                                 <label class="form-label" for="pad">Number Padding</label>
                                                 <input type="number" min="0" max="6" class="form-control" id="pad" name="pad"
@@ -137,6 +177,12 @@ $unit = $curProject['project_size_unit'] ?? 'sq.yd';
                                             </div>
 
                                             <div class="col-md-6">
+                                                <label class="form-label" for="gen_plc">PLC for every plot in this run</label>
+                                                <select class="form-select mb-3" id="gen_plc" name="plc_type">
+                                                    <option value="none">None</option>
+                                                    <option value="single">Single PLC</option>
+                                                    <option value="double">Double PLC</option>
+                                                </select>
                                                 <label class="form-label" for="gen_facing">Facing (optional)</label>
                                                 <input type="text" class="form-control" id="gen_facing" name="facing" maxlength="30"
                                                        placeholder="e.g. East" value="<?= esc(old('facing'), 'attr') ?>">
@@ -188,7 +234,7 @@ $unit = $curProject['project_size_unit'] ?? 'sq.yd';
 
                                         <div class="pp-hint mt-3">
                                             Required columns: <code>plot_no</code>, <code>size_value</code>.<br>
-                                            Optional: <code>block</code>, <code>facing</code>, <code>is_corner</code>.<br>
+                                            Optional: <code>block</code>, <code>khasra_no</code>, <code>facing</code>, <code>is_corner</code>, <code>plc_type</code> (none / single / double).<br>
                                             Column order does not matter. Rows whose plot number already exists are
                                             skipped, and invalid rows are reported — the rest still import.
                                         </div>

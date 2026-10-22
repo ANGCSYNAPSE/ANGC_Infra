@@ -514,7 +514,7 @@ File: Google maps init js
           "elementType": "labels.text.fill",
           "stylers": [
             {
-              "color": "#e5c163"
+              "color": "#ecc872"
             }
           ]
         },
@@ -532,7 +532,7 @@ File: Google maps init js
           "elementType": "labels.text.fill",
           "stylers": [
             {
-              "color": "#e5c163"
+              "color": "#ecc872"
             }
           ]
         },
@@ -577,7 +577,7 @@ File: Google maps init js
           "elementType": "geometry.fill",
           "stylers": [
             {
-              "color": "#e5c163"
+              "color": "#ecc872"
             },
             {
               "lightness": "0"
@@ -607,7 +607,7 @@ File: Google maps init js
           "elementType": "labels.text.stroke",
           "stylers": [
             {
-              "color": "#e5c163"
+              "color": "#ecc872"
             }
           ]
         },

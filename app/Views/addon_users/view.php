@@ -19,10 +19,10 @@ $status = $statusMap[(int)$addon['verified']] ?? $statusMap[0];
 :root {
     --ink:#0f172a; --body:#334155; --muted:#64748b; --faint:#94a3b8;
     --border:#e2e8f0; --bg:#f1f5f9; --surface:#ffffff;
-    --blue:#4f46e5; --blue-lt:#eef2ff; --blue-dk:#3730a3;
-    --green:#059669; --green-lt:#d1fae5;
-    --amber:#d97706; --amber-lt:#fef3c7;
-    --red:#dc2626; --red-lt:#fee2e2;
+    --blue:#333333; --blue-lt:#fdeee9; --blue-dk:#d94a2b;
+    --green:#43a88f; --green-lt:#e7f6f1;
+    --amber:#e2b84d; --amber-lt:#fbf3dd;
+    --red:#dd5c7a; --red-lt:#fdecf0;
     --r:12px; --r-sm:8px; --r-xs:6px;
     --shadow:0 1px 2px rgba(15,23,42,.05),0 4px 12px rgba(15,23,42,.06);
     --shadow-lg:0 10px 40px rgba(15,23,42,.14);
@@ -30,17 +30,17 @@ $status = $statusMap[(int)$addon['verified']] ?? $statusMap[0];
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--bg)!important;font-family:var(--font)!important;color:var(--body);}
-.pf-hero{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 40%,#4338ca 70%,#6366f1 100%);position:relative;overflow:hidden;padding:36px 32px 28px;}
-.pf-hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 55% 120% at 5% 60%,rgba(99,102,241,.30) 0%,transparent 65%),radial-gradient(ellipse 40% 70% at 90% 10%,rgba(165,180,252,.20) 0%,transparent 55%);}
+.pf-hero{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 40%,#d94a2b 70%,#333333 100%);position:relative;overflow:hidden;padding:36px 32px 28px;}
+.pf-hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 55% 120% at 5% 60%,rgba(51,51,51,.30) 0%,transparent 65%),radial-gradient(ellipse 40% 70% at 90% 10%,rgba(165,180,252,.20) 0%,transparent 55%);}
 .pf-hero-inner{position:relative;z-index:1;display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
 .pf-avatar{width:90px;height:90px;border-radius:50%;border:3px solid rgba(255,255,255,.85);object-fit:cover;display:block;background:rgba(255,255,255,.15);box-shadow:0 4px 20px rgba(0,0,0,.35);}
 .pf-identity{flex:1;min-width:0;}
 .pf-name{font-family:var(--font-serif);font-size:1.5rem;font-weight:600;color:#fff;line-height:1.2;margin:0 0 4px;}
 .pf-sub{font-size:.82rem;color:rgba(255,255,255,.72);margin:0 0 10px;}
 .pf-chip{font-size:.68rem;font-weight:700;letter-spacing:.3px;text-transform:uppercase;padding:4px 12px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;backdrop-filter:blur(4px);}
-.chip-verified{background:rgba(16,185,129,.25);color:#6ee7b7;border:1px solid rgba(110,231,183,.3);}
-.chip-pending{background:rgba(245,158,11,.25);color:#fcd34d;border:1px solid rgba(252,211,77,.3);}
-.chip-rejected{background:rgba(239,68,68,.25);color:#fca5a5;border:1px solid rgba(252,165,165,.3);}
+.chip-verified{background:rgba(67,168,143,.25);color:#6ee7b7;border:1px solid rgba(110,231,183,.3);}
+.chip-pending{background:rgba(226, 184, 77,.25);color:#f0dba3;border:1px solid rgba(252,211,77,.3);}
+.chip-rejected{background:rgba(221,92,122,.25);color:#f6c3cf;border:1px solid rgba(252,165,165,.3);}
 .chip-addon{background:rgba(56,189,248,.2);color:#7dd3fc;border:1px solid rgba(125,211,252,.3);}
 .pf-header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;margin-left:auto;}
 .pf-body{max-width:1200px;margin:0 auto;padding:28px 28px 80px;}
@@ -57,14 +57,14 @@ body{background:var(--bg)!important;font-family:var(--font)!important;color:var(
 .info-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.4px;color:var(--faint);}
 .info-val{font-size:.84rem;font-weight:600;color:var(--ink);word-break:break-all;}
 .pf-alert{border-radius:var(--r-sm);padding:12px 16px;display:flex;gap:11px;align-items:flex-start;font-size:.82rem;margin-bottom:16px;line-height:1.5;}
-.al-warn{background:var(--amber-lt);border:1px solid #fcd34d;color:#78350f;}
-.al-danger{background:var(--red-lt);border:1px solid #fca5a5;color:#7f1d1d;}
+.al-warn{background:var(--amber-lt);border:1px solid #f0dba3;color:#8a6414;}
+.al-danger{background:var(--red-lt);border:1px solid #f6c3cf;color:#b23a57;}
 .al-info{background:var(--green-lt);border:1px solid #6ee7b7;color:#064e3b;}
 .al-neutral{background:#f8fafc;border:1px solid var(--border);color:var(--body);}
 .btn-primary-custom{background:var(--blue);color:#fff;border:none;border-radius:var(--r-sm);padding:10px 22px;font-size:.84rem;font-weight:700;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:7px;transition:background .2s,transform .15s;}
 .btn-primary-custom:hover{background:var(--blue-dk);transform:translateY(-1px);}
 .btn-soft-danger{background:var(--red-lt);color:var(--red);border:none;border-radius:var(--r-sm);padding:9px 18px;font-size:.84rem;font-weight:700;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:6px;transition:background .2s;}
-.btn-soft-danger:hover{background:#fca5a5;}
+.btn-soft-danger:hover{background:#f6c3cf;}
 .btn-ghost-custom{background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:9px 18px;font-size:.84rem;font-weight:600;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:6px;transition:all .2s;}
 .btn-ghost-custom:hover{border-color:var(--muted);color:var(--ink);}
 .doc-thumb{width:100%;height:140px;object-fit:contain;background:#f8fafc;border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer;transition:transform .2s;}
@@ -355,7 +355,7 @@ body{background:var(--bg)!important;font-family:var(--font)!important;color:var(
                                 <div class="d-flex flex-wrap gap-2">
                                     <?php if ((int)$addon['verified'] !== 1): ?>
                                     <button class="btn-primary-custom" id="btnApprove" data-id="<?= $addon['id'] ?>"
-                                            style="background:#059669;box-shadow:0 4px 14px rgba(5,150,105,.3);">
+                                            style="background:#43a88f;box-shadow:0 4px 14px rgba(67,168,143,.3);">
                                         <i class="uil uil-check-circle"></i> Approve
                                     </button>
                                     <?php endif; ?>
@@ -438,7 +438,7 @@ document.getElementById('btnApprove')?.addEventListener('click', function() {
         title: 'Approve Addon User?',
         text: 'This will mark the addon user as approved.',
         icon: 'question', showCancelButton: true,
-        confirmButtonText: 'Yes, Approve', confirmButtonColor: '#059669'
+        confirmButtonText: 'Yes, Approve', confirmButtonColor: '#43a88f'
     }).then(r => {
         if (!r.isConfirmed) return;
         postJson('<?= site_url('profile/addon/approve') ?>', { id })
@@ -474,7 +474,7 @@ document.getElementById('btnDelete')?.addEventListener('click', function() {
         title: 'Delete Addon User?',
         text: 'This action cannot be undone.',
         icon: 'warning', showCancelButton: true,
-        confirmButtonText: 'Yes, Delete', confirmButtonColor: '#dc2626'
+        confirmButtonText: 'Yes, Delete', confirmButtonColor: '#dd5c7a'
     }).then(r => {
         if (!r.isConfirmed) return;
         postJson('<?= site_url('profile/addon/delete') ?>', { id })

@@ -198,8 +198,7 @@ class RankController extends Controller
      */
     private function canonicalProjectId(): int
     {
-        return (int) (db_connect()->table('projects')
-            ->orderBy('id', 'ASC')->get(1)->getRow()->id ?? 0);
+        return (new RankModel())->canonicalProjectId();   // one ladder for every project
     }
 
     public function manualRankUpgrade($userId, $newRankId)

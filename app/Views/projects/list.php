@@ -29,9 +29,9 @@
         .img-container img { width: 100%; height: 100%; object-fit: cover; }
         .status-badge { position: absolute; top: 1rem; right: 1rem; padding: 0.5rem 1rem; border-radius: 50rem; font-weight: 700; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; }
         .inventory-bar { height: 8px; border-radius: 10px; background-color: #f0f0f0; overflow: hidden; }
-        .price-display { font-size: 1.4rem; font-weight: 800; color: #5b6af8; }
-        .btn-edit-action { background: #fef1d2; color: #f9bc0b; border: 1px solid #f9bc0b; border-radius: 0.75rem; width: 45px; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
-        .btn-edit-action:hover { background: #f9bc0b; color: #fff; }
+        .price-display { font-size: 1.4rem; font-weight: 800; color: #f45d3d; }
+        .btn-edit-action { background: #fbf3dd; color: #e2b84d; border: 1px solid #e2b84d; border-radius: 0.75rem; width: 45px; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .btn-edit-action:hover { background: #e2b84d; color: #fff; }
 
         /* ── Project status control ───────────────────────────────────────── */
         .status-block { border-top: 1px solid #eef1f6; padding: 0.9rem 1rem 1rem; background: #fafbfd; }
@@ -40,8 +40,8 @@
         .status-current { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem;
                           font-weight: 700; color: #0f172a; margin-bottom: 0.6rem; }
         .status-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
-        .s-active   { background: #10b981; } .s-disabled  { background: #94a3b8; }
-        .s-sold_out { background: #ef4444; } .s-completed { background: #334155; }
+        .s-active   { background: #43a88f; } .s-disabled  { background: #94a3b8; }
+        .s-sold_out { background: #dd5c7a; } .s-completed { background: #334155; }
         .status-hint { font-size: 0.72rem; color: #94a3b8; font-weight: 500; }
 
         /* An unmistakably clickable control — bordered, full width, with a caret */
@@ -49,7 +49,7 @@
                          gap: 0.5rem; background: #fff; border: 1.5px solid #cbd5e1; border-radius: 0.7rem;
                          padding: 0.6rem 0.85rem; font-size: 0.82rem; font-weight: 700; color: #334155;
                          cursor: pointer; transition: 0.15s; }
-        .status-toggle:hover { border-color: #5b6af8; color: #5b6af8; background: #f8f9ff; }
+        .status-toggle:hover { border-color: #f45d3d; color: #f45d3d; background: #f8f9ff; }
         .status-toggle::after { content: ''; border: solid currentColor; border-width: 0 2px 2px 0;
                                 padding: 3px; transform: rotate(45deg); margin-top: -3px; }
         .status-menu { border: none; border-radius: 0.8rem; padding: 0.4rem;
@@ -58,7 +58,7 @@
                        border: none; background: none; border-radius: 0.55rem; padding: 0.55rem 0.6rem;
                        cursor: pointer; }
         .status-item:hover { background: #f1f5f9; }
-        .status-item.is-current { background: #eef2ff; }
+        .status-item.is-current { background: #fdeee9; }
         .status-item .ttl { font-size: 0.83rem; font-weight: 700; color: #0f172a; line-height: 1.2; }
         .status-item .sub { font-size: 0.72rem; color: #64748b; line-height: 1.35; }
         .status-item .status-dot { margin-top: 5px; }

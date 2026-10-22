@@ -40,7 +40,7 @@
             background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%);
         }
         .ack-hero.is-info {
-            background: linear-gradient(135deg, #304FFE 0%, #5574ff 100%);
+            background: #f45d3d;
         }
 
         .ack-icon {
@@ -126,7 +126,7 @@
             border-radius: 4px;
             border: 1px solid #e3e7ee;
             font-size: 0.82rem;
-            color: #304FFE;
+            color: #f45d3d;
         }
         .ack-status-badge {
             display: inline-block;
@@ -138,18 +138,18 @@
             letter-spacing: 0.04em;
         }
         .ack-status-badge.is-new {
-            background: #fef3c7;
-            color: #92400e;
+            background: #fbf3dd;
+            color: #8a6414;
         }
         .ack-status-badge.is-approved {
-            background: #d1fae5;
-            color: #065f46;
+            background: #e7f6f1;
+            color: #1f7a64;
         }
 
         /* Next step banner */
         .ack-next-step {
-            background: linear-gradient(135deg, #fff7ed, #ffedd5);
-            border: 1px solid #fed7aa;
+            background: linear-gradient(135deg, #fbf3dd, #fbf3dd);
+            border: 1px solid #f0dba3;
             border-radius: 12px;
             padding: 14px 18px;
             margin-bottom: 20px;
@@ -158,19 +158,19 @@
             gap: 12px;
         }
         .ack-next-step i {
-            color: #ea580c;
+            color: #e2b84d;
             font-size: 1.4rem;
             margin-top: 2px;
         }
         .ack-next-step h6 {
             margin: 0 0 4px;
-            color: #9a3412;
+            color: #8a6414;
             font-weight: 700;
             font-size: 0.95rem;
         }
         .ack-next-step p {
             margin: 0;
-            color: #7c2d12;
+            color: #6b4a0f;
             font-size: 0.82rem;
             line-height: 1.5;
         }
@@ -190,7 +190,7 @@
             border-radius: 10px;
         }
         .btn-ack-primary {
-            background: #304FFE;
+            background: #f45d3d;
             color: #fff;
             border: none;
         }
@@ -199,8 +199,8 @@
         /* Countdown badge */
         .ack-countdown {
             display: inline-block;
-            background: #fef3c7;
-            color: #92400e;
+            background: #fbf3dd;
+            color: #8a6414;
             font-weight: 700;
             padding: 3px 10px;
             border-radius: 10px;
@@ -210,17 +210,17 @@
             text-align: center;
         }
         .ack-redirect-banner {
-            background: #eef2ff;
-            border: 1px dashed #c7d2fe;
+            background: #fdeee9;
+            border: 1px dashed #fbd5cb;
             border-radius: 10px;
             padding: 10px 14px;
             text-align: center;
             font-size: 0.85rem;
-            color: #3730a3;
+            color: #d94a2b;
             margin-bottom: 16px;
         }
         .ack-redirect-banner a {
-            color: #304FFE;
+            color: #f45d3d;
             font-weight: 700;
             text-decoration: underline;
         }

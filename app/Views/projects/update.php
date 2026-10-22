@@ -80,6 +80,7 @@
                         echo view('projects/createform', [
                             'project' => $project,
                             'khasras' => $khasras,
+                            'houseTypes' => $houseTypes ?? [],
                             'tiers'   => $tiers
                         ]);
                     }else if ((strtolower(esc(session()->get('role_name'))) == 'user')){ 
