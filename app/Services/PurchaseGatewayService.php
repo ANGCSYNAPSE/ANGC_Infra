@@ -82,8 +82,15 @@ class PurchaseGatewayService
         $projectId      = (int) ($in['project_id'] ?? 1);
         $isRegistration = (bool) ($in['is_registration'] ?? false);
         $boi            = (string) ($in['brokerorinvestor'] ?? 'Investor');
-        $plan           = strtolower((string) ($in['plan'] ?? 'part'));
+        $plan           = strtolower(trim((string) ($in['plan'] ?? 'part')));
         if (!in_array($plan, ['part', '90day', 'emi', 'broker', 'full'], true)) $plan = 'part';
+
+        // Same purchase guard as the web gateway: real units and a known plan. The app does not
+        // offer the staged plan, so it is never accepted here.
+        $guardErr = PurchaseGuard::planError($plan === 'milestone' ? '' : $plan, $isRegistration, $soldUnits);
+        if ($guardErr !== null) {
+            return $this->err(422, 'invalid_purchase', $guardErr);
+        }
 
         // ── Access gate: permitted to buy this project? ──────────────────────
         // Mirrors both web paths. Without it the mobile API would be a way
@@ -118,7 +125,10 @@ class PurchaseGatewayService
             return $this->err(422, 'invalid_amount', 'Invalid payment amount.');
         }
 
-        $coupon_amount       = (float) ($in['coupon_amount'] ?? 0);
+        // A credit note is only ever applied after the server has validated its CODE (web: _validateCoupon).
+        // The app sends a bare amount, which must never be trusted — it would let any member set their own
+        // discount — so credit notes are not applied through the app until it sends a code.
+        $coupon_amount       = 0.0;
         $roi_code            = trim((string) ($in['roi_code'] ?? ''));
         $roi_percent         = 0.0;
         $roi_discount_amount = 0.0;
@@ -195,6 +205,16 @@ class PurchaseGatewayService
         $tds_percentage    = ($isFirstTimeBroker || $isRegistration) ? 0.00 : 1.00;
         $tds_amount        = round($netBilled * ($tds_percentage / 100), 2);
         $calculated_balance = max(0, $netBilled - $amount);
+
+        // Part / 90-day / Company Instl. have a fixed or bracketed first payment: charge the server's
+        // figure, never the amount the app sent (a token amount would otherwise book inventory).
+        if (!$isRegistration && in_array($plan, ['part', '90day', 'emi'], true)) {
+            $expectedToday = (new PlanCatalogueService())->minimumFirstPayment($projectId, $plan, $soldUnits, $coupon_amount);
+            if ($expectedToday !== null) {
+                $amount = (int) round($expectedToday);
+                $calculated_balance = max(0, $netBilled - $amount);
+            }
+        }
 
         if ($amount < 1) {
             return $this->err(422, 'invalid_amount', 'Payment amount must be at least ₹1.00.');

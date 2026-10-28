@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <script src="<?= base_url('assets/js/config.js') ?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
 
     <style>
         :root {
@@ -718,7 +718,7 @@
                 <div class="terms-card">
                     <label class="checkbox-label" style="margin-bottom: 14px;">
                         <input type="checkbox" id="agree_whatsapp" name="agree_whatsapp" required checked />
-                        <span>I allow angcINFRA to contact me on WhatsApp for promotions and transactional messages.</span>
+                        <span>I allow ANGC Infra to contact me on WhatsApp for promotions and transactional messages.</span>
                     </label>
                     <label class="checkbox-label">
                         <input type="checkbox" id="agree_terms" name="agree_terms" required />
@@ -757,7 +757,7 @@
         <div class="modal-body">
             <p>By registering on the Nivara Grand platform, you agree to the following terms and conditions governing your participation in the Nivara Grand plotting project. Please read them carefully before creating your account.</p>
             <p>Nivara Grand reserves the right to verify all submitted information. Any false or misleading information may result in account suspension or termination without prior notice.</p>
-            <p>All investment decisions made through the angcINFRA platform are subject to applicable laws and regulations. Users are responsible for understanding the risks involved in any investment activity.</p>
+            <p>All investment decisions made through the ANGC Infra platform are subject to applicable laws and regulations. Users are responsible for understanding the risks involved in any investment activity.</p>
             <p>Your personal data is handled in accordance with our Privacy Policy. We do not sell or share your information with third parties without your explicit consent.</p>
             <p>Nivara Grand reserves the right to update these terms at any time. Continued use of the platform constitutes acceptance of the revised terms.</p>
         </div>
@@ -768,7 +768,7 @@
 </div>
 
 <script src="<?= base_url('assets/js/vendor.min.js') ?>"></script>
-<script src="<?= base_url('assets/js/app.js') ?>"></script>
+<script src="<?= base_url('assets/js/app.js?v=20261026') ?>"></script>
 <script>
     /* ── Password toggle ── */
     function togglePass(fieldId, btn) {

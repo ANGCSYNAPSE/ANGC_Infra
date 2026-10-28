@@ -21,7 +21,7 @@
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
     <style>
         .project-card { transition: all 0.3s ease; border: none; border-radius: 1.25rem; overflow: hidden; background: #fff; }
         .project-card:hover { transform: translateY(-10px); box-shadow: 0 1rem 3rem rgba(0,0,0,0.12) !important; }
@@ -225,7 +225,7 @@
 
 
     <!-- App js -->
-        <script src="<?=site_url("assets/js/app.js")?>"></script>
+        <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
     <!-- <script src="assets/js/app.js"></script> -->
     
 

@@ -176,9 +176,10 @@ class ProjectScopeService
 
         $owned = array_map(static fn($r) => (int) $r['project_id'], $rows);
 
+        // A project the admin has disabled leaves the member's switcher; its sales still count under "All Projects".
         $mine = array_values(array_filter(
             $this->projects(),
-            static fn($p) => in_array((int) $p['id'], $owned, true)
+            static fn($p) => in_array((int) $p['id'], $owned, true) && ($p['status'] ?? 'active') !== 'disabled'
         ));
 
         return $this->userProjectCache[$userId] = $mine;

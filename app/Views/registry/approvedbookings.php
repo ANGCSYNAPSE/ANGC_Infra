@@ -11,7 +11,7 @@
 <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 
 <!-- Config js -->
-<script src="<?= base_url('assets/js/config.js');?>"></script>
+<script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 </head>
 
 <body>
@@ -52,7 +52,7 @@
                                 <h4 class="page-title">Approved Registry Bookings</h4>
                                 <div class="page-title-right">
                                     <ol class="breadcrumb m-0">
-                                        <li class="breadcrumb-item"><a href="javascript: void(0);">angcINFRA</a></li>
+                                        <li class="breadcrumb-item"><a href="javascript: void(0);">ANGC Infra</a></li>
                                         <li class="breadcrumb-item"><a href="javascript: void(0);">Registry</a></li>
                                         <li class="breadcrumb-item active">Approved Bookings</li>
                                     </ol>
@@ -246,7 +246,7 @@
     <script src="<?= base_url('assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') ?>"></script>
 
     <!-- App js -->
-    <script src="<?=site_url("assets/js/app.js")?>"></script>
+    <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
 
     <script>
         $(document).ready(function() {

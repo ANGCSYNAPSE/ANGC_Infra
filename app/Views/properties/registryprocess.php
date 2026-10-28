@@ -10,7 +10,7 @@
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
         body {
@@ -127,7 +127,7 @@
                                 <h4 class="page-title">Registry Process</h4>
                                 <div class="page-title-right">
                                     <ol class="breadcrumb m-0">
-                                        <li class="breadcrumb-item"><a href="javascript: void(0);">angcINFRA</a></li>
+                                        <li class="breadcrumb-item"><a href="javascript: void(0);">ANGC Infra</a></li>
                                         <li class="breadcrumb-item"><a href="javascript: void(0);">Pages</a></li>
                                         <li class="breadcrumb-item active">Registry Process</li>
                                     </ol>
@@ -298,7 +298,7 @@
     <script src="<?=site_url("assets/js/vendor.min.js")?>"></script>
 
     <!-- App js -->
-    <script src="<?=site_url("assets/js/app.js")?>"></script>
+    <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
     
     <!-- SweetAlert2 js -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

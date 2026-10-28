@@ -1,0 +1,87 @@
+NIVARA GRAND / ANGC INFRA  -  HOSTINGER BUILD  (28 Oct 2026)
+=====================================================================
+
+What is in this folder
+  app/        application code (old backup copies left out)
+  public/     web root: index.php, assets, uploads (floor plans etc.), angc-home.html (home page)
+  vendor/     production Composer packages (no dev packages)
+  writable/   cache/logs/session/debugbar (empty) + uploaded member documents, refund docs, fonts
+  spark, composer.json/lock, preload.php
+  .htaccess   sends every request into public/ (app, vendor, writable, .env are not reachable)
+  .env.example  list of settings with secrets blanked; the real .env is NOT included
+
+UPLOAD
+  1. Upload the CONTENTS of this folder into the domain folder (public_html), as before.
+     Updating a running site: keep the server's existing .env (and its encryption.key),
+     and do not delete existing uploads in public/uploads and writable/.
+  2. New server only: copy .env.example to .env and fill in the database, baseURL
+     (https://your-domain/), Razorpay keys, mail settings and an encryption key.
+     CI_ENVIRONMENT is already production in the example.
+  3. Make writable/ and public/uploads/ writable (755 folders / 644 files usually enough).
+
+DATABASE  (build/nivara_grand_database.sql, next to this folder)
+  * It is a FULL copy of the local database (all tables, with data). Importing it in
+    phpMyAdmin REPLACES the server data with the local data.
+  * If the server database already has live data you want to keep, do NOT import it.
+    Instead run the migrations from the Hostinger terminal:
+        php spark migrate
+    Migrations added in the last releases:
+        2026-10-22-120000  project type "both" (plot + housing)
+        2026-10-22-130000  housing milestone stages + house details
+        2026-10-22-140000  house cost modes (rate / per sq.ft / fixed)
+        2026-10-22-150000  4-decimal house rates
+        2026-10-22-160000  GST on construction
+        2026-10-22-170000  plot charges (EDC, maintenance, PLC), PLC per plot, plot stages
+        2026-10-26-100000  request_dedup table (double-click guard; without it the guard simply stays off)
+        2026-10-26-110000  project_plots.house_type_by_sale (a house type put on a plot by a purchase)
+        2026-10-27-100000  payment_plans.kind (plot / housing): separate house Full Payment + Milestone plans
+        2026-10-28-100000  payments.plot_no: the plot a sale bought, shown on every invoice / receipt of that sale
+        2026-10-28-110000  projects.property_types: the Project Type dropdown (residential / commercial plot, house, building)
+    IMPORTANT: run "php spark migrate" before opening the purchase page or Settings > Payment Plans,
+    or both will fail (they read the new payment_plans.kind column).
+    After migrating, open each project in Admin > Projects, check the pricing / charges /
+    stages and save it once.
+
+WHAT CHANGED SINCE THE 27 OCT BUILD
+  * Pages now show a member's / staff member's CURRENT status, rank, role and Broker / Investor
+    type. These were copied into the session at login, so after an admin approved a payment or
+    upgraded a rank, many pages kept the old state until the person logged out and in again.
+  * Invoice: shows the plot size and rate per sq. yd (also for later instalments), and
+    Paid Earlier / This Payment / Total Paid / Balance Payable, so each invoice adds up.
+  * Invoice and receipt: the plot number and block are the same on every invoice / receipt of a
+    sale (kept on the sale's payments too, so they survive a lost plot link).
+  * Pay Now: shows the plot (number, block) or the house type + plot, and the plot size in Sq. Yd,
+    instead of "units". The purchase acknowledgement says "Plot Size" instead of "Units".
+  * Member dashboard, Due Payments: 1 card on phones, 2 from tablet width up, the rest in a
+    "View all" popup with 5 per page.
+  * Add / Edit Project: four tabs (Project Details, Inventory, Price List, Commission) with Back / Next;
+    Project Details is a compact two-column form; Project Type is a dropdown (Residential Plot, Commercial
+    Plot, Residential House, Commercial Building - one or more).
+  * The old admin/generatepassup link is removed (opening it paid pass-up a second time).
+  * Phones / tablets: admin top bar matches the member one (menu left, black logo centred); round
+    bell and avatar buttons; member page corners and title spacing; Total Income chart spacing.
+
+EARLIER CHANGES (26 / 27 OCT BUILDS)
+  * Phones / tablets: tables fold extra columns into a tap-to-expand row; footer centred;
+    purchase flow one step at a time below 1200px; sidebar shown again at 992-1199px.
+  * Member "Edit Profile": only address, date of birth and profile picture can be changed;
+    name, email, mobile, PAN / Aadhaar (numbers + images), GST and status are admin-only.
+  * Purchase page always starts with the project cards (with the project image).
+  * Project images are stored as relative paths and shown from the site's own address.
+  * Settings > Payment Plans has a Plots / Houses switch; the Plots tab speaks in plot sizes (sq. yd).
+  * Purchase: Proceed stays disabled until a plot / house is chosen; total house cost includes the
+    charges paid at registry. A disabled project no longer appears in a member's project filter.
+  * Payment gateway limit: add  RAZORPAY_MAX_ORDER_AMOUNT = 100000  to the server's .env (default is
+    5,00,000). First payments (Full Payment, Staged / Milestone booking) are kept under it; the rest of
+    a purchase is paid later from Pay Now (NEFT / UPI / online).
+  * Full Payment can be "A fixed amount" (e.g. 91,000): charged online today, balance due within 7 days.
+  * A plan switched off in Settings > Payment Plans ("Offered? No") is refused by the server too.
+  * The code "milestone" is reserved for the Staged Plan in "Add a plan".
+  * Withdrawal popup: Cancel / close clears the ticked incomes and the amount.
+
+AFTER UPLOAD, CHECK
+  * Hard-refresh once (Ctrl+F5) so browsers pick up the new scripts and styles.
+  * Admin: Projects (create + edit), Plot Inventory, Ranks Mgmt, Settings > Payment Plans.
+  * Member: Purchase > project > Plot / Housing > plan > payment, on a phone and on desktop;
+    Pay Now on a due payment; download an invoice and a receipt from Received History.
+  * Run one test purchase through the gateway in test mode before taking real payments.

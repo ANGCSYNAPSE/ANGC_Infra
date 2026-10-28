@@ -7,7 +7,7 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js'); ?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026'); ?>"></script>
 
     <style>
         .roi-accent   { color: #6f42c1; }
@@ -404,7 +404,7 @@
 
 <?= view('layouts/offcanvas'); ?>
 <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
-<script src="<?= site_url('assets/js/app.js') ?>"></script>
+<script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
 
 <script>
 "use strict";

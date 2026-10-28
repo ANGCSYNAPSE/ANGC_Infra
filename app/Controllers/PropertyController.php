@@ -187,6 +187,12 @@ class PropertyController extends BaseController
             // the catalogue is unseeded, so the page is unchanged either way.
             'planRules'           => (new \App\Services\PlanCatalogueService())
                                         ->rulesForProjects(array_column($projects, 'id')),
+            // Houses have their own Full Payment / Milestone plans (Settings > Payment Plans > Houses).
+            'planRulesHousing'    => (new \App\Services\PlanCatalogueService())
+                                        ->rulesForProjects(array_column($projects, 'id'), \App\Models\PaymentPlanModel::KIND_HOUSING),
+            // Plots' Staged Plan booking amount (Settings > Payment Plans > Plots), keyed by project.
+            'plotStagedBooking'   => (new \App\Services\PlanCatalogueService())
+                                        ->plotStagedBookings(array_column($projects, 'id')),
             // PHASE 3b: which projects render plans from terms rather than from
             // the four hand-written panels. Off by default, so the new renderer
             // can be compared against the old one on a single project before it
@@ -209,6 +215,20 @@ class PropertyController extends BaseController
     /**
      * AJAX Helper for individual project data with Step-based Tiers
      */
+    /**
+     * A member may only read the pricing / inventory of a project they are allowed to buy
+     * (project access). Admin and staff screens are not restricted here.
+     */
+    private function memberProjectDenied(int $projectId)
+    {
+        if (strtolower((string) session()->get('role_name')) !== 'user') {
+            return null;
+        }
+        $reason = (new \App\Services\ProjectAccessService())->blockReason((int) session()->get('user_id'), $projectId);
+
+        return $reason === null ? null : $this->response->setJSON(['error' => $reason])->setStatusCode(403);
+    }
+
     public function getProject($id = null)
     {
         if ($id === null) {
@@ -221,6 +241,9 @@ class PropertyController extends BaseController
 
         $project = $this->projectModel->find($id);
         if (!$project) return $this->response->setJSON(['error' => 'Project not found'])->setStatusCode(404);
+        if (($denied = $this->memberProjectDenied((int) $project['id'])) !== null) {
+            return $denied;
+        }
 
         // Lifecycle gate: this endpoint feeds the PURCHASE screen, so a project
         // that is not open for new purchases must not return buyable pricing.
@@ -253,6 +276,8 @@ class PropertyController extends BaseController
             $project['plot_sizes'] = (new \App\Models\ProjectPlotModel())
                 ->sellableQuery((int) $id)
                 ->select('ROUND(p.size_value) AS size_value, COUNT(*) AS available', false)
+                // a project selling both: a plot the admin made a house is sold as that house, not as a plain plot
+                ->where(($project['project_type'] ?? '') === 'both' ? '(p.house_type_id IS NULL OR p.house_type_id = 0)' : '1=1', null, false)
                 ->groupBy('ROUND(p.size_value)', false)
                 ->orderBy('ROUND(p.size_value)', 'ASC', false)
                 ->get()->getResultArray();
@@ -329,6 +354,9 @@ class PropertyController extends BaseController
         if ($projectId <= 0 || $size <= 0) {
             return $this->response->setJSON(['error' => 'projectId and size are required'])->setStatusCode(400);
         }
+        if (($denied = $this->memberProjectDenied($projectId)) !== null) {
+            return $denied;
+        }
 
         // PLOT-3: reclaim expired holds so abandoned checkouts free their plot.
         (new \App\Models\ProjectPlotModel())->reclaimExpiredHolds($projectId);
@@ -349,6 +377,9 @@ class PropertyController extends BaseController
             } else {
                 $q->where('p.house_type_id', $houseType);
             }
+        } elseif ((((new \App\Models\ProjectModel())->find($projectId))['project_type'] ?? '') === 'both') {
+            // plot category of a project selling both: houses the admin assigned stay out of the plot list
+            $q->where('(p.house_type_id IS NULL OR p.house_type_id = 0)', null, false);
         }
         $plots = $q->orderBy('p.plot_no', 'ASC')
             ->limit(300)
@@ -366,6 +397,9 @@ class PropertyController extends BaseController
         $projectId = (int) $projectId;
         if ($projectId <= 0) {
             return $this->response->setJSON(['error' => 'projectId is required'])->setStatusCode(400);
+        }
+        if (($denied = $this->memberProjectDenied($projectId)) !== null) {
+            return $denied;
         }
         $plotModel = new \App\Models\ProjectPlotModel();
         $plotModel->reclaimExpiredHolds($projectId);
@@ -409,6 +443,9 @@ class PropertyController extends BaseController
         $projectId = (int) $projectId;
         if ($projectId <= 0) {
             return $this->response->setJSON(['error' => 'projectId is required'])->setStatusCode(400);
+        }
+        if (($denied = $this->memberProjectDenied($projectId)) !== null) {
+            return $denied;
         }
 
         $plotModel = new \App\Models\ProjectPlotModel();
@@ -1544,7 +1581,7 @@ class PropertyController extends BaseController
             return redirect()->back()->with('error', 'Please upload your signed documents as a single PDF file (max 10 MB). ' . implode(' ', $this->validator->getErrors()));
         }
         if ((string) $this->request->getPost('courier_ack') !== '1') {
-            return redirect()->back()->with('error', 'Please confirm that you will courier the physical copies of all documents to the angcINFRA head office.');
+            return redirect()->back()->with('error', 'Please confirm that you will courier the physical copies of all documents to the ANGC Infra head office.');
         }
 
         $uploadDir = FCPATH . 'uploads/refunds/'; // absolute, under the public web root

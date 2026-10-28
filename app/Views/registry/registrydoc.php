@@ -23,7 +23,7 @@
         <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 
         <!-- Config js -->
-        <script src="<?= base_url('assets/js/config.js') ?>"></script>
+        <script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
         <!-- Google Fonts: Noto Sans Devanagari -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -127,7 +127,7 @@
                                     <h4 class="page-title">Registry Document</h4>
                                     <div class="page-title-right">
                                         <ol class="breadcrumb m-0">
-                                            <li class="breadcrumb-item"><a href="javascript: void(0);">angcINFRA</a></li>
+                                            <li class="breadcrumb-item"><a href="javascript: void(0);">ANGC Infra</a></li>
                                             <li class="breadcrumb-item"><a href="javascript: void(0);">Pages</a></li>
                                             <li class="breadcrumb-item active">Registry Document</li>
                                         </ol>
@@ -323,7 +323,7 @@
         <script src="<?= base_url('assets/js/vendor.min.js')?>"></script>
 
         <!-- App js -->
-        <script src="<?= base_url('assets/js/app.js')?>"></script>
+        <script src="<?= base_url('assets/js/app.js?v=20261026')?>"></script>
 
         <!-- PDF Export Script -->
 

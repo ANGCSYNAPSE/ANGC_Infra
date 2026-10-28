@@ -64,7 +64,7 @@ $user = $user ?? [];
     <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
-    <script src="<?= base_url('assets/js/config.js') ?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
     <style>

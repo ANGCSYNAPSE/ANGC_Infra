@@ -66,7 +66,7 @@
     </style>
 
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js')?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026')?>"></script>
 </head>
 
 <body>
@@ -541,7 +541,7 @@
         <script src="<?= base_url('assets/js/vendor.min.js')?>"></script>
 
         <!-- App js -->
-        <script src="<?= base_url('assets/js/app.js')?>"></script>
+        <script src="<?= base_url('assets/js/app.js?v=20261026')?>"></script>
         
         <script>
             "use strict";

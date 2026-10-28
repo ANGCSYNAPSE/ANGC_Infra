@@ -1,5 +1,5 @@
 <!-- ============================================================ -->
-<!-- User Dashboard View — angcINFRA                                -->
+<!-- User Dashboard View — ANGC Infra                                -->
 <!-- ============================================================ -->
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
@@ -44,9 +44,7 @@
     transition: box-shadow .2s ease, transform .18s ease;
     overflow: hidden;
 }
-.uds-card:hover { box-shadow: var(--ds-shadow-hover); transform: translateY(-2px); }
 .uds-card-link { text-decoration: none; display: block; }
-.uds-card-link .uds-card:hover { box-shadow: var(--ds-shadow-hover); transform: translateY(-2px); }
 
 /* ── Section panels ─────────────────────────────────────── */
 .uds-card-panel {
@@ -307,7 +305,6 @@
     transition: box-shadow .2s, transform .2s;
     background: #fff;
 }
-.uds-team-card:hover { box-shadow: var(--ds-shadow-hover); transform: translateY(-2px); }
 .uds-team-badge { font-size:.68rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:3px 10px; border-radius:20px; display:inline-block; margin-bottom:10px; }
 .uds-team-val { font-size:1.45rem; font-weight:700; color:var(--ds-text); font-variant-numeric:tabular-nums; margin-bottom:8px; }
 .uds-team-meta { font-size:.78rem; color:var(--ds-muted); font-weight:500; display:flex; align-items:center; gap:5px; margin-top:4px; }
@@ -394,6 +391,37 @@
     font-size: 0.82rem;
     color: var(--ds-muted, #6b7280);
 }
+.upp-list-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.upp-list-headtext { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.upp-viewall {
+    flex: 0 0 auto;
+    border: 1px solid #fde68a;
+    background: #fffbeb;
+    color: #b45309;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+.upp-viewall:hover { background: #fef3c7; }
+/* On the page: 1 card on phones, 2 from md up. Inside the popup every card shows. */
+.upp-item.upp-more { display: none; }
+@media (max-width: 767.98px) { .upp-item.upp-more-sm { display: none; } }
+#upp-all-body { display: flex; flex-direction: column; gap: 16px; }
+#upp-all-body .upp-item { display: flex !important; margin: 0 !important; }
+#upp-all-body .upp-item.upp-off-page { display: none !important; }
+.upp-pager { justify-content: space-between; align-items: center; gap: 10px; flex-wrap: nowrap; }
+.upp-pager-info { font-size: .8rem; color: var(--ds-muted, #6b7280); white-space: nowrap; }
+.upp-pager-btns { display: flex; align-items: center; gap: 6px; }
+.upp-pager-btns button {
+    min-width: 34px; height: 34px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid #fde68a; background: #fffbeb; color: #b45309;
+    font-size: .82rem; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.upp-pager-btns button.is-active { background: #d97706; border-color: #d97706; color: #fff; }
+.upp-pager-btns button:disabled { opacity: .4; cursor: default; }
+@media (max-width: 575.98px) { .upp-pager-btns .upp-pg-num { display: none; } }
 .uds-pending-payment {
     display: flex;
     align-items: stretch;
@@ -514,13 +542,15 @@
 }
 .is-urgent .upp-amt-sub, .is-overdue .upp-amt-sub { color: #991b1b; }
 .upp-schedule-link {
-    color: #d97706;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #141416 !important;
     font-weight: 700;
     font-size: 0.78rem;
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    text-decoration: none !important;
 }
-.upp-schedule-link:hover { color: #b45309; }
+.upp-schedule-link:hover { color: #000 !important; opacity: .75; }
 
 /* Schedule modal styling */
 .upp-schedule-summary {
@@ -648,6 +678,14 @@
     }
     .upp-action { width: 100%; }
     .upp-btn { width: 100%; justify-content: center; }
+    /* phones: just the essentials (balance, sale, paid, time left, pay button) */
+    .uds-pending-payment { gap: 10px; padding: 16px !important; }
+    .uds-pending-payment .upp-icon,
+    .uds-pending-payment .upp-outstanding,
+    .uds-pending-payment .upp-plan-note { display: none !important; }
+    .uds-pending-payment .upp-amt-value { font-size: 1.35rem !important; }
+    .uds-pending-payment .upp-meta-line { font-size: .74rem; margin-bottom: 2px; }
+    .uds-pending-payment .upp-amount-row { gap: 8px !important; }
 }
 
 /* One-time toast shown when user is redirected from blocked purchase */
@@ -832,12 +870,20 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
     <div class="row mb-2 uds-animate uds-d1" id="upp-anchor">
         <div class="col-12">
             <div class="upp-list-head">
-                <h5 class="upp-list-title">
-                    <?= $pendingCount > 1 ? 'Your Due Payments' : 'Pending Payment' ?>
-                    <?php if ($pendingCount > 1): ?><span class="upp-list-count"><?= $pendingCount ?></span><?php endif; ?>
-                </h5>
+                <div class="upp-list-headtext">
+                    <h5 class="upp-list-title">
+                        <?= $pendingCount > 1 ? 'Your Due Payments' : 'Pending Payment' ?>
+                        <?php if ($pendingCount > 1): ?><span class="upp-list-count"><?= $pendingCount ?></span><?php endif; ?>
+                    </h5>
+                    <?php if ($pendingCount > 1): ?>
+                        <div class="upp-list-sub d-none d-md-block">You have <?= $pendingCount ?> purchases with an outstanding balance — pay each one separately below.</div>
+                    <?php endif; ?>
+                </div>
                 <?php if ($pendingCount > 1): ?>
-                    <div class="upp-list-sub">You have <?= $pendingCount ?> purchases with an outstanding balance — pay each one separately below.</div>
+                    <?php /* phones show 1 card, md and up show 2; the rest open in the popup */ ?>
+                    <button type="button" class="upp-viewall<?= $pendingCount === 2 ? ' d-md-none' : '' ?>" data-bs-toggle="modal" data-bs-target="#upp-all-modal">
+                        View all (<?= $pendingCount ?>)
+                    </button>
                 <?php endif; ?>
             </div>
         </div>
@@ -883,7 +929,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
              they were supposed to submit separately. Different colour, copy,
              and CTA (no Pay Now top-up).
         ─────────────────────────────────────────────────────────────────── -->
-        <div class="row mb-4 uds-animate uds-d1">
+        <div class="row mb-4 uds-animate uds-d1 upp-item<?= $idx >= 1 ? ' upp-more-sm' : '' ?><?= $idx >= 2 ? ' upp-more' : '' ?>">
             <div class="col-12">
                 <div class="uds-pending-payment is-tds" id="upp-widget-<?= $idx ?>">
                     <div class="upp-icon">
@@ -919,7 +965,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                                     <span class="text-success fw-bold">(Net Investment fully paid ✓)</span>
                                 </div>
                                 <div class="upp-meta-line upp-plan-note" style="background:#ecfeff;border-color:#67e8f9;color:#155e75;">
-                                    <i class="fas fa-info-circle me-1"></i>
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                                     <strong>This is not a pending payment.</strong>
                                     The residual balance of <?= $fmt($balance) ?> is the TDS amount that you (the deductor)
                                     need to submit to the tax authority as a 1% self-assessment on your total payment.
@@ -938,7 +984,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
         </div>
 
     <?php else: ?>
-    <div class="row mb-4 uds-animate uds-d1">
+    <div class="row mb-4 uds-animate uds-d1 upp-item<?= $idx >= 1 ? ' upp-more-sm' : '' ?><?= $idx >= 2 ? ' upp-more' : '' ?>">
         <div class="col-12">
             <div class="uds-pending-payment <?= $isOverdue ? 'is-overdue' : ($isUrgent ? 'is-urgent' : '') ?>" id="upp-widget-<?= $idx ?>">
                 <div class="upp-icon">
@@ -974,7 +1020,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                             <div class="upp-meta-line">
                                 <strong>Paid so far:</strong> <?= $fmt($pendingPurchase['total_paid_so_far']) ?>
                                 of <?= $fmt($netInvestment) ?>
-                                <span class="text-muted">(Outstanding: <?= $fmt($balance) ?>)</span>
+                                <span class="text-muted upp-outstanding">(Outstanding: <?= $fmt($balance) ?>)</span>
                             </div>
                             <?php if (!$isPart): ?>
                                 <div class="upp-meta-line">
@@ -998,7 +1044,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                                 <?php /* Suppressed once overdue: "pay any amount, anytime within the
                                         30-day window" sat directly under "please pay immediately",
                                         which read as permission to keep waiting. */ ?>
-                                <div class="upp-meta-line upp-plan-note"><i class="fas fa-info-circle me-1"></i><?= esc($planNote) ?></div>
+                                <div class="upp-meta-line upp-plan-note" style="display:flex;align-items:flex-start;gap:6px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 14px;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span><?= esc($planNote) ?></span></div>
                             <?php endif; ?>
 
                             <?php
@@ -1063,7 +1109,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                             <?php if (!$isPart && !empty($pendingPurchase['schedule'])): ?>
                                 <div class="upp-meta-line" style="margin-top:6px;">
                                     <a href="javascript:void(0);" onclick="uppShowSchedule('upp-schedule-modal-<?= $idx ?>');" class="upp-schedule-link">
-                                        <i class="fas fa-calendar-alt me-1"></i>View full payment schedule
+                                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>View full payment schedule
                                     </a>
                                 </div>
                             <?php endif; ?>
@@ -1151,7 +1197,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                     </div>
 
                     <p class="text-muted small mt-2 mb-0">
-                        <i class="fas fa-info-circle me-1"></i>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                         TDS @ 1% of the Net Investment is paid separately by you as a self-assessment — it is not deducted from any instalment and not added to any payment.
                     </p>
                 </div>
@@ -1167,6 +1213,26 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
     <?php endif; ?>
     <?php endif; /* end !isTdsResidual branch */ ?>
     <?php endforeach; /* end pending-purchase loop */ ?>
+
+    <?php if ($pendingCount > 1): ?>
+    <div class="modal fade uds-modal" id="upp-all-modal" tabindex="-1" aria-labelledby="upp-all-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="upp-all-title">Your Due Payments (<?= $pendingCount ?>)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="upp-all-body"></div>
+                <?php if ($pendingCount > 5): ?>
+                    <div class="modal-footer upp-pager" id="upp-all-pager">
+                        <span class="upp-pager-info" aria-live="polite"></span>
+                        <div class="upp-pager-btns"></div>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <?php
         // Tiny inline banner that appears only when redirected here from a
@@ -1379,7 +1445,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
     ?>
     <?php if ($hasDownline): ?>
     <!-- Total Income -->
-    <div class="col-xl-2 col-lg-3 col-md-6 uds-animate uds-d2">
+    <div class="col-xl-2 col-lg-6 col-md-6 uds-animate uds-d2">
         <div class="uds-card h-100" style="border-top:3px solid var(--ds-blue)">
             <div class="uds-kpi">
                 <div class="uds-kpi-icon" style="background:var(--ds-blue-soft)">
@@ -1406,6 +1472,13 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                              title="<?= $miNames[$i] ?> <?= date('Y') ?>: ₹<?= number_format($v, 2) ?>"></div>
                         <?php endforeach; ?>
                     </div>
+                    <?php // Month letters J..D under the bars; the current month is emphasised. ?>
+                    <div class="ng-months" style="display:flex;gap:6px;margin-top:5px;">
+                        <?php foreach ($miNames as $i => $mn): ?>
+                        <span style="flex:1;min-width:4px;text-align:center;font-size:.6rem;line-height:1;<?= $i + 1 === (int) date('n') ? 'font-weight:800;color:#141416;' : 'font-weight:600;color:#8e8e93;' ?>"
+                              title="<?= $mn ?>"><?= $mn[0] ?></span>
+                        <?php endforeach; ?>
+                    </div>
 
                 </div>
             </div>
@@ -1413,7 +1486,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
     </div>
 
     <!-- Withdrawn -->
-    <div class="col-xl-2 col-lg-3 col-md-6 uds-animate uds-d3">
+    <div class="col-xl-2 col-lg-6 col-md-6 uds-animate uds-d3">
         <div class="uds-card h-100" style="border-top:3px solid var(--ds-red)">
             <div class="uds-kpi">
                 <div class="uds-kpi-icon" style="background:var(--ds-red-soft)">
@@ -1458,7 +1531,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
         }
         $unitsValue = $unitsMixed ? 0 : (int) $unitsRaw;
     ?>
-    <div class="col-xl-2 col-lg-3 col-md-6 uds-animate uds-d4">
+    <div class="col-xl-2 col-lg-6 col-md-6 uds-animate uds-d4">
         <div class="uds-card h-100" style="border-top:3px solid var(--ds-teal)">
             <div class="uds-kpi">
                 <div class="uds-kpi-icon" style="background:var(--ds-teal-soft)">
@@ -1490,7 +1563,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
 
     <?php if ($hasDownline): ?>
     <!-- Verified Members -->
-    <div class="col-xl-2 col-lg-3 col-md-6 uds-animate uds-d5">
+    <div class="col-xl-2 col-lg-6 col-md-6 uds-animate uds-d5">
         <div class="uds-card h-100" style="border-top:3px solid var(--ds-green)">
             <div class="uds-kpi">
                 <div class="uds-kpi-icon" style="background:var(--ds-green-soft)">
@@ -2400,6 +2473,15 @@ document.addEventListener('DOMContentLoaded', function() {
     var wModal = document.getElementById('withdrawalModal');
     if (wModal) {
         wModal.addEventListener('show.bs.modal', function() { calculateTotal(); });
+        // Cancel / close starts the next request from a clean slate: nothing ticked, no amount, no note.
+        wModal.addEventListener('hidden.bs.modal', function() {
+            wModal.querySelectorAll('input[type="checkbox"]').forEach(function (cb) { cb.checked = false; });
+            var reason = document.getElementById('withdrawalReason');
+            if (reason) reason.value = '';
+            var err = document.getElementById('error-message');
+            if (err) err.classList.add('d-none');
+            calculateTotal();
+        });
     }
     // The dedicated Payments ledger links here with ?withdrawal=1. Reuse the
     // established, validated dashboard modal instead of routing to a separate
@@ -2447,6 +2529,61 @@ document.addEventListener('DOMContentLoaded', function() {
     })();
     <?php endif; ?>
 });
+</script>
+
+<script>
+// "View all" popup: the cards themselves move into it while it is open (so their
+// buttons keep working) and go back to their place on the page when it closes.
+(function () {
+    var modal = document.getElementById('upp-all-modal');
+    if (!modal) return;
+    var body = document.getElementById('upp-all-body');
+    var items = [], marker = null, pending = null;
+    // 5 cards per page; the pager only exists when there are more than 5.
+    var PER = 5, pager = document.getElementById('upp-all-pager');
+    function showPage(n) {
+        if (!pager) return;
+        var pages = Math.ceil(items.length / PER);
+        n = Math.max(1, Math.min(n, pages));
+        items.forEach(function (el, i) { el.classList.toggle('upp-off-page', Math.floor(i / PER) + 1 !== n); });
+        var from = (n - 1) * PER + 1, to = Math.min(n * PER, items.length);
+        pager.querySelector('.upp-pager-info').textContent = 'Showing ' + from + '–' + to + ' of ' + items.length;
+        var html = '<button type="button" data-pg="' + (n - 1) + '"' + (n === 1 ? ' disabled' : '') + ' aria-label="Previous page">&lsaquo;</button>';
+        for (var p = 1; p <= pages; p++) {
+            html += '<button type="button" class="upp-pg-num' + (p === n ? ' is-active' : '') + '" data-pg="' + p + '"' + (p === n ? ' aria-current="page"' : '') + '>' + p + '</button>';
+        }
+        html += '<button type="button" data-pg="' + (n + 1) + '"' + (n === pages ? ' disabled' : '') + ' aria-label="Next page">&rsaquo;</button>';
+        pager.querySelector('.upp-pager-btns').innerHTML = html;
+        body.scrollTop = 0;
+    }
+    if (pager) pager.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-pg]');
+        if (b && !b.disabled) showPage(parseInt(b.getAttribute('data-pg'), 10));
+    });
+    modal.addEventListener('show.bs.modal', function () {
+        items = Array.prototype.slice.call(document.querySelectorAll('.upp-item'));
+        if (!items.length) return;
+        marker = document.createComment('upp-items');
+        items[0].parentNode.insertBefore(marker, items[0]);
+        items.forEach(function (el) { body.appendChild(el); });
+        showPage(1);
+    });
+    modal.addEventListener('hidden.bs.modal', function () {
+        if (marker) {
+            items.forEach(function (el) { el.classList.remove('upp-off-page'); marker.parentNode.insertBefore(el, marker); });
+            marker.remove(); marker = null;
+        }
+        // A card button that opens its own popup (schedule, Pay with Income) runs after this one closes.
+        if (pending) { var el = pending; pending = null; el.onclick.call(el); }
+    });
+    body.addEventListener('click', function (e) {
+        var el = e.target.closest('[onclick]');
+        if (!el || !body.contains(el)) return;
+        e.preventDefault(); e.stopPropagation();
+        pending = el;
+        bootstrap.Modal.getInstance(modal).hide();
+    }, true);
+})();
 </script>
 
 <script>

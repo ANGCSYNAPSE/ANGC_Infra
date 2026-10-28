@@ -27,7 +27,7 @@ writable/secure_uploads/*
 !writable/secure_uploads/index.html
 
 # ─── Build output ───────────────────────────────────────────────────
-/build/
+
 
 # ─── Flutter / mobile app ───────────────────────────────────────────
 mobile/build/

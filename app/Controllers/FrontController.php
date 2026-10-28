@@ -24,7 +24,7 @@ class FrontController extends BaseController
 
     public function index()
     {
-        // The public home page is the angcINFRA single-page site (React build,
+        // The public home page is the ANGC Infra single-page site (React build,
         // copied to public/angc-home.html). If the file is ever missing, fall
         // back to the previous server-rendered page rather than a blank screen.
         $home = FCPATH . 'angc-home.html';

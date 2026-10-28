@@ -7,7 +7,7 @@
 $fmt  = fn($n) => 'Rs. ' . number_format((float) $n, 2) . '/-';
 $fill = fn($v) => ($v !== '' && $v !== null) ? '<b><u>&nbsp;' . esc($v) . '&nbsp;</u></b>' : '<span class="bl"></span>';
 $blank = '<span class="bl"></span>';
-$COMPANY = 'M/s angcINFRA';
+$COMPANY = 'M/s ANGC Infra';
 $COMPADDR = 'Plot No. 70, First Floor, Udyog Vihar Phase-6, Sector-37, Gurugram – 122001, Haryana, India.';
 ?>
 <style>
@@ -69,7 +69,7 @@ $COMPADDR = 'Plot No. 70, First Floor, Udyog Vihar Phase-6, Sector-37, Gurugram 
   <p class="r">Date: <?= $fill($genDate) ?></p>
   <p><b>Subject:</b> Cancellation of my Registration No. <?= $fill($regNo) ?> at <b><?= esc($projectName) ?></b></p>
   <p>Dear Sir,</p>
-  <p>This has reference to my/our application for purchase of Unit/s in <b><?= esc($projectName) ?></b>, a project of angcINFRA situated at Village Jainpurwas, Tehsil Behror, District Kotputli-Behror, Rajasthan, along with a total payment of <?= $fill($fmt($totalPaid)) ?> (Rupees <?= $fill($totalPaidWords) ?>), made through Payment Gateway / UPI / Bank Transfer. The complete transaction-wise details of all payments made by me/us are set out in the Payment Details Sheet enclosed herewith as Annexure E.</p>
+  <p>This has reference to my/our application for purchase of Unit/s in <b><?= esc($projectName) ?></b>, a project of ANGC Infra situated at Village Jainpurwas, Tehsil Behror, District Kotputli-Behror, Rajasthan, along with a total payment of <?= $fill($fmt($totalPaid)) ?> (Rupees <?= $fill($totalPaidWords) ?>), made through Payment Gateway / UPI / Bank Transfer. The complete transaction-wise details of all payments made by me/us are set out in the Payment Details Sheet enclosed herewith as Annexure E.</p>
   <p>In this connection, I wish to state that due to some unavoidable circumstances I wish to cancel my application. I/We therefore request you to cancel my/our application/registration and refund the amount paid by me/us as aforesaid.</p>
   <p>I hereby relinquish all my rights, title and interest whatsoever in my aforesaid application/registration. I shall have no charge, lien or claim against my application/registration, or for interest or for damages whatsoever, against the company, and my/our account shall stand fully and finally settled.</p>
   <p>I hereby affirm that I have not represented to anybody as having any firm booking against the aforesaid registration/application, have not otherwise created any charge or any third-party interest upon the aforesaid application/registration, and undertake to keep the company saved, harmless and indemnified against all losses, costs and damages.</p>
@@ -120,7 +120,7 @@ $COMPADDR = 'Plot No. 70, First Floor, Udyog Vihar Phase-6, Sector-37, Gurugram 
   <p class="r">Date: <?= $fill($genDate) ?></p>
   <p><b>Subject:</b> Full &amp; Final Settlement for Registration No. <?= $fill($regNo) ?></p>
   <p>Dear Sir,</p>
-  <p>I, <?= $fill($applicantName) ?>, S/o <?= $blank ?>, R/o <?= $fill($address) ?>, bearing Income Tax PAN No. <?= $fill($pan) ?>, hereby acknowledge receipt of, and agree to, a sum of <?= $fill($fmt($finalRefund)) ?> from angcINFRA towards the Full &amp; Final Settlement in response to my cancellation request dated <?= $fill($genDate) ?>, against my provisional registration for Unit/s in their upcoming project &ldquo;<?= esc($projectName) ?>&rdquo; at NH-48, Village Jainpurwas, Kotputli-Behror, Rajasthan, vide Provisional Registration No. <?= $fill($regNo) ?>.</p>
+  <p>I, <?= $fill($applicantName) ?>, S/o <?= $blank ?>, R/o <?= $fill($address) ?>, bearing Income Tax PAN No. <?= $fill($pan) ?>, hereby acknowledge receipt of, and agree to, a sum of <?= $fill($fmt($finalRefund)) ?> from ANGC Infra towards the Full &amp; Final Settlement in response to my cancellation request dated <?= $fill($genDate) ?>, against my provisional registration for Unit/s in their upcoming project &ldquo;<?= esc($projectName) ?>&rdquo; at NH-48, Village Jainpurwas, Kotputli-Behror, Rajasthan, vide Provisional Registration No. <?= $fill($regNo) ?>.</p>
   <p><b>Payment Details.</b> All payments against the above registration, aggregating to <?= $fill($fmt($totalPaid)) ?> (Rupees <?= $fill($totalPaidWords) ?>), were made by me/us through Payment Gateway / UPI / Bank Transfer. The complete transaction-wise details are set out in the Payment Details Sheet enclosed herewith as Annexure E, which shall form an integral part of this letter.</p>
   <p><b>Settlement Computation.</b> The net amount refundable has been arrived at after applying the deductions payable under the company's cancellation policy, as set out below:</p>
   <table class="grid" style="width:88%;">
@@ -170,7 +170,7 @@ $COMPADDR = 'Plot No. 70, First Floor, Udyog Vihar Phase-6, Sector-37, Gurugram 
   <div class="note">(Transaction-wise statement of all payments made by the customer through Payment Gateway / UPI / Bank Transfer)</div>
   <div class="kv">Applicant Name(s): <?= $fill($applicantName) ?></div>
   <div class="kv">Registration No.: <?= $fill($regNo) ?></div>
-  <div class="kv">Project: <b><?= esc($projectName) ?></b> — angcINFRA</div>
+  <div class="kv">Project: <b><?= esc($projectName) ?></b> — ANGC Infra</div>
   <table class="grid">
     <thead><tr><th style="width:26px;">S.No.</th><th style="width:70px;">Date</th><th style="width:120px;">Payment Mode</th><th>Transaction / UTR / UPI Ref. No.</th><th class="r" style="width:90px;">Amount (Rs.)</th></tr></thead>
     <tbody>
@@ -203,7 +203,7 @@ $COMPADDR = 'Plot No. 70, First Floor, Udyog Vihar Phase-6, Sector-37, Gurugram 
   <div class="note">(Transaction-wise statement of all refund payments received by the customer from the company — to be completed on receipt of the refund)</div>
   <div class="kv">Applicant Name(s): <?= $fill($applicantName) ?></div>
   <div class="kv">Registration No.: <?= $fill($regNo) ?></div>
-  <div class="kv">Project: <b><?= esc($projectName) ?></b> — angcINFRA</div>
+  <div class="kv">Project: <b><?= esc($projectName) ?></b> — ANGC Infra</div>
   <table class="grid">
     <thead><tr><th style="width:26px;">S.No.</th><th style="width:70px;">Date</th><th style="width:120px;">Payment Mode</th><th>Transaction / UTR / UPI Ref. No.</th><th class="r" style="width:90px;">Amount (Rs.)</th></tr></thead>
     <tbody>

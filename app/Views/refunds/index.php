@@ -3,7 +3,7 @@
     <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
@@ -85,7 +85,7 @@
             <div class="content">
 
                 <div class="rf-hero">
-                    <div class="rf-breadcrumb"><a href="<?= site_url('dashboard') ?>">angcINFRA</a><span>/</span><a href="<?= site_url('properties/soldlist') ?>">Properties</a><span>/</span><span>Refunds</span></div>
+                    <div class="rf-breadcrumb"><a href="<?= site_url('dashboard') ?>">ANGC Infra</a><span>/</span><a href="<?= site_url('properties/soldlist') ?>">Properties</a><span>/</span><span>Refunds</span></div>
                     <h1 class="rf-hero-title">Refunds</h1>
                     <p class="rf-hero-sub">Track refund records, record payments, and monitor open commission liens</p>
                 </div>
@@ -365,7 +365,7 @@
     <?= view('layouts/offcanvas'); ?>
     <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="<?= site_url('assets/js/app.js') ?>"></script>
+    <script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
     <script>
         "use strict";
         const RF_DETAILS = '<?= site_url('properties/refunds/details') ?>';

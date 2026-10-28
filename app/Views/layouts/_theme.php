@@ -27,7 +27,17 @@ $ngCss    = (string) @file_get_contents(FCPATH . 'assets/css/' . ($ngMember ? 'a
 <script>(function(d){d.classList.add('ng-loading');var done=function(){setTimeout(function(){d.classList.remove('ng-loading');},900);};if(d.readyState==='complete')done();else window.addEventListener('load',done);setTimeout(function(){d.classList.remove('ng-loading');},3500);})(document.documentElement);</script>
 <style id="angc-theme"><?= str_replace('__BASE__', base_url(), $ngCss) ?></style>
 <script src="<?= base_url('assets/js/angc-icons.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/angc-icons.js') ?>"></script>
+<script src="<?= base_url('assets/js/angc-dt-mobile.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/angc-dt-mobile.js') ?>"></script>
 <script src="<?= base_url('assets/js/angc-charts.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/angc-charts.js') ?>" defer></script>
+<?php // Card motion (GSAP, self-hosted). The fade-up CSS below stands down while GSAP is animating. ?>
+<script>(function(){var d=document.documentElement;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('gsap-on');setTimeout(function(){d.classList.add('gsap-ready')},2500);})();</script>
+<style>html.gsap-on .uds-animate,html.gsap-on .content-page .content>.container-fluid,html.gsap-on .content-page .content>.container{animation:none!important}
+html.gsap-on:not(.gsap-ready) :is(.uds-card,.ds-card,.uds-hero,.uds-team-card,.uds-card-panel,.ds-card-panel,.uds-pending-payment,.content-page .card,.pp-card,.mp-proj-card,.mp-project-detail){opacity:0}</style>
+<script src="<?= base_url('assets/js/vendor/gsap.min.js') ?>" defer></script>
+<script src="<?= base_url('assets/js/angc-motion.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/angc-motion.js') ?>" defer></script>
+<?php // Double-click guard: a button acts once, a form submits once (the server also refuses repeats). ?>
+<script src="<?= base_url('assets/js/angc-once.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/angc-once.js') ?>"></script>
+<style>.ng-busy{opacity:.65!important;cursor:progress!important;pointer-events:none}</style>
 <?php /* Warm up the sidebar pages while the pointer rests on a link, so switching section is near-instant (Chrome / Edge; ignored elsewhere). Only plain list pages: nothing that logs out, locks, exports or changes data. */ ?>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"selector_matches":"#sidebar-menu a[href^='/']"},{"not":{"href_matches":["/logout*","/lock*","*export*","*download*","*delete*","*approve*","*reject*","*cancel*","*remove*","*toggle*","*reclaim*","/api/*"]}}]},"eagerness":"moderate"}]}</script>
 <?php if ($ngMember): ?>

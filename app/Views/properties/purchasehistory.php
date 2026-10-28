@@ -10,7 +10,7 @@
     <link href="<?= base_url('assets/libs/multiselect/css/multi-select.css') ?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 
     <!-- Google Fonts for Modern Redesign -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -439,9 +439,10 @@
         .tds-prog-bar  { height: 7px; border-radius: 99px; background: linear-gradient(90deg, #1d4ed8, #3b82f6); transition: width .3s; width: 0%; }
 
         @media (max-width: 768px) {
-            .ph-hero { padding: 24px 16px 72px; }
-            .ph-stats-row { padding: 0 16px; }
-            .ph-body { padding: 24px 16px 40px; }
+            .ph-hero { padding: 20px 12px 64px; }
+            .ph-stats-row { padding: 0; gap: 10px; }
+            .ph-stat { padding: 14px 16px; }
+            .ph-body { padding: 16px 0 32px; }
         }
     </style>
 </head>
@@ -564,7 +565,7 @@
                 <div class="ph-hero">
                     <div class="ph-hero-content">
                         <div class="ph-breadcrumb">
-                            <a href="#">angcINFRA</a><span>/</span><a href="#">Purchases</a><span>/</span><span>History</span>
+                            <a href="#">ANGC Infra</a><span>/</span><a href="#">Purchases</a><span>/</span><span>History</span>
                         </div>
                         <h1 class="ph-hero-title">Transaction History</h1>
                         <p class="ph-hero-sub">Monitor your investments and unit acquisition records</p>
@@ -1263,7 +1264,7 @@
                                            style="display:block;width:100%;border:1.5px solid var(--ph-border);border-radius:9px;padding:9px 11px;font-size:13px;background:#fff;">
                                     <label style="display:flex;align-items:flex-start;gap:8px;margin-top:12px;font-size:12.5px;cursor:pointer;">
                                         <input type="checkbox" id="phup_courier" name="courier_ack" value="1" required style="margin-top:2px;">
-                                        <span>I confirm the PDF contains all required documents, and I will courier the physical copies to the Head Office, angcINFRA.</span>
+                                        <span>I confirm the PDF contains all required documents, and I will courier the physical copies to the Head Office, ANGC Infra.</span>
                                     </label>
                                 </div>
                                 <div class="modal-footer" style="border-top:1px solid var(--ph-border);background:#f8f9fc;padding:12px 20px;">
@@ -1299,7 +1300,7 @@
     <script src="<?= base_url('assets/libs/datatables.net/js/jquery.dataTables.min.js') ?>"></script>
     <script src="<?= base_url('assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') ?>"></script>
     <script src="<?= site_url('assets/libs/flatpickr/flatpickr.min.js') ?>"></script>
-    <script src="<?= site_url('assets/js/app.js') ?>"></script>
+    <script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
 
     <?= view('users/upload_limits') ?>
     <script>
@@ -1821,7 +1822,7 @@
             doc.setTextColor(255);
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(20);
-            doc.text('angcINFRA', margin, 38);
+            doc.text('ANGC Infra', margin, 38);
 
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(10);
@@ -2003,11 +2004,11 @@
                          hour: '2-digit', minute: '2-digit'
                      }),
                      margin, footY);
-            doc.text('angcINFRA  |  nivaragrand.com',
+            doc.text('ANGC Infra  |  nivaragrand.com',
                      pageW - margin, footY, { align: 'right' });
 
             // ─── Save ───────────────────────────────────────────────────
-            const filename = docType + '_' + (p.sale_id || 'angcINFRA') + '.pdf';
+            const filename = docType + '_' + (p.sale_id || 'ANGC Infra') + '.pdf';
             doc.save(filename);
     }
 

@@ -1,5 +1,5 @@
 <!-- ============================================================ -->
-<!-- Admin Dashboard View — angcINFRA                               -->
+<!-- Admin Dashboard View — ANGC Infra                               -->
 <!-- ============================================================ -->
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
@@ -41,7 +41,6 @@
     transition: box-shadow .2s ease, transform .18s ease;
     overflow: hidden;
 }
-.ds-card:hover { box-shadow: var(--ds-shadow-hover); transform: translateY(-2px); }
 
 /* ── Section panels ─────────────────────────────────────── */
 .ds-card-panel {
@@ -285,7 +284,7 @@
 .ds-bar-rev { margin-left: auto; font-size: .7rem; font-weight: 700; color: var(--ds-text); }
 .ds-bar-track { height: 4px; border-radius: 3px; background: rgba(244,93,61,.14); overflow: hidden; margin-top: 7px; }
 .ds-bar-track span { display: block; height: 100%; background: var(--ds-blue); border-radius: 3px; }
-.ds-bar-note { display: flex; align-items: center; padding: 0 8px; margin-left: auto; font-size: .66rem; color: var(--ds-muted); white-space: nowrap; }
+.ds-bar-note { display: flex; align-items: center; align-self: center; padding: 5px 10px; margin-left: auto; font-size: .66rem; color: #8a6d1d; background: #fef6d8; border: 1px solid #f6e3a1; border-radius: 8px; white-space: nowrap; }   /* light-yellow note; pale yellow text alone is unreadable on white */
 @media (max-width: 700px) { .ds-bar-seg, .ds-bar-seg.all { flex: 1 1 100%; } .ds-bar-note { margin-left: 0; padding-top: 4px; } }
 
 /* ── Animations ─────────────────────────────────────────── */

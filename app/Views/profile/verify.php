@@ -216,7 +216,7 @@
     </style>
 
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js')?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026')?>"></script>
 </head>
 
 <body>
@@ -259,7 +259,7 @@
                                     <h4 class="page-title">Profile</h4>
                                     <div class="page-title-right">
                                         <ol class="breadcrumb m-0">
-                                            <li class="breadcrumb-item"><a href="javascript: void(0);">angcINFRA</a></li>
+                                            <li class="breadcrumb-item"><a href="javascript: void(0);">ANGC Infra</a></li>
                                             <li class="breadcrumb-item"><a href="javascript: void(0);">Pages</a></li>
                                             <li class="breadcrumb-item active">Profile</li>
                                         </ol>
@@ -270,7 +270,7 @@
                         <!-- end page title --> 
                         
                         <div class="row">
-                            <div class="col-lg-3">
+                            <div class="col-xl-3">
                                 <div class="card">
                                     <div class="card-body">
                                         <div class="text-center mt-2">
@@ -416,7 +416,7 @@
     
                             </div>
     
-                            <div class="col-lg-9">
+                            <div class="col-xl-9">
                                 
                                 <div class="card">
                                     <div class="card-header">
@@ -646,7 +646,7 @@
         <script src="<?= base_url('assets/js/vendor.min.js')?>"></script>
 
         <!-- App js -->
-        <script src="<?= base_url('assets/js/app.js')?>"></script>
+        <script src="<?= base_url('assets/js/app.js?v=20261026')?>"></script>
 
         <script>
             $(document).ready( function () {

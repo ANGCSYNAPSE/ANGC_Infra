@@ -330,7 +330,7 @@
                             <?php
                                 $currentPath = str_replace(base_url(), '', current_url(false));
                                 $currentPath = trim($currentPath, '/');
-                                $projectsActive = ($currentPath === 'projects' || strpos($currentPath, 'projects/') === 0) || ($currentPath === 'projectplots' || strpos($currentPath, 'projectplots/') === 0);
+                                $projectsActive = ($currentPath === 'projects' || strpos($currentPath, 'projects/') === 0) || ($currentPath === 'projectplots' || strpos($currentPath, 'projectplots/') === 0) || $isActive('settings/paymentplans');
                             ?>
                             <li <?php echo $projectsActive ? 'class="active"' : ''; ?>>
                                 <a href="#projectsmgmt" data-bs-toggle="collapse" <?php echo $projectsActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;" aria-expanded="true"' : ''; ?>>
@@ -348,6 +348,7 @@
                                         <li <?php echo $allProjectsHighlight ? 'class="active"' : ''; ?>><a href="/projects/list" <?php echo $allProjectsHighlight ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>All Projects</a></li>
                                         <li <?php echo $isActive('projects/access') ? 'class="active"' : ''; ?>><a href="/projects/access" <?php echo $isActive('projects/access') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Project Access</a></li>
                                         <li <?php echo $isActive('projectplots') ? 'class="active"' : ''; ?>><a href="/projectplots" <?php echo $isActive('projectplots') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Plot Inventory</a></li>
+                                        <li <?php echo $isActive('settings/paymentplans') ? 'class="active"' : ''; ?>><a href="/settings/paymentplans" <?php echo $isActive('settings/paymentplans') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Payment Plans</a></li>
                                     </ul>
                                 </div>
                             </li>
@@ -1097,12 +1098,6 @@
                         <?php endif; ?>
 
 
-                        <li class="d-lg-none">
-                            <a href="/">
-                                <span class="gs-tile gs-t-monitor"><i data-feather="monitor"></i></span>
-                                <span>Homepage</span>
-                            </a>
-                        </li>
                         <li>
                             <a href="/logout" class="text-danger">
                                 <i data-feather="log-out" class="text-danger"></i>

@@ -176,16 +176,6 @@ class AdminController extends Controller
         return $this->response->download($fileName, $backup);
     }
 
-    public function generatePassUpBonus(){
-
-        $paymentModel = new PaymentModel();
-        $payment = $paymentModel->findAll();
-        foreach ($payment as $pay) {
-            $paymentModel->calculatePassUpBonus($pay['id']);
-        }
-        
-    }
-
     public function distributeLifetimeIncome()
     {
         // ── DISABLED ──────────────────────────────────────────────────────────

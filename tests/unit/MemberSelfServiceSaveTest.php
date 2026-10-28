@@ -51,6 +51,19 @@ final class MemberSelfServiceSaveTest extends CIUnitTestCase
         $this->assertStringContainsString('You can only update your own profile.', $src);
     }
 
+    /** A member's own edit changes address / DOB / picture only; KYC, identity, GST and status are the admin's. */
+    public function testAMemberCannotChangeKycIdentityOrGst(): void
+    {
+        $src = self::method(UserController::class, 'updateUser');
+
+        $this->assertStringContainsString("\$uploads = array_intersect_key(\$uploads, ['picture' => true]);", $src);
+        $this->assertStringContainsString('foreach ($isAdmin ? $identityRules : [] as $field => $rule) {', $src);
+        $this->assertStringContainsString("if (\$isAdmin && \$this->request->getPost('is_gst_registered') !== null) {", $src);
+        $this->assertStringContainsString("\$pan    = \$isAdmin ? strtoupper(", $src);
+        $this->assertStringContainsString("\$aadhar = \$isAdmin ? trim(", $src);
+        $this->assertLessThan(strpos($src, '$file->move('), strpos($src, "array_intersect_key(\$uploads, ['picture' => true])"), 'Uploads are filtered before any file is moved.');
+    }
+
     // ── payments/savetdschallan ───────────────────────────────────────────
 
     public function testAMemberMayOnlySubmitTdsForTheirOwnPayment(): void

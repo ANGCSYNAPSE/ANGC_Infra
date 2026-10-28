@@ -38,7 +38,7 @@ if ($isAdmin) { $disable = 'disabled'; $require = ''; }
 
 <style>
 /* ═══════════════════════════════════════════════════════════
-   angcINFRA USER PROFILE  ·  Modern Clean Redesign
+   ANGC Infra USER PROFILE  ·  Modern Clean Redesign
    Design system: warm slate + vivid indigo accent
 ═══════════════════════════════════════════════════════════ */
 :root {
@@ -292,8 +292,9 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     gap: 0;
     overflow-x: auto;
     overflow-y: hidden;          /* the active tab's -2px margin made a stray vertical scrollbar */
-    scrollbar-width: none;       /* swipe / shift-scroll on narrow screens; no visible bar */
 }
+/* no visible bar (like the rest of the site); the strip still swipes sideways */
+.pf-tabs { scrollbar-width: none; }
 .pf-tabs::-webkit-scrollbar { display: none; }
 .pf-tab {
     padding: 14px 22px;
@@ -335,7 +336,39 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
    LAYOUT: sidebar + main
 ────────────────────────────────────────────────────────── */
 .pf-grid { display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
-@media (max-width: 992px) { .pf-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1199.98px) {
+    /* tablets (and iPad landscape beside the menu): status card above the details, stats in an even grid */
+    .pf-grid { grid-template-columns: 1fr; }
+    .pf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); padding: 0 16px; }
+    .pf-stat { margin-right: 0; padding: 14px 12px; border-right: 0; }
+}
+/* Phones and tablets: a plain card on a plain background, pen button for edit, Submit for Verification full width */
+.pf-cc-edit { width: 30px; height: 30px; border-radius: 50%; border: 0; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.16); color: #fff; font-size: .95rem; padding: 0; cursor: pointer; }
+.pf-cc-edit:hover { background: rgba(255,255,255,.28); }
+@media (max-width: 991.98px) {
+    html body:not(.ng-none) .pf-hero { background: #fff !important; padding: 12px 10px 6px !important; border-radius: 0 !important; margin-bottom: 4px !important; }
+    html body:not(.ng-none) .pf-hero::before, html body:not(.ng-none) .pf-hero::after, html body:not(.ng-none) .pf-cc-sheen { display: none !important; }
+    html body:not(.ng-none) .pf-hero-inner { flex-direction: column; align-items: stretch; gap: 12px; }
+    html body:not(.ng-none) .pf-identity, html body:not(.ng-none) .pf-cc { width: 100% !important; max-width: none !important; }
+    html body:not(.ng-none) .pf-cc { background: #1d1d1f !important; box-shadow: none !important; border: 0 !important; border-radius: 20px !important; padding: 18px 18px 16px !important; }
+    html body:not(.ng-none) .pf-cc-top { margin-bottom: 18px !important; align-items: center; }
+    html body:not(.ng-none) .pf-cc-badges { align-items: center; }
+    html body:not(.ng-none) .pf-cc-number { font-size: 1.12rem !important; letter-spacing: 2px !important; margin: 0 0 16px !important; }
+    html body:not(.ng-none) .pf-cc-avatar { width: 48px !important; height: 48px !important; }
+    html body:not(.ng-none) .pf-cc-holder { gap: 12px !important; }
+    html body:not(.ng-none) .pf-cc-name { font-size: .98rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* email and phone on one line; a long email shortens with … */
+    html body:not(.ng-none) .pf-cc-contact { flex-direction: row; flex-wrap: nowrap !important; gap: 14px !important; margin-top: 16px !important; padding-top: 14px; }
+    html body:not(.ng-none) .pf-cc-contact > span:first-child { flex: 1 1 auto; min-width: 0; }
+    html body:not(.ng-none) .pf-cc-contact > span:last-child { flex: 0 0 auto; }
+    html body:not(.ng-none) .pf-header-actions { margin-left: 0; width: 100%; }
+    html body:not(.ng-none) .pf-header-actions:empty { display: none; }
+    html body:not(.ng-none) .pf-header-actions .submitVerify { width: 100%; justify-content: center; }
+}
+@media (max-width: 575.98px) {
+    .pf-body { padding: 14px 10px !important; }
+    .pf-card-body { padding: 14px !important; }
+}
 
 /* ──────────────────────────────────────────────────────────
    CARDS
@@ -711,7 +744,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .upload-circle i { font-size: 2rem; color: var(--blue); }
 </style>
 
-<script src="<?= base_url('assets/js/config.js') ?>"></script>
+<script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
 </head>
 <body>
 <div id="wrapper">
@@ -749,6 +782,9 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                         <span class="pf-cc-badge is-rejected"><i class="uil uil-times-circle"></i> Rejected</span>
                                     <?php else: ?>
                                         <span class="pf-cc-badge is-default">Unverified</span>
+                                    <?php endif; ?>
+                                    <?php if ($disabledForm == 'disabled'): ?>
+                                        <button type="button" class="pf-cc-edit edit-user-btn d-lg-none" data-id="<?= $user['id'] ?>" aria-label="Edit profile" title="Edit profile"><i class="uil uil-pen"></i></button>
                                     <?php endif; ?>
                                 </div>
                             </div>
@@ -805,9 +841,9 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                     </div>
 
                     <!-- Actions -->
-                    <div class="pf-header-actions d-none d-lg-flex">
+                    <div class="pf-header-actions">
                         <?php if ($disabledForm == 'disabled'): ?>
-                            <button class="btn-ghost-custom edit-user-btn" data-id="<?= $user['id'] ?>" style="border-color:rgba(255,255,255,.35);color:#fff;">
+                            <button class="btn-ghost-custom edit-user-btn d-none d-lg-inline-flex" data-id="<?= $user['id'] ?>" style="border-color:rgba(255,255,255,.35);color:#fff;">
                                 <i class="uil uil-edit"></i> Edit User
                             </button>
                         <?php endif; ?>
@@ -1039,19 +1075,6 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                 </div>
                             </div>
 
-                            <!-- Mobile actions -->
-                            <div class="d-flex d-lg-none flex-wrap gap-2 mb-2">
-                                <?php if ($disabledForm == 'disabled'): ?>
-                                    <button class="btn-ghost-custom edit-user-btn" data-id="<?= $user['id'] ?>">
-                                        <i class="uil uil-edit"></i> Edit User
-                                    </button>
-                                <?php endif; ?>
-                                <?php if ($profileComplete && $v == '0'): ?>
-                                    <button class="btn-primary-custom submitVerify">
-                                        <i class="uil uil-check-circle"></i> Submit for Verification
-                                    </button>
-                                <?php endif; ?>
-                            </div>
 
                         </div><!-- /sidebar -->
 
@@ -1981,7 +2004,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
         <div class="modal-content">
             <div class="modal-header modal-header-blue">
                 <h5 class="modal-title text-white" style="font-family:var(--font);font-size:.95rem;font-weight:700;">
-                    <i class="uil uil-user-check me-2"></i>Admin — Edit User
+                    <i class="uil uil-user-check me-2"></i><?= $isAdmin ? 'Admin — Edit User' : 'Edit Profile' ?>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
@@ -1989,8 +2012,10 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                 <form id="editUserForm" enctype="multipart/form-data">
                     <?= csrf_field() ?>
                     <input type="hidden" name="user_id" id="modal_user_id">
+                    <?php if ($isAdmin): /* a member's own edit never carries KYC numbers, GST or account status */ ?>
                     <input type="hidden" name="aadhar"  id="modal_aadhar">
                     <input type="hidden" name="pancard" id="modal_pancard">
+                    <?php endif; ?>
                     <div class="row g-3">
                         <div class="col-12">
                             <div class="p-3 rounded" style="background:#f8fafc; border:1px solid var(--border);">
@@ -2004,14 +2029,17 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                 </div>
                             </div>
                         </div>
+                        <?php if ($isAdmin): ?>
                         <div class="col-md-6"><label class="form-label">Status</label>
                             <select class="form-select" name="status" id="modal_status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
-                        <div class="col-md-6"><label class="form-label">Date of Birth</label><input type="date" class="form-control" name="date_birth" id="modal_date_birth"></div>
+                        <?php endif; ?>
+                        <div class="<?= $isAdmin ? 'col-md-6' : 'col-12' ?>"><label class="form-label">Date of Birth</label><input type="date" class="form-control" name="date_birth" id="modal_date_birth"></div>
                         <div class="col-12"><label class="form-label">Address</label><input type="text" class="form-control" name="address" id="modal_address"></div>
                         <div class="col-md-6"><label class="form-label">City</label><input type="text" class="form-control" name="city" id="modal_city"></div>
                         <div class="col-md-6"><label class="form-label">State</label><input type="text" class="form-control" name="state" id="modal_state"></div>
                         <div class="col-md-6"><label class="form-label">Pincode</label><input type="number" class="form-control" name="pincode" id="modal_pincode"></div>
                         <div class="col-md-6"><label class="form-label">Country</label><input type="text" class="form-control" name="country" id="modal_country" value="IN"></div>
+                        <?php if ($isAdmin): ?>
                         <div class="col-12">
                             <label class="form-label fw-bold">GST Registered?</label>
                             <div class="d-flex gap-3 mt-1">
@@ -2027,11 +2055,14 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                 </label>
                             </div>
                         </div>
-                        <div class="col-12"><p class="text-muted mb-2" style="font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;">Documents — leave blank to keep existing</p></div>
+                        <?php endif; ?>
+                        <div class="col-12"><p class="text-muted mb-2" style="font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;"><?= $isAdmin ? 'Documents' : 'Profile picture' ?> — leave blank to keep existing</p></div>
                         <div class="col-md-6"><label class="form-label">Profile Picture</label><input type="file" class="form-control" name="picture" accept="image/*"><img id="preview_picture" class="current-img-preview d-none" alt=""></div>
+                        <?php if ($isAdmin): ?>
                         <div class="col-md-6"><label class="form-label">PAN Card Image</label><input type="file" class="form-control" name="panimage" accept="<?= \App\Services\KycService::docAccept() ?>"><img id="preview_panimage" class="current-img-preview d-none" alt=""></div>
                         <div class="col-md-6"><label class="form-label">Aadhaar Front</label><input type="file" class="form-control" name="aadharfimage" accept="<?= \App\Services\KycService::docAccept() ?>"><img id="preview_aadharfimage" class="current-img-preview d-none" alt=""></div>
                         <div class="col-md-6"><label class="form-label">Aadhaar Back</label><input type="file" class="form-control" name="aadharbimage" accept="<?= \App\Services\KycService::docAccept() ?>"><img id="preview_aadharbimage" class="current-img-preview d-none" alt=""></div>
+                        <?php endif; ?>
                     </div>
                 </form>
             </div>
@@ -2048,7 +2079,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 <script src="<?= base_url('assets/js/vendor.min.js') ?>"></script>
 <script src="<?= site_url('assets/libs/select2/js/select2.min.js') ?>"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="<?= base_url('assets/js/app.js') ?>"></script>
+<script src="<?= base_url('assets/js/app.js?v=20261026') ?>"></script>
 <?= view('users/upload_limits') ?>
 <script>
 "use strict";
@@ -2059,7 +2090,34 @@ function pfTab(name, btn) {
     document.querySelectorAll('.pf-tab').forEach(b => b.classList.remove('active'));
     document.getElementById('panel-' + name).classList.add('active');
     btn.classList.add('active');
+    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });   // a half-hidden tab slides fully into view
 }
+
+/* The tab strip has no visible scrollbar, so a mouse moves it with the wheel or by dragging (touch already swipes). */
+(function () {
+    const strip = document.querySelector('.pf-tabs');
+    if (!strip) return;
+    strip.addEventListener('wheel', function (e) {
+        if (strip.scrollWidth <= strip.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        const before = strip.scrollLeft;
+        strip.scrollLeft += e.deltaY;
+        if (strip.scrollLeft !== before) e.preventDefault();   // at either end the page scrolls as usual
+    }, { passive: false });
+    let downX = 0, startLeft = 0, dragged = false, down = false;
+    strip.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        down = true; dragged = false; downX = e.clientX; startLeft = strip.scrollLeft;
+    });
+    window.addEventListener('pointermove', function (e) {
+        if (!down) return;
+        const dx = e.clientX - downX;
+        if (Math.abs(dx) > 4) dragged = true;
+        if (dragged) strip.scrollLeft = startLeft - dx;
+    });
+    window.addEventListener('pointerup', function () { down = false; });
+    // a drag must not also switch tabs
+    strip.addEventListener('click', function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+})();
 
 /**
  * Come back to the tab the upload was made from.
@@ -2253,6 +2311,7 @@ function selectGst(val) {
 
 /* ── GST Modal Toggle ── */
 function modalSelectGst(val) {
+    if (!document.getElementById('modalGstNo')) return;   // not in a member's own dialog
     document.getElementById('modalGstNo').checked  = (val === 0);
     document.getElementById('modalGstYes').checked = (val === 1);
     const optNo  = document.getElementById('modalGstOptNo');
@@ -2346,9 +2405,11 @@ $(document).ready(function() {
     $('#saveUserBtn').on('click', async function() {
         const miss = [];
         if ($('[name="picture"]').get(0).files.length===0 && $('#preview_picture').hasClass('d-none')) miss.push('Profile Picture');
-        if ($('[name="panimage"]').get(0).files.length===0 && $('#preview_panimage').hasClass('d-none')) miss.push('PAN Card Image');
-        if ($('[name="aadharfimage"]').get(0).files.length===0 && $('#preview_aadharfimage').hasClass('d-none')) miss.push('Aadhaar Front');
-        if ($('[name="aadharbimage"]').get(0).files.length===0 && $('#preview_aadharbimage').hasClass('d-none')) miss.push('Aadhaar Back');
+        // KYC images are only in the admin's dialog
+        [['panimage', 'PAN Card Image'], ['aadharfimage', 'Aadhaar Front'], ['aadharbimage', 'Aadhaar Back']].forEach(([n, label]) => {
+            const f = $('[name="' + n + '"]').get(0);
+            if (f && f.files.length === 0 && $('#preview_' + n).hasClass('d-none')) miss.push(label);
+        });
         if (miss.length) {
             Swal.fire({ icon:'warning', title:'Missing Documents', html:'Please upload:<br><b>'+miss.join('<br>')+'</b>' });
             return;
@@ -2427,7 +2488,7 @@ function loadAddonUsersForProfile() {
             '5': { label:'Rejected',       style:'background:#fdecf0;color:#b23a57;border:1px solid #f6c3cf;' },
         };
 
-        let html = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">`;
+        let html = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;">`;
         res.data.forEach(a => {
             const st  = statusMap[String(a.verified)] || statusMap['0'];
             const pic = a.picture ? '<?= base_url() ?>' + a.picture : '<?= base_url('assets/images/dummy-image-grey.jpg') ?>';
@@ -3237,7 +3298,7 @@ function cusBumpBadge(delta) {
                         ];
                         foreach ($docFields as [$fname, $flabel, $ficon, $freq]):
                         ?>
-                        <div class="col-md-6 col-lg-3">
+                        <div class="col-md-6 col-xl-3">
                             <label class="fl"><?= $flabel ?></label>
                             <label for="addon_<?= $fname ?>" id="addonZone_<?= $fname ?>"
                                    style="display:flex;flex-direction:column;align-items:center;justify-content:center;

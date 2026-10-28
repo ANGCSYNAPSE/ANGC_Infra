@@ -99,6 +99,20 @@ class ProjectPlotModel extends Model
     }
 
     /**
+     * When a plot goes back to inventory, take off a house type that the sale put on it
+     * (house_type_by_sale = 1); a house type the admin assigned stays.
+     */
+    private function clearSaleHouseType(\CodeIgniter\Database\BaseBuilder $b): \CodeIgniter\Database\BaseBuilder
+    {
+        if (! $this->db->fieldExists('house_type_by_sale', $this->table)) {
+            return $b;
+        }
+
+        return $b->set('house_type_id', 'IF(house_type_by_sale = 1, NULL, house_type_id)', false)
+            ->set('house_type_by_sale', 0);
+    }
+
+    /**
      * Flip expired soft-holds back to available so the inventory self-heals
      * (a buyer who abandons checkout does not lock a plot forever).
      * Call before reading availability.
@@ -112,20 +126,10 @@ class ProjectPlotModel extends Model
         if ($projectId > 0) {
             $b->where('project_id', $projectId);
         }
-        // In a project that sells both, the house type is only assigned by a purchase, so an
-        // abandoned checkout hands the plot back as plain inventory.
-        $bothIds = array_column($this->db->table('projects')->select('id')->where('project_type', 'both')->get()->getResultArray(), 'id');
-        $reset   = ['status' => 'available', 'sale_id' => null, 'user_id' => null, 'held_until' => null];
-        $freed   = 0;
-        if ($bothIds) {
-            $bb = clone $b;
-            $bb->whereIn('project_id', $bothIds)->update($reset + ['house_type_id' => null]);
-            $freed += $this->db->affectedRows();
-            $b->whereNotIn('project_id', $bothIds);
-        }
-        $b->update($reset);
+        $this->clearSaleHouseType($b)
+            ->update(['status' => 'available', 'sale_id' => null, 'user_id' => null, 'held_until' => null]);
 
-        return $freed + $this->db->affectedRows();
+        return $this->db->affectedRows();
     }
 
     /**
@@ -161,8 +165,9 @@ class ProjectPlotModel extends Model
         }
 
         // The billed units must equal this plot's billable area (guards a
-        // tampered amount). Same rounding rule the buyer was shown.
-        if ($units > 0 && self::billableUnits((float) $plot['size_value']) !== $units) {
+        // tampered amount). Same rounding rule the buyer was shown. Zero units is
+        // refused too: it would hold a plot against a sale that bills nothing.
+        if (self::billableUnits((float) $plot['size_value']) !== $units) {
             return [
                 'ok'    => false,
                 'error' => 'Plot size mismatch. Please re-select your plot and try again.',
@@ -180,14 +185,16 @@ class ProjectPlotModel extends Model
         ];
         // A project that sells both: the buyer's category decides whether this plot becomes a house.
         $projType = $this->db->table('projects')->select('project_type')->where('id', $projectId)->get()->getRowArray()['project_type'] ?? '';
-        if ($projType === 'both') {
-            if ($houseTypeId > 0) {
-                $ht = $this->db->table('project_house_types')->where('id', $houseTypeId)->where('project_id', $projectId)->get()->getRowArray();
-                if (!$ht || self::billableUnits((float) $ht['size_value']) !== self::billableUnits((float) $plot['size_value'])) {
-                    return ['ok' => false, 'error' => 'That house type does not fit this plot. Please re-select and try again.', 'plot' => $plot];
-                }
+        // A plot that already carries a house type (set by the admin) keeps it and is priced by it.
+        if ($projType === 'both' && $houseTypeId > 0 && (int) ($plot['house_type_id'] ?? 0) === 0) {
+            $ht = $this->db->table('project_house_types')->where('id', $houseTypeId)->where('project_id', $projectId)->get()->getRowArray();
+            if (!$ht || self::billableUnits((float) $ht['size_value']) !== self::billableUnits((float) $plot['size_value'])) {
+                return ['ok' => false, 'error' => 'That house type does not fit this plot. Please re-select and try again.', 'plot' => $plot];
             }
-            $claim['house_type_id'] = $houseTypeId > 0 ? $houseTypeId : null;
+            $claim['house_type_id'] = $houseTypeId;
+            if ($this->db->fieldExists('house_type_by_sale', $this->table)) {
+                $claim['house_type_by_sale'] = 1;   // released again if this sale does not go through
+            }
         }
         $this->db->table($this->table)
             ->where('id', $plotId)
@@ -229,8 +236,18 @@ class ProjectPlotModel extends Model
             ->where('sale_id', $saleId)
             ->whereIn('status', ['held', 'booked'])
             ->update($set);
+        $sold = $this->db->affectedRows();
 
-        return $this->db->affectedRows();
+        // Keep the plot number on the sale's payment rows too, so every invoice of the sale
+        // shows it even if this table's link is lost later.
+        if ($sold > 0 && $this->db->fieldExists('plot_no', 'payments')) {
+            $nos = array_column($this->db->table($this->table)->select('plot_no')
+                ->where('sale_id', $saleId)->orderBy('id', 'ASC')->get()->getResultArray(), 'plot_no');
+            $this->db->table('payments')->where('sale_id', $saleId)
+                ->update(['plot_no' => mb_substr(implode(', ', $nos), 0, 120)]);
+        }
+
+        return $sold;
     }
 
     /** Release every plot tied to this sale back to inventory (refund/cancel). */
@@ -239,8 +256,7 @@ class ProjectPlotModel extends Model
         if ($saleId === '') {
             return 0;
         }
-        $this->db->table($this->table)
-            ->where('sale_id', $saleId)
+        $this->clearSaleHouseType($this->db->table($this->table)->where('sale_id', $saleId))
             ->update(['status' => 'available', 'sale_id' => null, 'user_id' => null, 'held_until' => null]);
 
         return $this->db->affectedRows();
@@ -508,7 +524,7 @@ class ProjectPlotModel extends Model
             ];
         }
 
-        $this->db->table($this->table)->where('id', $plotId)->update([
+        $this->clearSaleHouseType($this->db->table($this->table)->where('id', $plotId))->update([
             'status' => 'available', 'sale_id' => null, 'user_id' => null, 'held_until' => null,
         ]);
 
@@ -612,6 +628,133 @@ class ProjectPlotModel extends Model
             'opened_at'  => date('Y-m-d H:i:s'),
         ]);
         return (int) $this->db->insertID();
+    }
+
+    /**
+     * Add a numbered run of plots, e.g. block "A", numbers 1–100, cycling the sizes 95/120/150.
+     * Numbers already in the project are skipped, so a re-run tops up. New plots join the
+     * project's open "Open for sale" phase. Shared by Plot Inventory and the project form.
+     *
+     * @param array{block?:string,start_no:int,count:int,sizes:list<float>,pad?:int,facing?:?string,khasra_no?:?string,plc_type?:string,plot_kind?:string} $run
+     * @return array{added:int,skipped:int}
+     */
+    public function addRun(int $projectId, array $run, ?int $houseTypeId = null): array
+    {
+        $block  = trim((string) ($run['block'] ?? ''));
+        $pad    = (int) ($run['pad'] ?? 3);
+        $sizes  = array_values($run['sizes']);
+        $plc    = in_array((string) ($run['plc_type'] ?? ''), ['single', 'double'], true) ? (string) $run['plc_type'] : 'none';
+        $existing = array_flip(array_column($this->select('plot_no')->where('project_id', $projectId)->findAll(), 'plot_no'));
+        $phaseId  = $this->defaultPhaseId($projectId);
+
+        $rows = [];
+        $skipped = 0;
+        for ($i = 0; $i < (int) $run['count']; $i++) {
+            $n      = (int) $run['start_no'] + $i;
+            $numStr = $pad > 0 ? str_pad((string) $n, $pad, '0', STR_PAD_LEFT) : (string) $n;
+            $plotNo = $block !== '' ? $block . '-' . $numStr : $numStr;
+            if (isset($existing[$plotNo])) {
+                $skipped++;
+                continue;
+            }
+            $rows[] = [
+                'project_id'       => $projectId,
+                'plot_no'          => $plotNo,
+                'plot_kind'        => ($run['plot_kind'] ?? 'plot') === 'shop' ? 'shop' : 'plot',
+                'block'            => $block !== '' ? $block : null,
+                'khasra_no'        => ($run['khasra_no'] ?? null) ?: null,
+                'house_type_id'    => $houseTypeId,
+                'size_value'       => $sizes[$i % count($sizes)],
+                'facing'           => ($run['facing'] ?? null) ?: null,
+                'is_corner'        => 0,
+                'plc_type'         => $plc,
+                'status'           => 'available',
+                'release_phase_id' => $phaseId,
+            ];
+            $existing[$plotNo] = true;
+        }
+        if ($rows !== []) {
+            $this->insertBatch($rows);
+        }
+
+        return ['added' => count($rows), 'skipped' => $skipped];
+    }
+
+    /**
+     * Import plots from a CSV (header row with at least plot_no and size_value; block, khasra_no,
+     * facing, is_corner, plc_type optional, any order). Bad rows are reported and skipped, existing
+     * numbers are skipped, the rest are added to the open "Open for sale" phase.
+     *
+     * @return array{added:int,dupes:int,errors:list<string>}|string counts, or why the file could not be read
+     */
+    public function importCsv(int $projectId, string $path)
+    {
+        $fh = fopen($path, 'r');
+        if ($fh === false) {
+            return 'Could not read the uploaded file.';
+        }
+        $header = fgetcsv($fh);
+        if ($header === false) {
+            fclose($fh);
+            return 'That CSV file is empty.';
+        }
+        $cols = [];
+        foreach ($header as $i => $h) {
+            $cols[strtolower(trim((string) $h))] = $i;
+        }
+        if (!isset($cols['plot_no'], $cols['size_value'])) {
+            fclose($fh);
+            return 'The CSV must contain at least the columns: plot_no, size_value.';
+        }
+
+        $existing = array_flip(array_column($this->select('plot_no')->where('project_id', $projectId)->findAll(), 'plot_no'));
+        $val = static fn (array $r, string $key): string => isset($cols[$key], $r[$cols[$key]]) ? trim((string) $r[$cols[$key]]) : '';
+        $phaseId = $this->defaultPhaseId($projectId);
+        $rows = [];
+        $errors = [];
+        $dupes = 0;
+        $line = 1;
+        while (($r = fgetcsv($fh)) !== false) {
+            $line++;
+            if (count(array_filter($r, static fn ($v) => trim((string) $v) !== '')) === 0) {
+                continue; // blank line
+            }
+            $plotNo = $val($r, 'plot_no');
+            $size   = (float) $val($r, 'size_value');
+            if ($plotNo === '') {
+                $errors[] = "Line {$line}: missing plot_no.";
+                continue;
+            }
+            if ($size <= 0) {
+                $errors[] = "Line {$line}: size_value must be greater than 0.";
+                continue;
+            }
+            if (isset($existing[$plotNo])) {
+                $dupes++;
+                continue;
+            }
+            $corner = strtolower($val($r, 'is_corner'));
+            $plc    = strtolower($val($r, 'plc_type'));
+            $rows[] = [
+                'project_id'       => $projectId,
+                'plot_no'          => mb_substr($plotNo, 0, 50),
+                'block'            => mb_substr($val($r, 'block'), 0, 20) ?: null,
+                'khasra_no'        => mb_substr($val($r, 'khasra_no'), 0, 100) ?: null,
+                'size_value'       => $size,
+                'facing'           => mb_substr($val($r, 'facing'), 0, 30) ?: null,
+                'is_corner'        => in_array($corner, ['1', 'y', 'yes', 'true'], true) ? 1 : 0,
+                'plc_type'         => in_array($plc, ['single', 'double'], true) ? $plc : 'none',
+                'status'           => 'available',
+                'release_phase_id' => $phaseId,
+            ];
+            $existing[$plotNo] = true;
+        }
+        fclose($fh);
+        if ($rows !== []) {
+            $this->insertBatch($rows);
+        }
+
+        return ['added' => count($rows), 'dupes' => $dupes, 'errors' => $errors];
     }
 
     /** How many plots in this project are not in any phase (i.e. withheld). */

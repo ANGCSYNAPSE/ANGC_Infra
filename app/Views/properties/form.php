@@ -26,7 +26,7 @@
 
     <!-- Config js -->
      <!-- <link href="<?=site_url("assets/css/app.min.css")?>" rel="stylesheet" type="text/css"> -->
-    <script src="<?=site_url("assets/js/config.js")?>"></script>
+    <script src="<?=site_url("assets/js/config.js?v=20261026")?>"></script>
 </head>
 
 <body>
@@ -73,7 +73,7 @@
                                     <h4 class="page-title">User Banks</h4>
                                     <div class="page-title-right">
                                         <ol class="breadcrumb m-0">
-                                            <li class="breadcrumb-item"><a href="javascript: void(0);">angcINFRA</a></li>
+                                            <li class="breadcrumb-item"><a href="javascript: void(0);">ANGC Infra</a></li>
                                             <li class="breadcrumb-item"><a href="javascript: void(0);">Property</a></li>
                                             <li class="breadcrumb-item active">Add Property</li>
                                         </ol>
@@ -185,7 +185,7 @@
         <!-- <script src="assets/js/vendor.min.js"></script> -->
 
         <!-- App js -->
-         <script src="<?=site_url("assets/js/app.js")?>"></script>
+         <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
         <!-- <script src="assets/js/app.js"></script> -->
          <script>
             function isNumberKey(evt) {

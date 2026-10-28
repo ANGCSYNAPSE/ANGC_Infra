@@ -87,7 +87,7 @@ $user = $user ?? [];
     <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
-    <script src="<?= base_url('assets/js/config.js') ?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
 
     <style>
         body { background: #f1f3f8; }
@@ -356,9 +356,21 @@ $user = $user ?? [];
                         <td>Plan</td>
                         <td><?= esc($planLabel) ?></td>
                     </tr>
+                    <?php
+                        // A plot, or a house on a plot: never "units".
+                        $item     = $item ?? ['kind' => 'plot', 'plot_no' => '', 'block' => '', 'size' => $units, 'house' => null];
+                        $isHouse  = ($item['kind'] ?? 'plot') === 'housing';
+                        $plotText = $item['plot_no'] !== ''
+                            ? 'Plot ' . $item['plot_no'] . ($item['block'] !== '' ? ' · Block ' . $item['block'] : '')
+                            : '';
+                    ?>
                     <tr>
-                        <td>Units Purchased</td>
-                        <td><?= $units ?> unit<?= $units == 1 ? '' : 's' ?></td>
+                        <td><?= $isHouse ? 'House' : 'Plot' ?></td>
+                        <td><?= esc(implode(' · ', array_filter([$isHouse ? ($item['house'] ?: 'House') : '', $plotText]))) ?: '—' ?></td>
+                    </tr>
+                    <tr>
+                        <td>Plot Size</td>
+                        <td><?= (float) $item['size'] > 0 ? number_format((float) $item['size'], (float) $item['size'] == (int) $item['size'] ? 0 : 2) . ' Sq. Yd' : '—' ?></td>
                     </tr>
                     <tr>
                         <td>Paid So Far</td>

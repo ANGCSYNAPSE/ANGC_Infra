@@ -2,7 +2,7 @@
     <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 </head>
 <body>
 <div id="wrapper">
@@ -269,7 +269,7 @@
 </div>
 <?= view('layouts/offcanvas'); ?>
 <script src="<?=site_url("assets/js/vendor.min.js")?>"></script>
-<script src="<?=site_url("assets/js/app.js")?>"></script>
+<script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
 <script>
 <?php
     // Shared with the member-list screen — see partials/member_picker_js.

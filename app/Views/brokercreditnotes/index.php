@@ -2,7 +2,7 @@
 <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
 <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
-<script src="<?= base_url('assets/js/config.js');?>"></script>
+<script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 <style>
     .bcn-stat { border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; background:#fff; height:100%; }
     .bcn-stat .lbl { font-size:.66rem; text-transform:uppercase; letter-spacing:.5px; color:#94a3b8; }
@@ -114,6 +114,6 @@
 
 <?= view('layouts/offcanvas'); ?>
 <script src="<?=site_url("assets/js/vendor.min.js")?>"></script>
-<script src="<?=site_url("assets/js/app.js")?>"></script>
+<script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
 </body>
 </html>

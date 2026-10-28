@@ -45,7 +45,7 @@ $unit = $project['project_size_unit'] ?? 'sq.yd';
                         <div class="pp-title-group">
                             <h1><?= esc($project['project_name']) ?> — Layout Map &amp; Schedule</h1>
                             <div class="pp-breadcrumb">
-                                <a href="javascript:void(0);">angcINFRA</a>
+                                <a href="javascript:void(0);">ANGC Infra</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
                                 <a href="<?= base_url('projectplots') ?>">Plot Inventory</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
@@ -420,7 +420,7 @@ $unit = $project['project_size_unit'] ?? 'sq.yd';
     </div>
     <?= view('layouts/offcanvas.php') ?>
     <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
-    <script src="<?= site_url('assets/js/app.js') ?>"></script>
+    <script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
 
 <?= view('partials/confirm_dialog') ?>
 </body>

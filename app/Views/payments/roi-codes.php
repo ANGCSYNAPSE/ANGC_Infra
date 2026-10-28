@@ -7,7 +7,7 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js'); ?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026'); ?>"></script>
 
     <style>
         .badge-roi {
@@ -65,7 +65,7 @@
                             <h4 class="page-title"><i class="fas fa-chart-line me-2" style="color:#333333;"></i>RoI Codes Management</h4>
                             <div class="page-title-right">
                                 <ol class="breadcrumb m-0">
-                                    <li class="breadcrumb-item"><a href="javascript:void(0);">angcINFRA</a></li>
+                                    <li class="breadcrumb-item"><a href="javascript:void(0);">ANGC Infra</a></li>
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">Payments</a></li>
                                     <li class="breadcrumb-item active">RoI Codes</li>
                                 </ol>
@@ -316,7 +316,7 @@
 
 <?= view('layouts/offcanvas'); ?>
 <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
-<script src="<?= site_url('assets/js/app.js') ?>"></script>
+<script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
 
 <script>
 "use strict";

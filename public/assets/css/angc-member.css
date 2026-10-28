@@ -151,7 +151,7 @@ body .modern-nav-user {
   transition: background .2s, border-color .2s, box-shadow .2s;
 }
 body .modern-nav-user:hover { background: #e3eefb !important; border-color: #cfe3f8; }
-body .modern-nav-user img { border-color: #fff !important; box-shadow: 0 0 0 1px #cfe3f8; }
+body .modern-nav-user img { border-color: #fff !important; box-shadow: 0 0 0 1px #cfe3f8; border-radius: 50%; object-fit: cover; }
 body .topbar-btn { box-shadow: none !important; border-radius: 99px !important; }
 body .topbar-btn-warning { background: #f8efca !important; color: #7a5f12 !important; border-color: #efe2ae !important; }
 body .topbar-btn-warning:hover { background: #F7EBC6 !important; }
@@ -320,7 +320,6 @@ body .ds-card, body .ds-card-panel, body .uds-card, body .purchase-card {
   border-radius: 20px !important; border-color: #eceef2 !important;
   box-shadow: 0 1px 2px rgba(29, 29, 31, .04), 0 8px 28px rgba(20, 20, 22, .07) !important;
 }
-body .ds-card:hover { box-shadow: 0 2px 4px rgba(29, 29, 31, .05), 0 14px 36px rgba(20, 20, 22, .13) !important; transform: translateY(-3px); }
 body .ds-section-head { background: #f7f8fa !important; border-left-width: 0 !important; border-bottom-color: #eff1f4 !important; }
 body .ds-kpi-icon, body .ds-section-icon { border-radius: 14px !important; }
 body .ds-kpi-sub { border-radius: 99px !important; }
@@ -487,7 +486,7 @@ body #sidebar-menu a.is-pending i.mi { color: #141416 !important; }
 @keyframes ang-progress { 0% { width: 0; } 30% { width: 55%; } 70% { width: 85%; } 100% { width: 94%; } }
 
 /* ── Charts: soft rounded bars, thick pill progress, smooth coral lines ───────── */
-.ng-bars { display: flex; gap: 6px; align-items: flex-end; }
+.ng-bars { display: flex; gap: 6px; align-items: flex-end; margin-bottom: 16px; }
 .ng-bar { flex: 1; min-width: 4px; border-radius: 99px; background: #cfe3f8; transition: background-color .25s, transform .25s var(--ng-ease); transform-origin: bottom; }
 .ng-bar:hover { background: #F9A894; transform: scaleY(1.04); }
 .ng-bar.is-peak { background: #141416; position: relative; box-shadow: 0 6px 14px rgba(20, 20, 22, .28); }
@@ -510,6 +509,14 @@ body .ds-kpi-bottom svg path[fill="none"], body .uds-kpi-bottom svg path[fill="n
 .ng-line { display: block; width: 100%; overflow: visible; }
 .ng-line-dot, .ng-line-halo { transform-box: fill-box; transform-origin: center; animation: ng-pop .6s .9s var(--ng-ease) both; }
 .ng-bar-labels { display: flex; gap: 6px; margin-top: 7px; line-height: 1; }
+/* Member Total Income chart: month letters sit right under the bars, and on wide (phone / tablet) cards
+   the bars stay slim and spread out instead of turning into fat pills; letters keep the same widths so they line up. */
+.ng-bars[data-real] { margin-bottom: 0; justify-content: space-between; }
+.ng-bars[data-real] .ng-bar { flex: 1 1 0; max-width: 12px; }
+.ng-bars[data-real] + .ng-months { justify-content: space-between; margin-top: 8px !important; }
+/* the stacked (phone / tablet) card needs room under the letters; side by side on desktop it does not */
+@media (max-width: 1199.98px) { .ng-bars[data-real] + .ng-months { margin-bottom: 12px; } }
+.ng-bars[data-real] + .ng-months span { flex: 1 1 0 !important; max-width: 12px; }
 .ng-bar-labels span { flex: 1; min-width: 4px; text-align: center; font-size: 9px; font-weight: 600; color: #a8a8ae; letter-spacing: .02em; }
 .ng-bar-labels span.is-peak { color: #141416; font-weight: 800; }
 
@@ -666,7 +673,6 @@ body.user-portal .card:hover { box-shadow: none !important; }
 body.user-portal .card-header { border-bottom: 1px solid #F1F2F5; background: transparent; padding: 18px 22px; }
 body.user-portal .card-body { padding: 22px; }
 body.user-portal .uds-card, body.user-portal .ds-card { border: 0 !important; box-shadow: none !important; border-radius: 24px !important; background: #F4F5F7; transition: transform .25s var(--ng-ease), box-shadow .25s; }
-body.user-portal .uds-card:hover, body.user-portal .ds-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(20, 20, 22, .08) !important; }
 body.user-portal .uds-card[style*="border-top"], body.user-portal .ds-card[style*="border-top"] { border-top: 0 !important; }
 /* pastel rotation across the KPI row */
 body.user-portal .row > [class*="col"]:nth-child(4n+1) > .uds-card:has(.uds-kpi), body.user-portal .row > [class*="col"]:nth-child(4n+1) > .ds-card:has(.ds-kpi) { background: #E3EEFB; }
@@ -843,6 +849,8 @@ body.user-portal .navbar-custom .topbar-btn .mi, body.user-portal .navbar-custom
   body.user-portal .navbar-custom .topbar-badge { padding: 0 14px !important; font-size: .74rem; }
   body.user-portal .navbar-custom .modern-nav-user { padding: 0 5px !important; }
   body.user-portal .navbar-custom .modern-nav-user img { width: 28px; height: 28px; }
+  /* name is hidden here, so bell and avatar are 38px circles, not 44x38 ovals */
+  body.user-portal .navbar-custom #ntf-bell-trigger, html body:not(.ng-none) .navbar-custom .modern-nav-user { width: 38px; padding: 0 !important; justify-content: center; border-radius: 50% !important; }
 }
 
 /* ── Page-local palettes (withdrawals --wd, purchase history --ph, refunds --rf, acknowledgement --ack, settings) ── */
@@ -863,9 +871,7 @@ body.user-portal :is(.wd-hero, .ph-hero, .ack-hero, .rf-hero, .st-hero)::before,
 body.user-portal [data-tone="mint"] { --tone: #D9F0DB; } body.user-portal [data-tone="blue"] { --tone: #E3EEFB; } body.user-portal [data-tone="cream"] { --tone: #F8EFCB; }
 body.user-portal [data-tone="rose"] { --tone: #FBE4E4; } body.user-portal [data-tone="lilac"] { --tone: #E8E0F4; }
 body.user-portal :is(.wd-hero, .ph-hero, .ack-hero, .rf-hero, .st-hero) :is(h1, h2, h3, [class*="title"]) { color: #1D1D1F !important; font-weight: 800; letter-spacing: -.03em; }
-body.user-portal :is(.wd-hero, .ph-hero, .ack-hero, .rf-hero, .st-hero) :is(p, [class*="sub"], .breadcrumb-item.active) { color: #5A5A60 !important; }
-body.user-portal :is(.wd-hero, .ph-hero, .ack-hero, .rf-hero, .st-hero) .breadcrumb a { color: #3F5F8F !important; }
-body.user-portal :is(.wd-hero, .ph-hero, .ack-hero, .rf-hero, .st-hero) .breadcrumb-item + .breadcrumb-item::before { color: #8E8E93; }
+body.user-portal :is(.wd-hero, .ph-hero, .ack-hero, .rf-hero, .st-hero) :is(p, [class*="sub"]) { color: #5A5A60 !important; }
 body.user-portal .wd-stat, body.user-portal .ph-stat, body.user-portal .rf-stat { border: 0 !important; box-shadow: 0 10px 28px rgba(20,20,22,.07) !important; }
 body.user-portal .wd-stat-icon, body.user-portal .ph-stat-icon, body.user-portal .rf-stat-icon { border-radius: 16px !important; }
 body.user-portal .wd-stats-row > :nth-child(4n+1) .wd-stat-icon, body.user-portal .ph-stats-row > :nth-child(4n+1) .ph-stat-icon { background: #E3EEFB !important; color: #2F6FB5 !important; }
@@ -875,7 +881,6 @@ body.user-portal .wd-stats-row > :nth-child(4n+4) .wd-stat-icon, body.user-porta
 /* one typeface across every member screen (numbers keep tabular figures) */
 body.user-portal .content-page *:not(.mi):not(i):not(code):not(pre):not(svg):not(svg *) { font-family: var(--ng-font) !important; }
 body.user-portal .wd-stat-value, body.user-portal .ph-stat-value { font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-body.user-portal :is(.wd-hero, .ph-hero, .ack-hero, .rf-hero, .st-hero) .breadcrumb .breadcrumb-item.active, body.user-portal :is(.wd-hero, .ph-hero, .ack-hero, .rf-hero, .st-hero) .breadcrumb-item.active * { color: #4A4A4F !important; opacity: 1 !important; }
 
 /* No ghosting while switching section: the sidebar / top bar are not cross-faded, and the menu does not
    animate its own open/close during the first moments of a page. */
@@ -1005,3 +1010,229 @@ body.user-portal .upp-btn { background: #d97706 !important; border: none !import
 body.user-portal .upp-btn:hover { background: #b45309 !important; color: #fff !important; }
 body.user-portal .is-urgent .upp-btn, body.user-portal .is-overdue .upp-btn { background: #dc2626 !important; }
 @media (min-width: 992px) { body.user-portal .content-page .page-title-box { padding-top: 22px !important; margin-top: 0 !important; } body.user-portal .content-page .page-title-box .page-title { margin-top: 0 !important; } }
+
+/* Profile tabs: a solid bar that sticks right under the top bar, above the cards scrolling beneath it */
+body.user-portal .pf-tabs-wrap {
+  position: sticky; top: 70px; z-index: 120;
+  background: #FFFFFF !important; border-bottom: 1px solid #EEF0F3 !important;
+  box-shadow: 0 6px 14px -10px rgba(20, 20, 22, .18);
+  isolation: isolate;
+  /* sits inside the rounded white panel instead of running edge to edge over its corners */
+  margin: 0 24px; border: 1px solid #EEF0F3 !important; border-radius: 14px; overflow: hidden;
+}
+body.user-portal .pf-tabs-wrap .pf-tabs { padding: 0 12px; }
+@media (max-width: 767.98px) { body.user-portal .pf-tabs-wrap { margin: 0 12px; } }
+
+/* Member card contact row: icon and text on one centre line */
+body.user-portal .pf-cc-contact > span { align-items: center !important; line-height: 1 !important; }
+body.user-portal .pf-cc-contact > span > .t { line-height: 1.2; display: inline-block; }
+body.user-portal .pf-cc-contact .mi, body.user-portal .pf-cc-contact i {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  width: 16px; height: 16px; font-size: 16px !important; line-height: 1 !important; vertical-align: middle !important; margin: 0 !important;
+}
+
+/* ── Responsive: tablets and phones (shared by the admin and member themes) ───────────── */
+@media (max-width: 991.98px) {
+  /* A table that does not fit scrolls sideways inside its own box instead of being cut off by the page. */
+  .dataTables_wrapper .col-sm-12:has(> table),
+  .content-page :is(.card-body, .card, .pp-card, .ds-card, .uds-card, .ds-card-panel, .uds-card-panel, .tab-pane, section, div):has(> table:not(.dataTable)) {
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  :where(.content-page img) { max-width: 100%; height: auto; }   /* no specificity: sized images (trophy, logos) keep their own height */
+  .page-title-box { flex-wrap: wrap; gap: 4px 12px; }
+  .page-title-box .breadcrumb, .page-title-right .breadcrumb { flex-wrap: wrap; margin-bottom: 0; }
+  /* DataTables controls stack instead of squeezing */
+  .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter { text-align: left !important; margin-bottom: 8px; }
+  .dataTables_wrapper .dataTables_filter input { width: 100% !important; max-width: 260px; margin-left: 0 !important; }
+  .dataTables_wrapper .dataTables_paginate { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  /* purchase page */
+  .plan-info-box .pi-cols { flex-wrap: wrap; }
+  .plan-info-box .pi-col { flex: 1 1 calc(50% - 8px); min-width: 0; }
+  /* admin dashboard project bar note */
+  .ds-bar-note { white-space: normal !important; }
+}
+
+@media (max-width: 575.98px) {
+  /* top bar: avatar only, tighter controls, so nothing is pushed off screen */
+  html body:not(.ng-none) .navbar-custom .topbar-actions { gap: 8px !important; }
+  html body:not(.ng-none) .navbar-custom .modern-nav-user > span { display: none !important; }
+  html body:not(.ng-none) .navbar-custom .modern-nav-user { padding: 0 3px !important; gap: 0 !important; }
+  html body:not(.ng-none) .navbar-custom .topbar-badge { padding: 0 12px !important; font-size: .7rem; }
+  /* modals use the whole width with a small margin */
+  .modal-dialog { max-width: calc(100vw - 16px) !important; margin: 8px auto !important; }
+  .modal-body { padding: 16px !important; }
+  /* purchase page */
+  .mp-proj-header { flex-direction: column; align-items: flex-start !important; gap: 8px !important; }
+  .mp-proj-header > div:last-child { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  #plan-tabs-row { grid-template-columns: repeat(2, 1fr) !important; }
+  .plan-tab { padding: 10px 8px !important; }
+  /* long amounts and ids wrap instead of running out of their cards */
+  .content-page :is(.uds-kpi-value, .ds-kpi-value, .uds-metric-val, .ds-metric-val) { word-break: break-word; }
+  .footer { text-align: center; }
+}
+
+@media (max-width: 991.98px) {
+  /* .table-responsive must scroll (a theme rule turns its overflow off for rounded corners), and so must a DataTables wrapper that holds the table directly */
+  .table-responsive { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+  .dataTables_wrapper:has(> table) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+@media (max-width: 991.98px) {
+  /* footer sits below the content (not over it) and its links wrap, centred */
+  html body .footer { position: static !important; left: auto !important; right: auto !important; bottom: auto !important; padding: 16px !important; text-align: center; }
+  html body .footer .row > div { text-align: center !important; }
+  html body .footer-links-oneline { flex-wrap: wrap !important; justify-content: center !important; white-space: normal !important; gap: 6px 14px !important; margin-top: 6px; }
+  html body .footer-links-oneline a + a { margin-left: 0 !important; }
+}
+
+@media (max-width: 991.98px) {
+  /* the member top bar forces its items to flex; items Bootstrap hides below desktop (Investor Code, status) stay hidden */
+  body.user-portal .navbar-custom .topbar-actions > li.d-none,
+  body.user-portal .navbar-custom .topbar-left-actions > li.d-none { display: none !important; }
+}
+
+@media (max-width: 991.98px) {
+  /* the square icon logo turns into a white block under the light-on-dark filter; show the word mark instead */
+  body.user-portal .navbar-custom .logo-box .logo-sm { display: none !important; }
+  body.user-portal .navbar-custom .logo-box .logo-lg { display: block !important; }
+  body.user-portal .navbar-custom .logo-box .logo-lg img { height: 30px !important; width: auto; }
+}
+
+@media (max-width: 991.98px) {
+  body.user-portal .navbar-custom .logo-box { padding-left: 16px !important; width: auto !important; min-width: 0; }
+}
+
+@media (max-width: 991.98px) {
+  /* top bar: menu button on the left, logo centred */
+  body.user-portal .navbar-custom .container-fluid { position: relative; }
+  body.user-portal .navbar-custom .logo-box { position: absolute !important; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 0 !important; height: auto !important; width: auto !important; }
+  body.user-portal .navbar-custom .logo-box .logo-dark { display: flex !important; align-items: center; height: auto !important; }
+  body.user-portal .navbar-custom .logo-box .logo-light { display: none !important; }
+  body.user-portal .navbar-custom .topbar-left-actions { padding-left: 0; margin: 0; }
+  /* the closed menu is 260px wide but only shifted 240px, so a 20px dark strip covered the panel's rounded left corner */
+  html:not(.sidebar-enable) body.user-portal .left-side-menu { margin-left: -280px !important; box-shadow: none !important; }
+  /* less empty space above the page title */
+  body.user-portal .content-page .page-title-box { padding-top: 6px !important; }
+  /* the open menu is a solid dark panel above the dimmed page (it was transparent, under the backdrop) */
+  body.user-portal .left-side-menu { background: #141416 !important; z-index: 1050 !important; top: 0 !important; bottom: 0; height: 100% !important; width: 260px !important; padding-top: 12px; overflow-y: auto !important; box-shadow: 8px 0 24px rgba(0, 0, 0, .25) !important; }
+  /* welcome card: the trophy picture stays a small accent in the corner */
+  body.user-portal .uds-hero-trophy { height: 96px !important; width: auto !important; right: 8px; opacity: .14; }
+}
+
+@media (max-width: 1199.98px) {
+  /* short pages: the footer sits at the bottom of the screen, not halfway up */
+  html body .content-page { display: flex; flex-direction: column; min-height: calc(100vh - var(--bs-topbar-height, 70px)); }
+  html body .content-page > .content { flex: 1 0 auto; padding-bottom: 28px; }   /* room between the last card and the footer */
+  html body .content-page > .footer { margin-top: auto; }
+  body.user-portal .content-page { padding-bottom: 12px !important; }
+}
+
+/* DataTables "Show [25] entries" / "Search": keep label and control on one line (a full-width .form-control squeezed the label) */
+.dataTables_wrapper .dataTables_length label, .dataTables_wrapper .dataTables_filter label { display: inline-flex !important; align-items: center; gap: 6px; white-space: nowrap; margin-bottom: 0; }
+.dataTables_wrapper .dataTables_length select { width: auto !important; display: inline-block !important; min-width: 64px; }
+
+/* Scrollbars hidden everywhere (all sizes); areas still scroll by touch, wheel and keyboard */
+html, body, * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; background: transparent !important; }
+.simplebar-track { display: none !important; }
+
+@media (max-width: 575.98px) {
+  /* phones: one layer of side space instead of four (page + container + column gutter + card) */
+  html body:not(.ng-none) .content-page { padding-left: 10px !important; padding-right: 10px !important; }
+  html body .content-page .container-fluid { padding-left: 0 !important; padding-right: 0 !important; }
+  html body .content-page .row { --bs-gutter-x: 12px; }
+  html body .content-page .card-body:not(.p-0) { padding: 14px !important; }
+  html body .content-page .card-header { padding: 12px 14px !important; }
+  html body .content-page .card { margin-bottom: 14px; }
+}
+
+@media (max-width: 575.98px) {
+  /* page families with their own wrappers (team / income: pp-*, withdrawals: wd-*, history: ph-*, receipt: ack-*) */
+  html body .pp-page-header { padding-top: 12px !important; }
+  html body .pp-card-header, html body .wd-card-header { padding: 14px !important; }
+  html body .pp-stat-card, html body .wd-stat { padding: 14px 16px !important; }
+  html body .pp-user-summary, html body .pp-dt-toolbar-admin, html body .pp-dt-footer-admin { padding: 12px 14px !important; }
+  html body .pp-locked-banner, html body .wd-empty { padding: 36px 14px !important; }
+  html body .wd-hero { padding: 20px 12px 64px !important; }
+  html body .wd-stats-row { padding: 0 !important; gap: 10px; }
+  html body .wd-body { padding: 16px 0 32px !important; }
+  html body .ack-hero { padding: 20px 14px 16px !important; }
+  html body .ack-body { padding: 14px !important; }
+}
+
+/* Breadcrumb links in the same grey as the current page ("ANGC Infra / Dashboard") */
+html body .breadcrumb .breadcrumb-item a, html body .breadcrumb a { color: #a8a8ae !important; }
+html body .breadcrumb a:hover { color: #141416 !important; }
+
+/* Every breadcrumb style (standard and the page-specific ones) in one grey: links, text, separators and the current page */
+html body :is(.breadcrumb, .pp-breadcrumb, .wd-breadcrumb, .ph-breadcrumb, .rf-breadcrumb, .st-breadcrumb, .ng-crumbs),
+html body :is(.breadcrumb, .pp-breadcrumb, .wd-breadcrumb, .ph-breadcrumb, .rf-breadcrumb, .st-breadcrumb, .ng-crumbs) *,
+html body .breadcrumb-item + .breadcrumb-item::before { color: #a8a8ae !important; opacity: 1 !important; }
+html body :is(.breadcrumb, .pp-breadcrumb, .wd-breadcrumb, .ph-breadcrumb, .rf-breadcrumb, .st-breadcrumb, .ng-crumbs) a:hover { color: #141416 !important; }
+
+@media (max-width: 575.98px) {
+  /* stat cards one per row so amounts like ₹1,26,630.00 are never cut */
+  html body :is(.pp-stats-row, .wd-stats-row) { grid-template-columns: 1fr !important; gap: 10px !important; margin-bottom: 16px !important; }
+  /* table toolbar (team / income / rank pages; some use ids, some classes): Print + page size on one line, search full width under it */
+  html body :is(#pp-dt-toolbar, .pp-dt-toolbar) { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 10px; padding: 12px 14px !important; }
+  html body :is(#pp-dt-toolbar-left, .pp-dt-toolbar-left) { display: flex !important; justify-content: space-between; align-items: center; gap: 10px; width: 100%; flex-wrap: nowrap; }
+  html body :is(#pp-dt-toolbar-left, .pp-dt-toolbar-left) .dt-buttons { margin: 0 !important; float: none !important; display: flex !important; width: auto !important; text-align: left !important; }
+  html body :is(#pp-dt-toolbar, .pp-dt-toolbar) :is(.dataTables_length, .dataTables_filter) { margin: 0 !important; float: none !important; text-align: left !important; }
+  html body :is(#pp-dt-toolbar-right, .pp-dt-toolbar-right), html body :is(#pp-dt-toolbar-right, .pp-dt-toolbar-right) .dataTables_filter, html body :is(#pp-dt-toolbar-right, .pp-dt-toolbar-right) .dataTables_filter label { width: 100%; }
+  html body :is(#pp-dt-toolbar-right, .pp-dt-toolbar-right) .dataTables_filter input { flex: 1 1 auto; width: auto !important; max-width: none !important; margin-left: 0 !important;   /* every other DataTable: Print left-aligned, page size and search stacked full width, nothing indented */
+  html body .dataTables_wrapper .dt-buttons { display: flex !important; width: auto !important; float: none !important; text-align: left !important; margin: 0 0 8px !important; }
+  html body .dataTables_wrapper :is(.dataTables_length, .dataTables_filter) { float: none !important; text-align: left !important; margin: 0 0 8px !important; padding: 0 !important; }
+  html body .dataTables_wrapper .dataTables_filter label { width: 100%; }
+  html body .dataTables_wrapper .dataTables_filter input { flex: 1 1 auto; width: auto !important; max-width: none !important; margin-left: 0 !important; }
+  /* folded tables: slightly smaller text and the name column may wrap, so amounts never run off the card */
+  html body table.dataTable.dtr-inline:not(#ng-x) > tbody > tr:not(.child) > td { font-size: .8rem !important; }
+  html body table.dataTable.dtr-inline:not(#ng-x) > thead > tr > th { font-size: .66rem !important; }
+}
+}
+
+/* Sidebar: every icon sits in the same 34px box and the label starts at the same x (Logout used a bare 22px icon) */
+html body #sidebar-menu .side-menu > li > a > :first-child:is(.gs-tile, i, svg, .mi) { flex: 0 0 34px; width: 34px !important; margin: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
+html body #sidebar-menu .side-menu > li > a > :first-child:is(.gs-tile, i, svg, .mi) + span { margin-left: 12px !important; line-height: 20px !important; }
+/* whole-pixel sizes so icon and label centre on the same pixel row (17px icon / 18.75px line rounded apart) */
+html body #sidebar-menu .side-menu > li > a > .gs-tile :is(i, .mi, svg) { font-size: 18px !important; line-height: 18px !important; width: 18px !important; height: 18px !important; display: block; }
+html body #sidebar-menu .side-menu > li > a > :is(i, .mi):first-child { font-size: 18px !important; width: 34px !important; height: 34px !important; line-height: 34px !important; display: inline-flex !important; align-items: center; justify-content: center; }   /* box = line, so the glyph centres on the label */
+html body #sidebar-menu .side-menu > li > a > :first-child:is(.gs-tile, i, svg, .mi) { height: 34px; }
+
+/* Tables below 1200px (assets/js/angc-dt-mobile.js): key columns stay, the rest folds into a tap-to-expand row.
+   :not(#ng-x) gives ID weight, since several pages style their tables by id (#withdrawaltable td {...}). */
+html body table.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr > td.dtr-control { position: relative; padding-left: 40px !important; cursor: pointer; }
+html body table.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr > td.dtr-control::before { content: "" !important; position: absolute; left: 10px; top: 50% !important; transform: translateY(-50%) !important; margin: 0 !important; width: 22px; height: 22px; border-radius: 50%; border: 0; box-shadow: none; /* the sign is two centred bars: a font glyph sits off-centre */ background: linear-gradient(#fff, #fff) center / 10px 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 10px no-repeat, #141416 !important; }
+html body table.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr.parent > td.dtr-control::before { content: "" !important; background: linear-gradient(#fff, #fff) center / 10px 2px no-repeat, #8e8e93 !important; }
+html body table.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr > td.dataTables_empty::before { display: none; }
+html body table.dataTable:not(#ng-x) > tbody > tr.child, table.dataTable > tbody > tr.child:hover { background: #fafafb !important; }
+html body table.dataTable:not(#ng-x) > tbody > tr.child > td.child { padding: 4px 14px 10px !important; white-space: normal !important; }
+html body table.dataTable:not(#ng-x) > tbody > tr.child ul.dtr-details { display: block; width: 100%; list-style: none; margin: 0; padding: 0; }
+html body table.dataTable:not(#ng-x) > tbody > tr.child ul.dtr-details > li { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 9px 0; border-bottom: 1px dashed #e9eaee; }
+html body table.dataTable:not(#ng-x) > tbody > tr.child ul.dtr-details > li:last-child { border-bottom: 0; }
+html body table.dataTable:not(#ng-x) > tbody > tr.child span.dtr-title { flex: 0 0 auto; min-width: 0; font-size: .74rem; font-weight: 600; color: #64748b; text-transform: none; }
+html body table.dataTable:not(#ng-x) > tbody > tr.child span.dtr-data { text-align: right; word-break: break-word; font-size: .82rem; }
+html body table.dataTable:not(#ng-x).dtr-inline.collapsed { width: 100% !important; }
+@media (max-width: 1199.98px) {
+  /* a folded table is a real table at the card's width (some pages put .table-responsive on the table itself,
+     and DataTables fixes column widths before folding) */
+  html body table.dataTable.dtr-inline:not(#ng-x) { display: table !important; width: 100% !important; max-width: 100%; }
+  html body table.dataTable.dtr-inline:not(#ng-x) > thead > tr > th { width: auto !important; }
+  /* cells do not wrap while folded, so Responsive measures real widths and folds columns instead of squeezing names */
+  html body table.dataTable.dtr-inline:not(#ng-x) > thead > tr > th,
+  html body table.dataTable.dtr-inline:not(#ng-x) > tbody > tr:not(.child) > td { white-space: nowrap !important; word-break: normal !important; }
+  /* except the first (name) column, which wraps so the amount beside it always fits */
+  html body table.dataTable.dtr-inline:not(#ng-x) > tbody > tr:not(.child) > td.dtr-control { white-space: normal !important; }
+}
+
+@media (min-width: 1200px) {
+  /* desktop: clear space and a hairline between the last card and the footer */
+  html body:not(.ng-none) .footer { border-top: 1px solid #eef0f3 !important; padding-top: 14px !important; }
+  body.user-portal .content-page { padding-bottom: 104px !important; }
+}
+
+/* Share links box in the phone/tablet menu: readable panel, white heading, light-blue Investor Code */
+html body.user-portal .sidebar-codes-section { background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .12) !important; border-radius: 18px !important; }
+html body.user-portal .sidebar-codes-section h6 { color: #F2F2F5 !important; opacity: 1 !important; letter-spacing: .08em; }
+html body.user-portal .sidebar-codes-section #copyIn2Button { background: #DCEBFB !important; border-color: #DCEBFB !important; color: #1E3A8A !important; }
+html body.user-portal .sidebar-codes-section #copyIn2Button :is(svg, i, .mi) { color: #1E3A8A !important; stroke: #1E3A8A !important; }
+html body.user-portal .sidebar-codes-section #copyIn2Button:hover { background: #C9DFF8 !important; }

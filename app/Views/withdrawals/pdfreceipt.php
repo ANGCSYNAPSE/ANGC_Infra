@@ -114,7 +114,7 @@
 <table class="meta-table">
     <tr>
         <td class="meta-lbl" style="width:11%;">Billed To</td>
-        <td style="width:52%;"><strong>angcINFRA</strong></td>
+        <td style="width:52%;"><strong>ANGC Infra</strong></td>
         <td class="meta-lbl" style="width:10%; text-align:center;">Bill No.</td>
         <td style="width:27%;"><strong><?= esc($invoiceNo) ?></strong></td>
     </tr>

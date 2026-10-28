@@ -56,7 +56,7 @@
 
     if (config) {
 
-        if (window.innerWidth <= 1199) {
+        if (window.innerWidth <= 991) {   // same breakpoint as app.js and the CSS desktop layout
             html.setAttribute("data-sidebar-size", "mobile");
         } else {
             html.setAttribute("data-sidebar-size", config.sidenav.size);

@@ -9,7 +9,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Start Your Investment | Nivara Grand</title>
-<meta name="description" content="Begin your investment with angcINFRA — enter a few details and complete your profile after payment.">
+<meta name="description" content="Begin your investment with ANGC Infra — enter a few details and complete your profile after payment.">
 <style>
 :root{--navy:#173e62;--navy-d:#0f2c47;--lime:#b6df00;--ink:#0f172a;--body:#475569;--muted:#64748b;--line:#e2e8f0;--soft:#f7f9fb}
 *{margin:0;padding:0;box-sizing:border-box}

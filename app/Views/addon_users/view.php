@@ -83,7 +83,7 @@ body{background:var(--bg)!important;font-family:var(--font)!important;color:var(
 .fi{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-family:var(--font);font-size:.87rem;color:var(--ink);background:var(--surface);outline:none;transition:border-color .15s,box-shadow .15s;}
 .fi:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-lt);}
 </style>
-<script src="<?= base_url('assets/js/config.js') ?>"></script>
+<script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
 </head>
 <body>
 <div id="wrapper">
@@ -417,7 +417,7 @@ body{background:var(--bg)!important;font-family:var(--font)!important;color:var(
 
 <script src="<?= base_url('assets/js/vendor.min.js') ?>"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="<?= base_url('assets/js/app.js') ?>"></script>
+<script src="<?= base_url('assets/js/app.js?v=20261026') ?>"></script>
 <script>
 const CSRF_NAME = '<?= csrf_token() ?>';
 let   CSRF_HASH = '<?= csrf_hash() ?>';

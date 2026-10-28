@@ -10,7 +10,7 @@
         <tr>
           <td style="background:#1f4d3a;padding:22px 28px;color:#ffffff;">
             <div style="font-size:19px;font-weight:bold;">Your password has been reset</div>
-            <div style="font-size:13px;margin-top:3px;color:#b8923a;letter-spacing:2px;">NIVARA GRAND &middot; angcINFRA</div>
+            <div style="font-size:13px;margin-top:3px;color:#b8923a;letter-spacing:2px;">NIVARA GRAND &middot; ANGC Infra</div>
           </td>
         </tr>
 
@@ -19,7 +19,7 @@
             <p style="margin:0 0 14px;">Dear <?= esc($name) ?>,</p>
 
             <p style="margin:0 0 18px;">
-              An administrator has reset the password on your angcINFRA account. Your new
+              An administrator has reset the password on your ANGC Infra account. Your new
               password is below — please sign in with it and change it to something only
               you know.
             </p>
@@ -55,7 +55,7 @@
                 <td style="padding:13px 16px;font-size:12.5px;color:#9a3412;line-height:1.55;">
                   <strong>Please change it after signing in.</strong>
                   This password was generated automatically and sent by email, so treat it as
-                  temporary. Nobody at angcINFRA can see it — not even the administrator who
+                  temporary. Nobody at ANGC Infra can see it — not even the administrator who
                   reset it.
                 </td>
               </tr>

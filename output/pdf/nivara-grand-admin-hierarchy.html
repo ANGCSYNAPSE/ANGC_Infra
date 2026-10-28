@@ -1,0 +1,335 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Nivara Grand - Admin & Staff</title>
+<style>body{font:14px/1.55 "Segoe UI",sans-serif;color:#1b1f24;max-width:860px;margin:30px auto}h1{font-size:23px}.row{padding:3px 10px;border-left:3px solid #1d4ed8}.top{font-weight:bold;background:#f5f7fa;margin-top:12px}.n{display:inline-block;width:90px;color:#5f6b7a}section{page-break-before:always}@media print{body{font-size:11px}section:first-child{page-break-before:auto}}</style></head><body>
+<section><h1>Nivara Grand | Hierarchy 4 — Admin Panel</h1>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">1</span>Dashboard</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.1</span>Project filter (All Projects / one project)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.2</span>Featured project: availability and sold quantity / area in the project-specific unit</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.3</span>Cards: Commission, Withdrawals Done, Team Volume</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.4</span>Volume Analytics: Total Team Volume, Today, Unverified Revenue, Credit Note Volume</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.5</span>Income Distribution: Direct, Passup</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.6</span>Withdrawal Status: Combined, Pending / Processing, Available, Done</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.7</span>Registry Overview - Distribution</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">1.7.1</span>Monthly throughput</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">1.7.2</span>In Process, Done, Pending, Missed / Overdue</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">1.7.3</span>Received, Scanned, Uploaded, Delivered, Delivery Pending</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.8</span>Registry Details Overview: Verification, Scheduling (Scheduled / Rescheduled / Cancelled), Delivery</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.9</span>Upcoming Payments - next 30 days</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">1.9.1</span>Window filter: 7 / 15 / 30 / 60 / 90 days</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">1.9.2</span>Plan filter: configured payment-plan categories / All Plans</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">1.9.3</span>Table: User, Sale ID, Plan, Instalment, Amount</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">1.9.4</span>Actions: Remind, Remind TDS, Copy Link, Open</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.10</span>Used Credit Notes (all notes applied against payments)</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">2</span>Projects</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">2.1</span>Add Project / Edit Project</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.1.1</span>Project name, total layout area and access</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.1.2</span>Project Type: Plot, Housing, or both</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.1.3</span>Plot financial settings</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.1.3.1</span>Basic selling price, inaugural discount and offered price per sq. yd</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.1.3.2</span>Shared project percentage and minimum withdrawal</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.1.4</span>Additional Charges - paid at registry</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.1.4.1</span>EDC per sq. yd, maintenance amount and period</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.1.4.2</span>Single and double PLC percentages; plot inventory selects the applicable PLC</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.1.5</span>Plot Payment Plan (staged) [only if offered]</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.1.5.1</span>Stage label, percentage, due days and displayed timeline; shares total 100%</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.1.6</span>House Types [only if Housing selected]</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.1.6.1</span>Type name, plot size, floor-plan image</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.1.6.2</span>Plot cost: fixed amount or area x rate per sq. yd</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.1.6.3</span>Construction cost: fixed amount or built-up area x rate per sq. ft</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.1.6.4</span>Construction GST, cost note, configuration, construction area and plot dimensions</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.1.6.5</span>Rentable units, rental range and rental ROI note</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.1.7</span>Housing Payment Stages -&gt; stage label, percentage, due days and timeline</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.1.8</span>Khasra mapping; address, city, state, PIN, country and map URL</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.1.9</span>Description, 3D map / embed and project images -&gt; save configuration</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">2.2</span>All Projects</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.2.1</span>Project cards -&gt; sales progress, area / quantity and pricing</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.2.2</span>View Details -&gt; project overview, configured inventory / pricing and gallery</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.2.3</span>Edit project configuration; change project status</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.2.4</span>Open Payment Plans to configure the project purchase plans</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">2.3</span>Project Access</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.3.1</span>Project list -&gt; Manage</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.3.2</span>Open to every member (one-way, cannot be made private again)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.3.3</span>Members with access -&gt; Remove</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.3.4</span>Add members / Add everyone on a Member List</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">2.4</span>Plot Inventory - Plot / Housing projects</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.4.1</span>Select project -&gt; Available, Held, Booked, Sold and map status</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.4.2</span>Inventory list</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.2.1</span>Filters: project, status, block, khasra, size and search</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.2.2</span>Inspect plot / house number, size, facing, holder / sale and hold expiry</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.2.3</span>Edit inventory, release eligible holds, delete eligible available inventory</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.2.4</span>Free expired checkout holds (30-minute hold period)</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.2.5</span>Assign khasra to a plot-number range; export inventory CSV</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.4.3</span>Map view -&gt; layout, plot status, fit view and plot numbers</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.4.4</span>Release Phases</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.4.1</span>Create phase (name / notes) -&gt; assign plots</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.4.2</span>Open / close phase; move plots or withhold them from sale</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.4.3</span>Download phase schedule template; delete eligible phase</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.4.5</span>Map &amp; Schedule</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.5.1</span>Import traced geometry JSON -&gt; import official schedule CSV</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.5.2</span>Review provisional areas / differences; test-area mode where needed</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.5.3</span>Remove map / revert test areas through the provided controls</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.4.6</span>Add / Edit Plot or House</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.6.1</span>Project, plot number, size, block, khasra, facing and road width</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.6.2</span>Plot kind, corner flag, PLC (none / single / double)</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.6.3</span>House type [for housing inventory]; availability follows inventory and phase rules</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.4.7</span>Bulk Add / Import</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.7.1</span>Generate numbered plots using block, start number, count, size, padding and facing</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">2.4.7.2</span>Download CSV template -&gt; import inventory -&gt; review result</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">2.5</span>Payment Plans (opened from the project configuration)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.5.1</span>Select project -&gt; choose panels -&gt; add or edit a plan</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.5.2</span>Code, member-facing name, tab caption, order and Offered toggle</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.5.3</span>Paid today: calculation method, amount, minimum and quantity bands</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.5.4</span>The rest: repayment method, instalment count, frequency and due dates</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.5.5</span>Charges: interest and admin-fee configuration</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.5.6</span>Rules: quantity bounds, discount basis, overdue days and ROI multiplier</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">2.5.7</span>Preview what a member would pay -&gt; save</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">3</span>Users</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.1</span>Verified Users</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.1.1</span>Cards: Total Verified, Investors, Brokers, Active Credit Notes, Partial Pay Enabled</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.1.2</span>Table: Name, Email, Rank, Mobile, Aadhaar, PAN, Type, CN Status</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.1.3</span>Actions: View Profile, View Team Tree, WhatsApp</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.1.4</span>Set Partial Payment (member / whole team)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.2</span> Verified Investors (same list, investors only)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.3</span> Verified Brokers (same list, brokers only)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.4</span>Unverified Users</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.4.1</span>Cards: Total, Verified, Unverified, Active</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.4.2</span>Table: Name, Status, Verification, Email, Mobile, Aadhaar, PAN</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.4.3</span>Actions: Verify profile, Edit user (identity, password, address, documents), Archive user</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.5</span>All Users (verified + unverified)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.6</span>Deleted Users (archived)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.7</span>Pending Payment Users</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.7.1</span>Cards: Total Pending, No Credit Note, Active CN, CN Used - Unpaid</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.7.2</span>Actions: Send Reminder Email, View Profile, WhatsApp</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.7.3</span>Issue Credit Note popup (code, type fixed / %, value, min purchase, usage, expiry)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.8</span>Incomplete KYC</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.8.1</span>Cards: Total Pending KYC, KYC Missing, Reminders Sent</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.8.2</span>Actions: Send Profile Reminder Email, View User, WhatsApp Reminder</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.9</span>Rejected Users</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.9.1</span>Cards: Total Rejected, Unique Sponsors</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.9.2</span>Actions: View Profile, WhatsApp</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.10</span>Company Users</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.10.1</span>Cards: Total, Brokers, Investors</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.10.2</span>Type: Company Broker / Company Investor / Uncategorised</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.11</span>Member Lists</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.11.1</span>New list (Name, Description) -&gt; Create</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.11.2</span>Your lists: Members, Created, Archived -&gt; Open</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.11.3</span>Manage list: Add members (with note), Remove, Edit details, Delete list</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.12</span>View User (opened from any list)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.12.1</span>Header: photo, badges, Total Income, Team, Units Sold, Total Purchase, Member Since</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.12.2</span>Referral links (Broker / Investor) + copy</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.12.3</span>Toggle: Broker URL for this investor</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.12.4</span>Tab: Personal Info (details, KYC numbers, address)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.12.5</span>Tab: KYC Documents (Aadhaar front / back, PAN - full-size view)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.12.6</span>Tab: GST only if GST registered</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.12.7</span>Tab: Admin</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.1</span>Verification: Approve User / Reject User</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.2</span>Rejected User Actions: Approve &amp; Re-activate Profile only if rejected</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.3</span>Online KYC: run PAN + bank, assist Aadhaar OTP</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.4</span>Rank Management: New Rank -&gt; Update Rank</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.5</span>Account Management: Change to Broker, Reset &amp; Email Password</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.6</span>Credit Note Issuance toggle</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.7</span>Downline Rank Upgrades toggle</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.8</span>Request Refund toggle + refund admin charge -&gt; Save</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.9</span>KYC for Refunds (online KYC rule)</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.10</span>Pay with Income permission / Adjust Income -&gt; Pending Payment -&gt; Apply Adjustment</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.11</span>Delayed Payment Schedule: instalments, frequency, first due date -&gt; Grant / Revoke</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.12</span>Role Actions: Make Company User, Make Accounts User, Make User Verifier</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.13</span>Upgrade User Rank</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">3.12.7.14</span>Danger Zone: Blacklist User, Downgrade Rank</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.12.8</span>Tab: Add-on Members -&gt; view / Approve / Reject / Delete</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.12.9</span>Tab: Account Ledger</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">4</span>Payment (shows count of new payments)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">4.1</span>Verify Details (Stage A) (shows count of new payments)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.1.1</span>Table: Sale ID, Broker / Investor, Name, Project, Units, Billed, TDS, Paid, Balance, Plan, Method, Txn ID / Credit Note</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.1.2</span>Payment Review popup: plan, amount, date, mode, transaction ID, receipt / slip, credit note check</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.1.3</span>Verify Details -&gt; moves to Stage B</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.1.4</span>Correct the amount (actual amount + reason + receipt)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.1.5</span>Mark Part Payment</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.1.6</span>Reject Payment (reason)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">4.2</span>Bank Confirm (Stage B) (shows count waiting for bank)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.2.1</span>Same table, rows already Stage-A verified</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.2.2</span>Select company bank account that received the money</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.2.3</span>Confirm Receipt -&gt; payment Approved (commissions generated)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">4.3</span>Received History</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.3.1</span>Date filter (From / To / Today)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.3.2</span>Status: Approved / Rejected / Abandoned</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.3.3</span>View Commission Details (incomes for the sale)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.3.4</span>View Receipt / View Credit Note</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.3.5</span>TDS: Verify submitted challan / Mark TDS Paid manually</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.3.6</span>Return to Stage A verification</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">4.4</span>Rejected / Abandoned</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.4.1</span>View Rejection Reason</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.4.2</span>Reopen for review</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">4.5</span>All Sales (Approved Sales Ledger)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.5.1</span>Cards: Total Sales, Total Received, Total TDS, Reversed Sales</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.5.2</span>Table: Sale ID, Project, Customer, Contact, Units, TDS Status, Sale Status</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.5.3</span>View Customer Profile</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.5.4</span>Reverse Sale (type Sale ID to confirm - cannot be undone)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">4.6</span>Upcoming Payments</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.6.1</span>Overdue / Due today / Upcoming</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.6.2</span>Filters: Window, Member type, Plan, Status</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.6.3</span>Table: Due, Member, Sale, Project, Slot, Amount due, Balance</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.6.4</span>Open Pay Now / Send in-app reminder</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">4.7</span>Income Adjustments (shows count of pending)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.7.1</span>Cards: Total Requests, Pending, Approved</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.7.2</span>Table: User, Project, Sale ID, Amount, Source (Payment #), Requested, Status</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.7.3</span>Approve / Reject</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.7.4</span>Refresh</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">5</span>Sold Property (shows count of refund requests)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">5.1</span>Sold Properties</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.1.1</span>Cards: Total Sales, sold quantity / area, Total Billed, Completed</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.1.2</span>Table: Sale, User, Units, Project, Payments, Paid, Balance, Status</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.1.3</span>Expand -&gt; payment records -&gt; View Payment Details</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.1.4</span>Commission Distribution per payment</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">5.2</span>Refunds</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.2.1</span>Cards: Total Refunds, Refunded, Pending / Processing, Held (Locks + Liens)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.2.2</span>Table: Refund, Sale, Owner, Project, Units, Paid, Admin charge, Commission Recovered, Refundable, Status</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.2.3</span>Refund Detail: refund payments, commission reversals, liens, submitted documents (PDF), courier acknowledgement</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.2.4</span>Record Refund Payment: amount, channel (Cheque / NEFT / RTGS / IMPS / UPI / Bank Transfer; no cash), cheque or UTR reference, note</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.2.5</span>Reject Refund Request: instructions for member -&gt; Reject &amp; Notify Member / Keep Refund</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.2.6</span>Commission Liens &amp; Locks: member, state, lien, recovered, balance</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">6</span>My Team</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">6.1</span>Direct Team (same table as member: View User, View Tree)</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">7</span>Income</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">7.1</span>Direct Income (all users; adds Receiver Name / ID)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">7.2</span>Passive Income (all users; adds Receiver Name / ID)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">7.3</span>Rank Upgrade (all users)</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">8</span>Withdrawals (shows count of pending + approved)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">8.1</span>Pending Withdrawals</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">8.1.1</span>Cards: Pending Requests, Total Requested, Total Available, Unique Users</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">8.1.2</span>View &amp; Approve popup: requested by, transfer-to bank, amount, on-hold income records, user comments</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">8.1.2.1</span>Adjust Amount</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">8.1.2.2</span>Approve Request (send to processing)</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">8.1.2.3</span>Part Payment (amount to release now -&gt; send to processing)</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">8.1.2.4</span>Reject Request &amp; Refund User (rejection reason)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">8.1.3</span>Invoice PDF</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">8.2</span>Approved Withdrawals</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">8.2.1</span>Cards: Approved Requests, Net Payable, Total TDS, Credit Notes</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">8.2.2</span>Table: Requested, Approved (Net), TDS, CN Amount / Adjusted / Balance</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">8.2.3</span>Payment Breakdown: requested, released, TDS, credit note amount / adjusted / balance, net payable</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">8.2.4</span>Complete -&gt; Amount Released, Method (Bank Transfer / IMPS / NEFT / Cheque), Transaction ID / UTR, Payment Screenshot -&gt; Mark as Completed</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">8.3</span>Completed Withdrawal</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">8.3.1</span>Cards: Completed, Total Transferred, Unique Recipients, Top Method</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">8.3.2</span>Table: Date, Amount, Transaction ID, Method, Bank, Receipt PDF</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">8.4</span>Rejected Withdrawals</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">8.4.1</span>Cards: Rejected, Amount Returned, Members</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">8.4.2</span>Table: Requested On, Amount, Rejected On, Reason, Bank</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">9</span>Registry Mgmt</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">9.1</span>Slot Booking (calendar)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">9.1.1</span>Project filter</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">9.1.2</span>Manage time slots for a date: Add slot -&gt; Save All Slots</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">9.1.3</span>Bookings for the month: customer, ref, payment details (View Payments)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">9.1.4</span>Approve Booking -&gt; Approve &amp; Send Email</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">9.1.5</span>Reschedule missed booking (next available date + time slot)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">9.2</span>Approved Slots</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">9.2.1</span>Table: Slot, Customer, Project, Email, Mobile, Ref Code, Status</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">9.2.2</span>View Details</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">9.2.3</span>Advance stage: Processed -&gt; Registry Received -&gt; Scanned -&gt; Uploaded -&gt; Delivered</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">9.3</span>Processed Reg (same table, advance stage)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">9.4</span>Missed / Overdue</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">9.4.1</span>Assign a New Registry Date (date + time slot) -&gt; Save New Date</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">9.4.2</span>Open Calendar</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">10</span>Ranks Mgmt</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">10.1</span>Ranks list per project: Rank Name, Value %, INR Value, 30% Min Value, Reward, Reward Value, Picture</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">10.2</span>Add / Edit Rank: Project, Name, Value %, Value INR, 30% Min Value, Reward description, Award value, Reward image</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">11</span>Settings</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">11.1</span>Application</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.1.1</span>System: Maintenance mode, Application status (Live / Down)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.1.2</span>Features: Registry distribution chart, Default deactivation policy, Company broker, Referral QR &amp; share sheet</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.1.3</span>Tax &amp; statutory rates: TDS receivable, TDS payable, GST, effective date + rate history</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.1.4</span>Company: Broker registration fee (0 = free), Company / master account</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.1.5</span>Money &amp; purchase rules (company default + per-project override)</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">11.1.5.1</span>Refund admin cost per unit</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">11.1.5.2</span>Refundable commission cap</div>
+<div class="row " style="padding-left:76px">&#9744; <span class="n">11.1.5.3</span>Block purchase while dues are open</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.1.6</span>Ledger maintenance: Rebuild income ledger (disabled)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">11.2</span>Email</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.2.1</span>Provider: SMTP / SendGrid / Zeptomail</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.2.2</span>Protocol, Encryption, Host, Port, Username, Password / API key</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.2.3</span>Sender: From Name, From Email</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">11.3</span>Integrations</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.3.1</span>WhatsApp API (enable, provider, endpoint, token, phone ID, business ID)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.3.2</span>SMS Provider (enable, endpoint, API key, sender ID, template ID)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.3.3</span>Razorpay (Key ID, Key Secret, API URL, Webhook Secret)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">11.4</span>Company Profile</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.4.1</span>Entity: Company Name, CIN, GSTIN</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.4.2</span>Office / Branch addresses: Add, Edit, Delete</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.4.3</span>Refund form PDF upload</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.4.4</span>Company bank accounts: Add, Edit, Set as Default, Shown to user</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">11.5</span>Company Users</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.5.1</span>Create: First / Last Name, Email, Mobile, Password, Role</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">11.5.2</span>List: Name, Role, Status -&gt; Edit / Delete</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">12</span>Notifications Mgmt</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">12.1</span>Audience: All Users, Payments Due, Verified, Unverified, Brokers, Single User (search)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">12.2</span>Severity, Title, Message, Optional CTA Link</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">12.3</span>Also send via email</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">12.4</span>Sent notifications history</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">13</span>Credit Notes</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">13.1</span>Manage Credit Notes</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">13.1.1</span>Table: Code, Project, User, Ref Code, Type, Value, Limit / Used, Expires, Created By, Assigned To, Status</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">13.1.2</span>Source: Admin / User / Broker Pool</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">13.2</span>New Credit Note</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">13.2.1</span>Search user (shows if eligible), Project, Code (12 chars), Discount Type (fixed / %), Value, Min Purchase, Usage, Expiry, Active</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">13.3</span>Edit Credit Note</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">13.4</span>Bulk Broker Credit Notes</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">13.4.1</span>Issue to Broker, How many (50 / 100), Discount Value, Min Purchase, Expiry, Next Code</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">14</span>RoI Codes</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">14.1</span>Manage RoI Codes</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">14.1.1</span>Cards: Total Codes, Active, Total Uses, Expired / Inactive</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">14.1.2</span>Filters: Search, Status, RoI %</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">14.1.3</span>Table: Code, Project, RoI %, Status, Min Units, Uses, Limit, Expires, Description</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">14.1.4</span>Edit / Delete</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">14.2</span>Create / Edit RoI Code</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">14.2.1</span>Project, Code, RoI %, Description</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">14.2.2</span>Per-plan discounts where supported; values follow the selected project configuration</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">14.2.3</span>Min Units, Usage Limit, Expires At, Status</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">14.2.4</span>Live preview (sample purchase)</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">15</span>Banners Mgmt</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">15.1</span>Banner list -&gt; Edit / Delete</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">15.2</span>Add / Edit Banner: Title, Display Order, Heading, Body Text, Link URL, Status, Image</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">16</span>Profile (top bar)</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">17</span>Homepage</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">18</span>Logout</div>
+</section>
+<section><h1>Nivara Grand | Hierarchy 5 — Staff Roles</h1>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">1</span>Accounts A (Stage A)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.1</span>Dashboard: payments I verified + quick links</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.2</span>Verify Details (Stage A)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.3</span>Approved History</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.4</span>Rejected / Abandoned</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">1.5</span>Upcoming Payments</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">2</span>Accounts B (Stage B)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">2.1</span>Dashboard: payments I confirmed + quick links</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">2.2</span>Bank Confirm (Stage B)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">2.3</span>Approved History</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">2.4</span>Rejected / Abandoned</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">2.5</span>Upcoming Payments</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">3</span>KYC Verifier</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.1</span>Dashboard: my handled items + quick links</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">3.2</span>KYC Verification</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.2.1</span>Pending KYC</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.2.2</span>Verified Users</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.2.3</span> Verified Investors</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.2.4</span> Verified Brokers</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">3.2.5</span>Rejected Users</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">4</span>Withdrawal Verifier (1st / 2nd verify)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">4.1</span>Dashboard: withdrawals I serviced + quick links</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">4.2</span>Withdrawals (Verify) / Withdrawals (2nd Verify)</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.2.1</span>Pending Withdrawals</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.2.2</span>Approved Withdrawals</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.2.3</span>Completed Withdrawals</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">4.2.4</span>Rejected Withdrawals</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">5</span>Registry Staff</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">5.1</span>Dashboard: my handled items + quick links</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">5.2</span>Registry Mgmt</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.2.1</span>Slot Booking</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.2.2</span>Approved Slots</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.2.3</span>Processed Reg</div>
+<div class="row " style="padding-left:54px">&#9744; <span class="n">5.2.4</span>Missed / Overdue</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">6</span>Company (sub-admin, configurable role)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">6.1</span>Dashboard (sub-admin)</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">6.2</span>Project Access only if role permission given</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">6.3</span>Member Lists only if role permission given</div>
+<div class="row top" style="padding-left:10px">&#9744; <span class="n">7</span>Common to all staff</div>
+<div class="row " style="padding-left:32px">&#9744; <span class="n">7.1</span>Profile, Homepage, Logout</div>
+</section>
+</body></html>

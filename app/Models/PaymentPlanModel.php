@@ -15,9 +15,14 @@ class PaymentPlanModel extends Model
     protected $table      = 'payment_plans';
     protected $primaryKey = 'id';
 
+    /** What a plan row applies to: plots (every plan that existed before houses) or built houses. */
+    public const KIND_PLOT    = 'plot';
+    public const KIND_HOUSING = 'housing';
+
     protected $allowedFields = [
         'project_id',
         'code',
+        'kind',
         'version',
         'label',
         'subtitle',
@@ -54,7 +59,7 @@ class PaymentPlanModel extends Model
 
         foreach (['full', 'part', 'emi', '90day'] as $code) {
             $displayOrder = $order++;
-            $exists = $this->where('project_id', $projectId)->where('code', $code)->countAllResults() > 0;
+            $exists = $this->where('project_id', $projectId)->where('code', $code)->where('kind', self::KIND_PLOT)->countAllResults() > 0;
             if ($exists) {
                 continue;
             }
@@ -69,6 +74,7 @@ class PaymentPlanModel extends Model
             $this->insert([
                 'project_id'    => $projectId,
                 'code'          => $code,
+                'kind'          => self::KIND_PLOT,
                 'version'       => 1,
                 'label'         => $terms['label'] ?? $code,
                 'subtitle'      => null,
@@ -86,14 +92,149 @@ class PaymentPlanModel extends Model
     }
 
     /**
-     * The plans a project currently offers: active, current versions only,
+     * Give a project its two house plans if it has none: Full Payment (the member chooses today's amount,
+     * at least the minimum) and the Milestone plan (a booking amount today, the rest over the construction
+     * stages). Same terms the purchase page used for houses before these were editable, so nothing changes
+     * until an admin edits them. A booking amount of 0 means "stage 1's own share", as before.
+     *
+     * @return int number of plans created
+     */
+    public function seedHousingDefaultsForProject(int $projectId): int
+    {
+        if ($projectId <= 0) {
+            return 0;
+        }
+
+        $svc      = new \App\Services\PlanTermsService();
+        $defaults = [
+            'full'      => $svc->terms('full'),
+            'milestone' => ['down_payment' => ['type' => 'fixed', 'amount' => 0]] + (array) $svc->terms('milestone'),
+        ];
+        $created = 0;
+        $order   = 0;
+
+        foreach ($defaults as $code => $terms) {
+            $displayOrder = $order++;
+            if ($terms === null || $this->where('project_id', $projectId)->where('code', $code)->where('kind', self::KIND_HOUSING)->countAllResults() > 0) {
+                continue;
+            }
+            $eligibility = $terms['eligibility'] ?? ['min_qty' => 1, 'max_qty' => null];
+            unset($terms['eligibility']);
+
+            $this->insert([
+                'project_id'    => $projectId,
+                'code'          => $code,
+                'kind'          => self::KIND_HOUSING,
+                'version'       => 1,
+                'label'         => $terms['label'] ?? $code,
+                'subtitle'      => null,
+                'terms'         => json_encode($terms),
+                'eligibility'   => json_encode($eligibility),
+                'display_order' => $displayOrder,
+                'is_active'     => 1,
+                'superseded_by' => null,
+                'created_by'    => null,
+            ]);
+            $created++;
+        }
+
+        return $created;
+    }
+
+    /**
+     * Give a plot project's Staged Plan its booking-amount row (0 = stage 1's own share, as before), so the
+     * admin can set what is paid online at checkout. Only for projects whose plot stages are switched on.
+     */
+    public function seedPlotStagedForProject(int $projectId): bool
+    {
+        if ($projectId <= 0 || $this->where('project_id', $projectId)->where('code', 'milestone')->where('kind', self::KIND_PLOT)->countAllResults() > 0) {
+            return false;
+        }
+        $terms = ['down_payment' => ['type' => 'fixed', 'amount' => 0]] + (array) (new \App\Services\PlanTermsService())->terms('milestone');
+        unset($terms['eligibility']);
+        $terms['label'] = 'Staged Plan';
+
+        return (bool) $this->insert([
+            'project_id'    => $projectId,
+            'code'          => 'milestone',
+            'kind'          => self::KIND_PLOT,
+            'version'       => 1,
+            'label'         => 'Staged Plan',
+            'subtitle'      => null,
+            'terms'         => json_encode($terms),
+            'eligibility'   => json_encode(['min_qty' => 1, 'max_qty' => null]),
+            'display_order' => 99,
+            'is_active'     => 1,
+            'superseded_by' => null,
+            'created_by'    => null,
+        ]);
+    }
+
+    /** The standard plans every project starts with, per kind (the Staged Plan for plots has its own switch). */
+    public const STANDARD = [
+        self::KIND_PLOT    => ['full', 'part', 'emi', '90day'],
+        self::KIND_HOUSING => ['full', 'milestone'],
+    ];
+
+    /**
+     * Every plan a project can offer: the standard plans plus each custom plan ("Add a plan") any
+     * project has, so a plan made once can be reused on other projects (Payment Plans > Reuse a plan).
+     * A custom plan's template is its most recent current version anywhere.
+     *
+     * @return list<array{code:string,label:string,subtitle:?string,standard:bool,template_id:?int}>
+     */
+    public function catalogue(string $kind): array
+    {
+        $svc = new \App\Services\PlanTermsService();
+        $out = [];
+        foreach (self::STANDARD[$kind] ?? [] as $code) {
+            $label = $kind === self::KIND_HOUSING && $code === 'milestone' ? 'Milestone Plan' : (string) ($svc->terms($code)['label'] ?? $code);
+            $out[$code] = ['code' => $code, 'label' => $label, 'subtitle' => null, 'standard' => true, 'template_id' => null];
+        }
+        $rows = $this->where('kind', $kind)->where('superseded_by', null)
+            ->whereNotIn('code', array_merge(self::STANDARD[$kind] ?? [], ['milestone']))
+            ->orderBy('id', 'DESC')->findAll();
+        foreach ($rows as $r) {
+            $out[$r['code']] ??= ['code' => $r['code'], 'label' => (string) $r['label'], 'subtitle' => $r['subtitle'], 'standard' => false, 'template_id' => (int) $r['id']];
+        }
+
+        return array_values($out);
+    }
+
+    /**
+     * Give a project a custom plan another project has (Payment Plans > "Reuse a plan"): a copy of the
+     * plan's most recent current version, as this project's own version 1, switched on. From then on
+     * each project edits its own copy. Returns false when the project already has the plan or no
+     * project has it.
+     */
+    public function copyPlan(int $projectId, string $kind, string $code): bool
+    {
+        $item = array_column($this->catalogue($kind), null, 'code')[$code] ?? null;
+        if ($projectId <= 0 || !$item || $item['template_id'] === null || $this->currentVersion($projectId, $code, $kind) !== null) {
+            return false;
+        }
+        $tpl = $this->find($item['template_id']);
+        if (!$tpl) {
+            return false;
+        }
+
+        return (bool) $this->insert([
+            'project_id' => $projectId, 'code' => $code, 'kind' => $kind, 'version' => 1,
+            'label' => $tpl['label'], 'subtitle' => $tpl['subtitle'], 'terms' => $tpl['terms'], 'eligibility' => $tpl['eligibility'],
+            'display_order' => $tpl['display_order'], 'is_active' => 1, 'superseded_by' => null, 'created_by' => session()->get('user_id') ?: null,
+        ]);
+    }
+
+    /**
+     * The plans a project currently offers for one kind of purchase: active, current versions only,
      * in display order.
      *
      * @return array<int, array<string, mixed>>
      */
-    public function activeForProject(int $projectId): array
+    public function activeForProject(int $projectId, string $kind = self::KIND_PLOT): array
     {
         return $this->where('project_id', $projectId)
+            ->where('kind', $kind)
             ->where('is_active', 1)
             ->where('superseded_by', null)
             ->orderBy('display_order', 'ASC')
@@ -107,10 +248,11 @@ class PaymentPlanModel extends Model
      *
      * @return array<string, mixed>|null
      */
-    public function currentVersion(int $projectId, string $code): ?array
+    public function currentVersion(int $projectId, string $code, string $kind = self::KIND_PLOT): ?array
     {
         return $this->where('project_id', $projectId)
             ->where('code', $code)
+            ->where('kind', $kind)
             ->where('superseded_by', null)
             ->first();
     }

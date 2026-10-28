@@ -12,7 +12,7 @@
     <link href="<?= base_url('assets/libs/datatables.net-select-bs4/css/select.bootstrap4.min.css') ?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/icons.min.css') ?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <script src="<?= base_url('assets/js/config.js') ?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
@@ -115,7 +115,7 @@
             <div class="wd-hero">
                 <div class="wd-hero-content">
                     <div class="wd-breadcrumb">
-                        <a href="#">angcINFRA</a><span>/</span><a href="#">Withdrawals</a><span>/</span><span>History</span>
+                        <a href="#">ANGC Infra</a><span>/</span><a href="#">Withdrawals</a><span>/</span><span>History</span>
                     </div>
                     <h1 class="wd-hero-title">Withdrawal History</h1>
                     <p class="wd-hero-sub"><?= $isStaff ? 'Every withdrawal request across all members and statuses' : 'Every withdrawal you have requested — download the invoice or payout receipt' ?></p>
@@ -267,7 +267,7 @@
 <script src="<?= base_url('assets/libs/datatables.net-keytable/js/dataTables.keyTable.min.js') ?>"></script>
 <script src="<?= base_url('assets/libs/datatables.net-select/js/dataTables.select.min.js') ?>"></script>
 <script src="<?= base_url('assets/js/pages/datatables.init.js') ?>"></script>
-<script src="<?= base_url('assets/js/app.js') ?>"></script>
+<script src="<?= base_url('assets/js/app.js?v=20261026') ?>"></script>
 <script>
 $(document).ready(function(){
     <?php if ($totalCount > 0): ?>

@@ -2,7 +2,7 @@
 
     <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -114,7 +114,7 @@
                 <div class="rf-hero">
                     <div class="rf-hero-content">
                         <div class="rf-breadcrumb">
-                            <a href="<?= site_url('dashboard') ?>">angcINFRA</a><span>/</span>
+                            <a href="<?= site_url('dashboard') ?>">ANGC Infra</a><span>/</span>
                             <a href="<?= site_url('properties/purchasehistory') ?>">Purchase History</a><span>/</span>
                             <span>Refund</span>
                         </div>
@@ -392,7 +392,7 @@
                                                style="display:block;width:100%;max-width:520px;border:1.5px solid var(--rf-border);border-radius:9px;padding:10px 12px;font-size:13px;background:#fff;" required>
                                         <label style="display:flex;align-items:flex-start;gap:9px;margin-top:14px;font-size:13px;color:var(--rf-text);cursor:pointer;">
                                             <input type="checkbox" id="courier_ack_late" name="courier_ack" value="1" style="margin-top:3px;width:16px;height:16px;" required>
-                                            <span>I confirm the uploaded PDF contains all required documents, and I will courier the physical copies to the Head Office, angcINFRA.</span>
+                                            <span>I confirm the uploaded PDF contains all required documents, and I will courier the physical copies to the Head Office, ANGC Infra.</span>
                                         </label>
                                         <div class="rf-actions" style="margin-top:16px;">
                                             <a href="<?= site_url('properties/purchasehistory') ?>" class="rf-btn rf-btn-cancel"><i class="mdi mdi-arrow-left"></i> Back to Purchase History</a>
@@ -459,7 +459,7 @@
                                         <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--rf-muted);line-height:1.7;">
                                             <li>Submitting this request <strong>places a hold on the commission</strong> paid to your network for this sale; the affected members cannot withdraw that amount while the request is active.</li>
                                             <li>You must upload the <strong>signed &amp; scanned documents within <?= (int) $uploadDays ?> days</strong> of submitting. If you don't, the request <strong>automatically expires</strong> and the commission hold is released — you may then start again.</li>
-                                            <li>You must also <strong>courier the signed physical copies</strong> to the Head Office, angcINFRA. The refund is processed only after the couriered documents are received and verified.</li>
+                                            <li>You must also <strong>courier the signed physical copies</strong> to the Head Office, ANGC Infra. The refund is processed only after the couriered documents are received and verified.</li>
                                             <li>The refundable amount shown is an <strong>estimate</strong>, subject to verification and company approval. Admin charges and non-recoverable commission are deducted as shown above.</li>
                                         </ul>
                                     </div>
@@ -492,7 +492,7 @@
     <?= view('layouts/offcanvas'); ?>
 
     <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
-    <script src="<?= site_url('assets/js/app.js') ?>"></script>
+    <script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
     <script>
         function rfCheckPdf(f) {
             if (!f || !f.files.length) return true; // optional

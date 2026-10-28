@@ -23,7 +23,7 @@
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 </head>
 
 <body>
@@ -159,7 +159,7 @@
     <script src="<?= base_url('assets/js/pages/dashboard-analytics.init.js')?>"></script>
 
     <!-- App js -->
-    <script src="<?= base_url('assets/js/app.js')?>"></script>
+    <script src="<?= base_url('assets/js/app.js?v=20261026')?>"></script>
 
 </body>
 

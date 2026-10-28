@@ -9,7 +9,7 @@ $inr  = static fn ($n) => '&#8377;' . (function_exists('inr_number') ? inr_numbe
 $dt   = static fn ($s) => $s ? date('d M Y', strtotime((string) $s)) : '—';
 $name = trim(($p['first_name'] ?? '') . ' ' . ($p['last_name'] ?? '')) ?: 'Customer';
 $custAddr = array_filter([$p['address'] ?? '', $p['city'] ?? '', $p['state'] ?? '', $p['pincode'] ?? '']);
-$companyName = $company['company_name'] ?? 'angcINFRA';
+$companyName = $company['company_name'] ?? 'ANGC Infra';
 $coAddr = $companyAddr ?? [];
 $coLines = array_filter([
     $coAddr['address'] ?? '',
@@ -20,7 +20,8 @@ $projectName = ($p['project_name'] ?? '') ?: 'Plot Booking';
 $location    = implode(', ', array_filter([$p['project_address'] ?? '', $p['project_city'] ?? '', $p['project_state'] ?? '']));
 $plot      = $plot ?? null;
 $plotNo    = $plot['plot_no'] ?? '';
-$areaYd    = (int) ($p['sold_units'] ?? 0) ?: (int) round((float) ($plot['size_value'] ?? 0));
+// The plot's size, else the size booked on the sale's first row (this row may be a top-up with 0).
+$areaYd    = (int) round((float) ($plot['size_value'] ?? 0)) ?: (int) round((float) ($saleUnits ?? 0)) ?: (int) ($p['sold_units'] ?? 0);
 $lineAmt   = (float) $grossValue;                         // plot value before discounts
 $rate      = $areaYd > 0 ? $lineAmt / $areaYd : $lineAmt; // per sq. yard
 $invoiceDate = $p['payment_date'] ?? $p['created_at'] ?? null;
@@ -175,7 +176,11 @@ $gold  = '#b8923a';
     <tr><td style="border:0;"></td><td class="l">Less: Launch Discount</td><td class="v">- <?= $inr($roiDiscount) ?></td></tr>
     <?php endif; ?>
     <tr class="box"><td style="border:0;"></td><td class="l grand">Net Plot Value</td><td class="v grand"><?= $inr($billed) ?></td></tr>
-    <tr class="box"><td style="border:0;"></td><td class="l">Amount Paid</td><td class="v"><?= $inr($paidToDate) ?></td></tr>
+    <?php if ((float) ($paidBefore ?? 0) > 0): ?>
+    <tr class="box"><td style="border:0;"></td><td class="l">Paid Earlier</td><td class="v"><?= $inr($paidBefore) ?></td></tr>
+    <?php endif; ?>
+    <tr class="box"><td style="border:0;"></td><td class="l">This Payment (<?= esc($dt($invoiceDate)) ?>)</td><td class="v"><?= $inr($thisPayment ?? $paidToDate) ?></td></tr>
+    <tr class="box"><td style="border:0;"></td><td class="l">Total Paid</td><td class="v"><?= $inr($paidToDate) ?></td></tr>
     <tr class="box"><td style="border:0;"></td><td class="l grand">Balance Payable</td><td class="v grand"><?= $inr($balanceDue) ?></td></tr>
 </table>
 

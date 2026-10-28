@@ -47,7 +47,7 @@
                     </tr>
                     <tr>
                         <td align="center" style="padding:24px 32px 32px;">
-                            <p style="margin:0; color:#7a867d; font-size:12px; line-height:18px;">&copy; <?= date('Y') ?> angcINFRA. All rights reserved.</p>
+                            <p style="margin:0; color:#7a867d; font-size:12px; line-height:18px;">&copy; <?= date('Y') ?> ANGC Infra. All rights reserved.</p>
                         </td>
                     </tr>
                 </table>

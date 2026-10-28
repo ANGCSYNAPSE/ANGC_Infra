@@ -37,7 +37,14 @@ class PaymentReceiptService
             ->whereIn('status', PaymentModel::VERIFIED_STATUSES)
             ->where('id <=', $paymentId)
             ->get()->getRow()->amount_paid ?? 0);
-        $billed = (float) ($db->table('payments')
+        // The sale's own booking row (its first) carries the sale value and the plot size; a later
+        // top-up row only carries its own amount, with sold_units 0.
+        $saleRow = $db->table('payments')
+            ->select('amount_billed, sold_units' . ($db->fieldExists('plot_no', 'payments') ? ', plot_no' : ''))
+            ->where('sale_id', $row['sale_id'])
+            ->orderBy('id', 'ASC')
+            ->get(1)->getRowArray() ?: [];
+        $billed = (float) ($saleRow['amount_billed'] ?? 0) ?: (float) ($db->table('payments')
             ->selectMax('amount_billed')
             ->where('sale_id', $row['sale_id'])
             ->get()->getRow()->amount_billed ?? 0);
@@ -62,6 +69,15 @@ class PaymentReceiptService
         } catch (\Throwable $e) {
             // project_plots absent on an un-migrated database — fall back to the sale's units.
         }
+        // Link lost (inventory rebuilt): the plot number recorded on the sale when it was sold.
+        if ($plot === null && trim((string) ($saleRow['plot_no'] ?? '')) !== '') {
+            $plot = ['plot_no' => (string) $saleRow['plot_no']];
+            // The plot row usually still exists under the same number; take its block / size from there.
+            $same = $db->table('project_plots')->select('block, size_value, facing, is_corner')
+                ->where('project_id', (int) $row['project_id'])->where('plot_no', $plot['plot_no'])
+                ->get(1)->getRowArray();
+            $plot += $same ?: [];
+        }
 
         $company = null;
         try {
@@ -80,6 +96,9 @@ class PaymentReceiptService
             'roiDiscount'  => $roiDisc,
             'grossValue'   => round($billed + $creditNote + $roiDisc, 2),
             'paidToDate'   => $paidToDate,
+            'thisPayment'  => (float) $row['amount_paid'],
+            'paidBefore'   => max(0.0, $paidToDate - (float) $row['amount_paid']),
+            'saleUnits'    => (float) ($saleRow['sold_units'] ?? 0),
             'balanceDue'   => max(0.0, $billed - $paidToDate),
             'verifiedAt'   => (string) ($row['verified_b_at'] ?? '') ?: (string) ($row['updated_at'] ?? ''),
         ];

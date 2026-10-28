@@ -1,0 +1,821 @@
+{
+  "banks": [
+    {
+      "id": 1,
+      "name": "State Bank of India",
+      "is_active": 1
+    },
+    {
+      "id": 2,
+      "name": "Bank of Baroda",
+      "is_active": 1
+    },
+    {
+      "id": 3,
+      "name": "Bank of India",
+      "is_active": 1
+    },
+    {
+      "id": 4,
+      "name": "Bank of Maharashtra",
+      "is_active": 1
+    },
+    {
+      "id": 5,
+      "name": "Canara Bank",
+      "is_active": 1
+    },
+    {
+      "id": 6,
+      "name": "Central Bank of India",
+      "is_active": 1
+    },
+    {
+      "id": 7,
+      "name": "Indian Bank",
+      "is_active": 1
+    },
+    {
+      "id": 8,
+      "name": "Indian Overseas Bank",
+      "is_active": 1
+    },
+    {
+      "id": 9,
+      "name": "Punjab & Sind Bank",
+      "is_active": 1
+    },
+    {
+      "id": 10,
+      "name": "Punjab National Bank",
+      "is_active": 1
+    },
+    {
+      "id": 11,
+      "name": "UCO Bank",
+      "is_active": 1
+    },
+    {
+      "id": 12,
+      "name": "Union Bank of India",
+      "is_active": 1
+    },
+    {
+      "id": 13,
+      "name": "Axis Bank",
+      "is_active": 1
+    },
+    {
+      "id": 14,
+      "name": "Bandhan Bank",
+      "is_active": 1
+    },
+    {
+      "id": 15,
+      "name": "CSB Bank",
+      "is_active": 1
+    },
+    {
+      "id": 16,
+      "name": "City Union Bank",
+      "is_active": 1
+    },
+    {
+      "id": 17,
+      "name": "DCB Bank",
+      "is_active": 1
+    },
+    {
+      "id": 18,
+      "name": "Dhanlaxmi Bank",
+      "is_active": 1
+    },
+    {
+      "id": 19,
+      "name": "Federal Bank",
+      "is_active": 1
+    },
+    {
+      "id": 20,
+      "name": "HDFC Bank",
+      "is_active": 1
+    },
+    {
+      "id": 21,
+      "name": "ICICI Bank",
+      "is_active": 1
+    },
+    {
+      "id": 22,
+      "name": "IDBI Bank",
+      "is_active": 1
+    },
+    {
+      "id": 23,
+      "name": "IDFC FIRST Bank",
+      "is_active": 1
+    },
+    {
+      "id": 24,
+      "name": "IndusInd Bank",
+      "is_active": 1
+    },
+    {
+      "id": 25,
+      "name": "Jammu & Kashmir Bank",
+      "is_active": 1
+    },
+    {
+      "id": 26,
+      "name": "Karnataka Bank",
+      "is_active": 1
+    },
+    {
+      "id": 27,
+      "name": "Karur Vysya Bank",
+      "is_active": 1
+    },
+    {
+      "id": 28,
+      "name": "Kotak Mahindra Bank",
+      "is_active": 1
+    },
+    {
+      "id": 29,
+      "name": "Nainital Bank",
+      "is_active": 1
+    },
+    {
+      "id": 30,
+      "name": "RBL Bank",
+      "is_active": 1
+    },
+    {
+      "id": 31,
+      "name": "South Indian Bank",
+      "is_active": 1
+    },
+    {
+      "id": 32,
+      "name": "Tamilnad Mercantile Bank",
+      "is_active": 1
+    },
+    {
+      "id": 33,
+      "name": "YES Bank",
+      "is_active": 1
+    },
+    {
+      "id": 34,
+      "name": "AU Small Finance Bank",
+      "is_active": 1
+    },
+    {
+      "id": 35,
+      "name": "Capital Small Finance Bank",
+      "is_active": 1
+    },
+    {
+      "id": 36,
+      "name": "ESAF Small Finance Bank",
+      "is_active": 1
+    },
+    {
+      "id": 37,
+      "name": "Equitas Small Finance Bank",
+      "is_active": 1
+    },
+    {
+      "id": 38,
+      "name": "Fincare Small Finance Bank",
+      "is_active": 1
+    },
+    {
+      "id": 39,
+      "name": "Jana Small Finance Bank",
+      "is_active": 1
+    },
+    {
+      "id": 40,
+      "name": "North East Small Finance Bank",
+      "is_active": 1
+    },
+    {
+      "id": 41,
+      "name": "Shivalik Small Finance Bank",
+      "is_active": 1
+    },
+    {
+      "id": 42,
+      "name": "Suryoday Small Finance Bank",
+      "is_active": 1
+    },
+    {
+      "id": 43,
+      "name": "Ujjivan Small Finance Bank",
+      "is_active": 1
+    },
+    {
+      "id": 44,
+      "name": "Unity Small Finance Bank",
+      "is_active": 1
+    },
+    {
+      "id": 45,
+      "name": "Utkarsh Small Finance Bank",
+      "is_active": 1
+    },
+    {
+      "id": 46,
+      "name": "Airtel Payments Bank",
+      "is_active": 1
+    },
+    {
+      "id": 47,
+      "name": "Fino Payments Bank",
+      "is_active": 1
+    },
+    {
+      "id": 48,
+      "name": "India Post Payments Bank",
+      "is_active": 1
+    },
+    {
+      "id": 49,
+      "name": "Jio Payments Bank",
+      "is_active": 1
+    },
+    {
+      "id": 50,
+      "name": "NSDL Payments Bank",
+      "is_active": 1
+    },
+    {
+      "id": 51,
+      "name": "Paytm Payments Bank",
+      "is_active": 1
+    }
+  ],
+  "roles": [
+    {
+      "id": 1,
+      "name": "Admin",
+      "description": "Full administrative access to the system."
+    },
+    {
+      "id": 2,
+      "name": "Editor",
+      "description": "Can manage content and some user data."
+    },
+    {
+      "id": 3,
+      "name": "User",
+      "description": "Standard user with basic access."
+    },
+    {
+      "id": 4,
+      "name": "Company",
+      "description": "Company User with User Access with Purchase of Property or Broker"
+    },
+    {
+      "id": 5,
+      "name": "AccountsA",
+      "description": "Company User with Accounts Access. Verify Payment / Mark Payment as Verified or Rejected / Check User Details Only"
+    },
+    {
+      "id": 6,
+      "name": "AccountsB",
+      "description": "Company User with Accounts Access. Verify Payment / Mark Payment as Verified or Rejected / Check User Details Only"
+    },
+    {
+      "id": 7,
+      "name": "Verification",
+      "description": "Company User to Verify Registered Users (Other than comapny Users). Verify User / Mark Useras Verified or Rejected / Check User Details Only"
+    },
+    {
+      "id": 8,
+      "name": "WithdrawalA",
+      "description": "Company User with Withdrawal Access. First-level verification of member withdrawal requests."
+    },
+    {
+      "id": 9,
+      "name": "WithdrawalB",
+      "description": "Company User with Withdrawal Access. Second-level (final) verification of member withdrawal requests."
+    },
+    {
+      "id": 10,
+      "name": "Registry",
+      "description": "Company User with Registry Management access. Manage registry slot bookings and registry documents."
+    }
+  ],
+  "modules": [
+    {
+      "id": 1,
+      "name": "dashboard",
+      "display_name": "Dashboard",
+      "description": "Access to the main dashboard."
+    },
+    {
+      "id": 2,
+      "name": "users",
+      "display_name": "User Management",
+      "description": "Manage user accounts and details."
+    },
+    {
+      "id": 3,
+      "name": "roles",
+      "display_name": "Role Management",
+      "description": "Manage system roles."
+    },
+    {
+      "id": 4,
+      "name": "permissions",
+      "display_name": "Permissions Management",
+      "description": "Manage role-based module permissions."
+    },
+    {
+      "id": 5,
+      "name": "activity_logs",
+      "display_name": "Activity Logs",
+      "description": "View system activity logs."
+    },
+    {
+      "id": 6,
+      "name": "profile",
+      "display_name": "My Profile",
+      "description": "Manage personal user profile."
+    },
+    {
+      "id": 7,
+      "name": "userbank",
+      "display_name": "My Bank Accounts",
+      "description": "Manage user bank account details."
+    },
+    {
+      "id": 8,
+      "name": "property-manage",
+      "display_name": "Manage Property",
+      "description": "Manage Property details."
+    },
+    {
+      "id": 9,
+      "name": "settings",
+      "display_name": "Set System Settings",
+      "description": "Set System Settings like Maintenance Mode, Email Server, SMS settings etc."
+    },
+    {
+      "id": 10,
+      "name": "payment-manage",
+      "display_name": "Manage Payments",
+      "description": "Manage Payments - Verify User purchse payemts, verify and release user bonus"
+    },
+    {
+      "id": 11,
+      "name": "user_ranks",
+      "display_name": "User Rank Management",
+      "description": "Manage User Rank - Create / Upgrade user Rank"
+    },
+    {
+      "id": 12,
+      "name": "withdrawal",
+      "display_name": "Withdrawal Management",
+      "description": "Manage User Withdrawals"
+    },
+    {
+      "id": 13,
+      "name": "admin",
+      "display_name": "Admin Tools",
+      "description": null
+    },
+    {
+      "id": 14,
+      "name": "banner-manage",
+      "display_name": "Banner Management",
+      "description": null
+    },
+    {
+      "id": 15,
+      "name": "coupon-manage",
+      "display_name": "Coupons & Credit Notes",
+      "description": null
+    },
+    {
+      "id": 16,
+      "name": "credit_note",
+      "display_name": "Credit Notes",
+      "description": null
+    },
+    {
+      "id": 17,
+      "name": "income-manage",
+      "display_name": "Income Management",
+      "description": null
+    },
+    {
+      "id": 18,
+      "name": "project-manage",
+      "display_name": "Project Management",
+      "description": null
+    },
+    {
+      "id": 19,
+      "name": "project_ranks",
+      "display_name": "Project Ranks",
+      "description": null
+    },
+    {
+      "id": 20,
+      "name": "ranks",
+      "display_name": "Ranks & Rewards",
+      "description": null
+    },
+    {
+      "id": 21,
+      "name": "registry",
+      "display_name": "Registry Management",
+      "description": null
+    },
+    {
+      "id": 22,
+      "name": "roi-manage",
+      "display_name": "RoI Codes",
+      "description": null
+    },
+    {
+      "id": 23,
+      "name": "sale-manage",
+      "display_name": "Sales Management",
+      "description": null
+    },
+    {
+      "id": 24,
+      "name": "team-manage",
+      "display_name": "Team Management",
+      "description": null
+    },
+    {
+      "id": 25,
+      "name": "network",
+      "display_name": "Network Tree",
+      "description": null
+    },
+    {
+      "id": 26,
+      "name": "project-access",
+      "display_name": "Project Access",
+      "description": "Grant or revoke member access to individual projects."
+    },
+    {
+      "id": 27,
+      "name": "user-lists",
+      "display_name": "Member Lists",
+      "description": "Create and maintain reusable lists of members."
+    }
+  ],
+  "role_permissions": [
+    {
+      "role_id": 1,
+      "module_id": 1,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 1
+    },
+    {
+      "role_id": 1,
+      "module_id": 2,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 1
+    },
+    {
+      "role_id": 1,
+      "module_id": 3,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 1
+    },
+    {
+      "role_id": 1,
+      "module_id": 4,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 1
+    },
+    {
+      "role_id": 1,
+      "module_id": 5,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 1,
+      "module_id": 6,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 1,
+      "can_delete": 0
+    },
+    {
+      "role_id": 1,
+      "module_id": 7,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 1
+    },
+    {
+      "role_id": 1,
+      "module_id": 8,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 0
+    },
+    {
+      "role_id": 1,
+      "module_id": 9,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 0
+    },
+    {
+      "role_id": 1,
+      "module_id": 10,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 0
+    },
+    {
+      "role_id": 1,
+      "module_id": 11,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 0
+    },
+    {
+      "role_id": 1,
+      "module_id": 12,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 0
+    },
+    {
+      "role_id": 1,
+      "module_id": 26,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 1
+    },
+    {
+      "role_id": 1,
+      "module_id": 27,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 1
+    },
+    {
+      "role_id": 2,
+      "module_id": 1,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 2,
+      "module_id": 2,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 1,
+      "can_delete": 0
+    },
+    {
+      "role_id": 2,
+      "module_id": 3,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 2,
+      "module_id": 6,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 1,
+      "can_delete": 0
+    },
+    {
+      "role_id": 2,
+      "module_id": 7,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 1,
+      "can_delete": 0
+    },
+    {
+      "role_id": 2,
+      "module_id": 8,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 2,
+      "module_id": 9,
+      "can_view": 0,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 2,
+      "module_id": 10,
+      "can_view": 0,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 2,
+      "module_id": 11,
+      "can_view": 0,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 2,
+      "module_id": 12,
+      "can_view": 0,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 3,
+      "module_id": 1,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 3,
+      "module_id": 6,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 3,
+      "module_id": 7,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 0
+    },
+    {
+      "role_id": 3,
+      "module_id": 8,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 3,
+      "module_id": 9,
+      "can_view": 0,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 3,
+      "module_id": 10,
+      "can_view": 0,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 3,
+      "module_id": 11,
+      "can_view": 0,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 3,
+      "module_id": 12,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 4,
+      "module_id": 1,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 4,
+      "module_id": 6,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 4,
+      "module_id": 7,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 0
+    },
+    {
+      "role_id": 4,
+      "module_id": 8,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 4,
+      "module_id": 9,
+      "can_view": 0,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 4,
+      "module_id": 10,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 4,
+      "module_id": 26,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 1
+    },
+    {
+      "role_id": 4,
+      "module_id": 27,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 1
+    },
+    {
+      "role_id": 5,
+      "module_id": 8,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 0,
+      "can_delete": 0
+    },
+    {
+      "role_id": 5,
+      "module_id": 10,
+      "can_view": 1,
+      "can_create": 1,
+      "can_edit": 1,
+      "can_delete": 0
+    },
+    {
+      "role_id": 6,
+      "module_id": 2,
+      "can_view": 1,
+      "can_create": 0,
+      "can_edit": 1,
+      "can_delete": 0
+    }
+  ]
+}

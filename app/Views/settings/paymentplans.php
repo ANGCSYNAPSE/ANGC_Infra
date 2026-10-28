@@ -3,7 +3,7 @@
     <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
@@ -35,6 +35,19 @@
 .pp-hist      { font-size:.74rem; color:#6c757d; padding:8px 18px 14px; }
 .pp-hist code { font-family:'DM Mono',monospace; }
 .pp-actions   { display:flex; gap:8px; align-items:center; margin-top:16px; }
+.pp-toolbar   { display:flex; flex-wrap:wrap; align-items:flex-end; gap:16px; padding:14px 18px; }
+.pp-toolbar-project { flex:0 1 320px; margin:0; }
+.pp-toolbar-kind { display:flex; gap:6px; }
+.pp-quick     { display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px; }
+.pp-quick .pp-f { flex:1 1 220px; max-width:320px; }
+.pp-quick .pp-f-offered { flex:0 0 140px; }
+.pp-quick-actions { margin-left:auto; }
+.pp-more      { margin-top:14px; border-top:1px dashed #e6e9ef; padding-top:10px; }
+.pp-more > summary { cursor:pointer; font-size:.8rem; font-weight:700; color:#3d4552; list-style:none; }
+.pp-more > summary::-webkit-details-marker { display:none; }
+.pp-more > summary::before { content:'\25B8'; display:inline-block; margin-right:6px; transition:transform .15s; }
+.pp-more[open] > summary::before { transform:rotate(90deg); }
+.pp-more > .pp-grid { margin-top:12px; }
 .pp-note      { background:#eef4ff; border:1px solid #cfe0ff; color:#234; border-radius:9px;
                 padding:11px 14px; font-size:.8rem; margin-bottom:18px; }
 </style>
@@ -57,9 +70,13 @@
                         'heroTitle'     => 'Payment Plans',
                         'heroSub'       => 'What each plan charges today, what it finances, and when the rest is due',
                         'activeSetting' => 'paymentplans',
+                        // Reached from Projects > Payment Plans: no Settings side menu here.
+                        'hideNav'       => true,
+                        'crumbLabel'    => 'Projects',
+                        'crumbUrl'      => 'projects/list',
                 ]) ?>
 
-                <div class="container-fluid" style="max-width:1180px;">
+                <div class="container-fluid">
 
                     <?php if (session('success')): ?>
                         <div class="alert alert-success"><?= esc(session('success')) ?></div>
@@ -68,17 +85,12 @@
                         <div class="alert alert-danger"><?= esc(session('error')) ?></div>
                     <?php endif; ?>
 
-                    <div class="pp-note">
-                        <strong>Changing money creates a new version.</strong> The old one is kept and stays
-                        readable, because purchases were made under it — and those purchases keep their own
-                        copy of the terms regardless, so nothing you do here can alter what a member was
-                        already charged. Renaming a plan or reordering the tabs edits in place.
-                    </div>
-
-                    <!-- Project chooser: plans are per project. -->
-                    <form method="get" action="<?= site_url('settings/paymentplans') ?>" class="mb-3">
-                        <div class="pp-f" style="max-width:320px;">
+                    <?php $isHouseTab = ($kind ?? 'plot') === 'housing'; ?>
+                    <!-- Project and Plots / Houses in one bar: plans are per project and per kind. -->
+                    <div class="pp-card pp-toolbar">
+                        <form method="get" action="<?= site_url('settings/paymentplans') ?>" class="pp-f pp-toolbar-project">
                             <label>Project</label>
+                            <?php if ($isHouseTab): ?><input type="hidden" name="kind" value="housing"><?php endif; ?>
                             <select name="project" onchange="this.form.submit()">
                                 <?php foreach ($projects as $pr): ?>
                                     <option value="<?= (int) $pr['id'] ?>" <?= (int) $pr['id'] === (int) $projectId ? 'selected' : '' ?>>
@@ -86,40 +98,89 @@
                                     </option>
                                 <?php endforeach; ?>
                             </select>
+                        </form>
+                        <div class="pp-toolbar-kind">
+                            <a href="<?= site_url('settings/paymentplans?project=' . (int) $projectId) ?>" class="btn btn-sm <?= $isHouseTab ? 'btn-outline-secondary' : 'btn-dark' ?>">Plots</a>
+                            <a href="<?= site_url('settings/paymentplans?project=' . (int) $projectId . '&kind=housing') ?>" class="btn btn-sm <?= $isHouseTab ? 'btn-dark' : 'btn-outline-secondary' ?>">Houses</a>
                         </div>
-                    </form>
+                    </div>
 
-                    <!-- How this project's plan panels are drawn on the purchase page.
-                         Per project so the new renderer can be compared against the
-                         old panels before those are removed. -->
-                    <form method="post" action="<?= site_url('settings/paymentplans/render-mode') ?>"
-                          class="pp-card" style="margin-bottom:18px;">
+                    <?php
+                        // Quantities on this site are plot sizes in sq. yd; the price example is a 100 sq. yd plot
+                        // at this project's base rate.
+                        $sampleSize = 100;
+                        $sampleRate = 15950;
+                        foreach ($projects as $pr) {
+                            if ((int) $pr['id'] === (int) $projectId && (float) ($pr['unit_base_price'] ?? 0) > 0) {
+                                $sampleRate = (float) $pr['unit_base_price'];
+                            }
+                        }
+                    ?>
+
+
+                    <?php if (! $isHouseTab):
+                        $stagedOn = $plotStages !== [];
+                        $pStages  = $stagedOn ? $plotStages : \App\Services\MilestonePlanService::PLOT_DEFAULTS;
+                    ?>
+                    <!-- Plot Staged Plan: offered while it has stages; stage 1 is paid at checkout. -->
+                    <form method="post" action="<?= site_url('settings/paymentplans/stages') ?>" class="pp-card pp-stage-form">
                         <?= csrf_field() ?>
                         <input type="hidden" name="project_id" value="<?= (int) $projectId ?>">
-                        <div class="pp-body" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-                            <div style="flex:1;min-width:280px;">
-                                <div style="font-weight:700;font-size:.88rem;">How the purchase page draws these plans</div>
-                                <div class="pp-sub" style="margin-top:4px;">
-                                    <?= $genericRender
-                                        ? 'Built from the plan terms — a plan you add here appears on the purchase page with no code change, and the wording follows what you set above.'
-                                        : 'The original hand-written panels. They show the four plans this site launched with, and their wording is fixed in the page rather than taken from the terms above.' ?>
+                        <input type="hidden" name="kind" value="plot">
+                        <div class="pp-head">
+                            <h5>Staged Plan</h5>
+                            <span class="pp-sub" style="margin-left:8px;">A share of the basic cost at each stage. Shares must add up to 100%. Stage 1 is paid at checkout.</span>
+                            <label class="ms-auto d-flex align-items-center gap-2 mb-0" style="font-weight:600;font-size:.85rem;">
+                                <input class="form-check-input m-0 pp-staged-on" type="checkbox" role="switch" name="staged_on" value="1" <?= $stagedOn ? 'checked' : '' ?>> Offer this plan
+                            </label>
+                        </div>
+                        <div class="pp-body">
+                            <div class="pp-stage-body" <?= $stagedOn ? '' : 'hidden' ?>>
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-2 pp-stage-table">
+                                        <thead><tr><th>Stage</th><th style="width:110px">Share %</th><th style="width:120px">Due after (days)</th><th>When (shown to members)</th><th></th></tr></thead>
+                                        <tbody>
+                                        <?php foreach ($pStages as $st): ?>
+                                            <tr>
+                                                <td><input class="form-control form-control-sm" name="stage_label[]" value="<?= esc($st['label']) ?>" maxlength="160"></td>
+                                                <td><input class="form-control form-control-sm pp-stage-pct" type="number" step="0.01" min="0" max="100" name="stage_percent[]" value="<?= esc((string) $st['percent']) ?>"></td>
+                                                <td><input class="form-control form-control-sm" type="number" min="0" name="stage_days[]" value="<?= (int) $st['due_days'] ?>"></td>
+                                                <td><input class="form-control form-control-sm" name="stage_timeline[]" value="<?= esc((string) ($st['timeline_label'] ?? '')) ?>" maxlength="60"></td>
+                                                <td><button type="button" class="btn btn-sm btn-outline-danger pp-stage-del" aria-label="Remove stage">&times;</button></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
-                            <div class="pp-f" style="min-width:190px;">
-                                <label>Panels</label>
-                                <select name="generic" onchange="this.form.submit()">
-                                    <option value="0" <?= $genericRender ? '' : 'selected' ?>>Original panels</option>
-                                    <option value="1" <?= $genericRender ? 'selected' : '' ?>>Built from plan terms</option>
-                                </select>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary pp-stage-add" <?= $stagedOn ? '' : 'hidden' ?>>+ Add stage</button>
+                                <span class="pp-sub pp-stage-sum" <?= $stagedOn ? '' : 'hidden' ?>>Total: <strong class="pp-stage-total">0</strong>%</span>
+                                <button type="submit" class="btn btn-primary btn-sm ms-auto">Save</button>
                             </div>
                         </div>
-                        <?php if ($genericRender): ?>
-                            <div class="pp-hist">
-                                Worth comparing against another project still on the original panels —
-                                both compute from the same figures, so any difference is a fault worth reporting.
-                            </div>
-                        <?php endif; ?>
                     </form>
+                    <?php endif; ?>
+
+                    <?php if (!empty($reusable)): ?>
+                    <!-- A custom plan another project has: copied in, then edited here like the others. -->
+                    <form method="post" action="<?= site_url('settings/paymentplans/reuse') ?>" class="pp-card">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="project_id" value="<?= (int) $projectId ?>">
+                        <input type="hidden" name="kind" value="<?= $isHouseTab ? 'housing' : 'plot' ?>">
+                        <div class="pp-body d-flex align-items-end gap-3 flex-wrap">
+                            <div class="pp-f" style="min-width:260px;flex:1;">
+                                <label>Reuse a plan from another project</label>
+                                <select name="code">
+                                    <?php foreach ($reusable as $rp): ?>
+                                        <option value="<?= esc($rp['code']) ?>"><?= esc($rp['label']) ?><?= !empty($rp['subtitle']) ? ' — ' . esc($rp['subtitle']) : '' ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Add to this project</button>
+                        </div>
+                    </form>
+                    <?php endif; ?>
 
                     <?php if (empty($plans)): ?>
                         <div class="alert alert-warning">
@@ -132,6 +193,7 @@
                     <!-- ── Add a plan ─────────────────────────────────────────
                          Same field names as the edit forms above, so the live
                          preview and the save gate behave identically here. -->
+                    <?php if (! $isHouseTab): ?>
                     <form method="post" action="<?= site_url('settings/paymentplans/create') ?>"
                           class="pp-card" data-plan="new" id="pp-new">
                         <?= csrf_field() ?>
@@ -143,14 +205,6 @@
                         </div>
 
                         <div class="pp-body" id="pp-new-body" style="display:none;">
-                            <?php if (! $genericRender): ?>
-                                <div class="pp-warn">
-                                    This project still uses the original hand-written panels, which exist only for
-                                    the four plans it launched with. A plan under a new code would be created but
-                                    never shown to members. Switch the setting at the top of this page to
-                                    <strong>Built from plan terms</strong> first.
-                                </div>
-                            <?php endif; ?>
 
                             <div class="pp-grid">
                                 <div class="pp-f">
@@ -183,7 +237,6 @@
                                         <label>How it is decided</label>
                                         <select name="dp_type" class="dp-type">
                                             <option value="fixed">A fixed amount</option>
-                                            <option value="bracket">By quantity band</option>
                                             <option value="member_choice">The member chooses</option>
                                         </select>
                                     </div>
@@ -195,20 +248,6 @@
                                         <label>Least they may pay (₹)</label>
                                         <input type="number" name="dp_min" value="91000">
                                     </div>
-                                </div>
-                                <div class="dp-bracket" style="display:none;margin-top:12px;">
-                                    <label style="font-size:.72rem;font-weight:600;color:#5a6472;">Bands — up to N units, pay ₹X</label>
-                                    <div class="pp-band">
-                                        <input type="number" name="band_upto[]" value="3">
-                                        <span style="font-size:.75rem;color:#8a93a0;">units →</span>
-                                        <input type="number" name="band_amount[]" value="21000">
-                                    </div>
-                                    <div class="pp-band">
-                                        <input type="number" name="band_upto[]" placeholder="no limit">
-                                        <span style="font-size:.75rem;color:#8a93a0;">units →</span>
-                                        <input type="number" name="band_amount[]" value="91000">
-                                    </div>
-                                    <div class="pp-sub">Leave the last band's limit blank — it catches every larger purchase.</div>
                                 </div>
                             </div>
 
@@ -277,7 +316,7 @@
                                             <option value="none" selected>None</option>
                                             <option value="flat">A fixed amount</option>
                                             <option value="percent">A percentage</option>
-                                            <option value="bracket_or_percent">Per unit, then a percentage</option>
+                                            <option value="bracket_or_percent">Per sq. yd, then a percentage</option>
                                         </select>
                                     </div>
                                     <div class="pp-f fee-flat" style="display:none;">
@@ -289,11 +328,11 @@
                                         <input type="number" name="fee_rate" step="0.0001" value="0.02">
                                     </div>
                                     <div class="pp-f fee-mix" style="display:none;">
-                                        <label>Per unit up to</label>
+                                        <label>Per sq. yd up to</label>
                                         <input type="number" name="fee_upto_qty" value="3">
                                     </div>
                                     <div class="pp-f fee-mix" style="display:none;">
-                                        <label>Per unit (₹)</label>
+                                        <label>Per sq. yd (₹)</label>
                                         <input type="number" name="fee_per_unit" value="3000">
                                     </div>
                                     <div class="pp-f fee-mix" style="display:none;">
@@ -307,11 +346,11 @@
                                 <h6>Rules</h6>
                                 <div class="pp-grid">
                                     <div class="pp-f">
-                                        <label>Least units</label>
+                                        <label>Smallest plot (sq. yd)</label>
                                         <input type="number" name="min_qty" value="1">
                                     </div>
                                     <div class="pp-f">
-                                        <label>Most units</label>
+                                        <label>Largest plot (sq. yd)</label>
                                         <input type="number" name="max_qty" placeholder="no limit">
                                     </div>
                                     <div class="pp-f">
@@ -336,12 +375,12 @@
                                 <h6>What a member would pay</h6>
                                 <div class="pp-grid" style="max-width:420px;">
                                     <div class="pp-f">
-                                        <label>Units</label>
-                                        <input type="number" class="sample-qty" value="5" min="1">
+                                        <label>Plot size (sq. yd)</label>
+                                        <input type="number" class="sample-qty" value="<?= (int) $sampleSize ?>" min="1">
                                     </div>
                                     <div class="pp-f">
                                         <label>Total price (₹)</label>
-                                        <input type="number" class="sample-gross" value="550000">
+                                        <input type="number" class="sample-gross" value="<?= (int) round($sampleSize * $sampleRate) ?>">
                                     </div>
                                 </div>
                                 <div class="pp-preview mt-2 preview-box">
@@ -355,16 +394,114 @@
                             </div>
                         </div>
                     </form>
+                    <?php endif; /* plots only: add a plan */ ?>
 
                     <?php foreach ($plans as $plan):
                         $t  = json_decode((string) $plan['terms'], true) ?: [];
                         $el = json_decode((string) $plan['eligibility'], true) ?: [];
                         $dp = $t['down_payment'] ?? ['type' => 'none'];
+                        if (($dp['type'] ?? '') === 'bracket') {
+                            $bands    = array_values((array) ($dp['brackets'] ?? []));
+                            $lastBand = $bands !== [] ? $bands[count($bands) - 1] : [null, 0];
+                            $dp = ['type' => 'fixed', 'amount' => (float) ($lastBand[1] ?? 0)];
+                        }
                         $in = $t['instalments']  ?? ['type' => 'none'];
                         $ir = $t['interest']     ?? ['type' => 'none'];
                         $fe = $t['admin_fee']    ?? ['type' => 'none'];
                         $id = (int) $plan['id'];
                     ?>
+                    <?php if ($plan['code'] === 'milestone'):
+                        $booking = (float) ($dp['amount'] ?? 0);
+                    ?>
+                    <!-- House Milestone / plot Staged plan: a booking amount paid online today, the rest over the stages. -->
+                    <form method="post" action="<?= site_url('settings/paymentplans/save') ?>"
+                          class="pp-card <?= ((int) $plan['is_active']) === 1 ? '' : 'pp-off' ?>">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="plan_id" value="<?= $id ?>">
+                        <input type="hidden" name="code" value="milestone">
+                        <input type="hidden" name="dp_type" value="fixed">
+                        <input type="hidden" name="inst_type" value="none">
+                        <input type="hidden" name="interest_type" value="none">
+                        <input type="hidden" name="fee_type" value="none">
+                        <input type="hidden" name="discount_rule" value="<?= esc($t['discount_rule'] ?? 'on_balance') ?>">
+                        <input type="hidden" name="overdue_window_days" value="<?= (int) ($t['overdue_window_days'] ?? 30) ?>">
+                        <input type="hidden" name="roi_multiplier" value="<?= isset($t['roi_multiplier']) ? esc((string) $t['roi_multiplier']) : '' ?>">
+                        <input type="hidden" name="min_qty" value="<?= (int) ($el['min_qty'] ?? 1) ?>">
+                        <input type="hidden" name="max_qty" value="<?= isset($el['max_qty']) ? (int) $el['max_qty'] : '' ?>">
+
+                        <div class="pp-head">
+                            <h5><?= esc($plan['label']) ?></h5>
+                            <span class="pp-code">milestone</span>
+                            <span class="pp-ver">version <?= (int) $plan['version'] ?></span>
+                            <?php if (((int) $plan['is_active']) !== 1): ?><span class="badge bg-secondary">not offered</span><?php endif; ?>
+                        </div>
+                        <div class="pp-body">
+                            <div class="pp-grid">
+                                <div class="pp-f"><label>Name shown to members</label><input type="text" name="label" value="<?= esc($plan['label']) ?>"></div>
+                                <div class="pp-f"><label>Tab caption</label><input type="text" name="subtitle" value="<?= esc($plan['subtitle'] ?? '') ?>"></div>
+                                <div class="pp-f"><label>Order</label><input type="number" name="display_order" value="<?= (int) $plan['display_order'] ?>"></div>
+                                <?php if ($isHouseTab): ?>
+                                <div class="pp-f">
+                                    <label>Offered?</label>
+                                    <select name="is_active">
+                                        <option value="1" <?= ((int) $plan['is_active']) === 1 ? 'selected' : '' ?>>Yes</option>
+                                        <option value="0" <?= ((int) $plan['is_active']) === 0 ? 'selected' : '' ?>>No</option>
+                                    </select>
+                                </div>
+                                <?php else: /* plots: the Staged Plan is switched on / off with its stages above */ ?>
+                                <input type="hidden" name="is_active" value="<?= (int) $plan['is_active'] ?>">
+                                <?php endif; ?>
+                            </div>
+                            <div class="pp-sect">
+                                <h6>Paid today (online, through the payment gateway)</h6>
+                                <div class="pp-grid">
+                                    <div class="pp-f">
+                                        <label>Booking amount (₹)</label>
+                                        <input type="number" name="dp_amount" min="0" step="1" value="<?= $booking > 0 ? (int) round($booking) : 0 ?>">
+                                        <div class="pp-sub">0 = stage 1's own share of the price. Otherwise this amount is paid today (never more than the price) and the later stages split the rest in their usual proportions, on their usual dates. The gateway takes at most ₹<?= number_format(rzp_max_order_amount()) ?> per payment, so set this when stage 1 would be larger.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pp-actions"><button type="submit" class="btn btn-primary btn-sm">Save</button></div>
+                        </div>
+                        <?php if (!empty($history[$plan['code']])): ?>
+                            <div class="pp-hist"><strong>Earlier versions:</strong>
+                                <?php foreach ($history[$plan['code']] as $h): ?><code>v<?= (int) $h['version'] ?></code> <?php endforeach; ?>
+                                — kept because purchases were made under them.</div>
+                        <?php endif; ?>
+                    </form>
+
+                    <?php if (! $isHouseTab) { continue; } ?>
+                    <!-- House construction stages (same as the project form): stage 1 is the booking above. -->
+                    <form method="post" action="<?= site_url('settings/paymentplans/stages') ?>" class="pp-card pp-stage-form" id="pp-stages">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="project_id" value="<?= (int) $projectId ?>">
+                        <div class="pp-head"><h5>Milestone stages</h5><span class="pp-sub" style="margin-left:8px;">Shares must add up to 100%. Stage 1 is paid at checkout.</span></div>
+                        <div class="pp-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-2 pp-stage-table">
+                                    <thead><tr><th>Stage</th><th style="width:110px">Share %</th><th style="width:120px">Due after (days)</th><th>When (shown to members)</th><th></th></tr></thead>
+                                    <tbody>
+                                    <?php foreach (($houseStages ?: [['label' => '', 'percent' => '', 'due_days' => 0, 'timeline_label' => '']]) as $st): ?>
+                                        <tr>
+                                            <td><input class="form-control form-control-sm" name="stage_label[]" value="<?= esc($st['label']) ?>" maxlength="160"></td>
+                                            <td><input class="form-control form-control-sm pp-stage-pct" type="number" step="0.01" min="0" max="100" name="stage_percent[]" value="<?= esc((string) $st['percent']) ?>"></td>
+                                            <td><input class="form-control form-control-sm" type="number" min="0" name="stage_days[]" value="<?= (int) $st['due_days'] ?>"></td>
+                                            <td><input class="form-control form-control-sm" name="stage_timeline[]" value="<?= esc((string) ($st['timeline_label'] ?? '')) ?>" maxlength="60"></td>
+                                            <td><button type="button" class="btn btn-sm btn-outline-danger pp-stage-del" aria-label="Remove stage">&times;</button></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary pp-stage-add">+ Add stage</button>
+                                <span class="pp-sub">Total: <strong class="pp-stage-total">0</strong>%</span>
+                                <button type="submit" class="btn btn-primary btn-sm ms-auto">Save stages</button>
+                            </div>
+                        </div>
+                    </form>
+                    <?php continue; endif; /* house milestone */ ?>
                     <form method="post" action="<?= site_url('settings/paymentplans/save') ?>"
                           class="pp-card <?= ((int) $plan['is_active']) === 1 ? '' : 'pp-off' ?>" data-plan="<?= $id ?>">
                         <?= csrf_field() ?>
@@ -381,6 +518,36 @@
                         </div>
 
                         <div class="pp-body">
+                            <!-- Always open: what is paid today, whether the plan is offered, Save. -->
+                            <div class="pp-quick">
+                                <div class="pp-f dp-fixed" style="<?= ($dp['type'] ?? '') === 'fixed' ? '' : 'display:none' ?>">
+                                    <label>Amount (₹)</label>
+                                    <input type="number" name="dp_amount" step="1" value="<?= (float) ($dp['amount'] ?? 0) ?>">
+                                </div>
+
+                                <div class="pp-f dp-choice" style="<?= ($dp['type'] ?? '') === 'member_choice' ? '' : 'display:none' ?>">
+                                    <label>Least they may pay (₹)</label>
+                                    <input type="number" name="dp_min" step="1" value="<?= (float) ($dp['min'] ?? 0) ?>">
+                                </div>
+
+                                <div class="pp-f dp-setting" style="<?= ($dp['type'] ?? '') === 'setting' ? '' : 'display:none' ?>">
+                                    <label>Setting key</label>
+                                    <input type="text" name="dp_setting_key" value="<?= esc($dp['key'] ?? '') ?>">
+                                </div>
+                                <div class="pp-f pp-f-offered">
+                                    <label>Offered?</label>
+                                    <select name="is_active">
+                                        <option value="1" <?= ((int) $plan['is_active']) === 1 ? 'selected' : '' ?>>Yes</option>
+                                        <option value="0" <?= ((int) $plan['is_active']) === 0 ? 'selected' : '' ?>>No</option>
+                                    </select>
+                                </div>
+                                <div class="pp-quick-actions">
+                                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                </div>
+                            </div>
+
+                            <details class="pp-more">
+                                <summary>More settings</summary>
                             <div class="pp-grid">
                                 <div class="pp-f">
                                     <label>Name shown to members</label>
@@ -395,16 +562,8 @@
                                     <label>Order</label>
                                     <input type="number" name="display_order" value="<?= (int) $plan['display_order'] ?>">
                                 </div>
-                                <div class="pp-f">
-                                    <label>Offered?</label>
-                                    <select name="is_active">
-                                        <option value="1" <?= ((int) $plan['is_active']) === 1 ? 'selected' : '' ?>>Yes</option>
-                                        <option value="0" <?= ((int) $plan['is_active']) === 0 ? 'selected' : '' ?>>No</option>
-                                    </select>
-                                </div>
                             </div>
 
-                            <!-- ── Paid today ─────────────────────────────── -->
                             <div class="pp-sect">
                                 <h6>Paid today</h6>
                                 <div class="pp-grid">
@@ -412,40 +571,10 @@
                                         <label>How it is decided</label>
                                         <select name="dp_type" class="dp-type">
                                             <option value="fixed"         <?= ($dp['type'] ?? '') === 'fixed' ? 'selected' : '' ?>>A fixed amount</option>
-                                            <option value="bracket"       <?= ($dp['type'] ?? '') === 'bracket' ? 'selected' : '' ?>>By quantity band</option>
                                             <option value="member_choice" <?= ($dp['type'] ?? '') === 'member_choice' ? 'selected' : '' ?>>The member chooses</option>
                                             <option value="setting"       <?= ($dp['type'] ?? '') === 'setting' ? 'selected' : '' ?>>From a system setting</option>
                                         </select>
                                     </div>
-
-                                    <div class="pp-f dp-fixed" style="<?= ($dp['type'] ?? '') === 'fixed' ? '' : 'display:none' ?>">
-                                        <label>Amount (₹)</label>
-                                        <input type="number" name="dp_amount" step="1" value="<?= (float) ($dp['amount'] ?? 0) ?>">
-                                    </div>
-
-                                    <div class="pp-f dp-choice" style="<?= ($dp['type'] ?? '') === 'member_choice' ? '' : 'display:none' ?>">
-                                        <label>Least they may pay (₹)</label>
-                                        <input type="number" name="dp_min" step="1" value="<?= (float) ($dp['min'] ?? 0) ?>">
-                                        <div class="pp-sub">Capped at the total, so a small purchase stays payable</div>
-                                    </div>
-
-                                    <div class="pp-f dp-setting" style="<?= ($dp['type'] ?? '') === 'setting' ? '' : 'display:none' ?>">
-                                        <label>Setting key</label>
-                                        <input type="text" name="dp_setting_key" value="<?= esc($dp['key'] ?? '') ?>">
-                                    </div>
-                                </div>
-
-                                <div class="dp-bracket" style="<?= ($dp['type'] ?? '') === 'bracket' ? '' : 'display:none' ?>; margin-top:12px;">
-                                    <label style="font-size:.72rem;font-weight:600;color:#5a6472;">Bands — up to N units, pay ₹X</label>
-                                    <?php foreach (($dp['brackets'] ?? [[null, 0]]) as $band): ?>
-                                        <div class="pp-band">
-                                            <input type="number" name="band_upto[]" placeholder="no limit"
-                                                   value="<?= $band[0] === null ? '' : (int) $band[0] ?>">
-                                            <span style="font-size:.75rem;color:#8a93a0;">units →</span>
-                                            <input type="number" name="band_amount[]" value="<?= (float) $band[1] ?>">
-                                        </div>
-                                    <?php endforeach; ?>
-                                    <div class="pp-sub">Leave the last band's limit blank — it catches every larger purchase.</div>
                                 </div>
                             </div>
 
@@ -515,7 +644,7 @@
                                             <option value="none"               <?= ($fe['type'] ?? '') === 'none' ? 'selected' : '' ?>>None</option>
                                             <option value="flat"               <?= ($fe['type'] ?? '') === 'flat' ? 'selected' : '' ?>>A fixed amount</option>
                                             <option value="percent"            <?= ($fe['type'] ?? '') === 'percent' ? 'selected' : '' ?>>A percentage</option>
-                                            <option value="bracket_or_percent" <?= ($fe['type'] ?? '') === 'bracket_or_percent' ? 'selected' : '' ?>>Per unit, then a percentage</option>
+                                            <option value="bracket_or_percent" <?= ($fe['type'] ?? '') === 'bracket_or_percent' ? 'selected' : '' ?>>Per sq. yd, then a percentage</option>
                                         </select>
                                     </div>
                                     <div class="pp-f fee-flat" style="<?= ($fe['type'] ?? '') === 'flat' ? '' : 'display:none' ?>">
@@ -527,11 +656,11 @@
                                         <input type="number" name="fee_rate" step="0.0001" value="<?= (float) ($fe['rate'] ?? 0) ?>">
                                     </div>
                                     <div class="pp-f fee-mix" style="<?= ($fe['type'] ?? '') === 'bracket_or_percent' ? '' : 'display:none' ?>">
-                                        <label>Per unit up to</label>
+                                        <label>Per sq. yd up to</label>
                                         <input type="number" name="fee_upto_qty" value="<?= (int) ($fe['per_unit_upto']['qty'] ?? 3) ?>">
                                     </div>
                                     <div class="pp-f fee-mix" style="<?= ($fe['type'] ?? '') === 'bracket_or_percent' ? '' : 'display:none' ?>">
-                                        <label>Per unit (₹)</label>
+                                        <label>Per sq. yd (₹)</label>
                                         <input type="number" name="fee_per_unit" value="<?= (float) ($fe['per_unit_upto']['amount'] ?? 0) ?>">
                                     </div>
                                     <div class="pp-f fee-mix" style="<?= ($fe['type'] ?? '') === 'bracket_or_percent' ? '' : 'display:none' ?>">
@@ -546,11 +675,11 @@
                                 <h6>Rules</h6>
                                 <div class="pp-grid">
                                     <div class="pp-f">
-                                        <label>Least units</label>
+                                        <label>Smallest plot (sq. yd)</label>
                                         <input type="number" name="min_qty" value="<?= (int) ($el['min_qty'] ?? 1) ?>">
                                     </div>
                                     <div class="pp-f">
-                                        <label>Most units</label>
+                                        <label>Largest plot (sq. yd)</label>
                                         <input type="number" name="max_qty" value="<?= $el['max_qty'] === null || !isset($el['max_qty']) ? '' : (int) $el['max_qty'] ?>">
                                         <div class="pp-sub">Blank means no limit</div>
                                     </div>
@@ -581,12 +710,12 @@
                                 <h6>What a member would pay</h6>
                                 <div class="pp-grid" style="max-width:420px;">
                                     <div class="pp-f">
-                                        <label>Units</label>
-                                        <input type="number" class="sample-qty" value="5" min="1">
+                                        <label>Plot size (sq. yd)</label>
+                                        <input type="number" class="sample-qty" value="<?= (int) $sampleSize ?>" min="1">
                                     </div>
                                     <div class="pp-f">
                                         <label>Total price (₹)</label>
-                                        <input type="number" class="sample-gross" value="550000">
+                                        <input type="number" class="sample-gross" value="<?= (int) round($sampleSize * $sampleRate) ?>">
                                     </div>
                                 </div>
                                 <div class="pp-preview mt-2 preview-box">
@@ -595,10 +724,10 @@
                             </div>
 
                             <div class="pp-actions">
-                                <button type="submit" class="btn btn-primary btn-sm">Save</button>
                                 <button type="button" class="btn btn-outline-secondary btn-sm btn-preview">Price it</button>
                                 <span class="save-hint" style="font-size:.75rem;color:#8a93a0;"></span>
                             </div>
+                            </details>
                         </div>
 
                         <?php if (!empty($history[$plan['code']])): ?>
@@ -627,7 +756,7 @@
     <!-- vendor.min.js and app.js drive the side menu. Without them the page
          renders but every left-menu link stops responding. -->
     <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
-    <script src="<?= site_url('assets/js/app.js') ?>"></script>
+    <script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
 
 <script>
 // Show only the fields that belong to the chosen shape.
@@ -758,6 +887,36 @@ document.querySelectorAll('form[data-plan]').forEach(form => {
         btn.textContent = open ? 'Open' : 'Close';
     });
 })();
+
+// Stage tables (house Milestone, plot Staged Plan): add / remove rows, live total (must be 100%).
+document.querySelectorAll('.pp-stage-form').forEach(function (form) {
+    const body = form.querySelector('.pp-stage-table tbody');
+    if (!body) return;
+    const total = () => {
+        const t = Array.from(body.querySelectorAll('.pp-stage-pct')).reduce((a, i) => a + (parseFloat(i.value) || 0), 0);
+        const el = form.querySelector('.pp-stage-total');
+        el.textContent = Math.round(t * 100) / 100;
+        el.style.color = Math.abs(t - 100) < 0.001 ? '#15803d' : '#b91c1c';
+    };
+    form.querySelector('.pp-stage-add').addEventListener('click', function () {
+        const row = body.rows[body.rows.length - 1].cloneNode(true);
+        row.querySelectorAll('input').forEach(i => { i.value = i.name === 'stage_days[]' ? '0' : ''; });
+        body.appendChild(row);
+        total();
+    });
+    body.addEventListener('click', function (e) {
+        if (!e.target.closest('.pp-stage-del') || body.rows.length <= 1) return;
+        e.target.closest('tr').remove();
+        total();
+    });
+    body.addEventListener('input', total);
+    // plot Staged Plan: the stages show while "Offer this plan" is on
+    const on = form.querySelector('.pp-staged-on');
+    if (on) on.addEventListener('change', function () {
+        form.querySelectorAll('.pp-stage-body, .pp-stage-add, .pp-stage-sum').forEach(el => { el.hidden = !on.checked; });
+    });
+    total();
+});
 </script>
 
 </body>

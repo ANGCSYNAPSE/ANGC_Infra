@@ -11,7 +11,7 @@
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 
     <style>
         .pricing{border:2px solid #304FFE;background-color:#f2f5ff}
@@ -208,7 +208,7 @@
     </div>
 
     <script src="<?=site_url("assets/js/vendor.min.js")?>"></script>
-    <script src="<?=site_url("assets/js/app.js")?>"></script>
+    <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
     
     <script>
         const TDS_RATE = 0.01;

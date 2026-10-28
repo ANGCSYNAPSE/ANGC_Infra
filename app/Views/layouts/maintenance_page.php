@@ -259,7 +259,7 @@ if (function_exists('service')) {
     </div>
 
     <p class="footer">
-        An <strong>angcINFRA</strong> initiative &nbsp;·&nbsp;
+        An <strong>ANGC Infra</strong> initiative &nbsp;·&nbsp;
         Need urgent help? <a href="#" id="support-toggle">Contact Support</a>
     </p>
 

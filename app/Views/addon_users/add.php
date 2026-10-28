@@ -155,7 +155,7 @@ body { background:var(--bg) !important; font-family:var(--font) !important; colo
               border-radius:12px; padding:4px 12px; font-size:.72rem; font-weight:700;
               color:rgba(255,255,255,.9); white-space:nowrap; }
 </style>
-<script src="<?= base_url('assets/js/config.js') ?>"></script>
+<script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
 </head>
 <body>
 <div id="wrapper">
@@ -481,7 +481,7 @@ body { background:var(--bg) !important; font-family:var(--font) !important; colo
 
 <!-- Vendor + App JS -->
 <script src="<?= base_url('assets/js/vendor.min.js') ?>"></script>
-<script src="<?= base_url('assets/js/app.js') ?>"></script>
+<script src="<?= base_url('assets/js/app.js?v=20261026') ?>"></script>
 <script>
 // Preview uploaded document image
 function previewDoc(input, previewId) {

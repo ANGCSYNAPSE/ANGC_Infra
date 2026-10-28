@@ -55,7 +55,9 @@
         <div class="card border rounded-4 shadow-sm mb-4">
             <div class="card-body p-4">
                 <h5 class="fw-bold border-bottom pb-3 mb-3 text-primary">Project Overview</h5>
-                <div class="lh-lg text-secondary"><?= $project['description'] ?></div>
+                <?php $desc = (string) ($project['description'] ?? ''); ?>
+                <?php /* Plain text from the form keeps its line breaks; older descriptions are rich-text HTML. */ ?>
+                <div class="lh-lg text-secondary"><?= $desc !== strip_tags($desc) ? $desc : nl2br(esc($desc)) ?></div>
             </div>
         </div>
 

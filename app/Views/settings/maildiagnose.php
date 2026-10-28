@@ -2,7 +2,7 @@
 
     <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
     <style>
         .diag-table td { padding:.45rem .75rem; vertical-align:top; }
         .diag-table td:first-child { width:11rem; color:#6c757d; font-weight:600; white-space:nowrap; }
@@ -354,6 +354,6 @@
 
     <?= view('layouts/offcanvas'); ?>
     <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
-    <script src="<?= site_url('assets/js/app.js') ?>"></script>
+    <script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@
     <link href="<?= base_url('assets/css/icons.min.css') ?>" rel="stylesheet"/>
     <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" id="app-default-stylesheet"/>
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
-    <script src="<?= base_url('assets/js/config.js') ?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
     <style>
         #addon-table th, #addon-table td { padding: 12px; border: 1px solid #e2e8f0; }
         .badge-pending  { background:#fbf3dd; color:#8a6414; border:1px solid #f0dba3; padding:4px 9px; border-radius:20px; font-size:.72rem; font-weight:700; }
@@ -42,7 +42,7 @@
                             <h4 class="page-title">Addon Users</h4>
                             <div class="page-title-right">
                                 <ol class="breadcrumb m-0">
-                                    <li class="breadcrumb-item"><a href="#">angcINFRA</a></li>
+                                    <li class="breadcrumb-item"><a href="#">ANGC Infra</a></li>
                                     <li class="breadcrumb-item active">All Addon Users</li>
                                 </ol>
                             </div>
@@ -96,7 +96,7 @@
 <script src="<?= base_url('assets/libs/datatables.net-buttons/js/buttons.html5.min.js') ?>"></script>
 <script src="<?= base_url('assets/libs/datatables.net-buttons/js/buttons.print.min.js') ?>"></script>
 <script src="<?= base_url('assets/js/pages/datatables.init.js') ?>"></script>
-<script src="<?= base_url('assets/js/app.js') ?>"></script>
+<script src="<?= base_url('assets/js/app.js?v=20261026') ?>"></script>
 <script>
 $(document).ready(function() {
     let csrfName = $('#csrf_field').attr('name');

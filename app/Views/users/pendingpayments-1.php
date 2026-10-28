@@ -26,7 +26,7 @@
         <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
 
         <!-- Config js -->
-        <script src="<?= base_url('assets/js/config.js') ?>"></script>
+        <script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
         <style>
             .col-auto {
                 flex: 0 0 auto;
@@ -105,7 +105,7 @@
                                     <h4 class="page-title">Users</h4>
                                     <div class="page-title-right">
                                         <ol class="breadcrumb m-0">
-                                            <li class="breadcrumb-item"><a href="javascript: void(0);">angcINFRA</a></li>
+                                            <li class="breadcrumb-item"><a href="javascript: void(0);">ANGC Infra</a></li>
                                             <li class="breadcrumb-item"><a href="javascript: void(0);">Pages</a></li>
                                             <li class="breadcrumb-item active">Users With Pending Payments</li>
                                         </ol>
@@ -144,7 +144,7 @@
                                                 foreach ($userswithpp as $user):
                                                     $waNumber = preg_replace('/[^0-9]/', '', $user['mobile']);
                                                     if (strlen($waNumber) == 10) { $waNumber = '91' . $waNumber; }
-                                                    $waMsg    = urlencode('Hello '.$user['first_name'].', your angcINFRA account is verified and ready. Please complete your first payment to activate your account. Thank you.');
+                                                    $waMsg    = urlencode('Hello '.$user['first_name'].', your ANGC Infra account is verified and ready. Please complete your first payment to activate your account. Thank you.');
                                                     $waUrl    = 'https://wa.me/'.$waNumber.'?text='.$waMsg;
                                                     $waTitle  = 'Send WhatsApp Reminder to '.htmlspecialchars($user['first_name'].' '.$user['last_name']);
                                                     $viewUrl  = base_url('profile/viewuser/'.$user['id']).'?from=pp';
@@ -422,7 +422,7 @@
         <script src="<?= base_url('assets/js/pages/datatables.init.js')?>"></script>
 
         <!-- App js -->
-        <script src="<?= base_url('assets/js/app.js')?>"></script>
+        <script src="<?= base_url('assets/js/app.js?v=20261026')?>"></script>
 
         <script>
             // var table = $('#vusers-table').DataTable({

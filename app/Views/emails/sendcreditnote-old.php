@@ -6,7 +6,7 @@
 <body>
     <p>Dear <?= esc($name) ?>,</p>
     
-    <p>Thank you for creating your account with angcINFRA - Desi Fasls Project.</p>
+    <p>Thank you for creating your account with ANGC Infra - Desi Fasls Project.</p>
 
     <p>Kindly Login with your credentials at the below given link and <b>Complete the Payment Process using the Credit Note Provided in this email and Activate Your Account</b>.</p>
     

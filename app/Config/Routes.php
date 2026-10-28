@@ -84,7 +84,6 @@ $routes->group('admin', ['filter' => ['auth', 'permission:admin:view']], functio
     // $routes->get('updateranks', 'AdminController::updateRanksView', ['filter' => 'permission:admin:view']);     // DISABLED — Ranks & Rewards updates hidden for now (direct URL now 404s)
     $routes->get('generateteamtotal', 'AdminController::generateTeamTotal', ['filter' => 'permission:admin:view']);
     $routes->get('generateuserteamtotal/(:segment)', 'NetworkController::generateUserTeamTotal/$1', ['filter' => ['auth', 'permission:admin:view']]);
-    $routes->get('generatepassup', 'AdminController::generatePassUpBonus', ['filter' => 'permission:admin:view']);
     $routes->get('backup', 'AdminController::backup');
     $routes->get('credit-notes', 'CreditNoteController::index'); // List all notes
     $routes->get('credit-notes/new', 'CreditNoteController::new', ['filter' => 'permission:credit_note:create']);
@@ -315,6 +314,8 @@ $routes->group('settings', ['filter' => ['auth', 'permission:settings:manage']],
     $routes->post('paymentplans/preview', 'PaymentPlanController::preview');
     $routes->post('paymentplans/render-mode', 'PaymentPlanController::renderMode');
     $routes->post('paymentplans/create',      'PaymentPlanController::create');
+    $routes->post('paymentplans/stages',      'PaymentPlanController::stages');
+    $routes->post('paymentplans/reuse',       'PaymentPlanController::reuse');
     // POST, not GET — this one actually sends a message.
     $routes->post('maildiagnose/send', 'SettingController::mailTestSend', ['filter' => 'permission:settings:view']);
     // Route to handle the form submission and update database settings

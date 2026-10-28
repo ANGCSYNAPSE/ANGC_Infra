@@ -35,21 +35,23 @@ class ProjectController extends BaseController
      */
     public function setStatus()
     {
+        // Every outcome returns to the projects list (the only page with this form). redirect()->back() used the
+        // last page the session remembered, which sent admins to Project Access when that was opened in between.
         $projectId = (int) $this->request->getPost('project_id');
         $status    = (string) $this->request->getPost('status');
         $note      = trim((string) $this->request->getPost('status_note'));
 
         $project = $this->projectModel->find($projectId);
         if (!$project) {
-            return redirect()->back()->with('error', 'Project not found.');
+            return redirect()->to(site_url('projects/list'))->with('error', 'Project not found.');
         }
         if (!array_key_exists($status, \App\Models\ProjectModel::STATUSES)) {
-            return redirect()->back()->with('error', 'Unknown project status.');
+            return redirect()->to(site_url('projects/list'))->with('error', 'Unknown project status.');
         }
 
         $before = $project['status'] ?? 'active';
         if ($before === $status) {
-            return redirect()->back()->with('success', 'Status unchanged.');
+            return redirect()->to(site_url('projects/list'))->with('success', 'Status unchanged.');
         }
 
         // Marking Active hands control back to the automatic sold-out sync, so it
@@ -70,7 +72,7 @@ class ProjectController extends BaseController
             }
         }
 
-        return redirect()->back()->with('success', $msg);
+        return redirect()->to(site_url('projects/list'))->with('success', $msg);
     }
 
     /**
@@ -144,11 +146,17 @@ class ProjectController extends BaseController
             }
             // The form offers "Plot" and "Housing" as checkboxes; fold them into the one
             // project_type value (plot / housing / both) the rest of the app works with.
+            // The Project Type dropdown names the kinds of property (residential / commercial plot,
+            // residential house, commercial building); plots and houses map onto those two.
+            $propTypes = array_values(array_intersect(
+                array_keys(\App\Models\ProjectModel::PROPERTY_TYPES),
+                (array) $this->request->getPost('property_types')
+            ));
             if ($this->request->getPost('types_present') && $this->projectTypeLockReason((int) $id) === null) {
-                $wantPlot    = (bool) $this->request->getPost('type_plot');
-                $wantHousing = (bool) $this->request->getPost('type_housing');
+                $wantPlot    = $propTypes !== [] ? (bool) array_intersect($propTypes, ['res_plot', 'com_plot']) : (bool) $this->request->getPost('type_plot');
+                $wantHousing = $propTypes !== [] ? (bool) array_intersect($propTypes, ['res_house', 'com_building']) : (bool) $this->request->getPost('type_housing');
                 if (!$wantPlot && !$wantHousing) {
-                    return redirect()->back()->withInput()->with('error', 'Choose at least one project type: Plot, Housing, or both.');
+                    return redirect()->back()->withInput()->with('error', 'Choose at least one project type (residential / commercial plot, residential house or commercial building).');
                 }
                 $post = $this->request->getPost();
                 $post['project_type'] = ($wantPlot && $wantHousing) ? 'both' : ($wantHousing ? 'housing' : 'plot');
@@ -266,30 +274,23 @@ class ProjectController extends BaseController
                     return redirect()->back()->withInput()->with('error', 'Add at least one house type for a housing project.');
                 }
 
-                // Payment stages a buyer of a house follows (first stage paid at checkout).
-                $labels = (array) ($this->request->getPost('stage_label') ?? []);
-                foreach ($labels as $si => $sl) {
-                    $sl  = trim((string) $sl);
-                    $pct = (float) (($this->request->getPost('stage_percent') ?? [])[$si] ?? 0);
-                    if ($sl === '' && $pct <= 0) {
-                        continue;
-                    }
-                    if ($sl === '' || strlen($sl) > 160 || $pct <= 0 || $pct > 100) {
-                        return redirect()->back()->withInput()->with('error', 'Each payment stage needs a name and a share between 0 and 100%.');
-                    }
-                    $stageRows[] = [
-                        'label' => $sl, 'percent' => $pct,
-                        'due_days' => max(0, (int) (($this->request->getPost('stage_days') ?? [])[$si] ?? 0)),
-                        'timeline_label' => mb_substr(trim((string) (($this->request->getPost('stage_timeline') ?? [])[$si] ?? '')), 0, 60) ?: null,
-                    ];
-                }
-                if (count($stageRows) < 2 || abs(array_sum(array_column($stageRows, 'percent')) - 100) > 0.001) {
-                    return redirect()->back()->withInput()->with('error', 'Housing payment stages need at least two stages that add up to exactly 100%.');
+                // Payment stages a buyer of a house follows (first stage paid at checkout). Edited in
+                // Payment Plans > Houses; a form that does not post them leaves the saved ones alone.
+                $stageRows = $this->request->getPost('stage_label') === null ? null : \App\Services\MilestonePlanService::stagesFromInput(
+                    (array) ($this->request->getPost('stage_label') ?? []),
+                    (array) ($this->request->getPost('stage_percent') ?? []),
+                    (array) ($this->request->getPost('stage_days') ?? []),
+                    (array) ($this->request->getPost('stage_timeline') ?? [])
+                );
+                if (is_string($stageRows)) {
+                    return redirect()->back()->withInput()->with('error', $stageRows);
                 }
             }
             // Plot payment plan (company sheet: 10% earnest, then 30% at 30 / 60 / 90 days). Offered only
             // when the admin switches it on; the shares are of the basic cost and must add up to 100%.
-            $plotPlanOn = in_array($effType, ['plot', 'both'], true) && (bool) $this->request->getPost('plot_staged');
+            // Edited in Payment Plans > Plots; a form that does not post the switch leaves the saved stages alone.
+            $plotStagesPosted = $this->request->getPost('plot_staged_present') !== null;
+            $plotPlanOn = $plotStagesPosted && in_array($effType, ['plot', 'both'], true) && (bool) $this->request->getPost('plot_staged');
             if ($plotPlanOn) {
                 foreach ((array) ($this->request->getPost('pstage_label') ?? []) as $si => $sl) {
                     $sl  = trim((string) $sl);
@@ -405,6 +406,17 @@ class ProjectController extends BaseController
 
             $typeLock = $this->projectTypeLockReason((int) $id);
 
+            // The chosen property kinds. A locked project keeps its plot / housing split, so only
+            // kinds of that same split are kept (residential <-> commercial may still change).
+            if ($propTypes !== [] && $this->db->fieldExists('property_types', 'projects')) {
+                $keepType = $typeLock === null ? $postedType : (string) ($this->projectModel->find($id)['project_type'] ?? '');
+                $propTypes = array_values(array_filter($propTypes, static fn ($c) =>
+                    in_array($c, ['res_plot', 'com_plot'], true) ? in_array($keepType, ['plot', 'both'], true) : in_array($keepType, ['housing', 'both'], true)));
+                if ($propTypes !== []) {
+                    $projectData['property_types'] = implode(',', $propTypes);
+                }
+            }
+
             if ($typeLock === null) {
                 // Free to set. A create with nothing posted falls back to the
                 // column default rather than guessing.
@@ -421,6 +433,58 @@ class ProjectController extends BaseController
                     . 'Create a separate project instead; switching would strand what is already committed.'
                 );
             }
+
+            // Inventory tab: numbered runs of plots / houses and an optional CSV, created with the project.
+            // Checked here, before anything is written, so a bad row is reported instead of half-saving.
+            $plotRuns = [];
+            $runStarts = (array) ($this->request->getPost('run_start') ?? []);
+            foreach ($runStarts as $ri => $rs) {
+                $count = (int) (($this->request->getPost('run_count') ?? [])[$ri] ?? 0);
+                if (trim((string) $rs) === '' && $count <= 0) {
+                    continue;   // an empty row
+                }
+                $label = 'Plot run ' . ($ri + 1) . ': ';
+                $block = trim((string) (($this->request->getPost('run_block') ?? [])[$ri] ?? ''));
+                // Type: 'plot' (residential plot), 'shop' (commercial plot), 'house:<type>' (residential house)
+                // or 'bld:<type>' (commercial building: a commercial unit priced by its house type).
+                $runType = trim((string) (($this->request->getPost('run_type') ?? [])[$ri] ?? 'plot'));
+                $house   = $isHousing && preg_match('/^(house|bld):(.+)$/', $runType, $mt) ? trim($mt[2]) : '';
+                $kind    = ($runType === 'shop' || str_starts_with($runType, 'bld:')) ? 'shop' : 'plot';
+                $sizes = array_values(array_filter(array_map(static fn ($s) => (float) trim($s),
+                    explode(',', (string) (($this->request->getPost('run_sizes') ?? [])[$ri] ?? ''))), static fn ($v) => $v > 0));
+                if ((int) $rs < 1 || $count < 1 || $count > 2000) {
+                    return redirect()->back()->withInput()->with('error', $label . 'enter a starting number and how many (1 to 2000).');
+                }
+                if (mb_strlen($block) > 20) {
+                    return redirect()->back()->withInput()->with('error', $label . 'the block can be at most 20 characters.');
+                }
+                if ($effType === 'housing' && $house === '') {
+                    return redirect()->back()->withInput()->with('error', $label . 'choose the house type for this run of houses.');
+                }
+                if ($house !== '' && !in_array($house, array_column($houseRows, 'name'), true)) {
+                    return redirect()->back()->withInput()->with('error', $label . 'the house type "' . $house . '" is not in the house types on the Price List tab.');
+                }
+                if ($house === '' && $sizes === []) {
+                    return redirect()->back()->withInput()->with('error', $label . 'enter at least one plot size (sq. yd).');
+                }
+                $plotRuns[] = [
+                    'block' => $block, 'start_no' => (int) $rs, 'count' => $count, 'sizes' => $sizes, 'house' => $house, 'plot_kind' => $kind,
+                    'facing' => mb_substr(trim((string) (($this->request->getPost('run_facing') ?? [])[$ri] ?? '')), 0, 30),
+                    'plc_type' => (string) (($this->request->getPost('run_plc') ?? [])[$ri] ?? ''),
+                    'khasra_no' => mb_substr(trim((string) (($this->request->getPost('run_khasra') ?? [])[$ri] ?? '')), 0, 100),
+                ];
+            }
+            $plotsCsv = $this->request->getFile('plots_csv');
+            if ($plotsCsv && $plotsCsv->getError() === UPLOAD_ERR_NO_FILE) {
+                $plotsCsv = null;
+            }
+            if ($plotsCsv && (!$plotsCsv->isValid() || strtolower((string) $plotsCsv->getClientExtension()) !== 'csv')) {
+                return redirect()->back()->withInput()->with('error', 'The plot list must be a .csv file (download the template on the Inventory tab).');
+            }
+            if (($plotRuns !== [] || $plotsCsv) && !in_array($effType, ['plot', 'housing', 'both'], true)) {
+                return redirect()->back()->withInput()->with('error', 'Choose a project type before adding plots.');
+            }
+            $inventoryNote = '';
 
             // Start Transaction to ensure data integrity
             try {
@@ -467,9 +531,8 @@ class ProjectController extends BaseController
 
                 // 3b. Housing: house types (plot + building cost, floor plan)
                 if ($isHousing) {
-                    $this->db->table('project_milestones')->where('project_id', $projectId)->where('kind', 'housing')->delete();
-                    foreach ($stageRows as $si => $sr) {
-                        $this->db->table('project_milestones')->insert($sr + ['project_id' => $projectId, 'kind' => 'housing', 'stage_no' => $si + 1]);
+                    if (is_array($stageRows)) {
+                        (new \App\Services\MilestonePlanService())->saveHousingStages((int) $projectId, $stageRows);
                     }
                     $files = $this->request->getFiles();
                     $keepIds = [];
@@ -508,11 +571,43 @@ class ProjectController extends BaseController
                 }
 
                 // 3c. Plot payment plan stages (kind 'plot'); removed when the plan is switched off
-                if ($this->db->tableExists('project_milestones')) {
+                if ($plotStagesPosted && $this->db->tableExists('project_milestones')) {
                     $this->db->table('project_milestones')->where('project_id', $projectId)->where('kind', 'plot')->delete();
                     foreach ($plotStageRows as $si => $sr) {
                         $this->db->table('project_milestones')->insert($sr + ['project_id' => $projectId, 'kind' => 'plot', 'stage_no' => $si + 1]);
                     }
+                }
+
+                // 3d. Inventory: the runs and the CSV from the Inventory tab (house types are saved above,
+                // so a run of houses can name one).
+                if ($plotRuns !== [] || $plotsCsv) {
+                    $plotModel = new \App\Models\ProjectPlotModel();
+                    $types = array_column($this->db->table('project_house_types')->select('id, name, size_value')
+                        ->where('project_id', $projectId)->get()->getResultArray(), null, 'name');
+                    $added = 0;
+                    $skipped = 0;
+                    foreach ($plotRuns as $run) {
+                        $type = $run['house'] !== '' ? ($types[$run['house']] ?? null) : null;
+                        if ($type) {
+                            $run['sizes'] = [(float) $type['size_value']];   // a house's size comes from its type
+                        }
+                        $res = $plotModel->addRun((int) $projectId, $run, $type ? (int) $type['id'] : null);
+                        $added += $res['added'];
+                        $skipped += $res['skipped'];
+                    }
+                    if ($plotsCsv) {
+                        $res = $plotModel->importCsv((int) $projectId, $plotsCsv->getTempName());
+                        if (is_string($res)) {
+                            throw new \RuntimeException($res);
+                        }
+                        $added += $res['added'];
+                        $skipped += $res['dupes'];
+                        if ($res['errors'] !== []) {
+                            $inventoryNote .= ' ' . count($res['errors']) . ' CSV row(s) skipped: ' . implode(' ', array_slice($res['errors'], 0, 3));
+                        }
+                    }
+                    $plotModel->syncProjectTotals((int) $projectId);
+                    $inventoryNote = ' ' . $added . ' plot(s) added' . ($skipped ? ", {$skipped} skipped (number already existed)" : '') . '.' . $inventoryNote;
                 }
 
                 // 4. Handle Pricing Tiers Relational Data
@@ -545,7 +640,8 @@ class ProjectController extends BaseController
                 // A. Preserve existing images (the ones not removed in UI)
                 $existing = $this->request->getPost('existing_project_images');
                 if (is_array($existing)) {
-                    $imageUrls = $existing;
+                    // kept as site-relative paths so the project works on any server
+                    $imageUrls = array_values(array_map(static fn ($u) => \App\Models\ProjectModel::relativeImage((string) $u), $existing));
                 }
 
                 // B. Process new file uploads
@@ -556,7 +652,7 @@ class ProjectController extends BaseController
                             $newName = $file->getRandomName();
                             // Directory: public/uploads/projects/
                             $file->move(FCPATH . 'uploads/projects', $newName);
-                            $imageUrls[] = base_url('uploads/projects/' . $newName);
+                            $imageUrls[] = 'uploads/projects/' . $newName;   // relative: re-based on read (ProjectModel::imageUrls)
                         }
                     }
                 }
@@ -576,7 +672,7 @@ class ProjectController extends BaseController
                 return redirect()->back()->withInput()->with('error', 'Critical database error occurred while saving.');
             }
 
-            return redirect()->to('/projects/list')->with('success', 'Project saved successfully.');
+            return redirect()->to('/projects/list')->with('success', 'Project saved successfully.' . $inventoryNote);
         }
 
         return view('projects/index');

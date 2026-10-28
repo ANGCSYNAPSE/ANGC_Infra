@@ -26,7 +26,7 @@
 
     <!-- Config js -->
      <!-- <link href="<?=site_url("assets/css/app.min.css")?>" rel="stylesheet" type="text/css"> -->
-    <script src="<?=site_url("assets/js/config.js")?>"></script>
+    <script src="<?=site_url("assets/js/config.js?v=20261026")?>"></script>
 </head>
 
 <body>
@@ -66,13 +66,22 @@
                     <div class="container-fluid">
                         
                         <!-- start page title -->
+                        <style>
+                            /* Phones: smaller page title, and the card header keeps title + button on one line at every width */
+                            @media (max-width: 575.98px) {
+                                html body .page-title-box .page-title { font-size: 1.45rem !important; }
+                                html body .bank-list-head { flex-wrap: nowrap !important; gap: 8px; padding: 12px 14px !important; }
+                                html body .bank-list-head h4 { font-size: clamp(.84rem, 4.1vw, 1.02rem) !important; white-space: nowrap; margin: 0; min-width: 0; }
+                                html body .bank-list-head .btn { white-space: nowrap; flex: 0 0 auto; font-size: clamp(.6rem, 2.9vw, .72rem) !important; padding: 7px 11px !important; }
+                            }
+                        </style>
                         <div class="row">
                             <div class="col-12">
                                 <div class="page-title-box">
                                     <h4 class="page-title">User Banks</h4>
                                     <div class="page-title-right">
                                         <ol class="breadcrumb m-0">
-                                            <li class="breadcrumb-item"><a href="javascript: void(0);">angcINFRA</a></li>
+                                            <li class="breadcrumb-item"><a href="javascript: void(0);">ANGC Infra</a></li>
                                             <li class="breadcrumb-item"><a href="javascript: void(0);">Pages</a></li>
                                             <li class="breadcrumb-item active">Bank Accounts</li>
                                         </ol>
@@ -86,7 +95,7 @@
                             <div class="row">
                                 <div class="col-12">
                                     <div class="card">
-                                        <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+                                        <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white bank-list-head">
                                             <h4 class="mb-0 text-white">Bank Account List</h4>
                                             <?php
                                             $current_role_id = session()->get('role_id');
@@ -101,8 +110,21 @@
                                                     No bank accounts found for your profile.
                                                 </div>
                                             <?php else: ?>
-                                                <div class="table-responsive">
-                                                    <table class="table table-striped table-hover dt-responsive nowrap w-100">
+                                                <style>
+                                                    /* Phones: each account is a card listing every field with its label (labels come from the header row). */
+                                                    @media (max-width: 767.98px) {
+                                                        .bank-cards-wrap { overflow: visible !important; }
+                                                        table.bank-cards thead { display: none; }
+                                                        table.bank-cards, table.bank-cards tbody, table.bank-cards tr, table.bank-cards td { display: block; width: 100%; }
+                                                        table.bank-cards { background: transparent !important; --bs-table-bg: transparent; --bs-table-striped-bg: transparent; --bs-table-accent-bg: transparent; --bs-table-hover-bg: transparent; }
+                                                        table.bank-cards tr, table.bank-cards tbody tr:nth-of-type(odd), table.bank-cards tbody tr:hover { border: 1px solid #e5e7eb; border-radius: 14px; padding: 8px 14px; margin-bottom: 12px; background: #fff !important; }
+                                                        table.bank-cards td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0 !important; border: 0 !important; border-bottom: 1px dashed #eef0f3 !important; white-space: normal !important; text-align: right; box-shadow: none !important; background: transparent !important; word-break: break-word; }
+                                                        table.bank-cards td:last-child { border-bottom: 0 !important; flex-wrap: wrap; row-gap: 6px; }
+                                                        table.bank-cards td::before { content: attr(data-label); flex: 0 0 auto; text-align: left; font-size: .74rem; font-weight: 600; color: #64748b; }
+                                                    }
+                                                </style>
+                                                <div class="table-responsive bank-cards-wrap">
+                                                    <table class="table table-striped table-hover nowrap w-100 bank-cards">
                                                         <thead>
                                                             <tr>
                                                                 <th>ID</th>
@@ -354,8 +376,15 @@
         <!-- <script src="assets/js/vendor.min.js"></script> -->
 
         <!-- App js -->
-         <script src="<?=site_url("assets/js/app.js")?>"></script>
+         <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
         <script>
+        // Card view on phones labels each value with its column name.
+        document.querySelectorAll('table.bank-cards').forEach(function (t) {
+            var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+            t.querySelectorAll('tbody tr').forEach(function (tr) {
+                Array.prototype.forEach.call(tr.children, function (td, i) { td.setAttribute('data-label', heads[i] || ''); });
+            });
+        });
         // Keep each account's Verification badge current without a page reload.
         (function () {
             var cells = document.querySelectorAll('.js-bank-verif');

@@ -46,26 +46,36 @@ class PlanCatalogueService
      *
      * @return array<string,mixed>
      */
-    public function rulesForProject(int $projectId): array
+    public function rulesForProject(int $projectId, string $kind = PaymentPlanModel::KIND_PLOT): array
     {
-        $rows = $projectId > 0 ? $this->plans->activeForProject($projectId) : [];
+        $housing = $kind === PaymentPlanModel::KIND_HOUSING;
+        $rows    = $projectId > 0 ? $this->plans->activeForProject($projectId, $kind) : [];
 
         if ($projectId > 0 && $rows === []
-            && $this->plans->where('project_id', $projectId)->countAllResults() === 0) {
+            && $this->plans->where('project_id', $projectId)->where('kind', $kind)->countAllResults() === 0) {
             // A project must never sit without plans (new project, or the seed
             // SQL never run).
-            if ($this->plans->seedDefaultsForProject($projectId) > 0) {
-                $rows = $this->plans->activeForProject($projectId);
+            $seeded = $housing ? $this->plans->seedHousingDefaultsForProject($projectId)
+                               : $this->plans->seedDefaultsForProject($projectId);
+            if ($seeded > 0) {
+                $rows = $this->plans->activeForProject($projectId, $kind);
             }
         }
 
         if ($rows === []) {
-            return $this->fallbackRules();
+            // Houses have no hand-written fallback panels beyond Full Payment + Milestone; an empty set
+            // simply means the admin switched both off.
+            return $housing ? ['source' => 'catalogue', 'plans' => []] : $this->fallbackRules();
         }
 
         $out = ['source' => 'catalogue', 'plans' => []];
 
         foreach ($rows as $row) {
+            // Plots' Staged Plan row only carries its booking amount (milestoneBooking()); its stages come from
+            // the project form and its tab from the page, so it is not one of the plot plans listed here.
+            if (! $housing && $row['code'] === 'milestone') {
+                continue;
+            }
             $terms = $this->plans->termsOf($row);
             if ($terms === null) {
                 continue;
@@ -94,7 +104,7 @@ class PlanCatalogueService
             ];
         }
 
-        return $out['plans'] === [] ? $this->fallbackRules() : $out;
+        return ($out['plans'] === [] && ! $housing) ? $this->fallbackRules() : $out;
     }
 
     /**
@@ -146,21 +156,63 @@ class PlanCatalogueService
      * @param list<int> $projectIds
      * @return array<int|string, mixed>
      */
-    public function rulesForProjects(array $projectIds): array
+    public function rulesForProjects(array $projectIds, string $kind = PaymentPlanModel::KIND_PLOT): array
     {
         $out = [];
 
         foreach ($projectIds as $id) {
             $id = (int) $id;
             if ($id > 0) {
-                $out[$id] = $this->rulesForProject($id);
+                $out[$id] = $this->rulesForProject($id, $kind);
             }
         }
 
         // A project with no catalogue rows still needs an entry, or the page
         // would find nothing on switching to it.
-        if ($out === []) {
+        if ($out === [] && $kind === PaymentPlanModel::KIND_PLOT) {
             $out[0] = $this->fallbackRules();
+        }
+
+        return $out;
+    }
+
+    /**
+     * The house Milestone plan's booking amount: what the member pays online at checkout, the rest
+     * being shared over the remaining construction stages. Null when the plan has none (0 / unset),
+     * in which case stage 1 keeps its own percentage share, as before.
+     */
+    public function housingMilestoneBooking(int $projectId): ?float
+    {
+        return $this->milestoneBooking($projectId, PaymentPlanModel::KIND_HOUSING);
+    }
+
+    /**
+     * The staged / milestone plan's booking amount for houses or plots: what is paid online at checkout,
+     * the later stages sharing the rest. Null when unset (0): stage 1 keeps its own percentage share.
+     * Plots keep this row out of their plan list (the stages come from the project form), so it is read
+     * directly here.
+     */
+    public function milestoneBooking(int $projectId, string $kind): ?float
+    {
+        $row = $projectId > 0 ? $this->plans->currentVersion($projectId, 'milestone', $kind) : null;
+        if (! $row || (int) ($row['is_active'] ?? 0) !== 1) {
+            return null;
+        }
+        $dp     = $this->plans->termsOf($row)['down_payment'] ?? [];
+        $amount = (($dp['type'] ?? '') === 'fixed') ? (float) ($dp['amount'] ?? 0) : 0.0;
+
+        return $amount > 0 ? $amount : null;
+    }
+
+    /** Booking amounts of the plots' Staged Plan, keyed by project, for the purchase page. */
+    public function plotStagedBookings(array $projectIds): array
+    {
+        $out = [];
+        foreach ($projectIds as $id) {
+            $b = $this->milestoneBooking((int) $id, PaymentPlanModel::KIND_PLOT);
+            if ($b !== null) {
+                $out[(int) $id] = $b;
+            }
         }
 
         return $out;
@@ -178,12 +230,25 @@ class PlanCatalogueService
      * Falls back to the constant when the catalogue has no 'full' plan, so an
      * unseeded database behaves exactly as before.
      */
-    public function fullPlanMinFirst(int $projectId, float $default = 91000): float
+    public function fullPlanMinFirst(int $projectId, float $default = 91000, string $kind = PaymentPlanModel::KIND_PLOT): float
     {
-        $rules = $this->rulesForProject($projectId);
-        $min   = $rules['plans']['full']['down_payment']['min'] ?? null;
+        $rules = $this->rulesForProject($projectId, $kind);
+        $dp    = $rules['plans']['full']['down_payment'] ?? [];
+        // "A fixed amount" is both the floor and today's whole online payment (see fullPlanFixedFirst).
+        $min   = ($dp['type'] ?? '') === 'fixed' ? ($dp['amount'] ?? null) : ($dp['min'] ?? null);
 
-        return is_numeric($min) ? (float) $min : $default;
+        return is_numeric($min) && (float) $min > 0 ? (float) $min : $default;
+    }
+
+    /**
+     * Full Payment set to "A fixed amount": exactly this is paid online today (capped at the total by the
+     * caller), the rest is cleared later from Pay Now. Null when the member chooses the amount.
+     */
+    public function fullPlanFixedFirst(int $projectId, string $kind = PaymentPlanModel::KIND_PLOT): ?float
+    {
+        $dp = $this->rulesForProject($projectId, $kind)['plans']['full']['down_payment'] ?? [];
+
+        return (($dp['type'] ?? '') === 'fixed' && (float) ($dp['amount'] ?? 0) > 0) ? (float) $dp['amount'] : null;
     }
 
     /**

@@ -1,7 +1,7 @@
 <?= view('layouts/header'); ?>
 <link href="<?= base_url('assets/css/icons.min.css') ?>" rel="stylesheet" type="text/css">
 <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" type="text/css">
-<script src="<?= base_url('assets/js/config.js') ?>"></script>
+<script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
 <style>
     .recheck-card { max-width: 860px; margin: 0 auto; border: 0; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(44, 62, 120, .12); }
     .recheck-banner { padding: 24px; color: #fff; background: linear-gradient(135deg, #ef476f, #c92856); }
@@ -47,5 +47,5 @@
     </div></div><?= view('layouts/footer.php') ?></div></div>
 <?= view('layouts/offcanvas'); ?>
 <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
-<script src="<?= site_url('assets/js/app.js') ?>"></script>
+<script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
 </body></html>

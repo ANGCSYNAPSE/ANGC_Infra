@@ -44,7 +44,7 @@ $verifiedLabel = match((string)$v) {
 
 <style>
 /* ═══════════════════════════════════════════════════════════
-   angcINFRA VIEW USER  ·  Matches profile/index.php design
+   ANGC Infra VIEW USER  ·  Matches profile/index.php design
 ═══════════════════════════════════════════════════════════ */
 :root {
     --ink:         #0f172a;
@@ -480,7 +480,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .al-neutral .pf-alert-iw { background: #e2e8f0; color: var(--muted); }
 </style>
 
-<script src="<?= base_url('assets/js/config.js') ?>"></script>
+<script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
 </head>
 <body>
 <div id="wrapper">
@@ -2197,7 +2197,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
 <script src="<?= base_url('assets/js/vendor.min.js') ?>"></script>
-<script src="<?= base_url('assets/js/app.js') ?>"></script>
+<script src="<?= base_url('assets/js/app.js?v=20261026') ?>"></script>
 
 <script>
 /* ── Tab Switcher ── */
@@ -2849,7 +2849,7 @@ function loadAddonUsers() {
         }
         res.data.forEach(a => { _vAddonCache[a.id] = a; });
 
-        let html = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">`;
+        let html = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;">`;
         res.data.forEach(a => {
             const st  = _VSTMAP[String(a.verified)] || _VSTMAP['0'];
             const pic = _vaImg(a.picture);

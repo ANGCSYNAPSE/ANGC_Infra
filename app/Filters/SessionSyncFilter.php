@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Filters;
+
+use CodeIgniter\Filters\FilterInterface;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+
+/**
+ * Login copies a few of the member's fields into the session (verified status, rank,
+ * Broker / Investor, role). Admins and the payment flow change those in the database
+ * afterwards — approving a payment, a rank upgrade, a role change — so pages that read
+ * the session kept showing the old state until the person logged out and in again.
+ * Only the dashboard and the rank page refreshed them. This refreshes them on every
+ * signed-in request, in one primary-key query.
+ */
+class SessionSyncFilter implements FilterInterface
+{
+    public function before(RequestInterface $request, $arguments = null)
+    {
+        $session = session();
+        $userId  = (int) ($session->get('user_id') ?? 0);
+        if (! $session->get('isLoggedIn') || $userId <= 0) {
+            return;
+        }
+
+        try {
+            $u = \Config\Database::connect()->table('users u')
+                ->select('u.verified, u.rank_id, u.broker_investor, u.user_kind, u.profile_upd, u.role_id, u.ref_code, u.sponsor_id, r.name AS role_name')
+                ->join('roles r', 'r.id = u.role_id', 'left')
+                ->where('u.id', $userId)
+                ->get()->getRowArray();
+        } catch (\Throwable $e) {
+            return;   // a refresh must never break a page
+        }
+        // A deleted user or role is handled where it matters (the dashboard ends that session).
+        if (! $u || $u['role_name'] === null) {
+            return;
+        }
+
+        $session->set([
+            'verified'        => $u['verified'],
+            'rank_id'         => $u['rank_id'],
+            'broker_investor' => $u['broker_investor'],
+            'user_kind'       => $u['user_kind'] ?? 'member',
+            'profile_upd'     => $u['profile_upd'],
+            'role_id'         => $u['role_id'],
+            'role_name'       => $u['role_name'],
+            'isAdmin'         => $u['role_name'] === 'Admin',
+            'ref'             => $u['ref_code'],
+            'sponsor'         => $u['sponsor_id'],
+        ]);
+    }
+
+    public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
+    {
+    }
+}

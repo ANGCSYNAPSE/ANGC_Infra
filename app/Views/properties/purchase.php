@@ -4,7 +4,7 @@
     <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 
     <style>
         /* ─────────────────────────────────────────
@@ -507,7 +507,7 @@
         .form-check.terms-check-wrap .form-check-input:checked {
             background-color: #304FFE !important;
             border-color: #304FFE !important;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e') !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e") !important;
         }
         .form-check.terms-check-wrap .form-check-label {
             font-size: 0.82rem;
@@ -700,6 +700,29 @@
         .reg-fee-display .label { font-size: 0.78rem; font-weight: 600; color: #1e40af; }
         .reg-fee-display .amount { font-size: 1.4rem; font-weight: 800; color: #60a5fa; }
     </style>
+    <style>
+        .mp-step-back { border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 99px; padding: 4px 12px; font-size: .78rem; font-weight: 600; }
+        .terms-check-wrap .form-check-label { font-size: .72rem !important; line-height: 1.35; }
+        @media (min-width: 1200px) { .mp-step-back { display: none; } }
+        /* Up to 1199px (phones, tablets, iPad landscape with the sidebar) the three columns are too narrow side by side:
+           each step takes the full width and only the current one shows. */
+        @media (max-width: 1199.98px) {
+            .mp-step-pick, #payment-panel-col, #payment-mode-col { flex: 0 0 100%; max-width: 100%; }
+            body.mp-step-plan .mp-step-pick, body.mp-step-pay .mp-step-pick, body.mp-step-plan #projectDetailPanel, body.mp-step-pay #projectDetailPanel, body.mp-step-pay #payment-panel-col { display: none !important; }
+        }
+        /* Phones: each schedule row becomes a small card (when + amount on top, stage + % below), so nothing scrolls sideways. */
+        @media (max-width: 767.98px) {
+            table.ng-stack thead { display: none; }
+            table.ng-stack, table.ng-stack tbody { display: block; width: 100%; }
+            table.ng-stack tr { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 2px; padding: 8px 2px; border-top: 1px solid #dbeafe !important; }
+            table.ng-stack td { padding: 0 4px !important; border: 0 !important; white-space: normal !important; }
+            table.ng-stack td:empty { display: none; }
+            table.ng-stack td:first-child { grid-column: 1; grid-row: 1; font-weight: 600; }
+            table.ng-stack td:last-child { grid-column: 2; grid-row: 1; text-align: right; font-weight: 700; white-space: nowrap !important; }
+            table.ng-stack td:not(:first-child):not(:last-child) { color: #64748b; font-size: .72rem; }
+            table.ng-stack td:nth-child(3):not(:last-child) { text-align: right; }
+        }
+    </style>
 </head>
 
 <body>
@@ -769,9 +792,9 @@
                     .mp-chooser-head h5{font-weight:700;color:#173e62;margin:0 0 .15rem}
                     .mp-proj-card{border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;cursor:pointer;
                         background:#fff;transition:.18s;height:100%}
-                    .mp-proj-card:hover{border-color:#173e62;box-shadow:0 8px 24px rgba(15,44,71,.1);transform:translateY(-2px)}
                     .mp-proj-card.is-soldout{cursor:not-allowed;opacity:.55}
-                    .mp-proj-card.is-soldout:hover{border-color:#e2e8f0;box-shadow:none;transform:none}
+                    .mp-proj-card{overflow:hidden}
+                    .mp-proj-img{display:block;width:calc(100% + 36px);max-width:none;height:150px;object-fit:cover;margin:-16px -18px 14px;background:#f1f5f9}
                     .mp-proj-name{font-weight:700;color:#0f172a;font-size:1.02rem}
                     .mp-proj-city{font-size:.82rem;color:#64748b;margin-top:2px}
                     .mp-proj-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
@@ -820,12 +843,17 @@
                                 $prLeft = (int) ($pr['total_units'] ?? 0) - (int) ($pr['units_sold'] ?? 0);
                                 $prSold = $prLeft <= 0;
                                 $prTypes = $catTypes($pr);
+                                $prImgs  = is_string($pr['project_images'] ?? null) ? json_decode($pr['project_images'], true) : ($pr['project_images'] ?? null);
+                                $prCover = (!empty($prImgs) && is_array($prImgs)) ? (string) $prImgs[0] : '';   // same cover as the admin's project card
                             ?>
                             <div class="col-md-6 col-xl-4">
                                 <div class="mp-proj-card <?= $prSold ? 'is-soldout' : '' ?>"
                                      data-types="<?= esc(implode(',', $prTypes)) ?>"
                                      data-project-id="<?= $prId ?>" data-project-name="<?= $prName ?>"
                                      <?= $prSold ? '' : 'onclick="selectProject(' . $prId . ')"' ?>>
+                                    <?php if ($prCover !== ''): ?>
+                                        <img class="mp-proj-img" src="<?= esc($prCover, 'attr') ?>" alt="<?= $prName ?>" loading="lazy" onerror="this.remove()">
+                                    <?php endif; ?>
                                     <div class="mp-proj-name"><?= $prName ?></div>
                                     <?php if ($prCity): ?><div class="mp-proj-city"><?= $prCity ?></div><?php endif; ?>
                                     <div class="mp-proj-foot">
@@ -889,7 +917,7 @@
                     <!-- ══════════════════════════════
                          COL 1 — Unit Selector
                     ══════════════════════════════ -->
-                    <div class="col-lg-3">
+                    <div class="col-lg-3 mp-step-pick">
 
                         <?php /* Broker Registration card removed: registration is free and
                                  handled by completing the profile. An unverified broker now
@@ -1119,6 +1147,7 @@
                                         <i class="fas fa-list-check text-primary" style="font-size:0.8rem;"></i>
                                     </span>
                                     <h5>Select Payment Plan</h5>
+                                    <button type="button" class="mp-step-back ms-auto" onclick="backToPick();"><i class="fas fa-arrow-left me-1"></i>Back</button>
                                 </div>
                                 <div class="card-body">
 
@@ -1210,7 +1239,7 @@
                                             </div>
                                             <details id="ms_sched" class="mt-2" style="background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:6px 10px;">
                                             <summary style="cursor:pointer;font-size:.8rem;font-weight:700;color:#1d4ed8;"><span id="ms_sched_sum">Payment schedule</span> <span class="text-muted fw-normal">&mdash; tap to view</span></summary>
-                                            <table class="w-100 mt-2" style="border-collapse:collapse;font-size:0.78rem;">
+                                            <table class="w-100 mt-2 ng-stack" style="border-collapse:collapse;font-size:0.78rem;">
                                                 <thead><tr style="color:#64748b;text-align:left;">
                                                     <th style="padding:4px 6px;">When</th><th style="padding:4px 6px;">Stage</th>
                                                     <th style="padding:4px 6px;text-align:right;">%</th><th style="padding:4px 6px;text-align:right;">Amount</th>
@@ -1634,14 +1663,14 @@
                                     </div>
                                     <div class="form-check terms-check-wrap mb-2">
                                         <input class="form-check-input" type="checkbox" id="terms-check" disabled>
-                                        <label class="form-check-label" for="terms-check">I have read and accept the Terms &amp; Conditions.</label>
+                                        <label class="form-check-label" for="terms-check">I accept the Terms &amp; Conditions.</label>
                                     </div>
                                     <!-- P1-3: explicit project confirmation before payment -->
                                     <div class="form-check terms-check-wrap mb-3" id="confirm-project-wrap">
                                         <input class="form-check-input" type="checkbox" id="confirm-project"
                                                onchange="syncActionButtonsToTcState();">
                                         <label class="form-check-label" for="confirm-project">
-                                            I confirm this purchase is for <strong id="confirm-project-name">this project</strong>.
+                                            Buying in <strong id="confirm-project-name">this project</strong>.
                                         </label>
                                     </div>
                                 </div>
@@ -1836,7 +1865,7 @@
 
 <?= view('layouts/offcanvas'); ?>
 <script src="<?=site_url("assets/js/vendor.min.js")?>"></script>
-<script src="<?=site_url("assets/js/app.js")?>"></script>
+<script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
 
 <script>
 "use strict";
@@ -1907,6 +1936,10 @@ let roiCodeData     = null;
 // PLAN_RULES falls back to the same values that used to be hardcoded when the
 // catalogue is unseeded, so the page behaves identically either way.
 window.PLAN_RULES = <?= json_encode($planRules ?? [], JSON_UNESCAPED_SLASHES) ?>;
+// Houses: their own Full Payment + Milestone plans (Settings > Payment Plans > Houses), read when a house is bought.
+window.PLAN_RULES_HOUSING = <?= json_encode($planRulesHousing ?? [], JSON_UNESCAPED_SLASHES) ?>;
+window.MS_BOOKING = null;   // house Milestone / plot Staged plan: admin-set booking amount paid online (null = stage 1's own share)
+window.PLOT_STAGED_BOOKING = <?= json_encode((object) ($plotStagedBooking ?? []), JSON_UNESCAPED_SLASHES) ?>;
 
 // PHASE 3b: per project, whether plans are rendered from terms or from the four
 // hand-written panels. Set when a project is chosen, since the answer differs
@@ -1917,7 +1950,8 @@ window.PLAN_GENERIC_RENDER     = false;
 // Show whichever of the two plan UIs this project uses. Only one is ever in the
 // document, so nothing downstream sees both sets of ids.
 function applyPlanRenderMode(projectId) {
-    window.PLAN_GENERIC_RENDER = !!(window.PLAN_GENERIC_RENDER_MAP || {})[projectId];
+    // Houses always use the Full Payment / Milestone panels; the term-built panels know only the plot plans.
+    window.PLAN_GENERIC_RENDER = !window.IS_HOUSING && !!(window.PLAN_GENERIC_RENDER_MAP || {})[projectId];
 
     const generic = document.getElementById('generic-plan-wrap');
     const legacyTabs   = document.getElementById('plan-tabs-row');
@@ -1941,6 +1975,8 @@ let PLAN90_DAYS_90  = 90;      // remaining at day 90
 let EMI_TENURE      = 12;      // months
 let EMI_RATE_FLAT   = 0.12;    // flat per annum
 let FULL_MIN_FIRST  = 91000;   // 'full' floor; read as a plain number below
+let FULL_FIXED_FIRST = null;   // 'full' with "A fixed amount": exactly this is paid online today (rest later)
+let FULL_DAYS       = 7;       // days to clear what is left after today's payment (plan's overdue window)
 
 // Brackets are [upper bound inclusive, amount]; a null bound means "and above".
 function bracketAmount(brackets, qty) {
@@ -1957,8 +1993,16 @@ const partInitial        = () => partInitialPayment(masterSoldUnits);
 // Read the chosen project's rules into the values above. Called on project
 // selection; a project with no catalogue rows keeps the defaults.
 function applyPlanRules(projectId) {
-    const set = (window.PLAN_RULES || {})[projectId];
+    // A house reads the house plans; everything else the plot plans. Called again once the category is known.
+    const houseSet = (window.PLAN_RULES_HOUSING || {})[projectId];
+    const useHouse = !!window.IS_HOUSING && houseSet && houseSet.plans && Object.keys(houseSet.plans).length;
+    const set = useHouse ? houseSet : (window.PLAN_RULES || {})[projectId];
+    const msDp = useHouse && houseSet.plans.milestone ? houseSet.plans.milestone.down_payment : null;
+    window.MS_BOOKING = useHouse
+        ? ((msDp && msDp.type === 'fixed' && Number(msDp.amount) > 0) ? Number(msDp.amount) : null)
+        : (Number((window.PLOT_STAGED_BOOKING || {})[projectId]) > 0 ? Number(window.PLOT_STAGED_BOOKING[projectId]) : null);
     if (!set || !set.plans) return;
+    FULL_MIN_FIRST = 91000;   // the default, so a house's minimum never carries over to a plot (overridden below)
 
     const p = set.plans;
 
@@ -1994,9 +2038,16 @@ function applyPlanRules(projectId) {
         const d = p.part.instalments.items[0].offset_days;
         if (typeof d === 'number') PART_DAYS = d;
     }
+    FULL_FIXED_FIRST = null; FULL_DAYS = 7;
     if (p.full && p.full.down_payment && typeof p.full.down_payment.min === 'number') {
         FULL_MIN_FIRST = p.full.down_payment.min;
     }
+    // "A fixed amount": the admin's figure is today's online payment (e.g. ₹91,000), the rest is paid later.
+    if (p.full && p.full.down_payment && p.full.down_payment.type === 'fixed' && Number(p.full.down_payment.amount) > 0) {
+        FULL_FIXED_FIRST = Number(p.full.down_payment.amount);
+        FULL_MIN_FIRST   = FULL_FIXED_FIRST;
+    }
+    // FULL_DAYS stays 7: PenaltyService enforces Full Payment's 7-day window whatever the catalogue says.
 
     // Every plan the project offers, not a fixed four. This loop named the
     // four codes the site launched with, so a plan added since had no entry in
@@ -2022,7 +2073,10 @@ function refreshPlanStaticText() {
     const money = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 
     const fullTabSub = document.getElementById('plan-tab-full-sub');
-    if (fullTabSub) fullTabSub.textContent = money(FULL_MIN_FIRST) + ' min · clear in 7 days';
+    if (fullTabSub) fullTabSub.textContent = money(FULL_MIN_FIRST) + (FULL_FIXED_FIRST ? ' today' : ' min') + ' · rest in ' + FULL_DAYS + ' days';
+
+    const msTabSub = document.getElementById('plan-tab-milestone-sub');
+    if (msTabSub) msTabSub.textContent = (window.MS_BOOKING > 0) ? money(window.MS_BOOKING) + ' booking · rest in stages' : 'Pay in stages';
 
     const fullMinTxt = document.getElementById('full_min_first_txt');
     if (fullMinTxt) fullMinTxt.textContent = money(FULL_MIN_FIRST);
@@ -2072,6 +2126,11 @@ let   fullAmount     = 0;        // what the member has typed; 0 = not yet set
 
 const fullTotalPayable = () => Math.max(0, Math.round(masterGross - roiDiscount - couponDiscount));
 const fullMinFirst     = () => Math.min(FULL_MIN_FIRST, fullTotalPayable());
+// Most the member may pay online today: the admin's fixed amount, or (member's choice) the total —
+// never above the gateway's per-transaction limit; the rest is cleared later from Pay Now (NEFT / UPI).
+const fullMaxFirst     = () => FULL_FIXED_FIRST
+    ? fullMinFirst()
+    : Math.max(fullMinFirst(), Math.min(fullTotalPayable(), RZP_MAX_TXN));
 
 // ── Company EMI maths (any 1–10 units) ────────────────────────────────────────
 //
@@ -2337,9 +2396,8 @@ function initProjectSelection() {
     if (openCards.length === 0) return;   // e.g. broker registration-first page (no chooser)
 
     const pre = parseInt(new URLSearchParams(window.location.search).get('project')) || 0;
-    if (openCards.length === 1) {
-        selectProject(parseInt(openCards[0].getAttribute('data-project-id')));
-    } else if (pre && document.querySelector('#projectChooser .mp-proj-card[data-project-id="' + pre + '"]:not(.is-soldout)')) {
+    // The project cards show even when only one project is open, so the buyer always sees what they are buying into.
+    if (pre &&document.querySelector('#projectChooser .mp-proj-card[data-project-id="' + pre + '"]:not(.is-soldout)')) {
         selectProject(pre);
     } else {
         document.getElementById('projectChooser')?.classList.remove('d-none');
@@ -2350,6 +2408,9 @@ function initProjectSelection() {
 function renderPlotMode(res) {
     window.IS_PLOT_PROJECT = true;
     window.IS_HOUSING  = window.SELECTED_CATEGORY ? (window.SELECTED_CATEGORY === 'housing') : (res.project_type === 'housing');
+    // Now that plot vs house is known: the matching plan set and panels.
+    applyPlanRules(window.SELECTED_PROJECT_ID);
+    applyPlanRenderMode(window.SELECTED_PROJECT_ID);
     window.HOUSE_TYPES = window.IS_HOUSING ? (Array.isArray(res.house_types) ? res.house_types : []) : [];
     window.MILESTONES  = window.IS_HOUSING ? (Array.isArray(res.milestones) ? res.milestones : []) : (Array.isArray(res.plot_stages) ? res.plot_stages : []);
     window.PROJECT_CHARGES = { edc: safeNum(res.edc_per_sqyd), maint: safeNum(res.maintenance_amount), maintLabel: res.maintenance_label || '',
@@ -2478,7 +2539,7 @@ async function openPlotGridModal(size) {
         try { window.PLOT_GRID[pid] = (await (await fetch('<?= site_url("properties/plotgrid/") ?>' + pid, {credentials: 'same-origin'})).json()).plots || []; }
         catch (e) { window.PLOT_GRID[pid] = []; }
     }
-    const plots = window.PLOT_GRID[pid];
+    const plots = window.PLOT_GRID[pid].filter(p => p.size === size);   // only the chosen size (100 sq.yd shows 100 sq.yd plots only)
     const available = new Set(Array.from(noSel.options).map(o => o.value));   // sellable plots of this size, fresh from the server
     const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
     const f = n => '₹' + safeNum(n).toLocaleString('en-IN');
@@ -2521,13 +2582,16 @@ async function openPlotGridModal(size) {
         '#houseModal .lg{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;margin-right:12px;color:#475569}' +
         '#houseModal .lg i{width:12px;height:12px;border-radius:3px;display:inline-block}' +
         '@media(max-width:760px){#houseModal .hm-body{grid-template-columns:1fr}}' +
+        '#houseModal #hmClose{position:relative;width:36px!important;height:36px!important;min-width:36px;padding:0!important;flex:0 0 36px;border-radius:50%!important;border:1px solid #e2e8f0!important;background:#f1f5f9!important;font-size:0!important;line-height:0!important;color:#334155}' +
+        '#houseModal #hmClose::before,#houseModal #hmClose::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;border-radius:2px;background:currentColor;pointer-events:none}' +
+        '#houseModal #hmClose::before{transform:rotate(45deg)}#houseModal #hmClose::after{transform:rotate(-45deg)}#houseModal #hmClose:hover{background:#e2e8f0!important;color:#0f172a}' +
         '</style>' +
         '<div class="hm-card" role="dialog" aria-modal="true">' +
         '<div class="hm-head"><div><strong style="font-size:1.05rem">Choose your plot</strong>' +
-        '<div class="text-muted small"><strong>' + size + ' sq.yd</strong> plots are highlighted in blue · ' + matchCount + ' available · ' + f(rate) + ' per sq.yd</div></div>' +
+        '<div class="text-muted small">Showing <strong>' + size + ' sq.yd</strong> plots only · ' + matchCount + ' available · ' + f(rate) + ' per sq.yd</div></div>' +
         '<button type="button" class="btn btn-sm btn-light" id="hmClose" aria-label="Close">&times;</button></div>' +
         '<div class="hm-body"><div>' +
-        '<div class="mb-3"><span class="lg"><i style="background:#dbeafe;border:1px solid #93c5fd"></i>Your size</span><span class="lg"><i style="background:#f1f5f9;border:1px solid #cbd5e1"></i>Other sizes</span>' +
+        '<div class="mb-3"><span class="lg"><i style="background:#dbeafe;border:1px solid #93c5fd"></i>Available</span>' +
         '<span class="lg"><i style="background:#f6c3cf"></i>Sold</span><span class="lg"><i style="background:#fde68a"></i>Held</span><span class="lg"><i style="background:#bbf7d0;border:1px solid #4ade80"></i>Selected</span></div>' +
         (groups || '<div class="text-muted">No plots found.</div>') + '</div>' +
         '<div id="pgDetail" class="border rounded-3 p-3" style="align-self:start;background:#f8fafc"><div class="text-muted small">Tap a <strong>light-blue</strong> plot to see its details.</div></div></div>' +
@@ -2621,11 +2685,16 @@ function openHouseModal() {
         '#houseModal .hm-plan img{max-width:100%;max-height:62vh;object-fit:contain;border-radius:8px}' +
         '#houseModal .hm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:46vh;overflow:auto;padding:2px}' +
         '#houseModal .hm-tile{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:8px 6px;text-align:center;cursor:pointer;line-height:1.25}' +
+        '#houseModal .hm-tile strong{display:block;color:#0f172a;font-size:.9rem;font-weight:700}' +
+        '#houseModal .hm-tile.on strong{color:#1d4ed8}' +
         '#houseModal .hm-tile small{display:block;color:#64748b;font-size:.68rem}' +
         '#houseModal .hm-tile:hover{border-color:#2563eb}' +
         '#houseModal .hm-tile.on{border-color:#2563eb;background:#dbeafe;box-shadow:0 0 0 2px #2563eb33}' +
         '#houseModal .hm-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #e2e8f0}' +
         '@media(max-width:760px){#houseModal .hm-body{grid-template-columns:1fr}}' +
+        '#houseModal #hmClose{position:relative;width:36px!important;height:36px!important;min-width:36px;padding:0!important;flex:0 0 36px;border-radius:50%!important;border:1px solid #e2e8f0!important;background:#f1f5f9!important;font-size:0!important;line-height:0!important;color:#334155}' +
+        '#houseModal #hmClose::before,#houseModal #hmClose::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;border-radius:2px;background:currentColor;pointer-events:none}' +
+        '#houseModal #hmClose::before{transform:rotate(45deg)}#houseModal #hmClose::after{transform:rotate(-45deg)}#houseModal #hmClose:hover{background:#e2e8f0!important;color:#0f172a}' +
         '</style>' +
         '<div class="hm-card" role="dialog" aria-modal="true">' +
         '<div class="hm-head"><div><strong style="font-size:1.05rem">' + esc(h.name) + '</strong>' +
@@ -2727,6 +2796,17 @@ function onPlotSizeChange(ev) {
     });
 }
 
+// Plot / house projects: "Proceed to Payment" stays disabled until a plot or house is actually chosen.
+function syncProceedLock(plotId) {
+    const btn = document.querySelector('#proceed-btn-wrap button');
+    if (!btn) return;
+    const locked = !!window.IS_PLOT_PROJECT && !plotId;
+    btn.disabled = locked;
+    btn.style.opacity = locked ? '.5' : '';
+    btn.style.cursor = locked ? 'not-allowed' : '';
+    btn.title = locked ? (window.IS_HOUSING ? 'Choose your house first' : 'Choose your plot first') : '';
+}
+
 function onPlotChange() {
     const noSel  = document.getElementById('plot_no_sel');
     const opt    = noSel.options[noSel.selectedIndex];
@@ -2736,6 +2816,7 @@ function onPlotChange() {
 
     setV('f_plot_id', plotId);
     setV('f_plot_no', plotNo);
+    syncProceedLock(plotId);
     setV('f_house_type_id', (window.IS_HOUSING && plotId) ? (document.getElementById('plot_size_sel')?.value || '') : '');
     if (window.IS_HOUSING) renderHousePicked(opt && plotId ? opt : null); else renderPlotPicked(opt && plotId ? opt : null);
 
@@ -2817,6 +2898,7 @@ function loadProject(id) {
             // Unit mode (farming): ensure the stepper is shown (e.g. after a
             // "Change project" from a plot project) and the plot cap is off.
             window.IS_PLOT_PROJECT = false;
+            syncProceedLock('');
             document.getElementById('unitModeBlock')?.classList.remove('d-none');
             document.getElementById('plotModeBlock')?.classList.add('d-none');
             {
@@ -3247,8 +3329,23 @@ function goPayment(type) {
     // Show only Card 2 (plan selection) — Card 3 appears after Proceed to Payment
     document.getElementById('payment-panel-col').style.display = 'block';
     document.getElementById('payment-mode-col').style.display  = 'none';
+    setPurchaseStep('plan');
 
     document.getElementById('payment-panel-col').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Below 1200px one step shows at a time (pick -> plan -> pay); wide desktops keep the three columns side by side.
+function setPurchaseStep(step) {
+    document.body.classList.toggle('mp-step-plan', step === 'plan');
+    document.body.classList.toggle('mp-step-pay',  step === 'pay');
+    // each step opens at the top of the page (after the callers' scrollIntoView, which would tuck the card under the top bar)
+    if (window.innerWidth < 1200) setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
+}
+
+// Back from the plan step to the house / plot picker; the chosen project, category and plot stay selected.
+function backToPick() {
+    unlockUnits();
+    document.getElementById('purchaseUnitsCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // Decide which plan tabs are eligible based on user type / units / privileges
@@ -3270,9 +3367,15 @@ function setupPlanTabs() {
     const showPart = !isReg && !isHouse && planEligible('part',  qty);
     const showEmi  = !isReg && !isHouse && planEligible('emi',   qty) && !IS_FIRST_TIME_BROKER;
     const show90   = !isReg && !isHouse && planEligible('90day', qty);
-    const showMs   = !isReg && (window.MILESTONES || []).length > 1;   // houses always; plots when the admin offers the staged plan
+    // Houses offer what Settings > Payment Plans > Houses switches on (no house catalogue yet: both, as before).
+    const houseSet    = isHouse ? (((window.PLAN_RULES_HOUSING || {})[window.SELECTED_PROJECT_ID] || {}).plans || null) : null;
+    const houseOffers = code => !houseSet || !!houseSet[code];
+    const showMs   = !isReg && (window.MILESTONES || []).length > 1 && (!isHouse || houseOffers('milestone'));   // houses: unless switched off; plots when the admin offers the staged plan
+    const showFull = !isHouse || houseOffers('full');
     const tabMs    = document.getElementById('plan-tab-milestone');
     if (tabMs) { tabMs.classList.toggle('disabled', !showMs); tabMs.style.display = showMs ? '' : 'none'; }
+    const tabFull  = document.getElementById('plan-tab-full');
+    if (tabFull) { tabFull.classList.toggle('disabled', !showFull); tabFull.style.display = showFull ? '' : 'none'; }
 
     if (tabPart) {
         tabPart.classList.toggle('disabled', !showPart);
@@ -3289,9 +3392,9 @@ function setupPlanTabs() {
 
     // If the currently-selected plan isn't eligible for this qty, switch to
     // the first available eligible one. Order of preference: part, emi, 90day.
-    const eligibleNow = { part: showPart, emi: showEmi, '90day': show90, milestone: showMs };
-    if (!eligibleNow[selectedPlan] && selectedPlan !== 'full' && !(isHouse && selectedPlan === 'full')) {
-        const firstAvail = (isHouse ? ['milestone', 'part', 'emi', '90day'] : ['part', 'emi', '90day', 'milestone']).find(p => eligibleNow[p]);
+    const eligibleNow = { full: showFull, part: showPart, emi: showEmi, '90day': show90, milestone: showMs };
+    if (!eligibleNow[selectedPlan]) {
+        const firstAvail = (isHouse ? ['milestone', 'full'] : ['part', 'emi', '90day', 'milestone', 'full']).find(p => eligibleNow[p]);
         if (firstAvail) {
             selectedPlan = firstAvail;
             activatePlanTabUI(firstAvail);
@@ -3448,6 +3551,7 @@ function unlockUnits() {
 
     document.getElementById('payment-panel-col').style.display = 'none';
     document.getElementById('payment-mode-col').style.display  = 'none';
+    setPurchaseStep('pick');
 
     selectedPlan   = 'part';
     selectedMode   = 'gateway';
@@ -3517,11 +3621,18 @@ window.MILESTONES = [];
 // Whole-rupee stage amounts, the last stage absorbing the rounding — the same rule as the server's MilestonePlanService.
 function msQuote(net) {
     const st = window.MILESTONES || [], n = st.length;
+    // Booking amount set (house Milestone / plot Staged plan): it is stage 1; the later stages split the rest in proportion to their
+    // percentages — the same rule as MilestonePlanService::quote() on the server.
+    const bk = (window.MS_BOOKING > 0 && n > 1) ? Math.min(Math.round(window.MS_BOOKING), net) : null;
+    const restPct  = bk !== null ? (st.slice(1).reduce((a, s) => a + safeNum(s.percent), 0) || 1) : 100;
+    const restBase = bk !== null ? net - bk : net;
     let run = 0;
     return st.map((s, i) => {
-        const amt = (i === n - 1) ? Math.round((net - run) * 100) / 100 : Math.round(net * safeNum(s.percent) / 100);   // whole rupees, the last stage takes the remainder (as the server)
+        const amt = (i === 0 && bk !== null) ? bk
+            : (i === n - 1) ? Math.round((net - run) * 100) / 100
+            : Math.round(restBase * safeNum(s.percent) / restPct);   // whole rupees, the last stage takes the remainder (as the server)
         run += amt;
-        return Object.assign({}, s, { amount: amt });
+        return Object.assign({}, s, { amount: amt, share: net > 0 ? Math.round(amt / net * 10000) / 100 : 0 });
     });
 }
 function msNet()   { return Math.max(0, masterGross - roiDiscount - couponDiscount); }
@@ -3553,12 +3664,19 @@ function houseFacts(h) {
     const gstOn = bySqft && gstPct > 0;
     const td = 'style="padding:4px 6px;border-top:1px solid #eef2f7;"', tr_ = 'style="padding:4px 6px;text-align:right;border-top:1px solid #eef2f7;"';
     const summary =
-        '<table class="w-100 mb-2" style="border-collapse:collapse;font-size:.74rem;"><thead><tr style="color:#64748b;text-align:left;">' +
+        '<table class="w-100 mb-2 ng-stack" style="border-collapse:collapse;font-size:.74rem;"><thead><tr style="color:#64748b;text-align:left;">' +
         '<th style="padding:4px 6px;">Description</th><th style="padding:4px 6px;">Area</th><th style="padding:4px 6px;text-align:right;">Rate</th><th style="padding:4px 6px;text-align:right;">Amount</th></tr></thead><tbody>' +
         '<tr><td ' + td + '>Plot land cost</td><td ' + td + '>' + h.size + ' sq.yd</td><td ' + tr_ + '>' + (byRate ? fmt0(h.plot_rate) : 'Fixed') + '</td><td ' + tr_ + '>' + fmt0(h.plot_cost) + '</td></tr>' +
         '<tr><td ' + td + '>Construction cost</td><td ' + td + '>' + (bySqft ? safeNum(h.construction_sqft).toLocaleString('en-IN') + ' sq.ft' : 'House') + '</td><td ' + tr_ + '>' + (bySqft ? fmt0(h.construction_rate) : 'Fixed') + '</td><td ' + tr_ + '>' + fmt0(gstOn ? consBase : h.building_cost) + '</td></tr>' +
         (gstOn ? '<tr><td ' + td + '>GST on construction (' + safeNum(h.construction_gst_percent) + '%)</td><td ' + td + '></td><td ' + tr_ + '></td><td ' + tr_ + '>' + fmt0(safeNum(h.building_cost) - consBase) + '</td></tr>' : '') +
-        '<tr style="font-weight:700;"><td ' + td + '>Total cost</td><td ' + td + ' colspan="2">' + h.size + ' sq.yd plot + house</td><td ' + tr_ + '>' + fmt0(h.total) + '</td></tr></tbody></table>' +
+        '<tr style="font-weight:700;"><td ' + td + '>Price (plot + house)</td><td ' + td + ' colspan="2">' + h.size + ' sq.yd plot + house</td><td ' + tr_ + '>' + fmt0(h.total) + '</td></tr>' +
+        (function () {   // charges paid at registry belong in the total house cost
+            const rc = (typeof registryCharges === 'function') ? registryCharges() : null;
+            if (!rc) return '';
+            return rc.rows.map(r => '<tr><td ' + td + '>' + esc(r.label) + '</td><td ' + td + ' colspan="2">' + esc(r.basis || 'at registry') + '</td><td ' + tr_ + '>' + fmt0(r.amount) + '</td></tr>').join('') +
+                '<tr style="font-weight:800;color:#1d4ed8;"><td ' + td + '>Total house cost</td><td ' + td + ' colspan="2">price + charges at registry</td><td ' + tr_ + '>' + fmt0(safeNum(h.total) + rc.total) + '</td></tr>';
+        })() +
+        '</tbody></table>' +
         (h.cost_note ? '<div class="text-muted mb-2" style="font-size:.7rem;">' + esc(h.cost_note) + '</div>' : '');
     return '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;background:#fff;font-size:.78rem;">' + summary +
         rows.map(r => '<div class="d-flex justify-content-between gap-3 py-1" style="border-bottom:1px dashed #eef2f7"><span class="text-muted">' + esc(r[0]) + '</span><strong class="text-end">' + esc(r[1]) + '</strong></div>').join('') +
@@ -3576,7 +3694,7 @@ function renderMilestonePanel(net) {
         const date = i === 0 ? '' : new Date(start + s.due_days * 86400000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
         return '<tr style="border-top:1px solid #dbeafe;"><td style="padding:5px 6px;white-space:nowrap;">' + esc(when) + (date ? '<small class="d-block text-muted">' + date + '</small>' : '') + '</td>' +
             '<td style="padding:5px 6px;">' + esc(s.label) + '</td>' +
-            '<td style="padding:5px 6px;text-align:right;">' + safeNum(s.percent) + '%</td>' +
+            '<td style="padding:5px 6px;text-align:right;">' + (window.MS_BOOKING > 0 ? s.share : safeNum(s.percent)) + '%</td>' +
             '<td style="padding:5px 6px;text-align:right;font-weight:700;">' + f(s.amount) + '</td></tr>';
     }).join('');
     const rc = registryCharges();
@@ -3591,7 +3709,10 @@ function renderMilestonePanel(net) {
     }
     const ss = document.getElementById('ms_sched_sum');
     if (ss) ss.textContent = 'Payment schedule · ' + q.length + ' stages' + (rc ? ' + registry' : '') + ' · Total ' + f(net + (rc ? rc.total : 0));
-    const t = document.getElementById('ms_total');  if (t) t.textContent = f(net);
+    // The total includes the charges paid at registry (EDC, maintenance, PLC); the stages above share the price only.
+    const t = document.getElementById('ms_total');  if (t) t.textContent = f(net + (rc ? rc.total : 0));
+    const tl = document.getElementById('ms_total_label');
+    if (tl) tl.textContent = (window.IS_HOUSING ? 'Total house cost' : 'Total plot cost') + (rc ? ' (incl. registry charges)' : '');
     const d = document.getElementById('ms_today');  if (d) d.textContent = q.length ? f(q[0].amount) : '—';
     const info = document.getElementById('ms_house_info');
     if (info) info.innerHTML = window.IS_HOUSING ? houseFacts(currentHouseType()) : '';
@@ -3641,12 +3762,11 @@ function calcNet() {
         net = msFirst();
         tds = 0;
     } else if (selectedPlan === 'full') {
-        // Full Payment: today's payment is whatever the member entered, clamped
-        // to [floor, total]. Unset (0) defaults to the whole total — the common
-        // case is paying it all at once.
-        const cap   = fullTotalPayable();
+        // Full Payment: today's payment is the admin's first payment (fixed), or what the member entered
+        // clamped to [minimum, total / gateway limit]. Unset (0) defaults to the minimum: one online
+        // payment now, the rest cleared later from Pay Now.
         const floor = fullMinFirst();
-        net = fullAmount > 0 ? Math.min(Math.max(fullAmount, floor), cap) : cap;
+        net = fullAmount > 0 ? Math.min(Math.max(fullAmount, floor), fullMaxFirst()) : floor;
         tds = 0;
     } else {
         // Unknown plan — charge nothing rather than guess an amount.
@@ -3718,6 +3838,7 @@ function onFullAmountInput() {
 
     const cap   = fullTotalPayable();
     const floor = fullMinFirst();
+    const max   = fullMaxFirst();
     const raw   = parseInt(el.value, 10);
 
     fullAmount = isNaN(raw) ? 0 : raw;
@@ -3726,6 +3847,7 @@ function onFullAmountInput() {
     if (fullAmount > 0) {
         if (fullAmount < floor)     msg = 'The first payment must be at least ' + fmt(floor) + '.';
         else if (fullAmount > cap)  msg = 'That is more than the total payable of ' + fmt(cap) + '.';
+        else if (fullAmount > max)  msg = 'Online payments are limited to ' + fmt(max) + ' per transaction. Pay that now and the rest later from Pay Now.';
     }
     if (err) {
         err.textContent   = msg;
@@ -3749,7 +3871,7 @@ function onFullAmountInput() {
 
 function fullPayEverything() {
     const el = document.getElementById('full_amount');
-    fullAmount = fullTotalPayable();
+    fullAmount = fullMaxFirst();   // as much as can be paid online now (the total, up to the gateway limit)
     if (el) el.value = fullAmount;
     onFullAmountInput();
 }
@@ -3760,9 +3882,9 @@ function fullAmountIsValid() {
     if (selectedPlan !== 'full') return true;
     const cap   = fullTotalPayable();
     const floor = fullMinFirst();
-    const amt   = fullAmount > 0 ? fullAmount : cap;
+    const amt   = fullAmount > 0 ? fullAmount : floor;
     if (cap <= 0) return true;                      // fully covered by discounts
-    return amt >= floor && amt <= cap;
+    return amt >= floor && amt <= fullMaxFirst();
 }
 
 // ── Refresh summary display (for the active plan tab) ────────────────────────
@@ -3901,11 +4023,16 @@ function refreshSummary() {
         const amtEl = document.getElementById('full_amount');
         if (amtEl) {
             amtEl.min = floor;
-            amtEl.max = cap;
-            // Only seed the box when the member has not typed anything, so a
-            // re-render (qty change, code applied) never overwrites their entry.
-            if (!fullAmount) amtEl.value = cap > 0 ? cap : '';
+            amtEl.max = fullMaxFirst();
+            // A fixed first payment is the admin's figure — shown, not editable.
+            amtEl.readOnly = !!FULL_FIXED_FIRST;
+            if (FULL_FIXED_FIRST) fullAmount = 0;
+            // Seed with the first payment (the admin's minimum / fixed amount) when the member has not typed
+            // anything, so a re-render (qty change, code applied) never overwrites their entry.
+            if (!fullAmount) amtEl.value = floor > 0 ? floor : '';
         }
+        const payAllBtn = document.querySelector('[onclick="fullPayEverything()"]');
+        if (payAllBtn) payAllBtn.style.display = FULL_FIXED_FIRST ? 'none' : '';
 
         (document.getElementById('full_total')  ||{}).textContent = fmt(cap);
         (document.getElementById('full_today')  ||{}).textContent = fmt(today);
@@ -3931,7 +4058,9 @@ function refreshSummary() {
                 ? 'Nothing left to pay.'
                 : (floor >= cap
                     ? 'Pay the full ' + fmt(cap) + ' — the total is below the ' + fmt(FULL_MIN_FIRST) + ' minimum, so it must be settled in one payment.'
-                    : 'Minimum first payment ' + fmt(floor) + '. Anything you leave unpaid must be cleared within 7 days.');
+                    : (FULL_FIXED_FIRST
+                        ? 'First payment ' + fmt(floor) + ' online today. The remaining ' + fmt(Math.max(0, cap - floor)) + ' is paid from Pay Now (NEFT / UPI / online) within ' + FULL_DAYS + ' days.'
+                        : 'Minimum first payment ' + fmt(floor) + ' (up to ' + fmt(fullMaxFirst()) + ' online today). Anything you leave unpaid is paid from Pay Now within ' + FULL_DAYS + ' days.'));
 
             // Say the online ceiling up front when this basket is over it,
             // rather than letting the member fill the box with the whole total
@@ -4195,7 +4324,7 @@ async function downloadEmiSchedule() {
         doc.setTextColor(255, 255, 255);
         doc.setFontSize(16);
         doc.setFont('helvetica', 'bold');
-        doc.text('angcINFRA', M, 28);
+        doc.text('ANGC Infra', M, 28);
         doc.setFontSize(11);
         doc.setFont('helvetica', 'normal');
         doc.text('Company Instl. — Payment Schedule', M, 46);
@@ -4582,6 +4711,7 @@ function proceedToPayment() {
         const card3 = document.getElementById('payment-mode-col');
         if (card3) {
             card3.style.display = 'block';
+            setPurchaseStep('pay');
             card3.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
@@ -4685,6 +4815,7 @@ function proceedToPayment() {
 
     // Show Card 3 and scroll
     document.getElementById('payment-mode-col').style.display = 'block';
+    setPurchaseStep('pay');
     document.getElementById('payment-mode-col').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     // Re-wire the scroll-gated T&C in case the box was hidden when first
@@ -4962,6 +5093,7 @@ async function postManualPayment(form, overlay) {
 // Hide Card 3 and let the user pick a different plan
 function backToPlans() {
     document.getElementById('payment-mode-col').style.display = 'none';
+    setPurchaseStep('plan');
     document.getElementById('payment-panel-col').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 

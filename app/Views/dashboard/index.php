@@ -20,7 +20,7 @@
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 
     <style>
         /* Global Dashboard UI Enhancements */
@@ -107,7 +107,7 @@
                                 <h4 class="page-title fw-bold fs-3">Dashboard</h4>
                                 <div class="page-title-right">
                                     <ol class="breadcrumb m-0">
-                                        <li class="breadcrumb-item"><a href="javascript: void(0);">angcINFRA</a></li>
+                                        <li class="breadcrumb-item"><a href="javascript: void(0);">ANGC Infra</a></li>
                                         <li class="breadcrumb-item active">Dashboard</li>
                                     </ol>
                                 </div>
@@ -161,7 +161,7 @@
                     <?php if ($showVerifyPopup): ?>
                     <div id="verifyProfileOverlay" style="position:fixed;inset:0;z-index:10800;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:20px;">
                         <div style="background:#fff;max-width:420px;width:100%;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.28);overflow:hidden;font-family:'DM Sans',sans-serif;">
-                            <div style="background:linear-gradient(135deg,#4f5bd5,#f45d3d);padding:26px 24px;text-align:center;color:#fff;">
+                            <div style="background:#2563eb;padding:26px 24px;text-align:center;color:#fff;">
                                 <div style="width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
                                 </div>
@@ -171,7 +171,7 @@
                                 Your account is not verified yet. Complete your profile details
                                 to activate your account — <strong>no registration fee</strong>.
                                 <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                                    <a href="<?= site_url('profile') ?>" style="background:#4f5bd5;color:#fff;font-weight:600;padding:11px 22px;border-radius:9px;text-decoration:none;">
+                                    <a href="<?= site_url('profile') ?>" style="background:#2563eb;color:#fff;font-weight:600;padding:11px 22px;border-radius:9px;text-decoration:none;">
                                         <i class="fas fa-user-edit me-1"></i> Complete Profile
                                     </a>
                                     <button type="button" onclick="document.getElementById('verifyProfileOverlay').remove();" style="background:#eef1f6;color:#475569;font-weight:600;padding:11px 20px;border-radius:9px;border:0;cursor:pointer;">
@@ -200,7 +200,7 @@
                     <?php if ($kycReminder !== null): ?>
                     <div id="kycReminderOverlay" role="dialog" aria-modal="true" aria-labelledby="kycReminderTitle" style="position:fixed;inset:0;z-index:10800;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px;">
                         <div style="background:#fff;max-width:420px;width:100%;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.28);overflow:hidden;font-family:'DM Sans',sans-serif;">
-                            <div style="background:linear-gradient(135deg,#4f5bd5,#f45d3d);padding:26px 24px;text-align:center;color:#fff;">
+                            <div style="background:#2563eb;padding:26px 24px;text-align:center;color:#fff;">
                                 <div style="width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px;"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="M6.5 16c.6-1.4 1.6-2 2.5-2s1.9.6 2.5 2"></path><path d="M14 10h4M14 13h3"></path></svg>
                                 </div>
@@ -210,7 +210,7 @@
                                 Your purchase is verified &mdash; thank you! Please complete your KYC
                                 (Aadhaar and PAN verification). It is <strong>required before you can withdraw income or request a refund</strong>.
                                 <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                                    <a href="<?= esc($kycReminder['url'], 'attr') ?>" style="background:#4f5bd5;color:#fff;font-weight:600;padding:11px 22px;border-radius:9px;text-decoration:none;outline:none;border:0;">
+                                    <a href="<?= esc($kycReminder['url'], 'attr') ?>" style="background:#2563eb;color:#fff;font-weight:600;padding:11px 22px;border-radius:9px;text-decoration:none;outline:none;border:0;">
                                         <i class="fas fa-id-card me-1"></i> Complete KYC
                                     </a>
                                     <button type="button" id="kycReminderLater" style="background:#eef1f6;color:#475569;font-weight:600;padding:11px 20px;border-radius:9px;border:0;cursor:pointer;outline:none;">
@@ -298,7 +298,7 @@
     <script src="<?= base_url('assets/libs/flatpickr/flatpickr.min.js')?>"></script>
 
     <!-- App js -->
-    <script src="<?= base_url('assets/js/app.js')?>"></script>
+    <script src="<?= base_url('assets/js/app.js?v=20261026')?>"></script>
     <?= view('layouts/lockscreen') ?>
 </body>
 </html>

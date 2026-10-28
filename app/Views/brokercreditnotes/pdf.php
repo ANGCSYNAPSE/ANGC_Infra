@@ -24,7 +24,7 @@
 </head>
 <body>
     <div class="hdr">
-        <h1>My Credit Notes &mdash; angcINFRA</h1>
+        <h1>My Credit Notes &mdash; ANGC Infra</h1>
         <div class="muted">
             <?= esc(trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? ''))) ?>
             <?php if (!empty($user['ref_code'])): ?> &nbsp;|&nbsp; Ref: <?= esc($user['ref_code']) ?><?php endif; ?>

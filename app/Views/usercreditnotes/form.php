@@ -2,7 +2,7 @@
 <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
 <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
-<script src="<?= base_url('assets/js/config.js');?>"></script>
+<script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 <style>
     .ucn-balance { background: linear-gradient(135deg,#1f7a64,#43a88f); color:#fff; border-radius:12px; padding:18px 22px; }
     .ucn-balance .amt { font-size:1.8rem; font-weight:800; }
@@ -127,7 +127,7 @@
 
 <?= view('layouts/offcanvas'); ?>
 <script src="<?=site_url("assets/js/vendor.min.js")?>"></script>
-<script src="<?=site_url("assets/js/app.js")?>"></script>
+<script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
 <script>
 "use strict";
 (function () {

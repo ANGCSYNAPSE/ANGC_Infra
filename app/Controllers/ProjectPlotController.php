@@ -1056,52 +1056,20 @@ class ProjectPlotController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Enter at least one valid plot size.');
         }
 
-        // Existing numbers in this project, so a re-run tops up instead of failing
-        // on the (project_id, plot_no) unique key.
-        $existing = array_column(
-            $this->plotModel->select('plot_no')->where('project_id', $projectId)->findAll(),
-            'plot_no'
-        );
-        $existing = array_flip($existing);
+        $res = $this->plotModel->addRun($projectId, [
+            'block' => $block, 'start_no' => $startNo, 'count' => $count, 'sizes' => $sizes, 'pad' => $pad,
+            'facing' => $facing, 'khasra_no' => $khasra, 'plc_type' => (string) $this->request->getPost('plc_type'),
+        ], $houseTypeId);
+        $skipped = $res['skipped'];
 
-        $phaseId = $this->plotModel->defaultPhaseId($projectId);
-        $rows = [];
-        $skipped = 0;
-        for ($i = 0; $i < $count; $i++) {
-            $n      = $startNo + $i;
-            $numStr = $pad > 0 ? str_pad((string) $n, $pad, '0', STR_PAD_LEFT) : (string) $n;
-            $plotNo = $block !== '' ? $block . '-' . $numStr : $numStr;
-
-            if (isset($existing[$plotNo])) {
-                $skipped++;
-                continue;
-            }
-
-            $rows[] = [
-                'project_id' => $projectId,
-                'plot_no'    => $plotNo,
-                'block'      => $block !== '' ? $block : null,
-                'khasra_no'  => $khasra,
-                'house_type_id' => $houseTypeId,
-                'size_value' => $sizes[$i % count($sizes)],
-                'facing'     => $facing,
-                'is_corner'  => 0,
-                'plc_type'   => in_array((string) $this->request->getPost('plc_type'), ['single', 'double'], true) ? (string) $this->request->getPost('plc_type') : 'none',
-                'status'     => 'available',
-                'release_phase_id' => $phaseId,
-            ];
-            $existing[$plotNo] = true;
-        }
-
-        if (empty($rows)) {
+        if ($res['added'] === 0) {
             return redirect()->back()->withInput()
                 ->with('error', "Nothing to add — all {$count} plot numbers already exist in this project.");
         }
 
-        $this->plotModel->insertBatch($rows);
         $area = $this->plotModel->syncProjectTotals($projectId);
 
-        $msg = count($rows) . ' plot(s) added.';
+        $msg = $res['added'] . ' plot(s) added.';
         if ($skipped > 0) {
             $msg .= " {$skipped} skipped (plot number already existed).";
         }
@@ -1150,90 +1118,21 @@ class ProjectPlotController extends BaseController
             return redirect()->back()->with('error', 'Please upload a .csv file.');
         }
 
-        $fh = fopen($file->getTempName(), 'r');
-        if ($fh === false) {
-            return redirect()->back()->with('error', 'Could not read the uploaded file.');
+        $res = $this->plotModel->importCsv($projectId, $file->getTempName());
+        if (is_string($res)) {
+            return redirect()->back()->with('error', $res);
         }
+        ['dupes' => $dupes, 'errors' => $errors] = $res;
 
-        $header = fgetcsv($fh);
-        if ($header === false) {
-            fclose($fh);
-            return redirect()->back()->with('error', 'That CSV file is empty.');
-        }
-
-        // Map the header so column order does not matter.
-        $cols = [];
-        foreach ($header as $i => $h) {
-            $cols[strtolower(trim((string) $h))] = $i;
-        }
-        if (!isset($cols['plot_no'], $cols['size_value'])) {
-            fclose($fh);
-            return redirect()->back()->with('error', 'The CSV must contain at least the columns: plot_no, size_value.');
-        }
-
-        $existing = array_flip(array_column(
-            $this->plotModel->select('plot_no')->where('project_id', $projectId)->findAll(),
-            'plot_no'
-        ));
-
-        $rows = [];
-        $errors = [];
-        $dupes = 0;
-        $line = 1;
-
-        $val = static function (array $r, array $cols, string $key): string {
-            return isset($cols[$key]) && isset($r[$cols[$key]]) ? trim((string) $r[$cols[$key]]) : '';
-        };
-
-        while (($r = fgetcsv($fh)) !== false) {
-            $line++;
-            if (count(array_filter($r, static fn($v) => trim((string) $v) !== '')) === 0) {
-                continue; // blank line
-            }
-
-            $plotNo = $val($r, $cols, 'plot_no');
-            $size   = (float) $val($r, $cols, 'size_value');
-
-            if ($plotNo === '') {
-                $errors[] = "Line {$line}: missing plot_no.";
-                continue;
-            }
-            if ($size <= 0) {
-                $errors[] = "Line {$line}: size_value must be greater than 0.";
-                continue;
-            }
-            if (isset($existing[$plotNo])) {
-                $dupes++;
-                continue;
-            }
-
-            $corner = strtolower($val($r, $cols, 'is_corner'));
-            $rows[] = [
-                'project_id' => $projectId,
-                'plot_no'    => mb_substr($plotNo, 0, 50),
-                'block'      => mb_substr($val($r, $cols, 'block'), 0, 20) ?: null,
-                'khasra_no'  => mb_substr($val($r, $cols, 'khasra_no'), 0, 100) ?: null,
-                'size_value' => $size,
-                'facing'     => mb_substr($val($r, $cols, 'facing'), 0, 30) ?: null,
-                'is_corner'  => in_array($corner, ['1', 'y', 'yes', 'true'], true) ? 1 : 0,
-                'plc_type'   => in_array(strtolower($val($r, $cols, 'plc_type')), ['single', 'double'], true) ? strtolower($val($r, $cols, 'plc_type')) : 'none',
-                'status'     => 'available',
-                'release_phase_id' => $this->plotModel->defaultPhaseId($projectId),
-            ];
-            $existing[$plotNo] = true;
-        }
-        fclose($fh);
-
-        if (empty($rows)) {
+        if ($res['added'] === 0) {
             $why = $dupes > 0 ? "all {$dupes} row(s) already exist in this project" : 'no valid rows found';
             return redirect()->back()->with('error', "Nothing imported — {$why}."
                 . (!empty($errors) ? ' ' . implode(' ', array_slice($errors, 0, 5)) : ''));
         }
 
-        $this->plotModel->insertBatch($rows);
         $area = $this->plotModel->syncProjectTotals($projectId);
 
-        $msg = count($rows) . ' plot(s) imported.';
+        $msg = $res['added'] . ' plot(s) imported.';
         if ($dupes > 0) {
             $msg .= " {$dupes} skipped (already existed).";
         }

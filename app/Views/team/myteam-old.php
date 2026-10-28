@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
 
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 </head>
 
 <body>
@@ -183,7 +183,7 @@
     <!-- third party js ends -->
 
     <!-- App js -->
-        <script src="<?=site_url("assets/js/app.js")?>"></script>
+        <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
     <!-- <script src="assets/js/app.js"></script> -->
     
     <script>

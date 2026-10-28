@@ -6,7 +6,7 @@
 <body>
     <p>Dear <?= esc($name) ?>,</p>
     
-    <p>Thank you for making payment for angcINFRA - Desi Fasls Project.</p>
+    <p>Thank you for making payment for ANGC Infra - Desi Fasls Project.</p>
 
     <p>We are verifying your payment with our bank and will confirm once the process is complete.<b>This can take upto a maximum of 5 working days to Complete the verification Process. Below is your payment details as submitted by you.</p>
     

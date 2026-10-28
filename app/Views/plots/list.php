@@ -45,7 +45,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                         <div class="pp-title-group">
                             <h1><?= $project ? esc($project['project_name']) : 'Plot Inventory' ?></h1>
                             <div class="pp-breadcrumb">
-                                <a href="javascript:void(0);">angcINFRA</a>
+                                <a href="javascript:void(0);">ANGC Infra</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
                                 <a href="<?= base_url('projectplots') ?>">Plot Inventory</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
@@ -369,7 +369,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
     <script src="<?= base_url('assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') ?>"></script>
     <script src="<?= base_url('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') ?>"></script>
     <script src="<?= base_url('assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') ?>"></script>
-    <script src="<?= site_url('assets/js/app.js') ?>"></script>
+    <script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
     <script>
         "use strict";
         $(document).ready(function () {

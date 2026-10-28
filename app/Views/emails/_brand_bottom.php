@@ -8,7 +8,7 @@
         </tr>
         <tr>
           <td align="center" style="background:#f7faf7;border-top:1px solid #e4ebe5;padding:18px 24px;font-size:11.5px;color:#7a867d;">
-            &copy; <?= date('Y') ?> angcINFRA. All rights reserved.<br>
+            &copy; <?= date('Y') ?> ANGC Infra. All rights reserved.<br>
             This is an automated email, please do not reply directly to this address.
           </td>
         </tr>

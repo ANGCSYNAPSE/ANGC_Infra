@@ -14,7 +14,7 @@ echo view('site/_hero', $data);
         <div class="ng-wrap-narrow ng-prose">
             <p class="ng-updated">Last updated: <?= date('F Y') ?></p>
 <p>
-                        This Cookie Policy explains how <strong>angcINFRA</strong>
+                        This Cookie Policy explains how <strong>ANGC Infra</strong>
                         (&ldquo;ANGC Infra&rdquo;, &ldquo;Company&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;)
                         uses cookies and similar technologies on our website and web application (together, the
                         &ldquo;Platform&rdquo;). It should be read together with our

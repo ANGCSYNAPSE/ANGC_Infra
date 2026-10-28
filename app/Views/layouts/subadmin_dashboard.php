@@ -144,7 +144,7 @@
                 <?php else: ?>
                     <div class="row g-3">
                         <?php foreach ($allowedActions as [$module, $route, $icon, $label]): ?>
-                            <div class="col-md-6 col-lg-3">
+                            <div class="col-md-6 col-xl-3">
                                 <a href="<?= site_url($route) ?>" class="btn btn-outline-primary btn-sm w-100">
                                     <i data-feather="<?= esc($icon, 'attr') ?>" class="icon-sm me-2"></i>
                                     <?= esc($label) ?>

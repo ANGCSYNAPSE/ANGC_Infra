@@ -43,6 +43,7 @@ class ProjectModel extends Model
         'is_processing_payment',
         // lifecycle (see add_project_status.sql)
         'project_type',
+        'property_types',
         'access_mode',
         'status',
         'status_locked',
@@ -54,6 +55,14 @@ class ProjectModel extends Model
     ];
 
     /** Lifecycle states. Only ACTIVE permits a new purchase. */
+    /** Project Type dropdown: the kinds of property a project sells (projects.property_types). */
+    public const PROPERTY_TYPES = [
+        'res_plot'     => 'Residential Plot',
+        'com_plot'     => 'Commercial Plot',
+        'res_house'    => 'Residential House',
+        'com_building' => 'Commercial Building',
+    ];
+
     public const STATUS_ACTIVE    = 'active';
     public const STATUS_DISABLED  = 'disabled';
     public const STATUS_SOLD_OUT  = 'sold_out';
@@ -104,6 +113,34 @@ class ProjectModel extends Model
     protected $afterFind = ['afterFind'];
 
     /**
+     * Stored image paths -> links on THIS site. Older rows hold the full address of the machine they were
+     * uploaded on (http://localhost:8080/uploads/...), which breaks on any other server, so anything under
+     * uploads/ is re-based on base_url(). New uploads are stored as relative paths (see relativeImage()).
+     */
+    public static function imageUrls($stored): array
+    {
+        $list = is_array($stored) ? $stored : (json_decode((string) $stored, true) ?: []);
+        $out  = [];
+        foreach ($list as $img) {
+            if (is_string($img) && $img !== '') {
+                $rel   = self::relativeImage($img);
+                $out[] = preg_match('#^https?://#i', $rel) ? $rel : base_url($rel);
+            }
+        }
+        return $out;
+    }
+
+    /** "http://any-host/uploads/projects/x.png" or "uploads/projects/x.png" -> "uploads/projects/x.png" */
+    public static function relativeImage(string $img): string
+    {
+        $pos = strpos($img, 'uploads/');
+        if ($pos !== false) {
+            return substr($img, $pos);
+        }
+        return preg_match('#^https?://#i', $img) ? $img : ltrim($img, '/');   // a link to another site stays as it is
+    }
+
+    /**
      * Converts JSON strings back to arrays after a find operation.
      * * @param array $data The data array retrieved from the database
      * @return array The modified data array
@@ -116,7 +153,7 @@ class ProjectModel extends Model
                 $data['data']['khasra_number'] = json_decode($data['data']['khasra_number'], true);
             }
             if (isset($data['data']['project_images'])) {
-                $data['data']['project_images'] = json_decode($data['data']['project_images'], true);
+                $data['data']['project_images'] = self::imageUrls($data['data']['project_images']);
             }
             
             // If fetching multiple rows, data will be an array of arrays.
@@ -125,7 +162,7 @@ class ProjectModel extends Model
                     $row['khasra_number'] = json_decode($row['khasra_number'], true);
                 }
                  if (is_array($row) && isset($row['project_images'])) {
-                    $row['project_images'] = json_decode($row['project_images'], true);
+                    $row['project_images'] = self::imageUrls($row['project_images']);
                 }
             }
         }

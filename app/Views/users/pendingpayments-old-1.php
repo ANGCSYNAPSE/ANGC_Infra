@@ -26,7 +26,7 @@
         <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
 
         <!-- Config js -->
-        <script src="<?= base_url('assets/js/config.js') ?>"></script>
+        <script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
         <style>
             .col-auto {
                 flex: 0 0 auto;
@@ -319,7 +319,7 @@
         <script src="<?= base_url('assets/js/pages/datatables.init.js')?>"></script>
 
         <!-- App js -->
-        <script src="<?= base_url('assets/js/app.js')?>"></script>
+        <script src="<?= base_url('assets/js/app.js?v=20261026')?>"></script>
 
         <script>
             // var table = $('#vusers-table').DataTable({

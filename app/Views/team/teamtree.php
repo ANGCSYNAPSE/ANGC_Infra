@@ -96,7 +96,7 @@
         .canvas-container::-webkit-scrollbar-thumb:hover { background: #adb5bd; }
     </style>
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 </head>
 
 <body>
@@ -140,7 +140,7 @@
                                 <h4 class="page-title">My Team Tree View</h4>
                                 <div class="page-title-right">
                                     <ol class="breadcrumb m-0">
-                                        <li class="breadcrumb-item"><a href="javascript: void(0);">angcINFRA</a></li>
+                                        <li class="breadcrumb-item"><a href="javascript: void(0);">ANGC Infra</a></li>
                                         <li class="breadcrumb-item"><a href="javascript: void(0);">Team</a></li>
                                         <li class="breadcrumb-item active">Tree View</li>
                                     </ol>
@@ -225,7 +225,7 @@
 
 
     <!-- App js -->
-        <script src="<?=site_url("assets/js/app.js")?>"></script>
+        <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
     <!-- <script src="assets/js/app.js"></script> -->
     
     <script>

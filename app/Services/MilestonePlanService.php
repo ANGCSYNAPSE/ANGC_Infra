@@ -81,15 +81,24 @@ class MilestonePlanService
      *
      * @return list<array<string,mixed>> the stages, each with 'amount' and 'cumulative'
      */
-    public function quote(array $stages, float $net): array
+    public function quote(array $stages, float $net, ?float $booking = null): array
     {
         $out = [];
         $running = 0.0;
         $n = count($stages);
+        // An admin-set booking amount (houses) replaces stage 1's share; the later stages then split what is
+        // left in proportion to their own percentages, the last one absorbing the rounding.
+        $booking  = ($booking !== null && $booking > 0 && $n > 1) ? min((float) round($booking), $net) : null;
+        $restPct  = $booking !== null ? (array_sum(array_column(array_slice($stages, 1), 'percent')) ?: 1.0) : 100.0;
+        $restBase = $booking !== null ? $net - $booking : $net;
         foreach ($stages as $i => $s) {
-            $amount = ($i === $n - 1)
-                ? round($net - $running, 2)
-                : (float) round($net * $s['percent'] / 100);
+            if ($i === 0 && $booking !== null) {
+                $amount = $booking;
+            } elseif ($i === $n - 1) {
+                $amount = round($net - $running, 2);
+            } else {
+                $amount = (float) round($restBase * $s['percent'] / $restPct);
+            }
             $running += $amount;
             $out[] = $s + ['amount' => $amount, 'cumulative' => round($running, 2)];
         }
@@ -97,12 +106,70 @@ class MilestonePlanService
         return $out;
     }
 
-    /** What the buyer pays online at checkout: stage 1 of the plan. */
+    /** What the buyer pays online at checkout: stage 1 of the plan (the admin's booking amount, for houses). */
     public function firstPayment(int $projectId, float $net, string $kind = 'housing'): int
     {
-        $q = $this->quote($this->stagesForProject($projectId, $kind), $net);
+        $q = $this->quote($this->stagesForProject($projectId, $kind), $net, $this->bookingFor($projectId, $kind));
 
         return $q === [] ? 0 : (int) round($q[0]['amount']);
+    }
+
+    /**
+     * House stages from a form (stage_label[], stage_percent[], stage_days[], stage_timeline[]), checked:
+     * each needs a name and a share in (0, 100]; at least two stages adding up to exactly 100%.
+     * Shared by the project form and Settings > Payment Plans > Houses.
+     *
+     * @return list<array{label:string,percent:float,due_days:int,timeline_label:?string}>|string rows, or the error to show
+     */
+    public static function stagesFromInput(array $labels, array $percents, array $days, array $timelines)
+    {
+        $rows = [];
+        foreach ($labels as $si => $sl) {
+            $sl  = trim((string) $sl);
+            $pct = (float) ($percents[$si] ?? 0);
+            if ($sl === '' && $pct <= 0) {
+                continue;
+            }
+            if ($sl === '' || strlen($sl) > 160 || $pct <= 0 || $pct > 100) {
+                return 'Each payment stage needs a name and a share between 0 and 100%.';
+            }
+            $rows[] = [
+                'label'          => $sl,
+                'percent'        => $pct,
+                'due_days'       => max(0, (int) ($days[$si] ?? 0)),
+                'timeline_label' => mb_substr(trim((string) ($timelines[$si] ?? '')), 0, 60) ?: null,
+            ];
+        }
+        if (count($rows) < 2 || abs(array_sum(array_column($rows, 'percent')) - 100) > 0.001) {
+            return 'Housing payment stages need at least two stages that add up to exactly 100%.';
+        }
+
+        return $rows;
+    }
+
+    /** Replace a project's house stages (stage 1 is paid at checkout). */
+    public function saveHousingStages(int $projectId, array $rows): void
+    {
+        $this->saveStages($projectId, 'housing', $rows);
+    }
+
+    /** Replace a project's stages of one kind ('housing' / 'plot'); no rows removes them (a plot Staged Plan switched off). */
+    public function saveStages(int $projectId, string $kind, array $rows): void
+    {
+        $kind = $kind === 'plot' ? 'plot' : 'housing';
+        $db = \Config\Database::connect();
+        $db->transStart();
+        $db->table('project_milestones')->where('project_id', $projectId)->where('kind', $kind)->delete();
+        foreach (array_values($rows) as $si => $sr) {
+            $db->table('project_milestones')->insert($sr + ['project_id' => $projectId, 'kind' => $kind, 'stage_no' => $si + 1]);
+        }
+        $db->transComplete();
+    }
+
+    /** The booking amount of the house Milestone / plot Staged plan (Settings > Payment Plans), or null for stage 1's own share. */
+    public function bookingFor(int $projectId, string $kind): ?float
+    {
+        return (new PlanCatalogueService())->milestoneBooking($projectId, $kind === 'plot' ? 'plot' : 'housing');
     }
 
     /**
@@ -111,14 +178,34 @@ class MilestonePlanService
      */
     public function ensureSchedule(int $userId, string $saleId, array $firstRow): void
     {
+        // This runs from page reads (the dashboard and the pending-payment AJAX can arrive together),
+        // so two requests must not both see "no schedule" and both write one: serialise per sale.
+        $db   = \Config\Database::connect();
+        $lock = 'ng_ms_' . md5($saleId);
+        $got  = (int) ($db->query('SELECT GET_LOCK(?, 5) AS l', [$lock])->getRow()->l ?? 0);
+        if ($got !== 1) {
+            return;   // another request is creating it right now
+        }
+        try {
+            $this->createSchedule($userId, $saleId, $firstRow);
+        } finally {
+            $db->query('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
+    }
+
+    private function createSchedule(int $userId, string $saleId, array $firstRow): void
+    {
         $model = new PaymentScheduleModel();
         if ($model->hasSchedule($userId, $saleId)) {
             return;
         }
-        // A house (the plot carries a house type) follows the housing stages, a plain plot the plot stages.
-        $plot = \Config\Database::connect()->table('project_plots')->select('house_type_id')->where('sale_id', $saleId)->get()->getRowArray();
-        $kind = ($plot && (int) ($plot['house_type_id'] ?? 0) > 0) ? 'housing' : 'plot';
-        $stages = $this->stagesForProject((int) ($firstRow['project_id'] ?? 0), $kind);
+        // House or plot stages, decided exactly as the gateway decided what to charge at checkout.
+        $db        = \Config\Database::connect();
+        $projectId = (int) ($firstRow['project_id'] ?? 0);
+        $plot      = $db->table('project_plots')->select('house_type_id')->where('sale_id', $saleId)->get()->getRowArray();
+        $project   = $db->table('projects')->select('project_type')->where('id', $projectId)->get()->getRowArray() ?? [];
+        $kind      = PurchaseGuard::purchaseKind($project, $plot, 0);
+        $stages    = $this->stagesForProject($projectId, $kind);
         if (count($stages) < 2) {
             return;
         }

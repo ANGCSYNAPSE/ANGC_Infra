@@ -96,7 +96,7 @@
         .canvas-container::-webkit-scrollbar-thumb:hover { background: #adb5bd; }
     </style>
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 </head>
 
 <body>
@@ -225,7 +225,7 @@
 
 
     <!-- App js -->
-        <script src="<?=site_url("assets/js/app.js")?>"></script>
+        <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
     <!-- <script src="assets/js/app.js"></script> -->
     
     <script>

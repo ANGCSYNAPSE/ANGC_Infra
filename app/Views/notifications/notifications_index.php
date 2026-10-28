@@ -14,7 +14,7 @@
     <?= view('layouts/_favicon') ?>
     <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
     <style>
         :root {
             --ds-blue: #f45d3d; --ds-blue-soft: #fdeee9;
@@ -158,7 +158,7 @@
 <?= view('layouts/offcanvas'); ?>
 
 <script src="<?= base_url('assets/js/vendor.min.js') ?>"></script>
-<script src="<?= base_url('assets/js/app.js') ?>"></script>
+<script src="<?= base_url('assets/js/app.js?v=20261026') ?>"></script>
 <script>
 (function () {
     'use strict';

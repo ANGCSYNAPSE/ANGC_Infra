@@ -39,7 +39,7 @@ $old = static fn($k, $d = '') => old($k, $d);
                         <div class="pp-title-group">
                             <h1><?= $isEdit ? 'Edit Plot' : 'Add Plot' ?></h1>
                             <div class="pp-breadcrumb">
-                                <a href="javascript:void(0);">angcINFRA</a>
+                                <a href="javascript:void(0);">ANGC Infra</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
                                 <a href="<?= base_url('projectplots/inventory?project_id=' . $projectId) ?>">Plot Inventory</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
@@ -276,7 +276,7 @@ $old = static fn($k, $d = '') => old($k, $d);
     <?= view('layouts/offcanvas.php') ?>
 
     <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
-    <script src="<?= site_url('assets/js/app.js') ?>"></script>
+    <script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
     <script>
     "use strict";
     // A width only means something for a road, so grey it out otherwise.

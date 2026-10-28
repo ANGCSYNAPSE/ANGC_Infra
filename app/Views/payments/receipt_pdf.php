@@ -7,14 +7,15 @@ $name = trim(($p['first_name'] ?? '') . ' ' . ($p['last_name'] ?? ''));
 $addr = implode(', ', array_filter([$p['address'] ?? '', $p['city'] ?? '', $p['state'] ?? '', $p['pincode'] ?? '']));
 $method = (string) ($p['payment_method'] ?? '');
 $method = $method === 'CouponCode' ? 'Credit Note' : ($method !== '' ? $method : 'Not recorded');
-$companyName = $company['company_name'] ?? 'angcINFRA';
+$companyName = $company['company_name'] ?? 'ANGC Infra';
 $projectName = ($p['project_name'] ?? '') ?: 'Plot Booking';
 $location    = implode(', ', array_filter([$p['project_address'] ?? '', $p['project_city'] ?? '', $p['project_state'] ?? '']));
 
 // Plot booked by this sale. sold_units is the billable area in sq. yards.
 $plot     = $plot ?? null;
 $plotNo   = $plot['plot_no'] ?? '';
-$areaYd   = (int) ($p['sold_units'] ?? 0) ?: (int) round((float) ($plot['size_value'] ?? 0));
+// The plot's size, else the size booked on the sale's first row (this row may be a top-up with 0).
+$areaYd   = (int) round((float) ($plot['size_value'] ?? 0)) ?: (int) round((float) ($saleUnits ?? 0)) ?: (int) ($p['sold_units'] ?? 0);
 $gross    = (float) ($grossValue ?? $billed ?? 0);
 $ratePerYd = $areaYd > 0 ? $gross / $areaYd : 0;
 

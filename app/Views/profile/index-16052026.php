@@ -610,7 +610,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .upload-circle i { font-size: 2rem; color: var(--blue); }
 </style>
 
-<script src="<?= base_url('assets/js/config.js') ?>"></script>
+<script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
 </head>
 <body>
 <div id="wrapper">
@@ -1539,7 +1539,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 <script src="<?= base_url('assets/js/vendor.min.js') ?>"></script>
 <script src="<?= site_url('assets/libs/select2/js/select2.min.js') ?>"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="<?= base_url('assets/js/app.js') ?>"></script>
+<script src="<?= base_url('assets/js/app.js?v=20261026') ?>"></script>
 <script>
 "use strict";
 

@@ -34,7 +34,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
     <style>
         :root {
             --pp-bg: #f0f2f7;
@@ -282,7 +282,7 @@
                     <div class="pp-title-group">
                         <h1>User Received Payments</h1>
                         <div class="pp-breadcrumb">
-                            <a href="javascript:void(0);">angcINFRA</a>
+                            <a href="javascript:void(0);">ANGC Infra</a>
                             <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
                             <a href="javascript:void(0);">Pages</a>
                             <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
@@ -742,7 +742,7 @@
     <script src="<?=site_url('assets/libs/multiselect/js/jquery.multi-select.js') ?>"></script>
 
     <!-- App js -->
-    <script src="<?=site_url("assets/js/app.js")?>"></script>
+    <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
     
     <script>
         "use strict";

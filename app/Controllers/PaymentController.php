@@ -3979,7 +3979,35 @@ class PaymentController extends BaseController
             // Investment after that initial.
             // ─────────────────────────────────────────────────────────────────
 
-            $plan      = strtolower((string)($post['plan'] ?? 'part'));
+            $plan      = strtolower(trim((string)($post['plan'] ?? 'part')));
+
+            // ── Purchase guard: units, a known plan, and a staged plan only where it is offered ──
+            // Without these a crafted request could send sold_units=0 (the client's amount then
+            // becomes the gross) or an unknown / unavailable plan (no pay-today rule applies), and
+            // book a plot for a token amount.
+            $gPlotId  = (int) ($post['plot_id'] ?? 0);
+            $gProject = $isRegistration ? [] : ((array) ($this->projectModel->find($projectId) ?? []));
+            $gPlot    = ($gPlotId > 0 && ! $isRegistration)
+                ? db_connect()->table('project_plots')->select('id, house_type_id')->where('id', $gPlotId)->where('project_id', $projectId)->get()->getRowArray()
+                : null;
+            $mKind    = \App\Services\PurchaseGuard::purchaseKind($gProject, $gPlot, (int) ($post['house_type_id'] ?? 0));
+            $mStages  = ($plan === 'milestone' && ! $isRegistration)
+                ? (new \App\Services\MilestonePlanService())->stagesForProject((int) $projectId, $mKind) : [];
+            $guardErr = \App\Services\PurchaseGuard::planError($plan, (bool) $isRegistration, (int) $soldUnits, $mStages);
+            // A plan the admin switched off (Settings > Payment Plans, "Offered? No") is refused, not just hidden.
+            // No catalogue row at all keeps the old behaviour (an unseeded project still sells).
+            $planRow = $isRegistration ? null : (new \App\Models\PaymentPlanModel())->currentVersion((int) $projectId, $plan, $mKind);
+            if ($guardErr === null && $planRow && (int) $planRow['is_active'] !== 1) {
+                $guardErr = 'This payment plan is not offered for this purchase. Please choose another plan.';
+            }
+            if ($guardErr !== null) {
+                $this->_rzpLog('Rejected by purchase guard: ' . $guardErr . ' plan=' . $plan . ' units=' . $soldUnits . ' user=' . $userid);
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => $guardErr,
+                    'csrf'    => $this->_pgCsrfData($security),
+                ]);
+            }
 
             // ── Today's charge is the SERVER's figure, not the page's ──────────
             // Part / Company Instl. / 90-day have a fixed or quantity-bracketed
@@ -4074,7 +4102,6 @@ class PaymentController extends BaseController
             // ── Milestone plan (built houses): the first payment is the plan's first stage,
             // a fixed share of the Net Investment — the server's figure, not the page's.
             if ($plan === 'milestone' && !$isRegistration && $netBilled > 0) {
-                $mKind  = (int) ($post['house_type_id'] ?? 0) > 0 ? 'housing' : 'plot';
                 $mFirst = (new \App\Services\MilestonePlanService())->firstPayment((int) $projectId, (float) $netBilled, $mKind);
                 if ($mFirst > 0 && $mFirst !== (int) $amount) {
                     $this->_rzpLog('Milestone first payment recomputed — client=' . $amount . ' server=' . $mFirst);
@@ -4090,7 +4117,20 @@ class PaymentController extends BaseController
             // here. Units are booked on first approval, so the floor is what
             // stops a token payment holding a project's inventory.
             if ($plan === 'full' && $netBilled > 0) {
-                $fullFloor = min((new \App\Services\PlanCatalogueService())->fullPlanMinFirst((int) $projectId, (float) self::FULL_PLAN_MIN_FIRST), $netBilled);
+                // A house reads the house Full Payment plan's minimum (Settings > Payment Plans > Houses).
+                $fullKind  = $mKind === 'housing' ? \App\Models\PaymentPlanModel::KIND_HOUSING : \App\Models\PaymentPlanModel::KIND_PLOT;
+                // "A fixed amount": the server charges exactly the admin's first payment (never more than the
+                // total); the balance is cleared later from Pay Now.
+                $fullFixed = (new \App\Services\PlanCatalogueService())->fullPlanFixedFirst((int) $projectId, $fullKind);
+                if ($fullFixed !== null) {
+                    $fixedToday = (int) round(min($fullFixed, $netBilled));
+                    if ($fixedToday !== (int) $amount) {
+                        $this->_rzpLog('Full-plan fixed first payment recomputed — client=' . $amount . ' server=' . $fixedToday);
+                        $amount = $fixedToday;
+                    }
+                    $calculated_balance = max(0, $netBilled - $amount);
+                }
+                $fullFloor = min((new \App\Services\PlanCatalogueService())->fullPlanMinFirst((int) $projectId, (float) self::FULL_PLAN_MIN_FIRST, $fullKind), $netBilled);
                 if ($amount + 0.01 < $fullFloor) {
                     $this->_rzpLog('Rejected: full-plan first payment ' . $amount
                         . ' below floor ' . $fullFloor);
@@ -5186,10 +5226,35 @@ class PaymentController extends BaseController
             ->where('id', $pending['project_id'])
             ->get()->getRowArray();
 
+        // What the sale bought: the plot (number, block) and, for a house, its type. The live
+        // plot link first, else the plot number recorded on the sale's payments.
+        $plot = $db->table('project_plots')->select('plot_no, block, size_value, house_type_id')
+            ->where('sale_id', $pending['sale_id'])->orderBy('id', 'ASC')->get(1)->getRowArray();
+        if (!$plot && $db->fieldExists('plot_no', 'payments')) {
+            $no = (string) ($db->table('payments')->select('plot_no')->where('sale_id', $pending['sale_id'])
+                ->where('plot_no IS NOT NULL')->orderBy('id', 'ASC')->get(1)->getRow()->plot_no ?? '');
+            if ($no !== '') {
+                $plot = $db->table('project_plots')->select('plot_no, block, size_value, house_type_id')
+                    ->where('project_id', (int) $pending['project_id'])->where('plot_no', $no)->get(1)->getRowArray()
+                    ?: ['plot_no' => $no, 'block' => null, 'size_value' => null, 'house_type_id' => null];
+            }
+        }
+        $kind  = \App\Services\PurchaseGuard::purchaseKind($project ?? [], $plot ?: null, 0);
+        $house = ($kind === 'housing' && !empty($plot['house_type_id']))
+            ? ($db->table('project_house_types')->select('name')->where('id', (int) $plot['house_type_id'])->get()->getRow()->name ?? null)
+            : null;
+
         return view('payments/paynow', [
             'pending' => $pending,
             'user'    => $user,
             'project' => $project,
+            'item'    => [
+                'kind'    => $kind,
+                'plot_no' => (string) ($plot['plot_no'] ?? ''),
+                'block'   => (string) ($plot['block'] ?? ''),
+                'size'    => (float) ($plot['size_value'] ?? 0) ?: (float) ($pending['sold_units'] ?? 0),
+                'house'   => $house,
+            ],
         ]);
     }
 

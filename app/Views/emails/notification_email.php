@@ -97,7 +97,7 @@ $pal = $palettes[$severity] ?? $palettes['info'];
                 <!-- Footer -->
                 <tr>
                     <td style="background:#f8f9fa;padding:18px 20px;text-align:center;font-size:12px;color:#94a3b8;border-top:1px solid #eee;">
-                        &copy; <?= date('Y') ?> angcINFRA. All rights reserved.<br>
+                        &copy; <?= date('Y') ?> ANGC Infra. All rights reserved.<br>
                         This is an automated notification email; please do not reply to this address.
                     </td>
                 </tr>

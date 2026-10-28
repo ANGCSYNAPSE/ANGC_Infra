@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <script src="<?= base_url('assets/js/config.js') ?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
 
     <style>
         :root {
@@ -157,7 +157,7 @@
                     <div class="pp-title-group">
                         <h1>Company Users</h1>
                         <div class="pp-breadcrumb">
-                            <a href="javascript:void(0);">angcINFRA</a>
+                            <a href="javascript:void(0);">ANGC Infra</a>
                             <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
                             <a href="javascript:void(0);">Users</a>
                             <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
@@ -242,7 +242,7 @@
 <script src="<?= base_url('assets/libs/datatables.net-keytable/js/dataTables.keyTable.min.js') ?>"></script>
 <script src="<?= base_url('assets/libs/datatables.net-select/js/dataTables.select.min.js') ?>"></script>
 <script src="<?= base_url('assets/js/pages/datatables.init.js')?>"></script>
-<script src="<?= base_url('assets/js/app.js')?>"></script>
+<script src="<?= base_url('assets/js/app.js?v=20261026')?>"></script>
 
 <script>
     $(document).ready(function () {

@@ -2,7 +2,7 @@
 <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
 <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
-<script src="<?= base_url('assets/js/config.js');?>"></script>
+<script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 <style>
     .brk-code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
 </style>
@@ -106,6 +106,6 @@
 
 <?= view('layouts/offcanvas'); ?>
 <script src="<?=site_url("assets/js/vendor.min.js")?>"></script>
-<script src="<?=site_url("assets/js/app.js")?>"></script>
+<script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
 </body>
 </html>

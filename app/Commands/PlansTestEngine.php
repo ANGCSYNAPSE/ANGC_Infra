@@ -224,7 +224,8 @@ class PlansTestEngine extends BaseCommand
         }
 
         $model = new \App\Models\PaymentPlanModel();
-        $rows  = $model->where('superseded_by', null)->findAll();
+        // Only untouched seeds: an admin edit (e.g. a fixed first payment) is meant to differ.
+        $rows  = $model->where('superseded_by', null)->where('version', 1)->findAll();
 
         if ($rows === []) {
             CLI::write('  skip catalogue comparison — no plans seeded yet', 'yellow');

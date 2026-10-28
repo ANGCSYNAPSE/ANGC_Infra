@@ -1,7 +1,7 @@
 <?= view('layouts/header'); ?>
 <link href="<?= base_url('assets/css/icons.min.css') ?>" rel="stylesheet" type="text/css">
 <link href="<?= base_url('assets/css/app.min.css') ?>" rel="stylesheet" type="text/css">
-<script src="<?= base_url('assets/js/config.js') ?>"></script>
+<script src="<?= base_url('assets/js/config.js?v=20261026') ?>"></script>
 <style>
     :root {
         --ml-ink: #1f2a44; --ml-muted: #7a869c; --ml-line: #e7ecf4;
@@ -111,7 +111,7 @@
         <?php $billed = 0; $cleared = 0; $due = 0; $review = 0; foreach ($sales as $sale) { $billed += $sale['billed']; $cleared += $sale['cleared']; $due += $sale['due']; $review += $sale['in_review']; } ?>
         <div class="row g-3 mb-4">
             <?php foreach ([['Total billed', $billed, 'ml-tint-blue'], ['Cleared by Accounts', $cleared, 'ml-tint-green'], ['Awaiting verification', $review, 'ml-tint-amber'], ['Amount left / due', $due, 'ml-tint-rose']] as $card): ?>
-                <div class="col-6 col-lg-3"><div class="ml-sum <?= $card[2] ?>"><div class="ml-sum-lbl"><?= $card[0] ?></div><div class="ml-sum-val">₹<?= number_format($card[1], 2) ?></div></div></div>
+                <div class="col-6 col-xl-3"><div class="ml-sum <?= $card[2] ?>"><div class="ml-sum-lbl"><?= $card[0] ?></div><div class="ml-sum-val">₹<?= number_format($card[1], 2) ?></div></div></div>
             <?php endforeach; ?>
         </div>
 
@@ -216,7 +216,7 @@
     </div></div><?= view('layouts/footer.php') ?></div></div>
 <?= view('layouts/offcanvas'); ?>
 <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
-<script src="<?= site_url('assets/js/app.js') ?>"></script>
+<script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
 <script>setInterval(() => { if (document.visibilityState === 'visible' && !document.querySelector('.modal.show') && !document.querySelector('[data-ml-toggle][aria-expanded="true"]')) location.reload(); }, 30000);</script>
 <script>
 (function () {

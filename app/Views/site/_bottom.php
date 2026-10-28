@@ -39,7 +39,7 @@
             </div>
         </div>
         <div class="bottom">
-            <span>&copy; <?= date('Y') ?> angcINFRA. All rights reserved.</span>
+            <span>&copy; <?= date('Y') ?> ANGC Infra. All rights reserved.</span>
             <span>Powered by <a href="https://www.angcsynapse.com/" target="_blank" rel="noopener noreferrer">ANGC Synapse</a></span>
         </div>
     </div>

@@ -9,7 +9,7 @@
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
     <style>
         .pricing{border:2px solid #f45d3d;background-color:#f2f5ff}.business{font-size:20px;font-weight:500}.plan{color:#aba4a4}.dollar{font-size:26px;color:#6b6b6f}.amount{font-size:30px;font-weight:500}.year{font-size:20px;color:#6b6b6f;margin-top: 19px}.detail{font-size:22px;font-weight:500}.cvv{height: 44px;width: 73px;border: 2px solid #eee}.cvv:focus{box-shadow: none;border: 2px solid #f45d3d}.email-text{height: 55px;border: 2px solid #eee}.email-text:focus{box-shadow: none;border: 2px solid #f45d3d}.payment-button{height: 70px;font-size: 20px}
     </style>
@@ -59,7 +59,7 @@
                                 <h4 class="page-title">Email Settings</h4>
                                 <div class="page-title-right">
                                     <ol class="breadcrumb m-0">
-                                        <li class="breadcrumb-item"><a href="javascript: void(0);">angcINFRA</a></li>
+                                        <li class="breadcrumb-item"><a href="javascript: void(0);">ANGC Infra</a></li>
                                         <li class="breadcrumb-item"><a href="javascript: void(0);">Pages</a></li>
                                         <li class="breadcrumb-item active">Email Settings</li>
                                     </ol>
@@ -319,7 +319,7 @@
     <script src="<?=site_url("assets/js/vendor.min.js")?>"></script>
 
     <!-- App js -->
-        <script src="<?=site_url("assets/js/app.js")?>"></script>
+        <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
     <!-- <script src="assets/js/app.js"></script> -->
     
     

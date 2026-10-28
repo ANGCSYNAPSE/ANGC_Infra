@@ -1866,12 +1866,17 @@ class UserController extends BaseController
         // Two callers share this endpoint:
         //   • the admin's Edit dialog (users/list) — every field incl. identity
         //     and account status;
-        //   • a member's own profile page — the locked profile's "Edit User"
-        //     dialog, which carries only address / DOB / GST / documents.
-        // A member may only ever touch their OWN row, and never their status.
+        //   • a member's own profile page — the locked profile's "Edit Profile"
+        //     dialog, which carries only address / DOB / profile picture.
+        // A member may only ever touch their OWN row, and only those fields: name, email, mobile,
+        // PAN / Aadhaar (numbers and images), GST status and account status were verified once
+        // and change only through an administrator — whatever else the request carries is ignored.
         $isAdmin = strtolower((string) session()->get('role_name')) === 'admin';
         if (!$isAdmin && $id !== (int) session()->get('user_id')) {
             return $this->response->setJSON(['status' => 'error', 'message' => 'You can only update your own profile.', 'csrf' => csrf_hash()]);
+        }
+        if (!$isAdmin) {
+            $uploads = array_intersect_key($uploads, ['picture' => true]);
         }
 
         // Validate the editable identity fields — only those the caller SENT.
@@ -1885,17 +1890,17 @@ class UserController extends BaseController
             'email'      => "required|valid_email|is_unique[users.email,id,{$id}]",
             'mobile'     => "required|numeric|min_length[10]|max_length[11]|is_unique[users.mobile,id,{$id}]",
         ];
-        $rules = [
+        $rules = $isAdmin ? [
             'pancard'    => "permit_empty|alpha_numeric|exact_length[10]|is_unique[users.pancard,id,{$id}]",
             'aadhar'     => "permit_empty|numeric|exact_length[12]|is_unique[users.aadhar,id,{$id}]",
-        ];
+        ] : [];
         if ($isAdmin) {
             $rules['password'] = 'permit_empty|min_length[6]|max_length[72]';
         } elseif ((string) $this->request->getPost('password') !== '') {
             return $json(['status' => 'error', 'message' => 'Only an administrator can set a password here.']);
         }
         $sentIdentity = [];
-        foreach ($identityRules as $field => $rule) {
+        foreach ($isAdmin ? $identityRules : [] as $field => $rule) {
             if ($this->request->getPost($field) !== null) {
                 $rules[$field]        = $rule;
                 $sentIdentity[$field] = trim((string) $this->request->getPost($field));
@@ -1907,7 +1912,7 @@ class UserController extends BaseController
             'pancard' => ['is_unique' => 'That PAN is already used by another user.'],
             'aadhar'  => ['is_unique' => 'That Aadhaar number is already used by another user.'],
         ];
-        if (!$this->validate($rules, $messages)) {
+        if ($rules !== [] && !$this->validate($rules, $messages)) {   // validate() fails on an empty rule set (a member's dialog)
             return $json([
                 'status'  => 'error',
                 'message' => implode(' ', $this->validator->getErrors()),
@@ -1930,7 +1935,7 @@ class UserController extends BaseController
         if ($this->request->getPost('password') !== null && trim((string) $this->request->getPost('password')) !== '') {
             $updateData['password'] = (string) $this->request->getPost('password');
         }
-        if ($this->request->getPost('is_gst_registered') !== null) {
+        if ($isAdmin && $this->request->getPost('is_gst_registered') !== null) {
             $updateData['is_gst_registered'] = (int) ($this->request->getPost('is_gst_registered') === '1');
         }
         // Account status is the admin's to set; a member's own dialog carries
@@ -1949,8 +1954,8 @@ class UserController extends BaseController
 
         // PAN / Aadhaar: only overwrite when a value is entered; a blank field
         // keeps the existing stored value (never wipes it).
-        $pan    = strtoupper(trim((string) $this->request->getPost('pancard')));
-        $aadhar = trim((string) $this->request->getPost('aadhar'));
+        $pan    = $isAdmin ? strtoupper(trim((string) $this->request->getPost('pancard'))) : '';
+        $aadhar = $isAdmin ? trim((string) $this->request->getPost('aadhar')) : '';
         if ($pan !== '')    { $updateData['pancard'] = $pan; }
         if ($aadhar !== '') { $updateData['aadhar']  = $aadhar; }
 

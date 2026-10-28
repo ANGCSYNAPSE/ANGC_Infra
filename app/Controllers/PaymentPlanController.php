@@ -45,15 +45,25 @@ class PaymentPlanController extends BaseController
     {
         $projects  = $this->projects->orderBy('id', 'ASC')->findAll();
         $projectId = (int) ($this->request->getGet('project') ?: ($projects[0]['id'] ?? 0));
+        // Plots (the original plans) or Houses (Full Payment + Milestone for built houses).
+        $kind      = $this->request->getGet('kind') === PaymentPlanModel::KIND_HOUSING ? PaymentPlanModel::KIND_HOUSING : PaymentPlanModel::KIND_PLOT;
 
-        // A project with no plans at all gets the standard catalogue, so the
+        // A project with no plans of this kind gets the standard set, so the
         // screen is never an empty "run the SQL" state.
-        if ($projectId > 0 && $this->plans->where('project_id', $projectId)->countAllResults() === 0) {
-            $this->plans->seedDefaultsForProject($projectId);
+        if ($projectId > 0 && $this->plans->where('project_id', $projectId)->where('kind', $kind)->countAllResults() === 0) {
+            $kind === PaymentPlanModel::KIND_HOUSING
+                ? $this->plans->seedHousingDefaultsForProject($projectId)
+                : $this->plans->seedDefaultsForProject($projectId);
+        }
+
+        // Plots: a project whose Staged Plan is switched on (project form) gets its booking-amount card.
+        if ($projectId > 0 && $kind === PaymentPlanModel::KIND_PLOT
+            && (new \App\Services\MilestonePlanService())->stagesForProject($projectId, 'plot') !== []) {
+            $this->plans->seedPlotStagedForProject($projectId);
         }
 
         $rows = $projectId > 0
-            ? $this->plans->where('project_id', $projectId)->orderBy('display_order', 'ASC')->orderBy('version', 'ASC')->findAll()
+            ? $this->plans->where('project_id', $projectId)->where('kind', $kind)->orderBy('display_order', 'ASC')->orderBy('version', 'ASC')->findAll()
             : [];
 
         // Current versions drive the screen; superseded rows are shown as
@@ -77,7 +87,112 @@ class PaymentPlanController extends BaseController
             'genericRender' => (new \App\Services\ProjectSettingService())
                                     ->getBool('plans_generic_renderer', $projectId, false),
             'activeSetting' => 'paymentplans',
+            'kind'          => $kind,
+            // Houses: the construction stages the Milestone plan follows after the booking amount.
+            'houseStages'   => ($kind === PaymentPlanModel::KIND_HOUSING && $projectId > 0)
+                                    ? (new \App\Services\MilestonePlanService())->stagesForProject($projectId, 'housing') : [],
+            // Plots: the Staged Plan's stages (none = not offered).
+            'plotStages'    => ($kind === PaymentPlanModel::KIND_PLOT && $projectId > 0)
+                                    ? (new \App\Services\MilestonePlanService())->stagesForProject($projectId, 'plot') : [],
+            // Custom plans other projects have that this one does not (Reuse a plan).
+            'reusable'      => $projectId > 0 ? array_values(array_filter($this->plans->catalogue($kind),
+                                    fn ($p) => $p['template_id'] !== null && $this->plans->currentVersion($projectId, $p['code'], $kind) === null)) : [],
         ]);
+    }
+
+    /** A plot plan beyond the four the original panels know: draw this project's plans from their terms. */
+    private function useGenericPanelsFor(int $projectId, string $code): void
+    {
+        if (in_array($code, ['full', 'part', 'emi', '90day'], true)) {
+            return;
+        }
+        $settings = new \App\Services\ProjectSettingService();
+        if (! $settings->getBool('plans_generic_renderer', $projectId, false)) {
+            $settings->setOverride('plans_generic_renderer', $projectId, 'true');
+        }
+    }
+
+    /** Where to go back to after a change: the same project and the same Plots / Houses tab. */
+    private function backTo(array $plan): string
+    {
+        return 'settings/paymentplans?project=' . (int) $plan['project_id']
+            . (($plan['kind'] ?? PaymentPlanModel::KIND_PLOT) === PaymentPlanModel::KIND_HOUSING ? '&kind=housing' : '');
+    }
+
+    // ── POST settings/paymentplans/stages ────────────────────────────────────
+    /**
+     * Payment stages: the house Milestone plan's (Houses tab) or the plot Staged Plan's (Plots tab,
+     * with its on / off switch). Shares must add up to 100%; stage 1 is paid at checkout.
+     */
+    public function stages()
+    {
+        $projectId = (int) $this->request->getPost('project_id');
+        if ($projectId <= 0 || ! $this->projects->find($projectId)) {
+            return redirect()->back()->with('error', 'Choose a project first.');
+        }
+        $plot = $this->request->getPost('kind') === PaymentPlanModel::KIND_PLOT;
+        $back = 'settings/paymentplans?project=' . $projectId . ($plot ? '' : '&kind=housing');
+        $svc  = new \App\Services\MilestonePlanService();
+        $code = \App\Services\MilestonePlanService::CODE;
+
+        if ($plot && ! $this->request->getPost('staged_on')) {
+            // Switched off: no stages, and the Staged Plan is no longer offered.
+            $svc->saveStages($projectId, 'plot', []);
+            $row = $this->plans->currentVersion($projectId, $code, PaymentPlanModel::KIND_PLOT);
+            if ($row && (int) $row['is_active'] === 1) {
+                $this->plans->update((int) $row['id'], ['is_active' => 0]);
+            }
+
+            return redirect()->to($back)->with('success', 'The Staged Plan is no longer offered for plots.');
+        }
+
+        $rows = \App\Services\MilestonePlanService::stagesFromInput(
+            (array) ($this->request->getPost('stage_label') ?? []),
+            (array) ($this->request->getPost('stage_percent') ?? []),
+            (array) ($this->request->getPost('stage_days') ?? []),
+            (array) ($this->request->getPost('stage_timeline') ?? [])
+        );
+        if (is_string($rows)) {
+            return redirect()->back()->withInput()->with('error', $plot ? str_replace('Housing payment stages', 'Staged Plan stages', $rows) : $rows);
+        }
+
+        if ($plot) {
+            $svc->saveStages($projectId, 'plot', $rows);
+            // The Staged Plan's booking-amount card, offered.
+            $this->plans->seedPlotStagedForProject($projectId);
+            $row = $this->plans->currentVersion($projectId, $code, PaymentPlanModel::KIND_PLOT);
+            if ($row && (int) $row['is_active'] !== 1) {
+                $this->plans->update((int) $row['id'], ['is_active' => 1]);
+            }
+
+            return redirect()->to($back)->with('success', 'Staged Plan stages saved. Payment schedules already created for earlier sales are not changed.');
+        }
+
+        $svc->saveHousingStages($projectId, $rows);
+
+        return redirect()->to($back)
+            ->with('success', 'House payment stages saved. Payment schedules already created for earlier sales are not changed.');
+    }
+
+    // ── POST settings/paymentplans/reuse ─────────────────────────────────────
+    /** Give the project a custom plan another project has (a copy it then edits on its own). */
+    public function reuse()
+    {
+        $projectId = (int) $this->request->getPost('project_id');
+        $kind      = $this->request->getPost('kind') === PaymentPlanModel::KIND_HOUSING ? PaymentPlanModel::KIND_HOUSING : PaymentPlanModel::KIND_PLOT;
+        $back      = 'settings/paymentplans?project=' . $projectId . ($kind === PaymentPlanModel::KIND_HOUSING ? '&kind=housing' : '');
+        if ($projectId <= 0 || ! $this->projects->find($projectId)) {
+            return redirect()->back()->with('error', 'Choose a project first.');
+        }
+
+        $code = (string) $this->request->getPost('code');
+        if ($kind === PaymentPlanModel::KIND_PLOT) {
+            $this->useGenericPanelsFor($projectId, $code);
+        }
+
+        return $this->plans->copyPlan($projectId, $kind, $code)
+            ? redirect()->to($back)->with('success', 'Plan added to this project. Edit its terms below; other projects keep their own copy.')
+            : redirect()->to($back)->with('error', 'That plan could not be added (this project may already have it).');
     }
 
     // ── POST settings/paymentplans/save ──────────────────────────────────────
@@ -99,10 +214,38 @@ class PaymentPlanController extends BaseController
             return redirect()->back()->withInput()->with('error', $terms['__error']);
         }
 
-        // Refuse anything the engine cannot price.
-        $problem = self::priceCheck($terms);
-        if ($problem !== null) {
-            return redirect()->back()->withInput()->with('error', $problem);
+        if ($plan['code'] === 'milestone') {
+            // The house Milestone plan: a booking amount today, the rest over the construction stages
+            // (priced by MilestonePlanService, not the instalment engine). 0 = stage 1's own share.
+            $amount = (float) $this->request->getPost('dp_amount');
+            if ($amount < 0) {
+                return redirect()->back()->withInput()->with('error', 'The booking amount cannot be negative.');
+            }
+            if ($amount > rzp_max_order_amount()) {
+                return redirect()->back()->withInput()->with('error', 'The booking amount (₹' . number_format($amount)
+                    . ') is above the payment gateway limit of ₹' . number_format(rzp_max_order_amount()) . ' per transaction.');
+            }
+            $terms['down_payment'] = ['type' => 'fixed', 'amount' => round($amount, 2)];
+            $terms['instalments']  = ['type' => 'none'];
+        } else {
+            // Full Payment's first payment is taken online in one go, so it must exist and fit the gateway.
+            if ($plan['code'] === 'full') {
+                $dp       = $terms['down_payment'] ?? [];
+                $firstPay = ($dp['type'] ?? '') === 'fixed' ? (float) ($dp['amount'] ?? 0) : (float) ($dp['min'] ?? 0);
+                if (in_array($dp['type'] ?? '', ['fixed', 'member_choice'], true) && $firstPay <= 0) {
+                    return redirect()->back()->withInput()->with('error', 'Enter the first payment amount (paid online today).');
+                }
+                helper('razorpay');
+                if ($firstPay > rzp_max_order_amount()) {
+                    return redirect()->back()->withInput()->with('error', 'The first payment (₹' . number_format($firstPay)
+                        . ') is above the payment gateway limit of ₹' . number_format(rzp_max_order_amount()) . ' per transaction.');
+                }
+            }
+            // Refuse anything the engine cannot price.
+            $problem = self::priceCheck($terms);
+            if ($problem !== null) {
+                return redirect()->back()->withInput()->with('error', $problem);
+            }
         }
 
         $eligibility = [
@@ -129,7 +272,7 @@ class PaymentPlanController extends BaseController
             // Presentation only — nothing anyone was charged depends on it.
             $this->plans->update($planId, $presentation);
 
-            return redirect()->to('settings/paymentplans?project=' . (int) $plan['project_id'])
+            return redirect()->to($this->backTo($plan))
                 ->with('success', $plan['label'] . ' updated.');
         }
 
@@ -142,7 +285,7 @@ class PaymentPlanController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Could not save the new version.');
         }
 
-        return redirect()->to('settings/paymentplans?project=' . (int) $plan['project_id'])
+        return redirect()->to($this->backTo($plan))
             ->with('success', sprintf(
                 '%s saved as version %d. Version %d is kept, because purchases were made under it.',
                 $presentation['label'], (int) $plan['version'] + 1, (int) $plan['version']
@@ -176,13 +319,20 @@ class PaymentPlanController extends BaseController
                 'The code must be 2-16 characters: lowercase letters, digits, hyphen or underscore.');
         }
 
+        // 'milestone' is the Staged Plan's booking row (its stages come from the project form); a plan
+        // added under that code would be hidden from members and read as the booking amount instead.
+        if ($code === 'milestone') {
+            return redirect()->back()->withInput()->with('error',
+                'The code "milestone" is reserved for the Staged Plan. Choose another code.');
+        }
+
         if ($label === '') {
             return redirect()->back()->withInput()->with('error', 'Give the plan a name members will see.');
         }
 
         // Unique per project, including superseded rows -- a code is the
         // identity of a plan across its versions, not of one row.
-        $clash = $this->plans->where('project_id', $projectId)->where('code', $code)->first();
+        $clash = $this->plans->where('project_id', $projectId)->where('code', $code)->where('kind', PaymentPlanModel::KIND_PLOT)->first();
         if ($clash) {
             return redirect()->back()->withInput()->with('error',
                 'This project already has a plan with the code "' . $code . '".');
@@ -200,16 +350,9 @@ class PaymentPlanController extends BaseController
             return redirect()->back()->withInput()->with('error', $problem);
         }
 
-        // Refuse to create something members cannot reach. The original panels
-        // exist only for the four codes this site launched with.
-        $generic = (new \App\Services\ProjectSettingService())
-            ->getBool('plans_generic_renderer', $projectId, false);
-
-        if (! $generic && ! in_array($code, ['full', 'part', 'emi', '90day'], true)) {
-            return redirect()->back()->withInput()->with('error',
-                'This project still uses the original hand-written panels, which exist only for the four '
-                . 'plans it launched with. Switch it to "Built from plan terms" above and the new plan will appear.');
-        }
+        // The original hand-written panels exist only for the four codes this site launched with, so a
+        // project offering any other plan has its panels built from the plan terms.
+        $this->useGenericPanelsFor($projectId, $code);
 
         $eligibility = [
             'min_qty' => max(0, (int) $this->request->getPost('min_qty')),
@@ -251,7 +394,7 @@ class PaymentPlanController extends BaseController
         $now = ((int) $plan['is_active']) === 1 ? 0 : 1;
         $this->plans->update($planId, ['is_active' => $now]);
 
-        return redirect()->to('settings/paymentplans?project=' . (int) $plan['project_id'])
+        return redirect()->to($this->backTo($plan))
             ->with('success', $plan['label'] . ($now ? ' is now offered.' : ' is no longer offered.'));
     }
 
@@ -309,7 +452,7 @@ class PaymentPlanController extends BaseController
         $qty   = max(1, (int) $this->request->getPost('sample_qty'));
 
         if ($gross <= 0) {
-            $gross = 110000 * $qty;
+            $gross = 15950 * $qty;   // a plot of $qty sq. yd at a typical rate
         }
 
         try {
@@ -494,24 +637,28 @@ class PaymentPlanController extends BaseController
     {
         $engine = new PlanScheduleEngine();
 
-        foreach ([[1, 110000], [5, 550000], [10, 1100000]] as [$qty, $gross]) {
+        // Sample purchases are plots: size in sq. yd and a price at a typical rate (₹15,950 / sq. yd).
+        foreach ([[50, 797500], [100, 1595000], [200, 3190000]] as [$qty, $gross]) {
             try {
                 $q = $engine->quote($terms, ['gross' => $gross, 'qty' => $qty, 'start_date' => date('Y-m-d')]);
             } catch (\Throwable $e) {
-                return sprintf('Cannot price %d unit(s): %s', $qty, $e->getMessage());
+                return sprintf('Cannot price a %d sq. yd plot: %s', $qty, $e->getMessage());
             }
 
             if ($q['payable_today'] <= 0 && $q['total_balance'] <= 0) {
-                return sprintf('At %d unit(s) this plan charges nothing at all.', $qty);
+                return sprintf('For a %d sq. yd plot this plan charges nothing at all.', $qty);
             }
 
             // A balance with no instalments is never billed: the member owes it
             // with no due date, so nothing ever falls overdue and no penalty
             // can accrue. 'full' is not caught by this -- it settles the whole
             // total today, leaving no balance behind.
-            if ($q['total_balance'] > 0.005 && $q['instalments'] === []) {
+            // Full Payment is the exception: what is left after today's payment (e.g. a fixed ₹91,000 online)
+            // is cleared from Pay Now within its overdue window, so a balance without instalments is its design.
+            $settlesLater = ($terms['code'] ?? '') === 'full' && (int) ($terms['overdue_window_days'] ?? 0) > 0;
+            if ($q['total_balance'] > 0.005 && $q['instalments'] === [] && ! $settlesLater) {
                 return sprintf(
-                    'At %d unit(s) this leaves %s owing with no due date. Give it instalments,'
+                    'For a %d sq. yd plot this leaves %s owing with no due date. Give it instalments,'
                     . ' or make today\'s payment cover the whole amount.',
                     $qty, number_format($q['total_balance'], 2)
                 );
@@ -521,7 +668,7 @@ class PaymentPlanController extends BaseController
                 $sum = round(array_sum(array_column($q['instalments'], 'amount')), 2);
                 if (abs($sum - $q['total_balance']) > 0.05) {
                     return sprintf(
-                        'At %d unit(s) the instalments total %s but the balance is %s.',
+                        'For a %d sq. yd plot the instalments total %s but the balance is %s.',
                         $qty, number_format($sum, 2), number_format($q['total_balance'], 2)
                     );
                 }

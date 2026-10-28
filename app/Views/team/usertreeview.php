@@ -163,7 +163,7 @@
         .pp-btn-primary:hover { background: var(--pp-accent-hover) !important; border-color: var(--pp-accent-hover) !important; }
     </style>
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 </head>
 
 <body>
@@ -207,7 +207,7 @@
                                 <h4 class="page-title">User Tree View</h4>
                                 <div class="page-title-right">
                                     <ol class="breadcrumb m-0">
-                                        <li class="breadcrumb-item"><a href="javascript: void(0);">angcINFRA</a></li>
+                                        <li class="breadcrumb-item"><a href="javascript: void(0);">ANGC Infra</a></li>
                                         <li class="breadcrumb-item"><a href="javascript: void(0);">Team</a></li>
                                         <li class="breadcrumb-item active">User Tree View</li>
                                     </ol>
@@ -314,7 +314,7 @@
     <script src="<?=site_url("assets/js/vendor.min.js")?>"></script>
     
     <!-- App js -->
-    <script src="<?=site_url("assets/js/app.js")?>"></script>
+    <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
     
     <script>
         const ROOT_USER_ID = '<?= esc($userId ?? 1) ?>'; // Default to 1 if not set

@@ -4,10 +4,6 @@ $projectId = $project['id'] ?? null;
 $oldPost = session()->get('_ci_old_input')['post'] ?? null;
 $project = array_replace($project ?? [], is_array($oldPost) ? $oldPost : []);
 if (is_array($oldPost)) {
-    $khasras = [];
-    foreach ((array) ($oldPost['khasra_no'] ?? []) as $i => $no) {
-        $khasras[] = ['khasra_no' => $no, 'total_units' => $oldPost['khasra_units'][$i] ?? 0, 'units_sold' => $oldPost['khasra_sold'][$i] ?? 0];
-    }
     $tiers = [];
     foreach ((array) ($oldPost['tier_start'] ?? []) as $i => $start) {
         $tiers[] = ['start_unit' => $start, 'end_unit' => $oldPost['tier_end'][$i] ?? '', 'increase_value' => $oldPost['tier_value'][$i] ?? '', 'increase_step' => $oldPost['tier_step'][$i] ?? ''];
@@ -28,492 +24,121 @@ if (is_array($oldPost)) {
         <form id="projectForm" action="<?= base_url('projects/store' . ($isEdit ? '/' . $projectId : '')) ?>" method="post" enctype="multipart/form-data">
             <?= csrf_field() ?>
             
-            <!-- SECTION 1: BASIC INFO -->
-            <div class="row g-3 mb-4">
-                <div class="col-md-6">
-                    <label class="form-label fw-semibold">Project Name</label>
-                    <input type="hidden" name="total_units" id="totalUnits" value="<?= esc($project['total_units'] ?? '') ?>">
-                    <input type="text" name="project_name" class="form-control shadow-sm" value="<?= esc($project['project_name'] ?? '') ?>" required>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label fw-semibold">Total Layout Area</label>
-                    <div class="input-group">
-                        <input type="number" name="project_size" step="0.01" class="form-control" value="<?= esc($project['project_size'] ?? '') ?>" required>
-                        <select name="project_size_unit" class="form-select" style="max-width: 110px;">
-                            <?php foreach (['Sq. Meters' => 'Sq.M', 'Sq. Feet' => 'Sq.F', 'Sq. Yards' => 'Sq.Yd', 'Acres' => 'Acre'] as $unit => $label): ?>
-                            <option value="<?= esc($unit) ?>" <?= ($project['project_size_unit'] ?? 'Sq. Yards') === $unit ? 'selected' : '' ?>><?= esc($label) ?></option>
-                            <?php endforeach; ?>
+            <!-- Four tabs, one form: every tab's fields are saved together by "Save Configuration". -->
+            <ul class="nav nav-tabs proj-tabs mb-4" role="tablist">
+                <li class="nav-item" role="presentation"><button class="nav-link active" id="pt-details-tab" data-bs-toggle="tab" data-bs-target="#pt-details" type="button" role="tab" aria-controls="pt-details" aria-selected="true"><i class="fas fa-info-circle me-1"></i>Project Details</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" id="pt-inventory-tab" data-bs-toggle="tab" data-bs-target="#pt-inventory" type="button" role="tab" aria-controls="pt-inventory" aria-selected="false"><i class="fas fa-layer-group me-1"></i>Inventory</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" id="pt-price-tab" data-bs-toggle="tab" data-bs-target="#pt-price" type="button" role="tab" aria-controls="pt-price" aria-selected="false"><i class="fas fa-tag me-1"></i>Price List</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" id="pt-commission-tab" data-bs-toggle="tab" data-bs-target="#pt-commission" type="button" role="tab" aria-controls="pt-commission" aria-selected="false"><i class="fas fa-coins me-1"></i>Commission</button></li>
+            </ul>
+            <div class="tab-content">
+            <div class="tab-pane fade show active" id="pt-details" role="tabpanel" aria-labelledby="pt-details-tab">
+            <!-- PROJECT DETAILS: label on the left, field on the right, two pairs per row. -->
+            <?php
+                // NULL while the type may still be changed; otherwise the reason it may not (edit screen only).
+                $typeLocked  = !empty($typeLock);
+                $currentType = $project['project_type'] ?? 'plot';
+                $hasPlot     = in_array($currentType, ['plot', 'both'], true);
+                $hasHousing  = in_array($currentType, ['housing', 'both'], true);
+                $propOptions = \App\Models\ProjectModel::PROPERTY_TYPES;
+                $propSel     = $project['property_types'] ?? null;
+                $propSel     = is_array($propSel) ? $propSel : array_filter(explode(',', (string) $propSel));
+                if ($propSel === [] && $isEdit) {
+                    // Saved before the dropdown existed: residential plot / house, from the project type.
+                    $propSel = array_merge($hasPlot ? ['res_plot'] : [], $hasHousing ? ['res_house'] : []);
+                }
+                $propSel   = array_values(array_intersect(array_keys($propOptions), $propSel));
+                $selPlot   = (bool) array_intersect($propSel, ['res_plot', 'com_plot']);
+                $selHouse  = (bool) array_intersect($propSel, ['res_house', 'com_building']);
+            ?>
+            <div class="pd-form mb-4">
+                <div class="row g-3 align-items-center">
+                    <label class="col-md-2 col-form-label" for="pdName">Project Name:</label>
+                    <div class="col-md-4">
+                        <input type="hidden" name="total_units" id="totalUnits" value="<?= esc($project['total_units'] ?? '') ?>">
+                        <input type="text" name="project_name" id="pdName" class="form-control" placeholder="Enter project name" value="<?= esc($project['project_name'] ?? '') ?>" required>
+                    </div>
+                    <label class="col-md-2 col-form-label" for="pdSize">Total Layout Area:</label>
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <input type="number" name="project_size" id="pdSize" step="0.01" class="form-control" placeholder="Enter layout area" value="<?= esc($project['project_size'] ?? '') ?>" required>
+                            <select name="project_size_unit" class="form-select" style="max-width: 110px;">
+                                <?php foreach (['Sq. Meters' => 'Sq.M', 'Sq. Feet' => 'Sq.F', 'Sq. Yards' => 'Sq.Yd', 'Acres' => 'Acre'] as $unit => $label): ?>
+                                <option value="<?= esc($unit) ?>" <?= ($project['project_size_unit'] ?? 'Sq. Yards') === $unit ? 'selected' : '' ?>><?= esc($label) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label class="col-md-2 col-form-label align-self-start" for="description">Description:</label>
+                    <div class="col-md-10">
+                        <?php
+                            // A plain text box. Descriptions saved by the old rich-text editor are HTML:
+                            // shown here as their text, one paragraph / line per line.
+                            $descText = (string) ($project['description'] ?? '');
+                            if ($descText !== strip_tags($descText)) {
+                                $descText = html_entity_decode(strip_tags(preg_replace('#<br\s*/?>|</(p|div|li|h[1-6])>#i', "\n", $descText)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                $descText = trim(preg_replace("/\n{3,}/", "\n\n", $descText));
+                            }
+                        ?>
+                        <textarea name="description" id="description" class="form-control" rows="2" placeholder="Enter description"><?= esc($descText) ?></textarea>
+                    </div>
+
+                    <label class="col-md-2 col-form-label">Project Type:</label>
+                    <div class="col-md-4">
+                        <input type="hidden" name="types_present" value="1">
+                        <input type="hidden" id="projectType" data-current="<?= esc($currentType) ?>">
+                        <?php /* What the controller reads (plot / housing); kept in step with the dropdown by the script below. */ ?>
+                        <input class="d-none" type="checkbox" name="type_plot" id="typePlot" value="1" <?= $selPlot ? 'checked' : '' ?> <?= $typeLocked ? 'disabled' : '' ?>>
+                        <input class="d-none" type="checkbox" name="type_housing" id="typeHousing" value="1" <?= $selHouse ? 'checked' : '' ?> <?= $typeLocked ? 'disabled' : '' ?>>
+                        <div class="dropdown pd-type">
+                            <button class="form-select text-start text-truncate" type="button" id="pdTypeBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" data-placeholder="Select type of property">
+                                <?= $propSel ? esc(implode(', ', array_map(static fn ($c) => $propOptions[$c], $propSel))) : 'Select type of property' ?>
+                            </button>
+                            <div class="dropdown-menu w-100 p-1" aria-labelledby="pdTypeBtn">
+                                <?php foreach ($propOptions as $code => $label):
+                                    $isPlotKind = in_array($code, ['res_plot', 'com_plot'], true);
+                                    // A locked project keeps its plot / housing split; residential <-> commercial may change.
+                                    $offLocked  = $typeLocked && !($isPlotKind ? $hasPlot : $hasHousing); ?>
+                                <label class="dropdown-item d-flex align-items-center gap-2 rounded-2 mb-0<?= $offLocked ? ' text-muted' : '' ?>">
+                                    <input class="form-check-input m-0 pd-type-opt" type="checkbox" name="property_types[]" value="<?= esc($code) ?>" data-kind="<?= $isPlotKind ? 'plot' : 'housing' ?>" data-label="<?= esc($label) ?>" <?= in_array($code, $propSel, true) ? 'checked' : '' ?> <?= $offLocked ? 'disabled' : '' ?>>
+                                    <?= esc($label) ?>
+                                </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                        <?php if ($typeLocked): ?>
+                            <div class="form-text text-warning-emphasis">
+                                <i class="fas fa-lock me-1"></i>Plot / house locked &mdash; <?= esc($typeLock) ?>.
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <label class="col-md-2 col-form-label" for="pdAccess">Access:</label>
+                    <div class="col-md-4">
+                        <?php $am = $project['access_mode'] ?? 'all'; ?>
+                        <select name="access_mode" id="pdAccess" class="form-select">
+                            <option value="all" <?= $am === 'all' ? 'selected' : '' ?>>Open to all members</option>
+                            <option value="selected" <?= $am === 'selected' ? 'selected' : '' ?>>Selected members only</option>
                         </select>
                     </div>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label fw-semibold">Access</label>
-                    <select name="access_mode" class="form-select shadow-sm">
-                        <?php $am = $project['access_mode'] ?? 'all'; ?>
-                        <option value="all" <?= $am === 'all' ? 'selected' : '' ?>>Open to all members</option>
-                        <option value="selected" <?= $am === 'selected' ? 'selected' : '' ?>>Selected members only</option>
-                    </select>
-                </div>
-                <div class="col-md-5">
-                    <?php
-                        // NULL while the type may still be changed; otherwise the
-                        // reason it may not. Only ever set on the edit screen.
-                        $typeLocked = !empty($typeLock);
-                        $currentType = $project['project_type'] ?? 'plot';
-                    ?>
-                    <?php
-                        $hasPlot    = in_array($currentType, ['plot', 'both'], true);
-                        $hasHousing = in_array($currentType, ['housing', 'both'], true);
-                    ?>
-                    <label class="form-label fw-semibold">Project Type <span class="text-muted fw-normal">(tick one or both)</span></label>
-                    <input type="hidden" name="types_present" value="1">
-                    <input type="hidden" id="projectType" data-current="<?= esc($currentType) ?>">
-                    <div class="d-flex flex-column gap-2">
-                        <label class="form-check d-flex align-items-start gap-2 border rounded-3 p-2 ps-3 bg-white shadow-sm mb-0">
-                            <input class="form-check-input mt-1 ms-0" type="checkbox" name="type_plot" id="typePlot" value="1" <?= $hasPlot ? 'checked' : '' ?> <?= $typeLocked ? 'disabled' : '' ?>>
-                            <span><strong>Plot</strong><br><small class="text-muted">Named plots on a layout map, sold at the project's per-sq.yd rate.</small></span>
-                        </label>
-                        <label class="form-check d-flex align-items-start gap-2 border rounded-3 p-2 ps-3 bg-white shadow-sm mb-0">
-                            <input class="form-check-input mt-1 ms-0" type="checkbox" name="type_housing" id="typeHousing" value="1" <?= $hasHousing ? 'checked' : '' ?> <?= $typeLocked ? 'disabled' : '' ?>>
-                            <span><strong>Housing</strong><br><small class="text-muted">Built houses with floor plans, priced as plot cost + building cost.</small></span>
-                        </label>
-                    </div>
-                    <?php if ($typeLocked): ?>
-                        <div class="form-text text-warning-emphasis">
-                            <i class="fas fa-lock me-1"></i>Locked — <?= esc($typeLock) ?>.
-                            Switching now would strand what is already committed.
-                        </div>
-                    <?php else: ?>
-                        <div class="form-text" id="housingTypeHelp" hidden>
-                            <strong>Housing</strong>: define the house types below (size, plot cost, building cost, floor plan), then add the houses under Plot Inventory.
-                        </div>
-                        <div class="form-text" id="plotTypeHelp">
-                            <strong>Plot</strong>: needs inventory (Plot Inventory &rarr; import a layout map or CSV) before anything can be bought.
-                            Tick both to sell plots and houses from one project. Choose carefully — this is locked once the project has payments or plots.
-                        </div>
-                    <?php endif; ?>
-                </div>
-            </div>
 
-            <!-- SECTION 2: FINANCIAL SETTINGS -->
-            <div class="card mb-4 border-warning-subtle bg-warning-subtle bg-opacity-10">
-                <div class="card-body">
-                    <h6 class="text-warning-emphasis fw-bold mb-3"><i class="fas fa-wallet me-2"></i>FINANCIAL SETTINGS</h6>
-                    <div class="row g-3">
-                        <div class="col-12" id="basePriceCol">
-                            <div class="row g-3">
-                                <div class="col-md-4">
-                                    <label class="form-label">Basic selling price (BSP) per <span class="size-unit-label">Sq. Yard</span> (₹)</label>
-                                    <input type="number" name="list_unit_price" id="bspInput" class="form-control" step="0.01" min="0" value="<?= esc($project['list_unit_price'] ?? '') ?>" placeholder="e.g. 20950">
-                                    <div class="form-text">Optional list price before the inaugural discount.</div>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Inaugural discount per <span class="size-unit-label">Sq. Yard</span> (₹)</label>
-                                    <input type="number" name="launch_discount_per_unit" id="discInput" class="form-control" step="0.01" min="0" value="<?= esc(($project['launch_discount_per_unit'] ?? 0) > 0 ? $project['launch_discount_per_unit'] : '') ?>" placeholder="e.g. 5000">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Offered price per <span class="size-unit-label">Sq. Yard</span> (₹) <span class="text-muted fw-normal">&mdash; base price</span></label>
-                                    <input type="number" name="unit_base_price" id="offeredInput" class="form-control" step="0.01" value="<?= esc($project['unit_base_price'] ?? '') ?>" required>
-                                    <div class="form-text" id="offeredHelp">Plot price = this rate &times; the plot's size. House types use it as their plot rate.</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Shared % (project base)</label>
-                            <input type="number" name="project_base_percent" class="form-control" step="0.01" value="<?= esc($project['project_base_percent'] ?? '0') ?>" required>
-                            <div class="form-text">Leave 0 if commission comes only from the rank ladder.</div>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Min Withdrawal (₹)</label>
-                            <input type="number" name="min_withdrawal_value" class="form-control" value="<?= esc($project['min_withdrawal_value'] ?? '500') ?>" required>
-                        </div>
-                    </div>
-                    <?php if (!empty($project['id'])): ?>
-                        <!-- The token/booking amount (what "full" and "90-day" plans
-                             charge today), instalment brackets, EMI terms etc. all
-                             live in Payment Plans, per project — not here, and not
-                             duplicated here. Changing money there creates a new
-                             version and keeps the old one readable, because past
-                             purchases were made under it; a second, unversioned
-                             copy of "the token amount" on this screen would fight
-                             that system instead of feeding it. -->
-                        <div class="mt-3">
-                            <a href="<?= site_url('settings/paymentplans?project=' . (int) $project['id']) ?>" class="btn btn-outline-primary btn-sm">
-                                <i class="fas fa-sliders-h me-1"></i> Manage Payment Plans &amp; Token Amount
-                            </a>
-                            <small class="text-muted d-block mt-1">Set the initial/token payment, instalment brackets and EMI terms for this project here.</small>
-                        </div>
-                    <?php else: ?>
-                        <div class="mt-3 small text-muted">
-                            <i class="fas fa-sliders-h me-1"></i>
-                            Token amount, instalments and EMI terms are set per project under
-                            <strong>Settings &rarr; Payment Plans</strong> &mdash; available once this project is saved.
-                        </div>
-                    <?php endif; ?>
-                </div>
-            </div>
+                    <label class="col-md-2 col-form-label" for="pdAddr">Address:</label>
+                    <div class="col-md-4"><input type="text" name="project_address" id="pdAddr" class="form-control" value="<?= esc($project['project_address'] ?? '') ?>" placeholder="Full street address"></div>
+                    <label class="col-md-2 col-form-label" for="pdCity">City:</label>
+                    <div class="col-md-4"><input type="text" name="city" id="pdCity" class="form-control" value="<?= esc($project['city'] ?? '') ?>" placeholder="Enter city"></div>
 
-            <!-- ADDITIONAL CHARGES (plots and houses) -->
-            <div class="card mb-4 border-info-subtle bg-info-subtle bg-opacity-10" id="chargesCard">
-                <div class="card-body">
-                    <h6 class="text-info-emphasis fw-bold mb-1"><i class="fas fa-receipt me-2"></i>ADDITIONAL CHARGES (paid at registry)</h6>
-                    <small class="text-muted d-block mb-3">Apply to plots <strong>and</strong> houses. Shown to the buyer with the price and in every payment plan, payable at registry (outside the online payment stages).
-                        Enter EDC <strong>per sq.yd</strong> (not the total) &mdash; the preview below shows what a 100 sq.yd plot pays.
-                        Sheet example for a 100 sq.yd plot: EDC &#8377;100/sq.yd = &#8377;10,000, maintenance &#8377;20,000 for 2 years, PLC 10% (single) or 15% (double).</small>
-                    <?php $newProj = empty($project['id']); ?>
-                    <div class="row g-3">
-                        <div class="col-md-3">
-                            <label class="form-label">EDC per <span class="size-unit-label">Sq. Yard</span> (₹)</label>
-                            <input type="number" name="edc_per_sqyd" class="form-control" step="0.01" min="0" value="<?= esc($newProj ? '100' : ($project['edc_per_sqyd'] ?? 0)) ?>">
-                            <div class="form-text" id="edcPreview">External Development Charges &times; plot size.</div>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Maintenance charge (₹)</label>
-                            <input type="number" name="maintenance_amount" class="form-control" step="0.01" min="0" value="<?= esc($newProj ? '20000' : ($project['maintenance_amount'] ?? 0)) ?>">
-                            <div class="form-text">Fixed amount per plot.</div>
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label">Maintenance period (years)</label>
-                            <input type="text" name="maintenance_label" class="form-control" maxlength="60" value="<?= esc($newProj ? '2' : ($project['maintenance_label'] ?? '')) ?>" placeholder="e.g. 2">
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label">PLC &mdash; single (%)</label>
-                            <input type="number" name="plc_single_percent" class="form-control" step="0.01" min="0" max="100" value="<?= esc($newProj ? '10' : ($project['plc_single_percent'] ?? 0)) ?>">
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label">PLC &mdash; double (%)</label>
-                            <input type="number" name="plc_double_percent" class="form-control" step="0.01" min="0" max="100" value="<?= esc($newProj ? '15' : ($project['plc_double_percent'] ?? 0)) ?>">
-                        </div>
-                        <div class="col-12 small text-muted">Preferential Location Charges are a % of the plot's basic cost (for a house, of its plot land cost) and apply to plots marked <em>single</em> or <em>double</em> PLC in Plot Inventory.</div>
-                    </div>
-                </div>
-            </div>
+                    <label class="col-md-2 col-form-label" for="pdState">State:</label>
+                    <div class="col-md-4"><input type="text" name="state" id="pdState" class="form-control" value="<?= esc($project['state'] ?? '') ?>" placeholder="Enter state"></div>
+                    <label class="col-md-2 col-form-label" for="pdPin">Pin Code:</label>
+                    <div class="col-md-4"><input type="text" name="pin_code" id="pdPin" class="form-control" value="<?= esc($project['pin_code'] ?? '') ?>" placeholder="Enter pin code"></div>
 
-            <!-- PLOT PAYMENT PLAN -->
-            <div class="card mb-4 border-info-subtle bg-info-subtle bg-opacity-10" id="plotPlanCard">
-                <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-0 pt-3">
-                    <div>
-                        <h6 class="mb-0 text-info-emphasis fw-bold"><i class="fas fa-calendar-check me-2"></i>PLOT PAYMENT PLAN (staged)</h6>
-                        <small class="text-muted">Offer buyers a staged plan next to Part Payment, Company Instl. and the others. Each stage is a share of the <strong>basic cost</strong>; the first is paid at checkout and the rest fall due on the days shown. Shares must add up to 100%.</small>
-                    </div>
-                    <div class="form-check form-switch ms-3">
-                        <?php $plotPlanOn = $newProj || !empty($plotStages); ?>
-                        <input class="form-check-input" type="checkbox" role="switch" name="plot_staged" id="plotStaged" value="1" <?= $plotPlanOn ? 'checked' : '' ?>>
-                        <label class="form-check-label small" for="plotStaged">Offer this plan</label>
-                    </div>
-                </div>
-                <div class="card-body" id="plotPlanBody">
-                    <div class="text-end mb-2"><button type="button" class="btn btn-sm btn-info text-white shadow-sm" id="addPStageRow"><i class="fas fa-plus me-1"></i> Add Stage</button></div>
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-sm align-middle bg-white shadow-sm">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Stage</th><th style="width:110px;">Share (%)</th><th style="width:130px;">Due after (days)</th><th style="width:190px;">Timeline label</th><th style="width:50px;" class="text-center">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="pstageContainer">
-                                <?php foreach ((!empty($plotStages) ? $plotStages : \App\Services\MilestonePlanService::PLOT_DEFAULTS) as $m): ?>
-                                <tr>
-                                    <td><input type="text" name="pstage_label[]" class="form-control form-control-sm" maxlength="160" value="<?= esc($m['label'] ?? '', 'attr') ?>"></td>
-                                    <td><input type="number" name="pstage_percent[]" class="form-control form-control-sm ps-pct" min="0" max="100" step="0.001" value="<?= esc($m['percent'] ?? '', 'attr') ?>"></td>
-                                    <td><input type="number" name="pstage_days[]" class="form-control form-control-sm" min="0" step="1" value="<?= esc($m['due_days'] ?? 0, 'attr') ?>"></td>
-                                    <td><input type="text" name="pstage_timeline[]" class="form-control form-control-sm" maxlength="60" value="<?= esc($m['timeline_label'] ?? '', 'attr') ?>"></td>
-                                    <td class="text-center"><button type="button" class="btn btn-sm btn-danger remove-row shadow-sm"><i class="fas fa-trash-alt"></i></button></td>
-                                </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                            <tfoot><tr><td class="text-end fw-semibold">Total</td><td id="pstageTotal" class="fw-bold">0</td><td colspan="3" class="small" id="pstageCheck"></td></tr></tfoot>
-                        </table>
-                    </div>
-                </div>
-            </div>
+                    <label class="col-md-2 col-form-label" for="pdCountry">Country:</label>
+                    <div class="col-md-4"><input type="text" name="country" id="pdCountry" class="form-control" value="<?= esc($project['country'] ?? 'India') ?>"></div>
+                    <label class="col-md-2 col-form-label" for="pdMaps">Google Maps URL:</label>
+                    <div class="col-md-4"><input type="text" name="location" id="pdMaps" class="form-control" value="<?= esc($project['location'] ?? '') ?>" placeholder="https://maps.google.com/..."></div>
 
-            <!-- HOUSE TYPES (housing projects) -->
-            <div class="card mb-4 border-success-subtle bg-success-subtle bg-opacity-10" id="houseTypesCard" hidden>
-                <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-0 pt-3">
-                    <div>
-                        <h6 class="mb-0 text-success-emphasis fw-bold"><i class="fas fa-house me-2"></i>HOUSE TYPES</h6>
-                        <small class="text-muted">Each type has a size, a floor plan and two costs; the buyer pays <strong>plot cost + construction cost</strong>.
-                            Like the company's plot &amp; construction summary: <strong>plot cost</strong> = plot size &times; rate per sq.yd (e.g. 100 sq.yd &times; &#8377;15,950 = &#8377;15,95,000) and
-                            <strong>construction cost</strong> = built-up area &times; rate per sq.ft (e.g. 1,860 sq.ft &times; &#8377;2,100), so it grows with the size.
-                            Either can be switched to a fixed amount in the row's <em>Cost breakdown</em>. The total is kept an exact multiple of the size in sq.yd.</small>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-success shadow-sm" id="addHouseRow"><i class="fas fa-plus me-1"></i> Add House Type</button>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-sm align-middle bg-white shadow-sm">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Name / Plan</th>
-                                    <th style="width:110px;">Size (Sq. Yd)</th>
-                                    <th>Plot Cost (&#8377;)</th>
-                                    <th>Building Cost (&#8377;)</th>
-                                    <th>Total (&#8377;)</th>
-                                    <th>Floor Plan</th>
-                                    <th style="width:50px;" class="text-center">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="houseContainer">
-                                <?php $hRows = !empty($houseTypes) ? $houseTypes : [['id' => 0, 'name' => '', 'size_value' => '', 'plot_cost' => '', 'building_cost' => '', 'floor_plan' => '']];
-                                foreach ($hRows as $h): ?>
-                                <tr>
-                                    <td>
-                                        <input type="hidden" name="house_id[]" value="<?= (int) ($h['id'] ?? 0) ?>">
-                                        <input type="hidden" name="house_plan_existing[]" value="<?= esc($h['floor_plan'] ?? '', 'attr') ?>">
-                                        <input type="text" name="house_name[]" class="form-control form-control-sm" maxlength="120" placeholder="e.g. 2 BHK Villa" value="<?= esc($h['name'] ?? '', 'attr') ?>">
-                                    </td>
-                                    <td><input type="number" name="house_size[]" class="form-control form-control-sm h-size" min="1" step="0.01" value="<?= esc($h['size_value'] ?? '', 'attr') ?>"></td>
-                                    <td><input type="number" name="house_plot_cost[]" class="form-control form-control-sm h-plot" min="0" step="1" value="<?= esc($h['plot_cost'] ?? '', 'attr') ?>"></td>
-                                    <td><input type="number" name="house_build_cost[]" class="form-control form-control-sm h-build" min="0" step="1" value="<?= esc($h['building_cost'] ?? '', 'attr') ?>"></td>
-                                    <td><input type="text" class="form-control form-control-sm h-total bg-light" readonly></td>
-                                    <td>
-                                        <?php if (!empty($h['floor_plan'])): ?>
-                                            <a href="<?= base_url($h['floor_plan']) ?>" target="_blank" class="small d-block mb-1">View current plan</a>
-                                        <?php endif; ?>
-                                        <input type="file" name="house_plan[]" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,image/gif">
-                                    </td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn btn-sm btn-danger remove-row shadow-sm"><i class="fas fa-trash-alt"></i></button>
-                                    </td>
-                                </tr>
-                                <?php
-                                    // House types saved before the cost modes existed: show the plot cost as size x rate, the rate
-                                    // worked out from the saved price, so entering a size now recalculates it without changing today's price.
-                                    if (empty($h['plot_rate']) && ($h['plot_cost_mode'] ?? 'fixed') !== 'rate' && (float) ($h['size_value'] ?? 0) > 0 && (float) ($h['plot_cost'] ?? 0) > 0) {
-                                        $h['plot_cost_mode'] = 'rate';
-                                        // the project's own offered price: a house's plot rate is never a different number by accident
-                                        $h['plot_rate'] = (float) ($project['unit_base_price'] ?? 0) > 0
-                                            ? (float) $project['unit_base_price']
-                                            : round((float) $h['plot_cost'] / (float) $h['size_value'], 4);
-                                    }
-                                    // Same for the construction cost: built-up area follows the size (18.6 sq.ft per sq.yd, as on the sheet)
-                                    // and the rate is worked out from the saved price, so today's price is unchanged until the size changes.
-                                    if (empty($h['construction_rate']) && ($h['building_cost_mode'] ?? 'fixed') !== 'per_sqft' && (float) ($h['size_value'] ?? 0) > 0 && (float) ($h['building_cost'] ?? 0) > 0) {
-                                        $legacySqft = round((float) $h['size_value'] * 18.6, 2);
-                                        $h['building_cost_mode'] = 'per_sqft';
-                                        $h['construction_sqft'] = $legacySqft;
-                                        $h['construction_rate'] = 2100;   // the company sheet's construction rate (+ GST, entered below)
-                                    }
-                                ?>
-                                <tr class="h-detail">
-                                    <td colspan="7" class="bg-light p-0">
-                                      <details class="h-details">
-                                        <summary class="px-3 py-2 small fw-semibold text-success-emphasis" style="cursor:pointer;"><i class="fas fa-calculator me-1"></i><span class="h-sum-text">Cost breakdown &amp; house details</span> <span class="text-muted fw-normal">&mdash; click to open</span></summary>
-                                        <div class="p-3">
-                                        <div class="row g-2 small mb-2 pb-2 border-bottom">
-                                            <div class="col-md-12 fw-semibold text-success-emphasis">Cost breakdown <span class="text-muted fw-normal">(defaults follow the company's plot &amp; construction summary sheet)</span></div>
-                                            <div class="col-md-3"><label class="form-label mb-0">Plot cost</label>
-                                                <select name="house_plot_mode[]" class="form-select form-select-sm h-pmode">
-                                                    <option value="rate" <?= ($h['plot_cost_mode'] ?? 'fixed') === 'rate' ? 'selected' : '' ?>>Plot size &times; rate per sq.yd</option>
-                                                    <option value="fixed" <?= ($h['plot_cost_mode'] ?? 'fixed') !== 'rate' ? 'selected' : '' ?>>Fixed amount</option>
-                                                </select></div>
-                                            <div class="col-md-2"><label class="form-label mb-0">Plot rate / sq.yd (&#8377;)</label>
-                                                <input type="number" name="house_plot_rate[]" class="form-control form-control-sm h-prate" min="0" step="any" value="<?= esc($h['plot_rate'] ?? '', 'attr') ?>"
-                                                       data-auto="<?= (!empty($h['plot_rate']) && abs((float) $h['plot_rate'] - (float) ($project['unit_base_price'] ?? 0)) < 0.005) ? '1' : '0' ?>"></div>
-                                            <div class="col-md-3"><label class="form-label mb-0">Construction cost</label>
-                                                <select name="house_build_mode[]" class="form-select form-select-sm h-bmode">
-                                                    <option value="per_sqft" <?= ($h['building_cost_mode'] ?? 'fixed') === 'per_sqft' ? 'selected' : '' ?>>Built-up area (sq.ft) &times; rate &mdash; grows with size</option>
-                                                    <option value="fixed" <?= ($h['building_cost_mode'] ?? 'fixed') !== 'per_sqft' ? 'selected' : '' ?>>Fixed amount</option>
-                                                </select></div>
-                                            <div class="col-md-2"><label class="form-label mb-0">Rate / sq.ft (&#8377;)</label>
-                                                <input type="number" name="house_build_rate[]" class="form-control form-control-sm h-brate" min="0" step="any" value="<?= esc($h['construction_rate'] ?? '', 'attr') ?>"></div>
-                                            <div class="col-md-2"><label class="form-label mb-0">Built-up (sq.ft)</label>
-                                                <input type="number" name="house_build_sqft[]" class="form-control form-control-sm h-bsqft" min="0" step="0.01" value="<?= esc($h['construction_sqft'] ?? '', 'attr') ?>"
-                                                       data-auto="<?= (!empty($h['construction_sqft']) && abs((float) $h['construction_sqft'] - (float) ($h['size_value'] ?? 0) * 18.6) < 0.01) ? '1' : '0' ?>"></div>
-                                            <div class="col-md-3"><label class="form-label mb-0">GST on construction (%)</label>
-                                                <input type="number" name="house_gst[]" class="form-control form-control-sm h-gst" min="0" max="100" step="any" placeholder="enter GST %" value="<?= esc($h['construction_gst_percent'] ?? '', 'attr') ?>"></div>
-                                            <div class="col-md-5"><label class="form-label mb-0">Cost note shown to the buyer</label>
-                                                <input type="text" name="house_cost_note[]" class="form-control form-control-sm" maxlength="120" placeholder="e.g. Construction rate + GST" value="<?= esc($h['cost_note'] ?? '', 'attr') ?>"></div>
-                                        </div>
-                                        <div class="row g-2 small">
-                                            <div class="col-md-4"><label class="form-label mb-0">Unit configuration</label>
-                                                <input type="text" name="house_unit_config[]" class="form-control form-control-sm" maxlength="255" placeholder="e.g. 8 RK units (4 on GF + 4 on 1F)" value="<?= esc($h['unit_config'] ?? '', 'attr') ?>"></div>
-                                            <div class="col-md-4"><label class="form-label mb-0">Construction area</label>
-                                                <input type="text" name="house_area[]" class="form-control form-control-sm" maxlength="255" placeholder="e.g. GF 900 + 1F 960 = 1860 sq.ft" value="<?= esc($h['construction_area'] ?? '', 'attr') ?>"></div>
-                                            <div class="col-md-4"><label class="form-label mb-0">Plot dimensions</label>
-                                                <input type="text" name="house_dims[]" class="form-control form-control-sm" maxlength="60" placeholder="e.g. 20' x 45'" value="<?= esc($h['plot_dimensions'] ?? '', 'attr') ?>"></div>
-                                            <div class="col-md-2"><label class="form-label mb-0">Rentable units</label>
-                                                <input type="number" name="house_rental_units[]" class="form-control form-control-sm" min="0" step="1" value="<?= esc($h['rental_units'] ?? '', 'attr') ?>"></div>
-                                            <div class="col-md-3"><label class="form-label mb-0">Rent / unit / month: min (&#8377;)</label>
-                                                <input type="number" name="house_rent_min[]" class="form-control form-control-sm" min="0" step="1" value="<?= esc($h['rent_min'] ?? '', 'attr') ?>"></div>
-                                            <div class="col-md-3"><label class="form-label mb-0">Rent / unit / month: max (&#8377;)</label>
-                                                <input type="number" name="house_rent_max[]" class="form-control form-control-sm" min="0" step="1" value="<?= esc($h['rent_max'] ?? '', 'attr') ?>"></div>
-                                            <div class="col-md-4"><label class="form-label mb-0">Rental ROI note</label>
-                                                <input type="text" name="house_roi_note[]" class="form-control form-control-sm" maxlength="255" placeholder="e.g. Up to 1% per month after house completion" value="<?= esc($h['roi_note'] ?? '', 'attr') ?>"></div>
-                                        </div>
-                                        </div>
-                                      </details>
-                                    </td>
-                                </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- HOUSING PAYMENT STAGES -->
-            <div class="card mb-4 border-success-subtle bg-success-subtle bg-opacity-10" id="milestoneCard" hidden>
-                <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-0 pt-3">
-                    <div>
-                        <h6 class="mb-0 text-success-emphasis fw-bold"><i class="fas fa-list-check me-2"></i>HOUSING PAYMENT STAGES</h6>
-                        <small class="text-muted">A buyer of a house pays in stages (or in full). The first stage is paid at checkout; each later stage becomes a dated due on their dashboard.
-                            Percentages must add up to 100.</small>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-success shadow-sm" id="addStageRow"><i class="fas fa-plus me-1"></i> Add Stage</button>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-sm align-middle bg-white shadow-sm">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Stage</th>
-                                    <th style="width:110px;">Share (%)</th>
-                                    <th style="width:130px;">Due after (days)</th>
-                                    <th style="width:190px;">Timeline label</th>
-                                    <th style="width:50px;" class="text-center">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="stageContainer">
-                                <?php foreach (($milestones ?? \App\Services\MilestonePlanService::DEFAULTS) as $m): ?>
-                                <tr>
-                                    <td><input type="text" name="stage_label[]" class="form-control form-control-sm" maxlength="160" value="<?= esc($m['label'] ?? '', 'attr') ?>"></td>
-                                    <td><input type="number" name="stage_percent[]" class="form-control form-control-sm s-pct" min="0" max="100" step="0.001" value="<?= esc($m['percent'] ?? '', 'attr') ?>"></td>
-                                    <td><input type="number" name="stage_days[]" class="form-control form-control-sm" min="0" step="1" value="<?= esc($m['due_days'] ?? 0, 'attr') ?>"></td>
-                                    <td><input type="text" name="stage_timeline[]" class="form-control form-control-sm" maxlength="60" value="<?= esc($m['timeline_label'] ?? '', 'attr') ?>"></td>
-                                    <td class="text-center"><button type="button" class="btn btn-sm btn-danger remove-row shadow-sm"><i class="fas fa-trash-alt"></i></button></td>
-                                </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                            <tfoot><tr><td class="text-end fw-semibold">Total</td><td id="stageTotal" class="fw-bold">0</td><td colspan="3" class="small" id="stageCheck"></td></tr></tfoot>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 3: KHASRA MAPPING GRID -->
-            <div class="card mb-4 border-light-subtle bg-light-subtle">
-                <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-0 pt-3">
-                    <div>
-                        <h6 class="mb-0 text-primary fw-bold">KHASRA MAPPING</h6>
-                        <small class="text-muted">Split the layout area across khasras. Plots differ in size, so each khasra holds a total <strong>area</strong> (<span class="size-unit-label">Sq. Yard</span>), not a number of plots.</small>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-primary shadow-sm" id="addKhasraRow">
-                        <i class="fas fa-plus me-1"></i> Add Row
-                    </button>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-sm align-middle bg-white shadow-sm">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Khasra No.</th>
-                                    <th>Total Area (<span class="size-unit-label">Sq. Yard</span>)</th>
-                                    <th>Sold Area (<span class="size-unit-label">Sq. Yard</span>)</th>
-                                    <th>Available Area</th>
-                                    <th style="width: 50px;" class="text-center">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="khasraContainer">
-                                <?php 
-                                $kRows = $khasras ?? [];
-                                foreach ($kRows as $k): ?>
-                                <tr>
-                                    <td><input type="text" name="khasra_no[]" class="form-control form-control-sm" value="<?= esc($k['khasra_no'] ?? '') ?>" required></td>
-                                    <td><input type="number" name="khasra_units[]" class="form-control form-control-sm k-total" min="1" step="1" value="<?= esc($k['total_units'] ?? 0) ?>" required></td>
-                                    <td><input type="number" name="khasra_sold[]" class="form-control form-control-sm k-sold bg-light" value="<?= esc($k['units_sold'] ?? 0) ?>" readonly title="Updated automatically as plots are sold"></td>
-                                    <td><input type="number" class="form-control form-control-sm k-avail bg-light" value="<?= esc(($k['total_units'] ?? 0) - ($k['units_sold'] ?? 0)) ?>" readonly></td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn btn-sm btn-danger remove-row shadow-sm">
-                                            <i class="fas fa-trash-alt"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                            <tfoot>
-                                <tr class="table-light">
-                                    <td class="fw-semibold">Khasra total</td>
-                                    <td id="khasraTotal" class="fw-semibold">0</td>
-                                    <td colspan="3" id="khasraCheck" class="small text-muted"></td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Plots, sizes and release phases are managed in Plot Inventory after saving. -->
-            <div class="alert alert-info mb-4">
-                <i class="fas fa-info-circle me-1"></i>
-                After saving, add plots under <strong>Projects &rarr; Plot Inventory</strong> (bulk generate, CSV or map),
-                then create and open a release phase so buyers can book them.
-            </div>
-
-            <!-- SECTION 5: ADDRESS & LOCATION -->
-            <div class="card mb-4 border-light-subtle shadow-sm">
-                <div class="card-body p-4">
-                    <h6 class="text-primary fw-bold mb-3"><i class="fas fa-map-marker-alt me-2"></i>ADDRESS & LOCATION</h6>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Physical Address</label>
-                            <input type="text" name="project_address" class="form-control" value="<?= esc($project['project_address'] ?? '') ?>" placeholder="Full street address">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label fw-semibold">City</label>
-                            <input type="text" name="city" class="form-control" value="<?= esc($project['city'] ?? '') ?>" placeholder="City">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label fw-semibold">State</label>
-                            <input type="text" name="state" class="form-control" value="<?= esc($project['state'] ?? '') ?>" placeholder="State">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Pin Code</label>
-                            <input type="text" name="pin_code" class="form-control" value="<?= esc($project['pin_code'] ?? '') ?>" placeholder="Zip/Pin Code">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Country</label>
-                            <input type="text" name="country" class="form-control" value="<?= esc($project['country'] ?? 'India') ?>">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Google Maps URL</label>
-                            <input type="text" name="location" class="form-control" value="<?= esc($project['location'] ?? '') ?>" placeholder="https://maps.google.com/...">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 6: DESCRIPTION & MEDIA -->
-            <div class="row g-3 mb-4">
-                <div class="col-12">
-                    <div class="card border border-light-subtle shadow-none">
-                        <div class="card-body">
-                            <h4 class="header-title mt-0 mb-1">Project Description</h4>
-                            <input type="hidden" name="description" id="description" value="<?= esc($project['description'] ?? '') ?>">
-                            <!-- Seeded ONLY with a saved description. The old
-                                 "<h6>Add details here...</h6>" seed was real
-                                 content, not a hint: the cursor landed inside a
-                                 heading, it had to be deleted by hand, and when
-                                 it was not, it was saved as the description.
-                                 The hint is Quill's placeholder option now, and
-                                 disappears on the first keystroke as a
-                                 placeholder should. -->
-                            <div id="proj-description" style="height: 300px;" data-placeholder="Add details here…">
-                                <?= $project['description'] ?? '' ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-md-5">
-                    <label class="form-label fw-semibold">3D Map / Embed Code</label>
-                    <textarea name="map" class="form-control" rows="5" placeholder="<iframe> embed code..."><?= $project['map'] ?? '' ?></textarea>
-                </div>
-
-                <div class="col-md-7">
-                    <label class="form-label fw-semibold">Project Images</label>
-                    <div class="border rounded-3 p-3 bg-white shadow-sm">
+                    <label class="col-md-2 col-form-label align-self-start" for="imgUpload">Project Images:</label>
+                    <div class="col-md-4">
                         <input type="file" name="project_images_upload[]" id="imgUpload" class="form-control" multiple accept="image/*">
                         
                         <?php 
@@ -537,49 +162,567 @@ if (is_array($oldPost)) {
                         <?php endif; ?>
                         <div id="newImagePreview" class="mt-3 d-flex flex-wrap gap-2"></div>
                     </div>
+                    <label class="col-md-2 col-form-label align-self-start" for="pdMap">3D Map / Embed:</label>
+                    <div class="col-md-4"><textarea name="map" id="pdMap" class="form-control" rows="3" placeholder="&lt;iframe&gt; embed code..."><?= $project['map'] ?? '' ?></textarea></div>
+
                 </div>
             </div>
 
-            <div class="text-end pt-3 border-top">
-                <a href="<?= base_url('projects/list') ?>" class="btn btn-light px-4 me-2">Cancel</a>
-                <button type="submit" class="btn btn-primary px-5 shadow">Save Configuration</button>
+            </div>
+            <div class="tab-pane fade" id="pt-inventory" role="tabpanel" aria-labelledby="pt-inventory-tab">
+            <!-- PLOTS & HOUSES: created with the project on the final Save (ProjectController 3d). -->
+            <?php
+                $oldRuns = is_array($oldPost) ? (array) ($oldPost['run_start'] ?? []) : [];
+                $runRows = $oldRuns !== [] ? array_keys($oldRuns) : [0];
+                $runVal  = static fn (string $f, $i) => is_array($oldPost) ? (string) (($oldPost[$f] ?? [])[$i] ?? '') : '';
+                $invStats = $isEdit ? (new \App\Models\ProjectPlotModel())->statsForProject((int) $projectId) : null;
+            ?>
+            <div class="card mb-4 border-light-subtle shadow-sm" id="plotRunsCard">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+                        <h6 class="text-primary fw-bold mb-0"><i class="fas fa-th me-2"></i>PLOTS &amp; HOUSES</h6>
+                        <button type="button" class="btn btn-sm btn-primary" id="addRunBtn"><i class="fas fa-plus me-1"></i>Add Run</button>
+                    </div>
+                    <?php if ($invStats && $invStats['total_plots'] > 0): ?>
+                        <div class="alert alert-light border small py-2 mb-3">
+                            This project already has <strong><?= (int) $invStats['total_plots'] ?></strong> plot(s)
+                            (<?php $bits = []; foreach ($invStats['by_status'] as $st => $v) { if ($v['plots'] > 0) { $bits[] = $v['plots'] . ' ' . $st; } } echo esc(implode(', ', $bits)); ?>).
+                            New runs are added to them.
+                        </div>
+                    <?php endif; ?>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-2" id="plotRunsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="min-width:80px;">Block</th>
+                                    <th style="min-width:90px;">From No.</th>
+                                    <th style="min-width:90px;">How many</th>
+                                    <th style="min-width:150px;">Sizes (sq. yd)</th>
+                                    <th style="min-width:170px;">Type</th>
+                                    <th style="min-width:110px;">Facing</th>
+                                    <th style="min-width:110px;">PLC</th>
+                                    <th style="min-width:110px;">Khasra No.</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($runRows as $ri): ?>
+                                <tr class="run-row">
+                                    <td><input type="text" name="run_block[]" class="form-control form-control-sm" maxlength="20" placeholder="A" value="<?= esc($runVal('run_block', $ri)) ?>"></td>
+                                    <td><input type="number" name="run_start[]" class="form-control form-control-sm" min="1" placeholder="1" value="<?= esc($runVal('run_start', $ri)) ?>"></td>
+                                    <td><input type="number" name="run_count[]" class="form-control form-control-sm" min="1" max="2000" placeholder="100" value="<?= esc($runVal('run_count', $ri)) ?>"></td>
+                                    <td><input type="text" name="run_sizes[]" class="form-control form-control-sm run-sizes" placeholder="95, 120, 150" value="<?= esc($runVal('run_sizes', $ri)) ?>"></td>
+                                    <td>
+                                        <?php /* plot = residential plot, shop = commercial plot, house:<name> = a house type */ ?>
+                                        <select name="run_type[]" class="form-select form-select-sm run-house" data-value="<?= esc($runVal('run_type', $ri)) ?>">
+                                            <option value="plot">Residential Plot</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select name="run_facing[]" class="form-select form-select-sm">
+                                            <?php foreach (['' => '—', 'East' => 'East', 'West' => 'West', 'North' => 'North', 'South' => 'South', 'North-East' => 'North-East', 'North-West' => 'North-West', 'South-East' => 'South-East', 'South-West' => 'South-West'] as $fv => $fl): ?>
+                                            <option value="<?= esc($fv) ?>" <?= $runVal('run_facing', $ri) === $fv ? 'selected' : '' ?>><?= esc($fl) ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select name="run_plc[]" class="form-select form-select-sm">
+                                            <?php foreach (['none' => 'None', 'single' => 'Single', 'double' => 'Double'] as $pv => $pl): ?>
+                                            <option value="<?= $pv ?>" <?= $runVal('run_plc', $ri) === $pv ? 'selected' : '' ?>><?= $pl ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" name="run_khasra[]" class="form-control form-control-sm" maxlength="100" value="<?= esc($runVal('run_khasra', $ri)) ?>"></td>
+                                    <td><button type="button" class="btn btn-sm btn-outline-danger run-del" title="Remove this run"><i class="fas fa-trash-alt"></i></button></td>
+                                </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="row g-3 align-items-center mt-1">
+                        <label class="col-md-2 col-form-label fw-semibold" for="plotsCsv">Or import a CSV:</label>
+                        <div class="col-md-6">
+                            <input type="file" name="plots_csv" id="plotsCsv" class="form-control" accept=".csv">
+                        </div>
+                        <div class="col-md-4 small">
+                            <a href="<?= site_url('projectplots/template') ?>"><i class="fas fa-file-download me-1"></i>Download the CSV template</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HOUSE DETAILS: per house type, same order as House Types on the Price List. -->
+            <?php $hInv = !empty($houseTypes) ? $houseTypes : [['id' => 0, 'name' => '']]; ?>
+            <div class="card mb-4 border-light-subtle shadow-sm" id="houseInvCard">
+                <div class="card-body p-4">
+                    <h6 class="text-primary fw-bold mb-3"><i class="fas fa-house me-2"></i>HOUSE DETAILS</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="min-width:130px;">House type</th>
+                                    <th style="min-width:190px;">Floor plan</th>
+                                    <th style="min-width:180px;">Unit configuration</th>
+                                    <th style="min-width:180px;">Construction area</th>
+                                    <th style="min-width:110px;">Plot dimensions</th>
+                                    <th style="min-width:90px;">Rentable units</th>
+                                    <th style="min-width:110px;">Rent min (&#8377;)</th>
+                                    <th style="min-width:110px;">Rent max (&#8377;)</th>
+                                    <th style="min-width:180px;">Rental ROI note</th>
+                                </tr>
+                            </thead>
+                            <tbody id="houseInvContainer">
+                                <?php foreach ($hInv as $hi => $h): ?>
+                                <tr>
+                                    <td class="hinv-name fw-semibold"><?= esc(($h['name'] ?? '') !== '' ? $h['name'] : 'House type ' . ($hi + 1)) ?></td>
+                                    <td>
+                                        <input type="hidden" name="house_plan_existing[]" value="<?= esc($h['floor_plan'] ?? '', 'attr') ?>">
+                                        <?php if (!empty($h['floor_plan'])): ?>
+                                            <a href="<?= base_url($h['floor_plan']) ?>" target="_blank" class="small d-block mb-1">View current plan</a>
+                                        <?php endif; ?>
+                                        <input type="file" name="house_plan[]" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,image/gif">
+                                    </td>
+                                    <td><input type="text" name="house_unit_config[]" class="form-control form-control-sm" maxlength="255" placeholder="e.g. 8 RK units" value="<?= esc($h['unit_config'] ?? '', 'attr') ?>"></td>
+                                    <td><input type="text" name="house_area[]" class="form-control form-control-sm" maxlength="255" placeholder="e.g. GF 900 + 1F 960 sq.ft" value="<?= esc($h['construction_area'] ?? '', 'attr') ?>"></td>
+                                    <td><input type="text" name="house_dims[]" class="form-control form-control-sm" maxlength="60" placeholder="e.g. 20' x 45'" value="<?= esc($h['plot_dimensions'] ?? '', 'attr') ?>"></td>
+                                    <td><input type="number" name="house_rental_units[]" class="form-control form-control-sm" min="0" step="1" value="<?= esc($h['rental_units'] ?? '', 'attr') ?>"></td>
+                                    <td><input type="number" name="house_rent_min[]" class="form-control form-control-sm" min="0" step="1" value="<?= esc($h['rent_min'] ?? '', 'attr') ?>"></td>
+                                    <td><input type="number" name="house_rent_max[]" class="form-control form-control-sm" min="0" step="1" value="<?= esc($h['rent_max'] ?? '', 'attr') ?>"></td>
+                                    <td><input type="text" name="house_roi_note[]" class="form-control form-control-sm" maxlength="255" value="<?= esc($h['roi_note'] ?? '', 'attr') ?>"></td>
+                                </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            </div>
+            <div class="tab-pane fade" id="pt-price" role="tabpanel" aria-labelledby="pt-price-tab">
+            <!-- SECTION 2: FINANCIAL SETTINGS -->
+            <div class="card mb-4 border-warning-subtle bg-warning-subtle bg-opacity-10">
+                <div class="card-body">
+                    <h6 class="text-warning-emphasis fw-bold mb-3"><i class="fas fa-wallet me-2"></i>FINANCIAL SETTINGS</h6>
+                    <div class="row g-3">
+                        <div class="col-12" id="basePriceCol">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Basic selling price (BSP) per <span class="size-unit-label">Sq. Yard</span> (₹)</label>
+                                    <input type="number" name="list_unit_price" id="bspInput" class="form-control" step="0.01" min="0" value="<?= esc($project['list_unit_price'] ?? '') ?>" placeholder="e.g. 20950">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Inaugural discount per <span class="size-unit-label">Sq. Yard</span> (₹)</label>
+                                    <input type="number" name="launch_discount_per_unit" id="discInput" class="form-control" step="0.01" min="0" value="<?= esc(($project['launch_discount_per_unit'] ?? 0) > 0 ? $project['launch_discount_per_unit'] : '') ?>" placeholder="e.g. 5000">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Offered price per <span class="size-unit-label">Sq. Yard</span> (₹) <span class="text-muted fw-normal">&mdash; base price</span></label>
+                                    <input type="number" name="unit_base_price" id="offeredInput" class="form-control" step="0.01" value="<?= esc($project['unit_base_price'] ?? '') ?>" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADDITIONAL CHARGES (plots and houses) -->
+            <div class="card mb-4 border-info-subtle bg-info-subtle bg-opacity-10" id="chargesCard">
+                <div class="card-body">
+                    <h6 class="text-info-emphasis fw-bold mb-1"><i class="fas fa-receipt me-2"></i>ADDITIONAL CHARGES (paid at registry)</h6>
+                    <?php $newProj = empty($project['id']); ?>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">EDC per <span class="size-unit-label">Sq. Yard</span> (₹)</label>
+                            <input type="number" name="edc_per_sqyd" class="form-control" step="0.01" min="0" value="<?= esc($newProj ? '100' : ($project['edc_per_sqyd'] ?? 0)) ?>">
+                            <div class="form-text" id="edcPreview"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Maintenance charge (₹)</label>
+                            <input type="number" name="maintenance_amount" class="form-control" step="0.01" min="0" value="<?= esc($newProj ? '20000' : ($project['maintenance_amount'] ?? 0)) ?>">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Maintenance period (years)</label>
+                            <input type="text" name="maintenance_label" class="form-control" maxlength="60" value="<?= esc($newProj ? '2' : ($project['maintenance_label'] ?? '')) ?>" placeholder="e.g. 2">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">PLC &mdash; single (%)</label>
+                            <input type="number" name="plc_single_percent" class="form-control" step="0.01" min="0" max="100" value="<?= esc($newProj ? '10' : ($project['plc_single_percent'] ?? 0)) ?>">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">PLC &mdash; double (%)</label>
+                            <input type="number" name="plc_double_percent" class="form-control" step="0.01" min="0" max="100" value="<?= esc($newProj ? '15' : ($project['plc_double_percent'] ?? 0)) ?>">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HOUSE TYPES (housing projects) -->
+            <div class="card mb-4 border-success-subtle bg-success-subtle bg-opacity-10" id="houseTypesCard" hidden>
+                <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-0 pt-3">
+                    <div>
+                        <h6 class="mb-0 text-success-emphasis fw-bold"><i class="fas fa-house me-2"></i>HOUSE TYPES</h6>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-success shadow-sm" id="addHouseRow"><i class="fas fa-plus me-1"></i> Add House Type</button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm align-middle bg-white shadow-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name / Plan</th>
+                                    <th style="width:110px;">Size (Sq. Yd)</th>
+                                    <th>Plot Cost (&#8377;)</th>
+                                    <th>Building Cost (&#8377;)</th>
+                                    <th>Total (&#8377;)</th>
+                                    <th style="width:50px;" class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="houseContainer">
+                                <?php $hRows = !empty($houseTypes) ? $houseTypes : [['id' => 0, 'name' => '', 'size_value' => '', 'plot_cost' => '', 'building_cost' => '', 'floor_plan' => '']];
+                                foreach ($hRows as $h): ?>
+                                <tr>
+                                    <td>
+                                        <input type="hidden" name="house_id[]" value="<?= (int) ($h['id'] ?? 0) ?>">
+                                        <input type="text" name="house_name[]" class="form-control form-control-sm" maxlength="120" placeholder="e.g. 2 BHK Villa" value="<?= esc($h['name'] ?? '', 'attr') ?>">
+                                    </td>
+                                    <td><input type="number" name="house_size[]" class="form-control form-control-sm h-size" min="1" step="0.01" value="<?= esc($h['size_value'] ?? '', 'attr') ?>"></td>
+                                    <td><input type="number" name="house_plot_cost[]" class="form-control form-control-sm h-plot" min="0" step="1" value="<?= esc($h['plot_cost'] ?? '', 'attr') ?>"></td>
+                                    <td><input type="number" name="house_build_cost[]" class="form-control form-control-sm h-build" min="0" step="1" value="<?= esc($h['building_cost'] ?? '', 'attr') ?>"></td>
+                                    <td><input type="text" class="form-control form-control-sm h-total bg-light" readonly></td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-danger remove-row shadow-sm"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                                <?php
+                                    // A house type not saved yet: its plot cost is the size x the project's offered price per sq.yd.
+                                    if (empty($h['id']) && empty($h['plot_cost_mode'])) {
+                                        $h['plot_cost_mode'] = 'rate';
+                                    }
+                                    // House types saved before the cost modes existed: show the plot cost as size x rate, the rate
+                                    // worked out from the saved price, so entering a size now recalculates it without changing today's price.
+                                    if (empty($h['plot_rate']) && ($h['plot_cost_mode'] ?? 'fixed') !== 'rate' && (float) ($h['size_value'] ?? 0) > 0 && (float) ($h['plot_cost'] ?? 0) > 0) {
+                                        $h['plot_cost_mode'] = 'rate';
+                                        // the project's own offered price: a house's plot rate is never a different number by accident
+                                        $h['plot_rate'] = (float) ($project['unit_base_price'] ?? 0) > 0
+                                            ? (float) $project['unit_base_price']
+                                            : round((float) $h['plot_cost'] / (float) $h['size_value'], 4);
+                                    }
+                                    // Same for the construction cost: built-up area follows the size (18.6 sq.ft per sq.yd, as on the sheet)
+                                    // and the rate is worked out from the saved price, so today's price is unchanged until the size changes.
+                                    if (empty($h['construction_rate']) && ($h['building_cost_mode'] ?? 'fixed') !== 'per_sqft' && (float) ($h['size_value'] ?? 0) > 0 && (float) ($h['building_cost'] ?? 0) > 0) {
+                                        $legacySqft = round((float) $h['size_value'] * 18.6, 2);
+                                        $h['building_cost_mode'] = 'per_sqft';
+                                        $h['construction_sqft'] = $legacySqft;
+                                        $h['construction_rate'] = 2100;   // the company sheet's construction rate (+ GST, entered below)
+                                    }
+                                ?>
+                                <tr class="h-detail">
+                                    <td colspan="6" class="bg-light p-0">
+                                      <details class="h-details">
+                                        <summary class="px-3 py-2 small fw-semibold text-success-emphasis" style="cursor:pointer;"><i class="fas fa-calculator me-1"></i><span class="h-sum-text">Cost breakdown</span> <span class="text-muted fw-normal">&mdash; click to open</span></summary>
+                                        <div class="p-3">
+                                        <div class="row g-2 small mb-2 pb-2 border-bottom">
+                                            <div class="col-md-12 fw-semibold text-success-emphasis">Cost breakdown <span class="text-muted fw-normal">(defaults follow the company's plot &amp; construction summary sheet)</span></div>
+                                            <div class="col-md-3"><label class="form-label mb-0">Plot cost</label>
+                                                <select name="house_plot_mode[]" class="form-select form-select-sm h-pmode">
+                                                    <option value="rate" <?= ($h['plot_cost_mode'] ?? 'fixed') === 'rate' ? 'selected' : '' ?>>Plot size &times; rate per sq.yd</option>
+                                                    <option value="fixed" <?= ($h['plot_cost_mode'] ?? 'fixed') !== 'rate' ? 'selected' : '' ?>>Fixed amount</option>
+                                                </select></div>
+                                            <div class="col-md-2"><label class="form-label mb-0">Plot rate / sq.yd (&#8377;)</label>
+                                                <input type="number" name="house_plot_rate[]" class="form-control form-control-sm h-prate" min="0" step="any" value="<?= esc($h['plot_rate'] ?? '', 'attr') ?>"
+                                                       data-auto="<?= (empty($h['plot_rate']) || abs((float) $h['plot_rate'] - (float) ($project['unit_base_price'] ?? 0)) < 0.005) ? '1' : '0' ?>"></div>
+                                            <div class="col-md-3"><label class="form-label mb-0">Construction cost</label>
+                                                <select name="house_build_mode[]" class="form-select form-select-sm h-bmode">
+                                                    <option value="per_sqft" <?= ($h['building_cost_mode'] ?? 'fixed') === 'per_sqft' ? 'selected' : '' ?>>Built-up area (sq.ft) &times; rate &mdash; grows with size</option>
+                                                    <option value="fixed" <?= ($h['building_cost_mode'] ?? 'fixed') !== 'per_sqft' ? 'selected' : '' ?>>Fixed amount</option>
+                                                </select></div>
+                                            <div class="col-md-2"><label class="form-label mb-0">Rate / sq.ft (&#8377;)</label>
+                                                <input type="number" name="house_build_rate[]" class="form-control form-control-sm h-brate" min="0" step="any" value="<?= esc($h['construction_rate'] ?? '', 'attr') ?>"></div>
+                                            <div class="col-md-2"><label class="form-label mb-0">Built-up (sq.ft)</label>
+                                                <input type="number" name="house_build_sqft[]" class="form-control form-control-sm h-bsqft" min="0" step="0.01" value="<?= esc($h['construction_sqft'] ?? '', 'attr') ?>"
+                                                       data-auto="<?= (!empty($h['construction_sqft']) && abs((float) $h['construction_sqft'] - (float) ($h['size_value'] ?? 0) * 18.6) < 0.01) ? '1' : '0' ?>"></div>
+                                            <div class="col-md-3"><label class="form-label mb-0">GST on construction (%)</label>
+                                                <input type="number" name="house_gst[]" class="form-control form-control-sm h-gst" min="0" max="100" step="any" placeholder="enter GST %" value="<?= esc($h['construction_gst_percent'] ?? '', 'attr') ?>"></div>
+                                            <div class="col-md-5"><label class="form-label mb-0">Cost note shown to the buyer</label>
+                                                <input type="text" name="house_cost_note[]" class="form-control form-control-sm" maxlength="120" placeholder="e.g. Construction rate + GST" value="<?= esc($h['cost_note'] ?? '', 'attr') ?>"></div>
+                                        </div>
+                                        </div>
+                                      </details>
+                                    </td>
+                                </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            </div>
+            <div class="tab-pane fade" id="pt-commission" role="tabpanel" aria-labelledby="pt-commission-tab">
+            <div class="card mb-4 border-light-subtle shadow-sm">
+                <div class="card-body p-4">
+                    <h6 class="text-primary fw-bold mb-3"><i class="fas fa-coins me-2"></i>COMMISSION</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Shared % (project base)</label>
+                            <input type="number" name="project_base_percent" class="form-control" step="0.01" value="<?= esc($project['project_base_percent'] ?? '0') ?>" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Min Withdrawal (₹)</label>
+                            <input type="number" name="min_withdrawal_value" class="form-control" value="<?= esc($project['min_withdrawal_value'] ?? '500') ?>" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 pt-3 border-top">
+                <button type="button" class="btn btn-outline-secondary px-4" id="projTabBack"><i class="fas fa-arrow-left me-1"></i>Back</button>
+                <div class="ms-auto d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-light px-4" id="projCancel">Cancel</button>
+                    <button type="button" class="btn btn-primary px-5 shadow" id="projTabNext">Next<i class="fas fa-arrow-right ms-1"></i></button>
+                    <?php /* Shown on the last tab only: every tab is saved to the database in this one request. */ ?>
+                    <button type="submit" class="btn btn-primary px-5 shadow" id="projSave" style="display:none">Save Configuration</button>
+                </div>
             </div>
         </form>
     </div>
 </div>
 
+<style>
+.proj-tabs { border-bottom: 1px solid #eceef2; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.proj-tabs::-webkit-scrollbar { display: none; }
+.proj-tabs .nav-link { border: 0; border-bottom: 3px solid transparent; color: #6b7280; font-weight: 600; padding: 10px 16px; white-space: nowrap; background: none; }
+.proj-tabs .nav-link:hover { color: #1d1d1f; }
+.proj-tabs .nav-link.active { color: #f45d3d; border-bottom-color: #f45d3d; background: none; }
+.pd-form .col-form-label { font-weight: 600; color: #374151; font-size: .9rem; padding-top: 0; padding-bottom: 0; }
+.pd-form .form-control, .pd-form .form-select { background-color: #f6f7f9; border-color: #e3e6eb; }
+.pd-form .form-control:focus, .pd-form .form-select:focus { background-color: #fff; }
+.pd-type .dropdown-item { cursor: pointer; padding: 8px 10px; }
+.pd-type .dropdown-item:active { background: #fdeee9; color: inherit; }
+</style>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // A required field on a hidden tab blocks the save without a visible message: open its tab first.
+    const projForm = document.getElementById('projectForm');
+    // Back / Next step through the tabs in order; Save appears on the last tab only.
+    const tabBtns = [...document.querySelectorAll('.proj-tabs [data-bs-toggle="tab"]')];
+    const backBtn = document.getElementById('projTabBack'), nextBtn = document.getElementById('projTabNext'), saveBtn = document.getElementById('projSave');
+    function tabIndex() { return tabBtns.findIndex(function (b) { return b.classList.contains('active'); }); }
+    function syncTabNav() {
+        const i = tabIndex(), last = i === tabBtns.length - 1;
+        if (backBtn) backBtn.style.visibility = i > 0 ? 'visible' : 'hidden';
+        if (nextBtn) nextBtn.style.display = last ? 'none' : '';
+        if (saveBtn) saveBtn.style.display = last ? '' : 'none';
+    }
+    // Enter in a field moves on instead of saving early (the form still submits only from the last tab's Save).
+    if (projForm) projForm.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable || e.target.type === 'submit') return;
+        if (tabIndex() < tabBtns.length - 1) { e.preventDefault(); goTab(1); }
+    });
+
+    // Draft in the browser (localStorage) until the final save: every tab's entries survive Back / Next,
+    // a reload or leaving the page. Restored on the next visit, cleared when the form is submitted.
+    // shortcut: rows added with "+" (house types, stages, khasras) are restored only up to the rows the page
+    // already shows; upgrade by re-creating the rows from the draft if long drafts with added rows are common.
+    const draftKey = 'ng_project_draft_<?= $isEdit ? (int) $projectId : 'new' ?>';
+    // Cancel: throw away everything entered (and the browser draft) and start again on this page —
+    // a fresh form for a new project, the saved values for an existing one.
+    const cancelBtn = document.getElementById('projCancel');
+    if (cancelBtn) cancelBtn.addEventListener('click', function () {
+        if (!confirm('Discard everything entered in this form?')) return;
+        try { localStorage.removeItem(draftKey); sessionStorage.setItem(draftKey + '_cancelled', '1'); } catch (e) {}
+        location.replace('<?= site_url($isEdit ? 'projects/update/' . (int) $projectId : 'projects/create') ?>');
+    });
+    const draftFields = () => [...projForm.elements].filter(el => el.name && el.type !== 'file' && el.type !== 'submit' && el.type !== 'button' && el.name !== '<?= csrf_token() ?>' && el.name !== 'types_present');
+    function formValues() {
+        const fields = {};
+        draftFields().forEach(el => {
+            (fields[el.name] = fields[el.name] || []).push(el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value);
+        });
+        return fields;
+    }
+    let pristine = null;   // the form as it opened; a form that still matches it leaves no draft
+    function saveDraft() {
+        if (!projForm || pristine === null) return;
+        const fields = formValues();
+        try {
+            if (JSON.stringify(fields) === pristine) { localStorage.removeItem(draftKey); return; }
+            localStorage.setItem(draftKey, JSON.stringify({ at: Date.now(), tab: tabIndex(), fields: fields }));
+        } catch (e) {}
+    }
+    function restoreDraft() {
+        let data = null;
+        try { data = JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch (e) {}
+        if (!data || !data.fields) return false;
+        const seen = {};
+        draftFields().forEach(el => {
+            const vals = data.fields[el.name]; if (!vals) return;
+            const v = vals[seen[el.name] = (seen[el.name] ?? -1) + 1];
+            if (v === undefined || el.disabled) return;
+            if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v; else el.value = v;
+        });
+        // let the page's own listeners (type dropdown, price calculators) catch up with the restored values
+        projForm.querySelectorAll('.pd-type-opt, #bspInput, #discInput').forEach(el => el.dispatchEvent(new Event(el.type === 'checkbox' ? 'change' : 'input', { bubbles: true })));
+        if (tabBtns[data.tab] && window.bootstrap) bootstrap.Tab.getOrCreateInstance(tabBtns[data.tab]).show();
+        return true;
+    }
+    if (projForm) {
+        // A page re-shown after a refused save already carries the posted values; those are newer than the draft.
+        const fromServer = <?= is_array($oldPost) ? 'true' : 'false' ?>;
+        // Right after the page's own first calculations (setTimeout 0 above), not on window 'load',
+        // which a slow server can hold back for seconds while the form is already being used.
+        setTimeout(function () {
+            pristine = JSON.stringify(formValues());
+            // Just cancelled: start clean, whatever a late event may have stored on the way out.
+            let cancelled = false;
+            try { cancelled = sessionStorage.getItem(draftKey + '_cancelled') === '1'; sessionStorage.removeItem(draftKey + '_cancelled'); } catch (e) {}
+            if (cancelled) { try { localStorage.removeItem(draftKey); } catch (e) {} }
+            if (!fromServer && !cancelled && restoreDraft()) {
+                const note = document.createElement('div');
+                note.className = 'alert alert-info d-flex align-items-center gap-2 py-2';
+                note.innerHTML = '<span class="flex-grow-1">Your unsaved entries from last time are filled in.</span>'
+                    + '<button type="button" class="btn btn-sm btn-outline-secondary">Discard them</button>';
+                note.querySelector('button').addEventListener('click', function () {
+                    try { localStorage.removeItem(draftKey); } catch (e) {}
+                    location.reload();
+                });
+                projForm.prepend(note);
+            }
+            projForm.addEventListener('input', saveDraft);
+            projForm.addEventListener('change', saveDraft);
+            tabBtns.forEach(b => b.addEventListener('shown.bs.tab', saveDraft));   // keeps the tab, only for a real draft
+        }, 50);
+        projForm.addEventListener('submit', function () {
+            try { localStorage.removeItem(draftKey); } catch (e) {}
+        });
+    }
+    function goTab(step) {
+        const b = tabBtns[tabIndex() + step];
+        if (!b || !window.bootstrap) return;
+        bootstrap.Tab.getOrCreateInstance(b).show();
+        document.querySelector('.proj-tabs').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (backBtn) backBtn.addEventListener('click', function () { goTab(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { goTab(1); });
+    tabBtns.forEach(function (b) { b.addEventListener('shown.bs.tab', syncTabNav); });
+    syncTabNav();
+
+    let tabJump = false;
+    if (projForm) projForm.addEventListener('invalid', function (e) {
+        const pane = e.target.closest('.tab-pane');
+        if (tabJump || !pane || pane.classList.contains('active')) return;
+        const btn = document.querySelector('[data-bs-target="#' + pane.id + '"]');
+        if (!btn || !window.bootstrap) return;
+        tabJump = true;   // only the first invalid field moves the tab
+        bootstrap.Tab.getOrCreateInstance(btn).show();
+        setTimeout(function () { tabJump = false; e.target.focus(); e.target.reportValidity(); }, 250);
+    }, true);
     // Housing vs plot: show the house-type table, hide the per-sq.yd rate.
     const cbPlot = document.getElementById('typePlot'), cbHousing = document.getElementById('typeHousing'), typeHidden = document.getElementById('projectType');
     function applyType() {
         const cur = typeHidden ? (typeHidden.dataset.current || '') : '';
         const locked = !!(cbPlot && cbPlot.disabled);
-        const plot = locked ? (cur === 'plot' || cur === 'both') : !!(cbPlot && cbPlot.checked);
-        const housing = locked ? (cur === 'housing' || cur === 'both') : !!(cbHousing && cbHousing.checked);
-        const card = document.getElementById('houseTypesCard');
-        if (card) {
-            card.hidden = !housing;
-            card.querySelectorAll('input, button').forEach(f => { f.disabled = !housing; });
-        }
-        const mcard = document.getElementById('milestoneCard');
-        if (mcard) {
-            mcard.hidden = !housing;
-            mcard.querySelectorAll('input, button').forEach(f => { f.disabled = !housing; });
-        }
+        let plot = locked ? (cur === 'plot' || cur === 'both') : !!(cbPlot && cbPlot.checked);
+        let housing = locked ? (cur === 'housing' || cur === 'both') : !!(cbHousing && cbHousing.checked);
+        // No type picked yet (new project): the Price List shows every plot and house section.
+        if (!plot && !housing) { plot = true; housing = true; }
+        ['houseTypesCard', 'houseInvCard'].forEach(id => {
+            const card = document.getElementById(id);
+            if (card) {
+                card.hidden = !housing;
+                card.querySelectorAll('input, button').forEach(f => { f.disabled = !housing; });
+            }
+        });
         // The offered price is needed by every type (a house's plot cost is size x this rate). Charges and the staged
         // plan belong to plots only.
         const cc = document.getElementById('chargesCard');
         if (cc) { cc.hidden = !(plot || housing); cc.querySelectorAll('input, button').forEach(f => { f.disabled = !(plot || housing); }); }
-        const pc = document.getElementById('plotPlanCard');
-        if (pc) { pc.hidden = !plot; pc.querySelectorAll('input, button').forEach(f => { f.disabled = !plot; }); }
-        const body = document.getElementById('plotPlanBody'), sw = document.getElementById('plotStaged');
-        if (body && sw) { body.hidden = !sw.checked; body.querySelectorAll('input, button').forEach(f => { f.disabled = !plot || !sw.checked; }); }
         const hh = document.getElementById('housingTypeHelp'), ph = document.getElementById('plotTypeHelp');
         if (hh) hh.hidden = !housing;
         if (ph) ph.hidden = !plot && housing;
     }
     [cbPlot, cbHousing].forEach(c => { if (c) c.addEventListener('change', applyType); });
+    // Inventory tab: plot / house runs.
+    const runBody = document.querySelector('#plotRunsTable tbody');
+    function houseNames() {
+        return [...document.querySelectorAll('input[name="house_name[]"]')].filter(i => !i.disabled).map(i => i.value.trim()).filter(Boolean);
+    }
+    function syncRunHouses() {
+        // The choices follow Project Type: the plot kinds ticked, and the house types when houses / buildings are
+        // ticked (nothing ticked yet: everything).
+        const picked = [...document.querySelectorAll('.pd-type-opt')].filter(o => o.checked).map(o => o.value);
+        const any = picked.length === 0;
+        const houses = houseNames();
+        // [value, label, group]: plot = residential plot, shop = commercial plot,
+        // house:<type> = residential house, bld:<type> = commercial building (both priced by their house type)
+        const opts = [];
+        if (any || picked.includes('res_plot')) opts.push(['plot', 'Residential Plot', '']);
+        if (any || picked.includes('com_plot')) opts.push(['shop', 'Commercial Plot', '']);
+        if (any || picked.includes('res_house')) houses.forEach(n => opts.push(['house:' + n, n, 'Residential House']));
+        if (any || picked.includes('com_building')) houses.forEach(n => opts.push(['bld:' + n, n, 'Commercial Building']));
+        if (!opts.length) opts.push(['plot', 'Residential Plot', '']);
+        const needTypes = !houses.length && (picked.includes('res_house') || picked.includes('com_building'));
+        document.querySelectorAll('.run-house').forEach(sel => {
+            const keep = sel.value || sel.dataset.value || '';
+            sel.innerHTML = '';
+            const groups = {};
+            opts.forEach(([v, t, g]) => {
+                const o = document.createElement('option');
+                o.value = v; o.textContent = t;
+                if (!g) { sel.appendChild(o); return; }
+                if (!groups[g]) { groups[g] = document.createElement('optgroup'); groups[g].label = g; sel.appendChild(groups[g]); }
+                groups[g].appendChild(o);
+            });
+            if (needTypes) {
+                const o = document.createElement('option');
+                o.disabled = true; o.textContent = 'Houses: add a house type on the Price List tab';
+                sel.appendChild(o);
+            }
+            sel.value = opts.some(([v]) => v === keep) ? keep : opts[0][0];
+            sel.dataset.value = '';
+            const isHouse = /^(house|bld):/.test(sel.value);
+            const sizes = sel.closest('tr').querySelector('.run-sizes');
+            // read-only, not disabled: a disabled field is not posted and would shift the other run_* columns
+            sizes.readOnly = isHouse;
+            if (isHouse) sizes.value = '';
+            sizes.placeholder = isHouse ? 'from the house type' : '95, 120, 150';
+        });
+    }
+    if (runBody) {
+        document.getElementById('addRunBtn').addEventListener('click', function () {
+            const row = runBody.querySelector('.run-row').cloneNode(true);
+            row.querySelectorAll('input').forEach(i => { i.value = ''; i.readOnly = false; });
+            row.querySelectorAll('select').forEach(sel => { sel.selectedIndex = 0; sel.dataset.value = ''; });
+            runBody.appendChild(row);
+            syncRunHouses();
+        });
+        runBody.addEventListener('click', function (e) {
+            const del = e.target.closest('.run-del');
+            if (!del) return;
+            const rows = runBody.querySelectorAll('.run-row');
+            if (rows.length > 1) del.closest('tr').remove();
+            else rows[0].querySelectorAll('input, select').forEach(f => { f.value = ''; if (f.tagName === 'SELECT') f.selectedIndex = 0; });
+            syncRunHouses();
+        });
+        runBody.addEventListener('change', function (e) { if (e.target.classList.contains('run-house')) syncRunHouses(); });
+        document.querySelectorAll('.pd-type-opt').forEach(o => o.addEventListener('change', syncRunHouses));
+        // house types are named on the Price List tab: refresh the choices whenever that tab changes
+        document.getElementById('pt-price').addEventListener('input', function (e) { if (e.target.name === 'house_name[]') syncRunHouses(); });
+        document.getElementById('pt-inventory-tab').addEventListener('shown.bs.tab', syncRunHouses);
+        [cbPlot, cbHousing].forEach(c => { if (c) c.addEventListener('change', syncRunHouses); });
+        syncRunHouses();
+    }
+    const typeOpts = [...document.querySelectorAll('.pd-type-opt')], typeBtn = document.getElementById('pdTypeBtn');
+    function syncTypeOpts() {
+        const on = typeOpts.filter(o => o.checked);
+        if (typeBtn) typeBtn.textContent = on.length ? on.map(o => o.dataset.label).join(', ') : typeBtn.dataset.placeholder;
+        if (cbPlot && !cbPlot.disabled) cbPlot.checked = on.some(o => o.dataset.kind === 'plot');
+        if (cbHousing && !cbHousing.disabled) cbHousing.checked = on.some(o => o.dataset.kind === 'housing');
+        applyType();
+        if (typeof syncRunHouses === 'function') syncRunHouses();
+    }
+    typeOpts.forEach(o => o.addEventListener('change', syncTypeOpts));
     const typeSelect = typeHidden;
 
     // Offered price = BSP - inaugural discount (as on the sheet: 20,950 - 5,000 = 15,950). Without a BSP it is typed directly.
@@ -587,14 +730,13 @@ document.addEventListener('DOMContentLoaded', function() {
     function syncOffered() {
         if (!bspEl || !offEl) return;
         const bsp = parseFloat(bspEl.value) || 0, disc = parseFloat(discEl.value) || 0;
-        const help = document.getElementById('offeredHelp');
         if (bsp > 0) {
             offEl.value = Math.max(0, Math.round((bsp - disc) * 100) / 100).toFixed(2);
             offEl.readOnly = true;
-            if (help) help.textContent = 'Worked out: BSP \u2212 inaugural discount. This is the rate every plot and house is priced at.';
+
         } else {
             offEl.readOnly = false;
-            if (help) help.textContent = "Plot price = this rate \u00d7 the plot's size. House types use it as their plot rate.";
+
         }
         if (typeof houseComputeAll === 'function') houseComputeAll();
     }
@@ -607,44 +749,13 @@ document.addEventListener('DOMContentLoaded', function() {
         const f = n => '\u20b9' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const off = parseFloat((document.getElementById('offeredInput') || {}).value) || 0;
         out.className = 'form-text' + (off > 0 && v >= off * 0.25 ? ' text-danger fw-semibold' : '');
-        out.textContent = v > 0
-            ? 'A 100 sq.yd plot pays ' + f(v * 100) + ' EDC (' + f(v) + ' \u00d7 100).' + (off > 0 && v >= off * 0.25 ? ' That looks like a total \u2014 enter the rate per sq.yd.' : '')
-            : 'External Development Charges \u00d7 plot size.';
+        // only a warning: an EDC this close to the plot rate is almost certainly a total, not per sq.yd
+        out.textContent = off > 0 && v >= off * 0.25 ? 'That looks like a total \u2014 enter the EDC per sq.yd (a 100 sq.yd plot would pay ' + f(v * 100) + ').' : '';
     }
     if (edcEl) { edcEl.addEventListener('input', edcPreview); setTimeout(edcPreview, 0); }
     if (offEl) offEl.addEventListener('input', () => { if (typeof houseComputeAll === 'function') houseComputeAll(); });
 
-    // Plot payment plan: switch + stage table
-    const psw = document.getElementById('plotStaged');
-    if (psw) psw.addEventListener('change', applyType);
-    const pstageContainer = document.getElementById('pstageContainer');
-    function pstageTotals() {
-        const out = document.getElementById('pstageTotal'), note = document.getElementById('pstageCheck');
-        if (!out) return;
-        let sum = 0;
-        document.querySelectorAll('#pstageContainer .ps-pct').forEach(i => { sum += parseFloat(i.value) || 0; });
-        sum = Math.round(sum * 1000) / 1000;
-        out.textContent = sum + '%';
-        if (note) {
-            note.className = 'small ' + (sum === 100 ? 'text-success' : 'text-danger');
-            note.textContent = sum === 100 ? 'Adds up to 100%.' : 'Must add up to 100% (now ' + sum + '%).';
-        }
-    }
-    const addPStage = document.getElementById('addPStageRow');
-    if (addPStage) addPStage.onclick = () => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td><input type="text" name="pstage_label[]" class="form-control form-control-sm" maxlength="160"></td>
-            <td><input type="number" name="pstage_percent[]" class="form-control form-control-sm ps-pct" min="0" max="100" step="0.001"></td>
-            <td><input type="number" name="pstage_days[]" class="form-control form-control-sm" min="0" step="1" value="0"></td>
-            <td><input type="text" name="pstage_timeline[]" class="form-control form-control-sm" maxlength="60"></td>
-            <td class="text-center"><button type="button" class="btn btn-sm btn-danger remove-row shadow-sm"><i class="fas fa-trash-alt"></i></button></td>`;
-        pstageContainer.appendChild(tr);
-        pstageTotals();
-    };
-    document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('ps-pct')) pstageTotals(); });
-    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.remove-row')) setTimeout(pstageTotals, 0); });
-
+    // House types: plot / construction cost from the size and rates, totals, Add House Type.
     const houseContainer = document.getElementById('houseContainer');
     function houseTotals() {
         document.querySelectorAll('#houseContainer tr').forEach(tr => {
@@ -700,26 +811,25 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('h-prate')) e.target.dataset.auto = '0'; });
     document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#houseContainer')) { houseCompute(e.target.closest('tr.h-detail') ? e.target.closest('tr').previousElementSibling : e.target.closest('tr')); houseTotals(); } });
     document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#houseContainer')) { houseCompute(e.target.closest('tr.h-detail') ? e.target.closest('tr').previousElementSibling : e.target.closest('tr')); houseTotals(); } });
-    setTimeout(() => { syncOffered(); houseComputeAll(); pstageTotals(); }, 0);
+    setTimeout(() => { syncOffered(); houseComputeAll(); }, 0);
     const addHouse = document.getElementById('addHouseRow');
     if (addHouse) addHouse.onclick = () => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><input type="hidden" name="house_id[]" value="0"><input type="hidden" name="house_plan_existing[]" value="">
+            <td><input type="hidden" name="house_id[]" value="0">
                 <input type="text" name="house_name[]" class="form-control form-control-sm" maxlength="120" placeholder="e.g. 2 BHK Villa"></td>
             <td><input type="number" name="house_size[]" class="form-control form-control-sm h-size" min="1" step="0.01"></td>
             <td><input type="number" name="house_plot_cost[]" class="form-control form-control-sm h-plot" min="0" step="1"></td>
             <td><input type="number" name="house_build_cost[]" class="form-control form-control-sm h-build" min="0" step="1"></td>
             <td><input type="text" class="form-control form-control-sm h-total bg-light" readonly></td>
-            <td><input type="file" name="house_plan[]" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,image/gif"></td>
             <td class="text-center"><button type="button" class="btn btn-sm btn-danger remove-row shadow-sm"><i class="fas fa-trash-alt"></i></button></td>`;
         houseContainer.appendChild(tr);
         const dr = document.createElement('tr');
         dr.className = 'h-detail';
         const baseRateEl = document.getElementById('offeredInput');
         const defPlotRate = (baseRateEl && parseFloat(baseRateEl.value) > 0) ? baseRateEl.value : '';
-        dr.innerHTML = `<td colspan="7" class="bg-light p-0"><details class="h-details" open>
-        <summary class="px-3 py-2 small fw-semibold text-success-emphasis" style="cursor:pointer;"><i class="fas fa-calculator me-1"></i><span class="h-sum-text">Cost breakdown &amp; house details</span></summary><div class="p-3">
+        dr.innerHTML = `<td colspan="6" class="bg-light p-0"><details class="h-details" open>
+        <summary class="px-3 py-2 small fw-semibold text-success-emphasis" style="cursor:pointer;"><i class="fas fa-calculator me-1"></i><span class="h-sum-text">Cost breakdown</span></summary><div class="p-3">
         <div class="row g-2 small mb-2 pb-2 border-bottom">
             <div class="col-md-12 fw-semibold text-success-emphasis">Cost breakdown <span class="text-muted fw-normal">(defaults follow the company's plot &amp; construction summary sheet)</span></div>
             <div class="col-md-3"><label class="form-label mb-0">Plot cost</label>
@@ -737,84 +847,34 @@ document.addEventListener('DOMContentLoaded', function() {
             <div class="col-md-5"><label class="form-label mb-0">Cost note shown to the buyer</label>
                 <input type="text" name="house_cost_note[]" class="form-control form-control-sm" maxlength="120" placeholder="e.g. Construction rate + GST" value="Construction rate + GST"></div>
         </div>
-        <div class="row g-2 small">
-            <div class="col-md-4"><label class="form-label mb-0">Unit configuration</label><input type="text" name="house_unit_config[]" class="form-control form-control-sm" maxlength="255" placeholder="e.g. 8 RK units (4 on GF + 4 on 1F)"></div>
-            <div class="col-md-4"><label class="form-label mb-0">Construction area</label><input type="text" name="house_area[]" class="form-control form-control-sm" maxlength="255" placeholder="e.g. GF 900 + 1F 960 = 1860 sq.ft"></div>
-            <div class="col-md-4"><label class="form-label mb-0">Plot dimensions</label><input type="text" name="house_dims[]" class="form-control form-control-sm" maxlength="60" placeholder="e.g. 20' x 45'"></div>
-            <div class="col-md-2"><label class="form-label mb-0">Rentable units</label><input type="number" name="house_rental_units[]" class="form-control form-control-sm" min="0" step="1"></div>
-            <div class="col-md-3"><label class="form-label mb-0">Rent / unit / month: min (&#8377;)</label><input type="number" name="house_rent_min[]" class="form-control form-control-sm" min="0" step="1"></div>
-            <div class="col-md-3"><label class="form-label mb-0">Rent / unit / month: max (&#8377;)</label><input type="number" name="house_rent_max[]" class="form-control form-control-sm" min="0" step="1"></div>
-            <div class="col-md-4"><label class="form-label mb-0">Rental ROI note</label><input type="text" name="house_roi_note[]" class="form-control form-control-sm" maxlength="255" placeholder="e.g. Up to 1% per month after house completion"></div>
-        </div></div></details></td>`;
+        </div></details></td>`;
         houseContainer.appendChild(dr);
         houseCompute(tr);
-    };
-
-    // Housing payment stages: add / total
-    const stageContainer = document.getElementById('stageContainer');
-    const addStage = document.getElementById('addStageRow');
-    function stageTotals() {
-        const out = document.getElementById('stageTotal'), note = document.getElementById('stageCheck');
-        if (!out) return;
-        let sum = 0;
-        document.querySelectorAll('#stageContainer .s-pct').forEach(i => { sum += parseFloat(i.value) || 0; });
-        sum = Math.round(sum * 1000) / 1000;
-        out.textContent = sum + '%';
-        if (note) {
-            note.className = 'small ' + (sum === 100 ? 'text-success' : 'text-danger');
-            note.textContent = sum === 100 ? 'Adds up to 100%.' : 'Must add up to 100% (now ' + sum + '%).';
+        // its row in Inventory > House details
+        const inv = document.getElementById('houseInvContainer');
+        if (inv) {
+            const ir = document.createElement('tr');
+            ir.innerHTML = `<td class="hinv-name fw-semibold">House type ${inv.rows.length + 1}</td>
+            <td><input type="hidden" name="house_plan_existing[]" value=""><input type="file" name="house_plan[]" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,image/gif"></td>
+            <td><input type="text" name="house_unit_config[]" class="form-control form-control-sm" maxlength="255" placeholder="e.g. 8 RK units"></td>
+            <td><input type="text" name="house_area[]" class="form-control form-control-sm" maxlength="255" placeholder="e.g. GF 900 + 1F 960 sq.ft"></td>
+            <td><input type="text" name="house_dims[]" class="form-control form-control-sm" maxlength="60" placeholder="e.g. 20' x 45'"></td>
+            <td><input type="number" name="house_rental_units[]" class="form-control form-control-sm" min="0" step="1"></td>
+            <td><input type="number" name="house_rent_min[]" class="form-control form-control-sm" min="0" step="1"></td>
+            <td><input type="number" name="house_rent_max[]" class="form-control form-control-sm" min="0" step="1"></td>
+            <td><input type="text" name="house_roi_note[]" class="form-control form-control-sm" maxlength="255"></td>`;
+            inv.appendChild(ir);
         }
-    }
-    if (addStage) addStage.onclick = () => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td><input type="text" name="stage_label[]" class="form-control form-control-sm" maxlength="160"></td>
-            <td><input type="number" name="stage_percent[]" class="form-control form-control-sm s-pct" min="0" max="100" step="0.001"></td>
-            <td><input type="number" name="stage_days[]" class="form-control form-control-sm" min="0" step="1" value="0"></td>
-            <td><input type="text" name="stage_timeline[]" class="form-control form-control-sm" maxlength="60"></td>
-            <td class="text-center"><button type="button" class="btn btn-sm btn-danger remove-row shadow-sm"><i class="fas fa-trash-alt"></i></button></td>`;
-        stageContainer.appendChild(tr);
-        stageTotals();
     };
-    document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('s-pct')) stageTotals(); });
-    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.remove-row')) setTimeout(stageTotals, 0); });
-    stageTotals();
-
-    const khasraContainer = document.getElementById('khasraContainer');
-    const addKhasra = document.getElementById('addKhasraRow');
-    if (addKhasra) addKhasra.onclick = () => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td><input type="text" name="khasra_no[]" class="form-control form-control-sm" required></td>
-            <td><input type="number" name="khasra_units[]" class="form-control form-control-sm k-total" min="1" step="1" required></td>
-            <td><input type="number" name="khasra_sold[]" class="form-control form-control-sm k-sold bg-light" value="0" readonly title="Updated automatically as plots are sold"></td>
-            <td><input type="number" class="form-control form-control-sm k-avail bg-light" value="0" readonly></td>
-            <td class="text-center">
-                <button type="button" class="btn btn-sm btn-danger remove-row shadow-sm"><i class="fas fa-trash-alt"></i></button>
-            </td>`;
-        khasraContainer.appendChild(tr);
-        checkKhasraTotal();
-    };
-
-    // Compare the khasra areas with the layout area so a mismatch is obvious.
-    function checkKhasraTotal() {
-        const out = document.getElementById('khasraTotal'), note = document.getElementById('khasraCheck');
-        if (!out || !note) return;
-        let sum = 0;
-        document.querySelectorAll('#khasraContainer .k-total').forEach(i => { sum += parseFloat(i.value) || 0; });
-        out.textContent = sum;
-        const layout = parseFloat((document.querySelector('input[name="project_size"]') || {}).value) || 0;
-        if (!sum) { note.textContent = ''; return; }
-        const diff = Math.round((layout - sum) * 100) / 100;
-        note.className = 'small ' + (diff === 0 ? 'text-success' : 'text-warning-emphasis');
-        note.textContent = diff === 0 ? 'Matches the layout area.'
-            : (diff > 0 ? diff + ' of the layout area is not assigned to a khasra yet.' : (-diff) + ' more than the layout area.');
-    }
+    // House details rows follow the House Types rows by position: names, and deletes (below).
+    const houseIndex = tr => [...document.querySelectorAll('#houseContainer > tr:not(.h-detail)')].indexOf(tr);
     document.addEventListener('input', e => {
-        if (e.target.classList.contains('k-total') || e.target.name === 'project_size') checkKhasraTotal();
+        if (e.target.name !== 'house_name[]') return;
+        const i = houseIndex(e.target.closest('tr')), inv = document.getElementById('houseInvContainer');
+        const cell = inv && inv.rows[i] && inv.rows[i].querySelector('.hinv-name');
+        if (cell) cell.textContent = e.target.value.trim() || 'House type ' + (i + 1);
     });
-    document.addEventListener('click', e => { if (e.target.closest('.remove-row')) setTimeout(checkKhasraTotal, 0); });
-    checkKhasraTotal();
+
 
     const sizeInput = document.querySelector('input[name="project_size"]');
     const unitSelect = document.querySelector('select[name="project_size_unit"]');
@@ -840,6 +900,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (removeBtn) {
             const row = removeBtn.closest('tr');
             const tbody = row.closest('tbody');
+            // a house type: its House details row in Inventory goes too (same position)
+            if (tbody && tbody.id === 'houseContainer') {
+                const inv = document.getElementById('houseInvContainer');
+                const i = [...tbody.querySelectorAll(':scope > tr:not(.h-detail)')].indexOf(row);
+                if (inv && inv.rows[i]) inv.rows[i].remove();
+            }
             const detail = row.nextElementSibling;
             if (detail && detail.classList.contains('h-detail')) detail.remove();
             row.remove();

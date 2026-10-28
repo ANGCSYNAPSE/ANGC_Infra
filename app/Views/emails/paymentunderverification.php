@@ -162,7 +162,7 @@
                             
                             <p style="margin-top: 30px;">
                                 Best Regards,<br>
-                                <strong>Team Nivara Grand &middot; angcINFRA</strong>
+                                <strong>Team Nivara Grand &middot; ANGC Infra</strong>
                             </p>
                         </td>
                     </tr>
@@ -170,7 +170,7 @@
                     <!-- Footer -->
                     <tr>
                         <td class="email-footer">
-                            <p>&copy; <?= date('Y') ?> angcINFRA. All rights reserved.</p>
+                            <p>&copy; <?= date('Y') ?> ANGC Infra. All rights reserved.</p>
                             <p>This is an automated email, please do not reply directly to this address.</p>
                         </td>
                     </tr>

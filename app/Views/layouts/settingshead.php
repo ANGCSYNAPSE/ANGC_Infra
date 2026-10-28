@@ -236,8 +236,9 @@ $activeSetting = $activeSetting ?? '';
 <div class="st-hero">
     <div class="st-hero-content">
         <div class="st-breadcrumb">
-            <a href="<?= site_url('dashboard') ?>">angcINFRA</a><span>/</span>
-            <a href="<?= site_url('settings/appsettings') ?>">Settings</a><span>/</span>
+            <a href="<?= site_url('dashboard') ?>">ANGC Infra</a><span>/</span>
+            <?php /* A page can sit under another section (Payment Plans lives under Projects). */ ?>
+            <a href="<?= site_url($crumbUrl ?? 'settings/appsettings') ?>"><?= esc($crumbLabel ?? 'Settings') ?></a><span>/</span>
             <span><?= esc($heroTitle) ?></span>
         </div>
         <h1 class="st-hero-title"><?= esc($heroTitle) ?></h1>
@@ -247,5 +248,7 @@ $activeSetting = $activeSetting ?? '';
 
 <div class="st-body">
   <div class="settings-shell">
+    <?php if (empty($hideNav)): ?>
     <?= view('layouts/settingsnav', ['activeSetting' => $activeSetting]) ?>
+    <?php endif; ?>
     <div class="settings-content">

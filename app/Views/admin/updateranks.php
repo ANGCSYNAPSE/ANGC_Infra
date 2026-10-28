@@ -11,7 +11,7 @@
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
 
     <!-- Config js -->
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
 </head>
 
 <body>
@@ -55,7 +55,7 @@
                                 <h4 class="page-title">Rank & Rewards</h4>
                                 <div class="page-title-right">
                                     <ol class="breadcrumb m-0">
-                                        <li class="breadcrumb-item"><a href="javascript: void(0);">angcINFRA</a></li>
+                                        <li class="breadcrumb-item"><a href="javascript: void(0);">ANGC Infra</a></li>
                                         <li class="breadcrumb-item active">Rank & Rewards Calculations</li>
                                     </ol>
                                     
@@ -89,7 +89,6 @@
                                         <div class="card-body">
                                             <a href="<?= base_url('admin/generateteamtotal') ?>" class="btn btn-warning mx-5">Generate Team Total</a>
                                             <a href="<?= base_url('ranks/ranksupdate') ?>" class="btn btn-primary">Run Rank Update</a>
-                                            <!-- <a href="<?= base_url('admin/generatepassup') ?>" class="btn btn-primary">Generate Passup</a> -->
                                         </div>
                                     </div>
                                 </div>
@@ -125,7 +124,7 @@
     
 
     <!-- App js -->
-        <script src="<?=site_url("assets/js/app.js")?>"></script>
+        <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
     <!-- <script src="assets/js/app.js"></script> -->
     
     <script>

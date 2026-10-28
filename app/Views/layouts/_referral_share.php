@@ -27,6 +27,11 @@ if (! (function_exists('referral_share_enabled') ? referral_share_enabled() : tr
   #refShareOverlay .rs-hico{width:30px;height:30px;border-radius:9px;background:#eef0fe;color:#333333;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
   #refShareOverlay .rs-x{width:30px;height:30px;border-radius:50%;border:none;background:#f1f5f9;color:#64748b;font-size:1.2rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;flex:0 0 auto;}
   #refShareOverlay .rs-x:hover{background:#e2e8f0;color:#0f172a;}
+  /* round close button with the cross drawn exactly in its centre (a text "x" never sits centred) */
+  #refShareOverlay .rs-x{position:relative;width:36px!important;height:36px!important;min-width:36px;flex:0 0 36px;padding:0!important;border:1px solid #e2e8f0!important;font-size:0!important;line-height:0!important;}
+  #refShareOverlay .rs-x::before,#refShareOverlay .rs-x::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;border-radius:2px;background:currentColor;pointer-events:none;}
+  #refShareOverlay .rs-x::before{transform:rotate(45deg);}
+  #refShareOverlay .rs-x::after{transform:rotate(-45deg);}
   #refShareOverlay .rs-body{padding:22px 22px 18px;}
   #refQr{width:188px;height:188px;margin:0 auto;padding:14px;background:#fff;border:1px solid #eef1f6;border-radius:18px;box-shadow:0 6px 20px rgba(15,23,42,.07);display:flex;align-items:center;justify-content:center;}
   #refQr img,#refQr canvas{display:block;}
@@ -80,7 +85,7 @@ if (! (function_exists('referral_share_enabled') ? referral_share_enabled() : tr
 <script>
 (function () {
   window.__refShareEnabled = true;               // tells footer.php's copy handler to stand down
-  var MSG = 'Join me on angcINFRA — register with my referral link: ';
+  var MSG = 'Join me on ANGC Infra — register with my referral link: ';
   var current = '';
 
   function set(id, href){ var e = document.getElementById(id); if (e) e.href = href; }
@@ -93,7 +98,7 @@ if (! (function_exists('referral_share_enabled') ? referral_share_enabled() : tr
     set('rsTg', 'https://t.me/share/url?url=' + u + '&text=' + encodeURIComponent(MSG));
     set('rsFb', 'https://www.facebook.com/sharer/sharer.php?u=' + u);
     set('rsX',  'https://twitter.com/intent/tweet?text=' + t);
-    set('rsEmail', 'mailto:?subject=' + encodeURIComponent('Join me on angcINFRA') + '&body=' + t);
+    set('rsEmail', 'mailto:?subject=' + encodeURIComponent('Join me on ANGC Infra') + '&body=' + t);
     set('rsSms',   'sms:?&body=' + t);
     var box = document.getElementById('refQr'); box.innerHTML = '';
     try { new QRCode(box, { text: url, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
@@ -109,7 +114,7 @@ if (! (function_exists('referral_share_enabled') ? referral_share_enabled() : tr
     if (btn) { var o = btn.innerHTML; btn.classList.add('done'); btn.innerHTML = '✓ Copied'; setTimeout(function(){ btn.classList.remove('done'); btn.innerHTML = o; }, 1600); }
   };
   window.refShareNative = function () {
-    if (navigator.share) { navigator.share({ title: 'angcINFRA referral', text: MSG, url: current }).catch(function(){}); }
+    if (navigator.share) { navigator.share({ title: 'ANGC Infra referral', text: MSG, url: current }).catch(function(){}); }
     else { refShareCopy(); }
   };
   window.refShareDownload = function () {

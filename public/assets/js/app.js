@@ -682,7 +682,7 @@ class ThemeCustomizer {
     _adjustLayout() {
         var self = this;
 
-        if (window.innerWidth <= 1199) {
+        if (window.innerWidth <= 991) {   // same breakpoint as the CSS desktop layout (992px), or 992-1199px has no sidebar and no menu button
             html.setAttribute("data-sidebar-size", "mobile");
         } else {
             html.setAttribute("data-sidebar-size", self.config.sidenav.size);

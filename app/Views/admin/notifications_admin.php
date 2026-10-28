@@ -15,7 +15,7 @@
     <?= view('layouts/_favicon') ?>
     <link href="<?= base_url('assets/css/icons.min.css')?>" rel="stylesheet" type="text/css" />
     <link href="<?= base_url('assets/css/app.min.css')?>" rel="stylesheet" type="text/css" id="app-default-stylesheet" />
-    <script src="<?= base_url('assets/js/config.js');?>"></script>
+    <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
     <style>
         :root {
             --ds-blue: #f45d3d; --ds-blue-soft: #fdeee9;
@@ -62,7 +62,7 @@
                     <h4 class="page-title fw-bold fs-3">Notifications</h4>
                     <div class="page-title-right">
                         <ol class="breadcrumb m-0">
-                            <li class="breadcrumb-item"><a href="<?= site_url('dashboard') ?>">angcINFRA</a></li>
+                            <li class="breadcrumb-item"><a href="<?= site_url('dashboard') ?>">ANGC Infra</a></li>
                             <li class="breadcrumb-item active">Notifications</li>
                         </ol>
                     </div>
@@ -198,7 +198,7 @@
 <?= view('layouts/offcanvas'); ?>
 
 <script src="<?= base_url('assets/js/vendor.min.js') ?>"></script>
-<script src="<?= base_url('assets/js/app.js') ?>"></script>
+<script src="<?= base_url('assets/js/app.js?v=20261026') ?>"></script>
 <script>
 (function () {
     'use strict';

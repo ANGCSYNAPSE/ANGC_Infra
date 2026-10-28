@@ -278,7 +278,11 @@
             qty:             masterSoldUnits,
             roi_discount:    roiDiscount,
             coupon_discount: couponDiscount,
-            member_amount:   (typeof fullAmount !== 'undefined' ? fullAmount : 0),
+            // Nothing typed yet: the first payment is the minimum (one online payment now, the rest later
+            // from Pay Now), the same default as the Full Payment panel — never the whole total.
+            member_amount:   (typeof fullAmount !== 'undefined' && fullAmount > 0)
+                                 ? Math.min(fullAmount, (typeof fullMaxFirst === 'function' ? fullMaxFirst() : fullAmount))
+                                 : (typeof fullMinFirst === 'function' ? fullMinFirst() : 0),
             tds_exempt:      (typeof IS_FIRST_TIME_BROKER !== 'undefined' && IS_FIRST_TIME_BROKER)
         });
 

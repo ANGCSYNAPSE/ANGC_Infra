@@ -11,7 +11,7 @@
 ?>
 <?= view('plots/_head', ['title' => $title ?? 'Plot Inventory']) ?>
 <style>
-    .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; }
+    .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 20px; }
     .proj-card { background: var(--pp-surface); border: 1px solid var(--pp-border); border-radius: var(--pp-radius);
                  box-shadow: var(--pp-shadow); overflow: hidden; display: flex; flex-direction: column; }
     .proj-head { padding: 18px 22px 14px; border-bottom: 1px solid var(--pp-border); }
@@ -59,7 +59,7 @@
                         <div class="pp-title-group">
                             <h1>Plot Inventory</h1>
                             <div class="pp-breadcrumb">
-                                <a href="javascript:void(0);">angcINFRA</a>
+                                <a href="javascript:void(0);">ANGC Infra</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
                                 <a href="<?= base_url('projects/list') ?>">Projects</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
@@ -181,7 +181,7 @@
     <?= view('layouts/offcanvas.php') ?>
 
     <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
-    <script src="<?= site_url('assets/js/app.js') ?>"></script>
+    <script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
 
 <?= view('partials/confirm_dialog') ?>
 </body>

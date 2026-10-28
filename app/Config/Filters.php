@@ -40,6 +40,8 @@ class Filters extends BaseFilters
         'api_guard'     => \App\Filters\ApiKeyFilter::class,
         'inlineicons'   => \App\Filters\InlineIcons::class,    // server-side Feather icons (no blank icons while loading)
         'apiauth'       => \App\Filters\ApiAuthFilter::class,   // Mobile API Bearer-token guard
+        'once'          => \App\Filters\DuplicateSubmitFilter::class, // refuses a double-clicked / double-submitted request
+        'sessionsync'   => \App\Filters\SessionSyncFilter::class,     // refreshes status / rank / role in the session from the DB
     ];
 
     /**
@@ -83,6 +85,8 @@ class Filters extends BaseFilters
             // 'csrf' => ['except' => [ 'users/records', 'users/rejrecords']], // Enable CSRF protection globally
             // 'invalidchars',
             'maintenance' => ['except' => ['maintenance', 'maintenance/status', 'login', 'admin/login', 'logout','about','/','tnc','privacy','projects','contact','faq']],
+            'once',   // double-click guard for POST/PUT/PATCH/DELETE (see App\Filters\DuplicateSubmitFilter)
+            'sessionsync' => ['except' => ['api/*', 'login', 'admin/login', 'logout']],   // pages show the member's current status, not the one from login
         ],
         'after' => [
             'inlineicons',
