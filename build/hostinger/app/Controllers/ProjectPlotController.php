@@ -1003,8 +1003,7 @@ class ProjectPlotController extends BaseController
     }
 
     /**
-     * Generate a numbered run of plots — e.g. block "A", numbers 1–100, cycling
-     * the sizes 95/120/150/170/185 (exactly how Nova Grid was laid out).
+     * Generate a numbered group with an explicit quantity and one size.
      */
     public function generate()
     {
@@ -1046,14 +1045,10 @@ class ProjectPlotController extends BaseController
         // Housing: the size comes from the house type, whatever the form posted.
         $sizesRaw = $houseTypeId ? (string) (float) $type['size_value'] : (string) $this->request->getPost('sizes');
 
-        // "95,120,150,170,185" → cycled across the run.
-        $sizes = array_values(array_filter(array_map(
-            static fn($s) => (float) trim($s),
-            explode(',', $sizesRaw)
-        ), static fn($v) => $v > 0));
-
-        if (empty($sizes)) {
-            return redirect()->back()->withInput()->with('error', 'Enter at least one valid plot size.');
+        try {
+            $sizes = [\App\Services\InventoryGroupService::size($sizesRaw)];
+        } catch (\InvalidArgumentException $e) {
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
 
         $res = $this->plotModel->addRun($projectId, [

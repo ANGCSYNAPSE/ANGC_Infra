@@ -316,6 +316,20 @@ class ProjectPlotModel extends Model
         return $out;
     }
 
+    /** Actual stock grouped by block, property kind, house type and exact area. */
+    public function inventoryGroups(int $projectId): array
+    {
+        return $this->db->table($this->table . ' p')
+            ->select('p.block, p.plot_kind, p.house_type_id, h.name AS house_name, p.size_value, COUNT(*) AS total', false)
+            ->select("SUM(CASE WHEN p.status = 'available' AND p.size_is_provisional = 0 AND ph.is_open = 1 THEN 1 ELSE 0 END) AS available", false)
+            ->join('project_house_types h', 'h.id = p.house_type_id', 'left')
+            ->join('project_release_phases ph', 'ph.id = p.release_phase_id', 'left')
+            ->where('p.project_id', $projectId)
+            ->groupBy('p.block, p.plot_kind, p.house_type_id, h.name, p.size_value')
+            ->orderBy('p.block')->orderBy('p.plot_kind')->orderBy('p.size_value')
+            ->get()->getResultArray();
+    }
+
     /** Distinct blocks configured for a project (for the filter dropdown). */
     public function blocksForProject(int $projectId): array
     {
@@ -631,7 +645,7 @@ class ProjectPlotModel extends Model
     }
 
     /**
-     * Add a numbered run of plots, e.g. block "A", numbers 1–100, cycling the sizes 95/120/150.
+     * Add a numbered group of properties of one size, e.g. block "A", numbers 1–10 at 100 sq. yd.
      * Numbers already in the project are skipped, so a re-run tops up. New plots join the
      * project's open "Open for sale" phase. Shared by Plot Inventory and the project form.
      *
@@ -643,14 +657,20 @@ class ProjectPlotModel extends Model
         $block  = trim((string) ($run['block'] ?? ''));
         $pad    = (int) ($run['pad'] ?? 3);
         $sizes  = array_values($run['sizes']);
+        if (count($sizes) !== 1) {
+            throw new \InvalidArgumentException('Each inventory group must have exactly one size.');
+        }
+        $size = \App\Services\InventoryGroupService::size((string) $sizes[0]);
         $plc    = in_array((string) ($run['plc_type'] ?? ''), ['single', 'double'], true) ? (string) $run['plc_type'] : 'none';
         $existing = array_flip(array_column($this->select('plot_no')->where('project_id', $projectId)->findAll(), 'plot_no'));
         $phaseId  = $this->defaultPhaseId($projectId);
 
         $rows = [];
         $skipped = 0;
-        for ($i = 0; $i < (int) $run['count']; $i++) {
-            $n      = (int) $run['start_no'] + $i;
+        $numbers = isset($run['numbers'])
+            ? \App\Services\InventoryGroupService::numbers(implode(',', $run['numbers']))
+            : range((int) $run['start_no'], (int) $run['start_no'] + (int) $run['count'] - 1);
+        foreach ($numbers as $n) {
             $numStr = $pad > 0 ? str_pad((string) $n, $pad, '0', STR_PAD_LEFT) : (string) $n;
             $plotNo = $block !== '' ? $block . '-' . $numStr : $numStr;
             if (isset($existing[$plotNo])) {
@@ -664,9 +684,9 @@ class ProjectPlotModel extends Model
                 'block'            => $block !== '' ? $block : null,
                 'khasra_no'        => ($run['khasra_no'] ?? null) ?: null,
                 'house_type_id'    => $houseTypeId,
-                'size_value'       => $sizes[$i % count($sizes)],
+                'size_value'       => $size,
                 'facing'           => ($run['facing'] ?? null) ?: null,
-                'is_corner'        => 0,
+                'is_corner'        => !empty($run['is_corner']) ? 1 : 0,
                 'plc_type'         => $plc,
                 'status'           => 'available',
                 'release_phase_id' => $phaseId,
@@ -674,7 +694,9 @@ class ProjectPlotModel extends Model
             $existing[$plotNo] = true;
         }
         if ($rows !== []) {
-            $this->insertBatch($rows);
+            if ($this->insertBatch($rows) === false) {
+                throw new \RuntimeException('Could not save the inventory. Please try again.');
+            }
         }
 
         return ['added' => count($rows), 'skipped' => $skipped];

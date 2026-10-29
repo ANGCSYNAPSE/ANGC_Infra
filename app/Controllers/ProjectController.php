@@ -437,22 +437,44 @@ class ProjectController extends BaseController
             // Inventory tab: numbered runs of plots / houses and an optional CSV, created with the project.
             // Checked here, before anything is written, so a bad row is reported instead of half-saving.
             $plotRuns = [];
-            $runStarts = (array) ($this->request->getPost('run_start') ?? []);
+            $explicitNumbers = $this->request->getPost('run_numbers');
+            $runStarts = (array) ($explicitNumbers ?? $this->request->getPost('run_start') ?? []);
             foreach ($runStarts as $ri => $rs) {
                 $count = (int) (($this->request->getPost('run_count') ?? [])[$ri] ?? 0);
-                if (trim((string) $rs) === '' && $count <= 0) {
+                if (trim((string) $rs) === '' && $count <= 0
+                    && (trim((string) (($this->request->getPost('run_sizes') ?? [])[$ri] ?? '')) === ''
+                        || preg_match('/^(house|bld):/', (string) (($this->request->getPost('run_type') ?? [])[$ri] ?? '')))
+                    && trim((string) (($this->request->getPost('run_block') ?? [])[$ri] ?? '')) === '') {
                     continue;   // an empty row
                 }
-                $label = 'Plot run ' . ($ri + 1) . ': ';
+                $label = 'Row ' . ($ri + 1) . ': ';
+                $numbers = null;
+                if ($explicitNumbers !== null) {
+                    try {
+                        $numbers = \App\Services\InventoryGroupService::numbers((string) $rs);
+                        $count = count($numbers);
+                    } catch (\InvalidArgumentException $e) {
+                        return redirect()->back()->withInput()->with('error', $label . $e->getMessage());
+                    }
+                }
                 $block = trim((string) (($this->request->getPost('run_block') ?? [])[$ri] ?? ''));
                 // Type: 'plot' (residential plot), 'shop' (commercial plot), 'house:<type>' (residential house)
                 // or 'bld:<type>' (commercial building: a commercial unit priced by its house type).
                 $runType = trim((string) (($this->request->getPost('run_type') ?? [])[$ri] ?? 'plot'));
+                if (!in_array($runType, ['plot', 'shop'], true) && !($isHousing && preg_match('/^(house|bld):.+$/', $runType))) {
+                    return redirect()->back()->withInput()->with('error', $label . 'choose a valid property type.');
+                }
                 $house   = $isHousing && preg_match('/^(house|bld):(.+)$/', $runType, $mt) ? trim($mt[2]) : '';
                 $kind    = ($runType === 'shop' || str_starts_with($runType, 'bld:')) ? 'shop' : 'plot';
-                $sizes = array_values(array_filter(array_map(static fn ($s) => (float) trim($s),
-                    explode(',', (string) (($this->request->getPost('run_sizes') ?? [])[$ri] ?? ''))), static fn ($v) => $v > 0));
-                if ((int) $rs < 1 || $count < 1 || $count > 2000) {
+                $sizes = [];
+                if ($house === '') {
+                    try {
+                        $sizes = [\App\Services\InventoryGroupService::size((string) (($this->request->getPost('run_sizes') ?? [])[$ri] ?? ''))];
+                    } catch (\InvalidArgumentException $e) {
+                        return redirect()->back()->withInput()->with('error', $label . $e->getMessage());
+                    }
+                }
+                if ($numbers === null && (!ctype_digit((string) $rs) || !ctype_digit((string) (($this->request->getPost('run_count') ?? [])[$ri] ?? '')) || (int) $rs < 1 || $count < 1 || $count > 2000)) {
                     return redirect()->back()->withInput()->with('error', $label . 'enter a starting number and how many (1 to 2000).');
                 }
                 if (mb_strlen($block) > 20) {
@@ -468,23 +490,61 @@ class ProjectController extends BaseController
                     return redirect()->back()->withInput()->with('error', $label . 'enter at least one plot size (sq. yd).');
                 }
                 $plotRuns[] = [
-                    'block' => $block, 'start_no' => (int) $rs, 'count' => $count, 'sizes' => $sizes, 'house' => $house, 'plot_kind' => $kind,
+                    'block' => $block, 'start_no' => (int) $rs, 'count' => $count, 'numbers' => $numbers, 'sizes' => $sizes, 'house' => $house, 'plot_kind' => $kind,
+                    'is_corner' => (int) ((($this->request->getPost('run_corner') ?? [])[$ri] ?? '0') === '1'),
                     'facing' => mb_substr(trim((string) (($this->request->getPost('run_facing') ?? [])[$ri] ?? '')), 0, 30),
                     'plc_type' => (string) (($this->request->getPost('run_plc') ?? [])[$ri] ?? ''),
                     'khasra_no' => mb_substr(trim((string) (($this->request->getPost('run_khasra') ?? [])[$ri] ?? '')), 0, 100),
                 ];
             }
+            try {
+                $existingNumbers = $id ? array_column((new \App\Models\ProjectPlotModel())->select('plot_no')->where('project_id', $id)->findAll(), 'plot_no') : [];
+                \App\Services\InventoryGroupService::validateRanges($plotRuns, $existingNumbers);
+            } catch (\InvalidArgumentException $e) {
+                return redirect()->back()->withInput()->with('error', $e->getMessage());
+            }
             $plotsCsv = $this->request->getFile('plots_csv');
             if ($plotsCsv && $plotsCsv->getError() === UPLOAD_ERR_NO_FILE) {
                 $plotsCsv = null;
             }
-            if ($plotsCsv && (!$plotsCsv->isValid() || strtolower((string) $plotsCsv->getClientExtension()) !== 'csv')) {
-                return redirect()->back()->withInput()->with('error', 'The plot list must be a .csv file (download the template on the Inventory tab).');
+            if ($plotsCsv) {
+                return redirect()->back()->withInput()->with('error', 'Upload the CSV into the inventory table first. Check the rows, then save the project.');
             }
             if (($plotRuns !== [] || $plotsCsv) && !in_array($effType, ['plot', 'housing', 'both'], true)) {
                 return redirect()->back()->withInput()->with('error', 'Choose a project type before adding plots.');
             }
             $inventoryNote = '';
+
+            // Price steps by area sold (plots): "after N sq. yd sold, change the rate by +/- X per sq. yd".
+            // A form that does not post the section leaves the saved steps alone.
+            $slabRows = null;
+            if ($this->request->getPost('slab_present') !== null && in_array($effType, ['plot', 'both'], true)) {
+                $slabRows = [];
+                $rate = $offeredPrice;
+                $afters = (array) ($this->request->getPost('slab_after') ?? []);
+                $changes = (array) ($this->request->getPost('slab_change') ?? []);
+                foreach ($afters as $si => $a) {
+                    $a = trim((string) $a);
+                    $c = trim((string) ($changes[$si] ?? ''));
+                    if ($a === '' && $c === '') {
+                        continue;
+                    }
+                    if (!is_numeric($a) || !is_numeric($c) || (float) $a <= 0 || (float) $c == 0) {
+                        return redirect()->back()->withInput()->with('error', 'Each price step needs the area sold (above 0) and a price change (not 0).');
+                    }
+                    $slabRows[round((float) $a, 2) . ''] = ['after_sqyd' => round((float) $a, 2), 'change_per_sqyd' => round((float) $c, 2)];
+                }
+                if (count($slabRows) !== count(array_filter($afters, static fn ($a) => trim((string) $a) !== ''))) {
+                    return redirect()->back()->withInput()->with('error', 'Two price steps start at the same area sold. Use each area once.');
+                }
+                ksort($slabRows, SORT_NUMERIC);
+                foreach ($slabRows as $s) {
+                    $rate += $s['change_per_sqyd'];
+                    if ($rate <= 0) {
+                        return redirect()->back()->withInput()->with('error', 'After ' . number_format($s['after_sqyd']) . ' sq. yd the price would be ₹0 or less. Lower the decrease.');
+                    }
+                }
+            }
 
             // Start Transaction to ensure data integrity
             try {
@@ -592,19 +652,11 @@ class ProjectController extends BaseController
                             $run['sizes'] = [(float) $type['size_value']];   // a house's size comes from its type
                         }
                         $res = $plotModel->addRun((int) $projectId, $run, $type ? (int) $type['id'] : null);
+                        if ($res['skipped'] > 0) {
+                            throw new \RuntimeException('A plot number was just added by another save. Reload the project and check the numbers. Nothing from this save was added.');
+                        }
                         $added += $res['added'];
                         $skipped += $res['skipped'];
-                    }
-                    if ($plotsCsv) {
-                        $res = $plotModel->importCsv((int) $projectId, $plotsCsv->getTempName());
-                        if (is_string($res)) {
-                            throw new \RuntimeException($res);
-                        }
-                        $added += $res['added'];
-                        $skipped += $res['dupes'];
-                        if ($res['errors'] !== []) {
-                            $inventoryNote .= ' ' . count($res['errors']) . ' CSV row(s) skipped: ' . implode(' ', array_slice($res['errors'], 0, 3));
-                        }
                     }
                     $plotModel->syncProjectTotals((int) $projectId);
                     $inventoryNote = ' ' . $added . ' plot(s) added' . ($skipped ? ", {$skipped} skipped (number already existed)" : '') . '.' . $inventoryNote;
@@ -660,6 +712,14 @@ class ProjectController extends BaseController
                 // C. Update the images JSON field in the main projects table
                 $this->projectModel->update($projectId, ['project_images' => json_encode($imageUrls)]);
 
+                if ($slabRows !== null && $this->db->tableExists('project_price_slabs')) {
+                    $this->db->table('project_price_slabs')->where('project_id', $projectId)->delete();
+                    $now = date('Y-m-d H:i:s');
+                    foreach ($slabRows as $s) {
+                        $this->db->table('project_price_slabs')->insert($s + ['project_id' => $projectId, 'created_at' => $now, 'updated_at' => $now]);
+                    }
+                }
+
                 // Commit Transaction
                 $this->db->transComplete();
             } catch (\Throwable $e) {
@@ -692,6 +752,7 @@ class ProjectController extends BaseController
         $data['houseTypes'] = (new \App\Models\ProjectPlotModel())->houseTypesForProject((int) $id);
         $data['milestones'] = (new \App\Services\MilestonePlanService())->stagesForProject((int) $id);
         $data['plotStages'] = (new \App\Services\MilestonePlanService())->stagesForProject((int) $id, 'plot');
+        $data['priceSlabs'] = \App\Services\ProjectPricingService::slabsFor($this->db, (int) $id);
 
         // Null while the type is still editable; otherwise why it is not.
         $data['typeLock'] = $this->projectTypeLockReason((int) $id);

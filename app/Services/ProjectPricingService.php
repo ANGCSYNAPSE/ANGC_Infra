@@ -19,13 +19,77 @@ class ProjectPricingService
      * * @param array $project Raw database row of the project
      * @return array Enriched project dataset with calculated pricing metrics
      */
-    public function calculate(array $project, int $plotId = 0): array
+    public function calculate(array $project, int $plotId = 0, int $plotSize = 0): array
     {
         $out = $this->calculateBase($project);
+        // Price steps by area sold depend on the plot being bought (its size, or the chosen plot's).
+        self::applySlabs($out, $this->db, $plotSize > 0 ? $plotSize : self::plotSize($this->db, $plotId));
         // Housing: the chosen house's own price (plot + building cost).
         \App\Models\ProjectPlotModel::applyHousePricing($out, $out, $plotId);
 
         return $out;
+    }
+
+    /**
+     * Rate per sq. yd for a plot under the price steps by area sold. A step applies when the area sold so far
+     * plus this plot goes ABOVE its threshold: with a step after 10,000, 9,900 sold + a 100 sq. yd plot (= 10,000)
+     * keeps the old rate, 9,915 + 100 (= 10,015) gets the new one, for the whole plot. Steps add up.
+     *
+     * @param list<array{after_sqyd:float|string,change_per_sqyd:float|string}> $slabs
+     */
+    public static function slabRate(float $baseRate, array $slabs, float $soldBefore, float $plotSize): float
+    {
+        $soldAfter = $soldBefore + max($plotSize, 1.0);   // no plot chosen yet: the next sq. yd
+        $rate = $baseRate;
+        foreach ($slabs as $s) {
+            if ($soldAfter > (float) $s['after_sqyd'] + 0.000001) {
+                $rate += (float) $s['change_per_sqyd'];
+            }
+        }
+
+        return round($rate, 2);
+    }
+
+    /** A project's price steps, lowest threshold first (none: an empty list). */
+    public static function slabsFor(BaseConnection $db, int $projectId): array
+    {
+        if ($projectId <= 0 || !$db->tableExists('project_price_slabs')) {
+            return [];
+        }
+
+        return $db->table('project_price_slabs')->where('project_id', $projectId)
+            ->orderBy('after_sqyd', 'ASC')->get()->getResultArray();
+    }
+
+    /** Billable size (whole sq. yd) of a plot, 0 when none is given. */
+    public static function plotSize(BaseConnection $db, int $plotId): int
+    {
+        if ($plotId <= 0) {
+            return 0;
+        }
+        $row = $db->table('project_plots')->select('size_value')->where('id', $plotId)->get()->getRowArray();
+
+        return $row ? \App\Models\ProjectPlotModel::billableUnits((float) $row['size_value']) : 0;
+    }
+
+    /**
+     * Price steps by area sold on a priced project row (from either pricing engine): when the project has steps,
+     * its rate per sq. yd is the offered price moved by every step this plot crosses. Sold area = approved +
+     * awaiting verification (`effective_units_sold`), the same count the engines already use.
+     */
+    public static function applySlabs(array &$out, BaseConnection $db, int $plotSize): void
+    {
+        $slabs = self::slabsFor($db, (int) ($out['id'] ?? 0));
+        if ($slabs === []) {
+            return;
+        }
+        $rate = self::slabRate((float) ($out['unit_base_price'] ?? 0), $slabs, (float) ($out['effective_units_sold'] ?? 0), (float) $plotSize);
+        $rateInt = (int) round($rate);
+        $out['current_value_raw']  = $rateInt;
+        $out['current_value']      = number_format($rateInt, 0, '.', '');
+        $out['price_promoted']     = false;
+        $out['next_tier_price']    = null;
+        $out['current_tier_label'] = 'Area price step';
     }
 
     private function calculateBase(array $project): array

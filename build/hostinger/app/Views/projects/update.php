@@ -81,6 +81,7 @@
                             'project' => $project,
                             'khasras' => $khasras,
                             'houseTypes' => $houseTypes ?? [],
+                            'priceSlabs' => $priceSlabs ?? [],
                             'tiers'   => $tiers
                         ]);
                     }else if ((strtolower(esc(session()->get('role_name'))) == 'user')){ 

@@ -160,12 +160,11 @@ $unit = $curProject['project_size_unit'] ?? 'sq.yd';
                                             </div>
                                             <?php else: ?>
                                             <div class="col-md-8">
-                                                <label class="form-label" for="sizes">Plot Sizes (<?= esc($unit) ?>)</label>
-                                                <input type="text" class="form-control" id="sizes" name="sizes"
-                                                       value="<?= esc(old('sizes', '95,120,150,170,185'), 'attr') ?>" required>
+                                                <label class="form-label" for="sizes">Size of each property (<?= esc($unit) ?>)</label>
+                                                <input type="number" min="0.01" step="0.01" class="form-control" id="sizes" name="sizes"
+                                                       value="<?= esc(old('sizes', ''), 'attr') ?>" required>
                                                 <div class="pp-hint">
-                                                    Comma-separated. Sizes are <strong>cycled</strong> across the run, so
-                                                    <code>95,120,150,170,185</code> over 100 plots gives 20 of each.
+                                                    Every property in this group has this size. Add a separate group for each different size and quantity, or use the project's Inventory tab to add several groups together.
                                                 </div>
                                             </div>
                                             <?php endif; ?>

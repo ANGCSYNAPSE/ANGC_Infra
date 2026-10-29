@@ -966,6 +966,9 @@ class PaymentController extends BaseController
     {
         $calc = $this->computeUnitCost($project_id);
         if ($calc) {
+            // Price steps by area sold: the rate for this plot (same rule as ProjectPricingService::calculate).
+            $db = \Config\Database::connect();
+            \App\Services\ProjectPricingService::applySlabs($calc, $db, \App\Services\ProjectPricingService::plotSize($db, $plotId));
             // Housing: the house's own price (plot + building cost), not the project rate.
             \App\Models\ProjectPlotModel::applyHousePricing($calc, $calc, $plotId);
         }

@@ -145,6 +145,11 @@ class PropertyController extends BaseController
         
         foreach($projects as &$project){
             $this->_calculateProjectPricing($project, $db);
+            if (in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
+                $inventory = new \App\Models\ProjectPlotModel();
+                $inventory->reclaimExpiredHolds((int) $project['id']);
+                $project['inventory_groups'] = $inventory->inventoryGroups((int) $project['id']);
+            }
         }
         unset($project);
 
@@ -267,6 +272,7 @@ class PropertyController extends BaseController
         if (in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
             // PLOT-3: expired checkout holds return to inventory before we read it.
             (new \App\Models\ProjectPlotModel())->reclaimExpiredHolds((int) $id);
+            $project['inventory_groups'] = (new \App\Models\ProjectPlotModel())->inventoryGroups((int) $id);
 
             // Only SELLABLE plots are offered: released in an open phase, with a
             // confirmed area. Withheld stock stays invisible to buyers.
@@ -385,7 +391,16 @@ class PropertyController extends BaseController
             ->limit(300)
             ->get()->getResultArray();
 
-        return $this->response->setJSON(['plots' => $plots]);
+        $out = ['plots' => $plots];
+        if ($houseType <= 0) {
+            // Plot rate for this size: price steps by area sold can differ by plot size.
+            $project = (new \App\Models\ProjectModel())->find($projectId);
+            if ($project) {
+                $out['rate'] = (int) (new \App\Services\ProjectPricingService())->calculate($project, 0, $size)['current_value_raw'];
+            }
+        }
+
+        return $this->response->setJSON($out);
     }
 
     /**

@@ -842,6 +842,9 @@
                                 $prCity = esc(trim(($pr['city'] ?? '') . (!empty($pr['state']) ? ', ' . $pr['state'] : '')));
                                 $prLeft = (int) ($pr['total_units'] ?? 0) - (int) ($pr['units_sold'] ?? 0);
                                 $prSold = $prLeft <= 0;
+                                if (array_key_exists('inventory_groups', $pr)) {
+                                    $prSold = array_sum(array_column($pr['inventory_groups'], 'available')) === 0;
+                                }
                                 $prTypes = $catTypes($pr);
                                 $prImgs  = is_string($pr['project_images'] ?? null) ? json_decode($pr['project_images'], true) : ($pr['project_images'] ?? null);
                                 $prCover = (!empty($prImgs) && is_array($prImgs)) ? (string) $prImgs[0] : '';   // same cover as the admin's project card
@@ -856,9 +859,12 @@
                                     <?php endif; ?>
                                     <div class="mp-proj-name"><?= $prName ?></div>
                                     <?php if ($prCity): ?><div class="mp-proj-city"><?= $prCity ?></div><?php endif; ?>
+                                    <?php if (array_key_exists('inventory_groups', $pr)): ?>
+                                        <?= view('partials/inventory_groups', ['groups' => $pr['inventory_groups']]) ?>
+                                    <?php endif; ?>
                                     <div class="mp-proj-foot">
                                         <?php if ($prSold): ?>
-                                            <span class="mp-proj-badge soldout">Sold Out</span>
+                                            <span class="mp-proj-badge soldout">Currently unavailable</span>
                                         <?php else: ?>
                                             <span class="mp-proj-badge open"><?= $prTypes ? esc(implode(' + ', array_map(static fn ($k) => ucfirst($k), $prTypes))) : 'Available' ?></span>
                                             <span class="mp-proj-cta">Select →</span>
@@ -906,6 +912,7 @@
                 <section id="projectDetailPanel" class="mp-project-detail d-none" aria-live="polite">
                     <h5 id="projectDetailTitle">Project details</h5>
                     <p id="projectDetailDescription"></p>
+                    <div id="projectDetailInventory" class="small my-2"></div>
                     <div class="mp-project-detail-grid">
                         <div class="mp-project-detail-item"><span class="mp-project-detail-label">Location</span><span class="mp-project-detail-value" id="projectDetailLocation">—</span></div>
                     </div>
@@ -2777,6 +2784,10 @@ function onPlotSizeChange(ev) {
         type: 'GET', dataType: 'json',
         success(r) {
             const plots = (r && r.plots) ? r.plots : [];
+            if (!window.IS_HOUSING && r && r.rate > 0) {   // rate for this size (price steps by area sold)
+                window.PLOT_EFFECTIVE = safeNum(r.rate);
+                const uc = document.getElementById('unit_cost'); if (uc) uc.value = window.PLOT_EFFECTIVE;
+            }
             if (!plots.length) { noSel.innerHTML = '<option value="">No plots available</option>'; onPlotChange(); return; }
             noSel.innerHTML = plots.map(p =>
                 `<option value="${p.id}" data-no="${p.plot_no}" data-block="${p.block || ''}" data-plc="${p.plc_type || 'none'}" data-khasra="${p.khasra_no || ''}" data-area="${safeNum(p.size_value)}" data-size="${billableUnits(p.size_value)}">${p.plot_no}${p.block ? ' · Block ' + p.block : ''}${p.khasra_no ? ' · Khasra ' + p.khasra_no : ''}</option>`).join('');
@@ -2996,6 +3007,19 @@ function renderProjectDetails(res) {
     set('projectDetailDescription', descriptionText(res.description)
         || 'Review the project location before choosing your payment plan.');
     set('projectDetailLocation', location);
+    const inventoryEl = document.getElementById('projectDetailInventory');
+    if (inventoryEl) {
+        inventoryEl.replaceChildren();
+        const groups = Array.isArray(res.inventory_groups) ? res.inventory_groups : [];
+        groups.forEach(g => {
+            const row = document.createElement('div');
+            const type = Number(g.house_type_id) > 0
+                ? `${g.plot_kind === 'shop' ? 'Building' : 'House'}: ${g.house_name || 'House'}`
+                : (g.plot_kind === 'shop' ? 'Commercial plot' : 'Residential plot');
+            row.textContent = `${g.block ? 'Block ' + g.block : 'No block'} · ${type} · ${Number(g.size_value)} sq. yd · ${g.available} available / ${g.total} total`;
+            inventoryEl.appendChild(row);
+        });
+    }
     panel.classList.remove('d-none');
 }
 

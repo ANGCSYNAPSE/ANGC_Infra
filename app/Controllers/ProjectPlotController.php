@@ -1003,8 +1003,7 @@ class ProjectPlotController extends BaseController
     }
 
     /**
-     * Generate a numbered run of plots — e.g. block "A", numbers 1–100, cycling
-     * the sizes 95/120/150/170/185 (exactly how Nova Grid was laid out).
+     * Generate a numbered group with an explicit quantity and one size.
      */
     public function generate()
     {
@@ -1046,14 +1045,10 @@ class ProjectPlotController extends BaseController
         // Housing: the size comes from the house type, whatever the form posted.
         $sizesRaw = $houseTypeId ? (string) (float) $type['size_value'] : (string) $this->request->getPost('sizes');
 
-        // "95,120,150,170,185" → cycled across the run.
-        $sizes = array_values(array_filter(array_map(
-            static fn($s) => (float) trim($s),
-            explode(',', $sizesRaw)
-        ), static fn($v) => $v > 0));
-
-        if (empty($sizes)) {
-            return redirect()->back()->withInput()->with('error', 'Enter at least one valid plot size.');
+        try {
+            $sizes = [\App\Services\InventoryGroupService::size($sizesRaw)];
+        } catch (\InvalidArgumentException $e) {
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
 
         $res = $this->plotModel->addRun($projectId, [
@@ -1084,9 +1079,16 @@ class ProjectPlotController extends BaseController
     public function template()
     {
         $out = fopen('php://temp', 'r+');
+        if ($this->request->getGet('review')) {
+            fputcsv($out, ['plot_no', 'block', 'size_value', 'type', 'house_type', 'facing', 'plc_type', 'khasra_no', 'is_corner']);
+            fputcsv($out, ['1', 'A', '100', 'plot', '', 'East', 'none', '', '0']);
+            fputcsv($out, ['4', 'A', '100', 'plot', '', 'East', 'none', '', '0']);
+            fputcsv($out, ['2', 'A', '120', 'plot', '', 'North', 'single', '', '1']);
+        } else {
         fputcsv($out, ['plot_no', 'block', 'khasra_no', 'size_value', 'facing', 'is_corner']);
-        fputcsv($out, ['A-001', 'A', '95', 'East', '0']);
-        fputcsv($out, ['A-002', 'A', '120', 'North', '1']);
+        fputcsv($out, ['A-001', 'A', '', '95', 'East', '0']);
+        fputcsv($out, ['A-002', 'A', '', '120', 'North', '1']);
+        }
         rewind($out);
         $csv = stream_get_contents($out);
         fclose($out);

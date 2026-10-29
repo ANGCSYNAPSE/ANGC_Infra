@@ -268,6 +268,13 @@ if (true): ?>
                 background: #e9ecef;
                 color: #333;
             }
+            /* Phones: the 360px notification panel hung off the bell; centre it under the top bar instead. */
+            @media (max-width: 575.98px) {
+                #ntf-bell-trigger + .dropdown-menu {
+                    position: fixed !important; inset: 84px 12px auto 12px !important; transform: none !important;
+                    min-width: 0 !important; max-width: none !important; width: auto !important; margin: 0 !important;
+                }
+            }
         </style>
 
         <!-- Topbar Start -->
@@ -609,6 +616,8 @@ if (true): ?>
                         currentFeed.forEach(function (n) { n.is_unread = false; });
                         renderTabCounts(); renderList();
                         $badge.style.display = 'none';
+                        // Nothing left to read: close the dropdown.
+                        if (window.bootstrap) bootstrap.Dropdown.getOrCreateInstance($bell).hide();
                         var fd = new FormData(); fd.append(CSRF_NAME, CSRF_HASH);
                         fetch('<?= site_url('notifications/markAllRead') ?>', {
                             method: 'POST', body: fd,
