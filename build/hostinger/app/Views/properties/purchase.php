@@ -859,9 +859,6 @@
                                     <?php endif; ?>
                                     <div class="mp-proj-name"><?= $prName ?></div>
                                     <?php if ($prCity): ?><div class="mp-proj-city"><?= $prCity ?></div><?php endif; ?>
-                                    <?php if (array_key_exists('inventory_groups', $pr)): ?>
-                                        <?= view('partials/inventory_groups', ['groups' => $pr['inventory_groups']]) ?>
-                                    <?php endif; ?>
                                     <div class="mp-proj-foot">
                                         <?php if ($prSold): ?>
                                             <span class="mp-proj-badge soldout">Currently unavailable</span>
@@ -912,7 +909,6 @@
                 <section id="projectDetailPanel" class="mp-project-detail d-none" aria-live="polite">
                     <h5 id="projectDetailTitle">Project details</h5>
                     <p id="projectDetailDescription"></p>
-                    <div id="projectDetailInventory" class="small my-2"></div>
                     <div class="mp-project-detail-grid">
                         <div class="mp-project-detail-item"><span class="mp-project-detail-label">Location</span><span class="mp-project-detail-value" id="projectDetailLocation">—</span></div>
                     </div>
@@ -2534,6 +2530,119 @@ function renderPlotPicked(opt) {
         '</div>';
 }
 
+// The chosen plot as a small 3D scene (seen from its road) plus its land details, for the plot picker.
+// p: a plot from properties/plotgrid (width / length in ft, facing, sides = {front, back, left, right: [type, text]}).
+function plotDetailHtml(p, rate) {
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    const num = n => Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2});
+    const f = n => '₹' + safeNum(n).toLocaleString('en-IN');
+    const area = safeNum(p.area) || safeNum(p.size);
+    // frontage (width) along the road, depth (length) away from it; no sizes on file: a square of the same area
+    let w = safeNum(p.width), l = safeNum(p.length);
+    const known = w > 0 && l > 0;
+    if (!known) { w = l = Math.sqrt(area * 9); }
+    const k = 150 / Math.max(w, l), W = Math.max(46, Math.round(w * k)), L = Math.max(46, Math.round(l * k));
+    const sides = p.sides || {};
+    const side = s => (sides[s] || ['', '']);
+    const facing = String(p.facing || '');
+    // which edges are north / south: an East-facing plot has north on its right, a West-facing one on its left
+    const nameOf = {front: 'Front', back: 'Back',
+        left: facing === 'East' ? 'South side' : facing === 'West' ? 'North side' : 'Left side',
+        right: facing === 'East' ? 'North side' : facing === 'West' ? 'South side' : 'Right side'};
+    const northDeg = {East: 90, West: 270, North: 180, South: 0}[facing];
+    const needle = northDeg === undefined ? 0 : (() => {   // where north lies on screen in this angled view
+        const a = (northDeg - 30) * Math.PI / 180;
+        return Math.round(Math.atan2(Math.sin(a), Math.cos(a) * Math.cos(55 * Math.PI / 180)) * 180 / Math.PI);
+    })();
+    const edge = (s, pos) => {
+        const [type, text] = side(s);
+        if (type === 'road') return '<div class="p3d-road p3d-' + pos + '"><span>' + esc(text || 'Road') + '</span></div>';
+        if (type === 'boundary_wall') return '<div class="p3d-wall p3d-' + pos + '"></div>';
+        if (type === 'park' || type === 'open_space') return '<div class="p3d-green p3d-' + pos + '"><span>' + esc(text) + '</span></div>';
+        if (type) return '<div class="p3d-next p3d-' + pos + '"><span>' + esc(text) + '</span></div>';
+        return '';
+    };
+    const row = (label, value) => value ? '<div class="p3d-kv"><span>' + label + '</span><strong>' + value + '</strong></div>' : '';
+    const sideRows = ['front', 'right', 'left', 'back'].map(s => side(s)[1] ? row(nameOf[s], esc(side(s)[1])) : '').join('');
+
+    return '<div class="p3d-card">' +
+        '<div class="d-flex justify-content-between align-items-start mb-2"><div>' +
+        '<div class="fw-bold" style="font-size:1.15rem">Plot ' + esc(p.no) + '</div>' +
+        '<div class="p3d-chips">' + (p.block ? '<span>Block ' + esc(p.block) + '</span>' : '') + (facing ? '<span>' + esc(facing) + ' facing</span>' : '') +
+        '<span class="ok">Available</span></div></div></div>' +
+        '<div class="p3d-stage" aria-hidden="true">' +
+            (northDeg !== undefined ? '<div class="p3d-compass" title="The red arrow points north"><i style="transform:rotate(' + needle + 'deg)"></i><b>N</b></div>' : '') +
+            '<div class="p3d-world"><div class="p3d-ground" style="width:' + (W + 120) + 'px;height:' + (L + 120) + 'px">' +
+                '<div class="p3d-lot" style="width:' + W + 'px;height:' + L + 'px">' +
+                    edge('front', 'front') + edge('back', 'back') + edge('left', 'left') + edge('right', 'right') +
+                    '<div class="p3d-plot"><div class="p3d-pegs"><i></i><i></i><i></i><i></i></div>' +
+                    '<span class="p3d-dim p3d-dim-w">' + (known ? num(p.width) + ' ft' : '') + '</span>' +
+                    '<span class="p3d-dim p3d-dim-l">' + (known ? num(p.length) + ' ft' : '') + '</span>' +
+                    '<span class="p3d-no">' + esc(p.no) + '</span></div>' +
+                '</div></div></div>' +
+        '</div>' +
+        '<div class="p3d-grid">' +
+            row('Width (front)', known ? num(p.width) + ' ft' : '') + row('Length (depth)', known ? num(p.length) + ' ft' : '') +
+            row('Area', num(area) + ' sq.yd') + row('Area', num(area * 0.83612736) + ' sq.m') +
+        '</div>' +
+        (sideRows ? '<div class="p3d-sub">Surroundings</div><div class="p3d-grid">' + sideRows + '</div>' : '') +
+        '<div class="p3d-price"><span>' + safeNum(p.size) + ' sq.yd × ' + f(rate) + '</span><strong>' + f(safeNum(p.size) * rate) + '</strong></div>' +
+        '</div>';
+}
+const PLOT3D_CSS =
+    '#houseModal .p3d-card{animation:p3dFade .35s ease}' +
+    '#houseModal .p3d-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}' +
+    '#houseModal .p3d-chips span{font-size:.7rem;padding:2px 8px;border-radius:999px;background:#eef2f7;color:#475569;font-weight:600}' +
+    '#houseModal .p3d-chips .ok{background:#dcfce7;color:#166534}' +
+    '#houseModal .p3d-stage{position:relative;height:230px;margin:6px 0 12px;border-radius:14px;overflow:hidden;perspective:900px;display:flex;align-items:center;justify-content:center;' +
+        'background:radial-gradient(120% 90% at 50% 15%,#e0f2fe 0%,#f1f5f9 55%,#e2e8f0 100%)}' +
+    '#houseModal .p3d-world{transform-style:preserve-3d;transform:rotateX(55deg) rotateZ(-30deg);animation:p3dSpin .9s cubic-bezier(.2,.8,.2,1)}' +
+    '#houseModal .p3d-stage:hover .p3d-world{transform:rotateX(48deg) rotateZ(-18deg);transition:transform .6s ease}' +
+    '#houseModal .p3d-ground{position:relative;display:flex;align-items:center;justify-content:center;border-radius:18px;transform-style:preserve-3d;' +
+        'background:repeating-linear-gradient(0deg,#d9e4d3 0 2px,#e4ecdf 2px 14px);box-shadow:0 30px 40px rgba(15,23,42,.18)}' +
+    '#houseModal .p3d-lot{position:relative;transform-style:preserve-3d}' +
+    '#houseModal .p3d-plot{position:absolute;inset:0;border-radius:4px;transform:translateZ(10px);animation:p3dRise .8s .15s cubic-bezier(.2,.9,.25,1.2) both;' +
+        'background:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 6px,transparent 6px 12px),linear-gradient(135deg,#4ade80,#16a34a);' +
+        'border:2px solid #f8fafc;box-shadow:0 0 0 2px #15803d,4px 6px 0 #166534,8px 12px 18px rgba(21,128,61,.35)}' +
+    '#houseModal .p3d-pegs i{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #f97316}' +
+    '#houseModal .p3d-pegs i:nth-child(1){left:-4px;top:-4px}#houseModal .p3d-pegs i:nth-child(2){right:-4px;top:-4px}' +
+    '#houseModal .p3d-pegs i:nth-child(3){left:-4px;bottom:-4px}#houseModal .p3d-pegs i:nth-child(4){right:-4px;bottom:-4px}' +
+    '#houseModal .p3d-no{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:18%;color:#fff;font-weight:800;font-size:1.1rem;text-shadow:0 1px 2px rgba(0,0,0,.35)}' +
+    '#houseModal .p3d-dim{position:absolute;font-size:.62rem;font-weight:700;color:#14532d;background:rgba(255,255,255,.9);padding:0 5px;border-radius:6px;white-space:nowrap}' +
+    '#houseModal .p3d-dim-w{left:50%;bottom:4px;transform:translateX(-50%)}' +
+    '#houseModal .p3d-dim-l{right:4px;top:50%;transform:translateY(-50%) rotate(90deg);transform-origin:center}' +
+    '#houseModal .p3d-front,#houseModal .p3d-back{position:absolute;left:-30px;right:-30px}' +
+    '#houseModal .p3d-left,#houseModal .p3d-right{position:absolute;top:0;bottom:0}' +
+    '#houseModal .p3d-front{top:calc(100% + 6px)}#houseModal .p3d-back{bottom:calc(100% + 6px)}' +
+    '#houseModal .p3d-left{right:calc(100% + 6px)}#houseModal .p3d-right{left:calc(100% + 6px)}' +
+    '#houseModal .p3d-road{background:#475569;display:flex;align-items:center;justify-content:center;border-radius:3px;' +
+        'background-image:linear-gradient(90deg,#f8fafc 50%,transparent 50%);background-size:14px 2px;background-repeat:repeat-x;background-position:center;background-color:#475569}' +
+    '#houseModal .p3d-front.p3d-road,#houseModal .p3d-back.p3d-road{height:26px}' +
+    '#houseModal .p3d-left.p3d-road,#houseModal .p3d-right.p3d-road{width:26px;background-image:linear-gradient(0deg,#f8fafc 50%,transparent 50%);background-size:2px 14px;background-repeat:repeat-y}' +
+    '#houseModal .p3d-road span{font-size:.58rem;font-weight:700;color:#fff;background:#334155;padding:0 5px;border-radius:4px;white-space:nowrap}' +
+    '#houseModal .p3d-wall{background:linear-gradient(#a16207,#78350f);border-radius:2px;box-shadow:0 3px 0 #451a03}' +
+    '#houseModal .p3d-front.p3d-wall,#houseModal .p3d-back.p3d-wall{height:7px;left:-6px;right:-6px}' +
+    '#houseModal .p3d-left.p3d-wall,#houseModal .p3d-right.p3d-wall{width:7px;top:-6px;bottom:-6px}' +
+    '#houseModal .p3d-next,#houseModal .p3d-green{display:flex;align-items:center;justify-content:center;border-radius:4px;border:1px dashed #94a3b8;background:rgba(255,255,255,.55)}' +
+    '#houseModal .p3d-green{background:#bbf7d0;border-color:#4ade80}' +
+    '#houseModal .p3d-front.p3d-next,#houseModal .p3d-back.p3d-next,#houseModal .p3d-front.p3d-green,#houseModal .p3d-back.p3d-green{height:34px;left:0;right:0}' +
+    '#houseModal .p3d-left.p3d-next,#houseModal .p3d-right.p3d-next,#houseModal .p3d-left.p3d-green,#houseModal .p3d-right.p3d-green{width:38px}' +
+    '#houseModal .p3d-next span,#houseModal .p3d-green span{font-size:.6rem;font-weight:700;color:#64748b;white-space:nowrap}' +
+    '#houseModal .p3d-compass{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.15);z-index:2}' +
+    '#houseModal .p3d-compass i{position:absolute;left:50%;top:5px;width:0;height:0;margin-left:-5px;border:5px solid transparent;border-bottom:14px solid #ef4444;transform-origin:5px 14px}' +
+    '#houseModal .p3d-compass b{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:.55rem;color:#334155}' +
+    '#houseModal .p3d-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}' +
+    '#houseModal .p3d-kv{display:flex;flex-direction:column;padding:7px 10px;border-radius:10px;background:#fff;border:1px solid #e2e8f0}' +
+    '#houseModal .p3d-kv span{font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;color:#64748b;font-weight:600}' +
+    '#houseModal .p3d-kv strong{font-size:.86rem;color:#0f172a}' +
+    '#houseModal .p3d-sub{margin:12px 0 6px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#475569}' +
+    '#houseModal .p3d-price{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 12px;border-radius:12px;background:#0f172a;color:#e2e8f0;font-size:.85rem}' +
+    '#houseModal .p3d-price strong{color:#fff;font-size:1.05rem}' +
+    '@keyframes p3dSpin{from{transform:rotateX(70deg) rotateZ(-110deg) scale(.55);opacity:0}to{transform:rotateX(55deg) rotateZ(-30deg) scale(1);opacity:1}}' +
+    '@keyframes p3dRise{from{transform:translateZ(70px);opacity:0}to{transform:translateZ(10px);opacity:1}}' +
+    '@keyframes p3dFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
+    '@media (prefers-reduced-motion:reduce){#houseModal .p3d-world,#houseModal .p3d-plot,#houseModal .p3d-card{animation:none}}';
+
 // Layout popup for projects without a traced map: every plot grouped by block, the
 // plots of the chosen size highlighted and selectable, everything else dimmed.
 async function openPlotGridModal(size) {
@@ -2574,7 +2683,8 @@ async function openPlotGridModal(size) {
         '#houseModal{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px}' +
         '#houseModal .hm-card{background:#fff;border-radius:16px;width:100%;max-width:980px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(15,23,42,.35)}' +
         '#houseModal .hm-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #e2e8f0}' +
-        '#houseModal .hm-body{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;padding:18px;overflow:auto}' +
+        '#houseModal .hm-body{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;padding:18px;overflow:auto}' +
+        PLOT3D_CSS +
         '#houseModal .pg-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}' +
         '#houseModal .pg-tile{border:1px solid #cbd5e1;border-radius:8px;padding:6px 2px;text-align:center;line-height:1.15;background:#fff;font-size:.78rem}' +
         '#houseModal .pg-tile small{display:block;font-size:.62rem;opacity:.8}' +
@@ -2601,7 +2711,7 @@ async function openPlotGridModal(size) {
         '<div class="mb-3"><span class="lg"><i style="background:#dbeafe;border:1px solid #93c5fd"></i>Available</span>' +
         '<span class="lg"><i style="background:#f6c3cf"></i>Sold</span><span class="lg"><i style="background:#fde68a"></i>Held</span><span class="lg"><i style="background:#bbf7d0;border:1px solid #4ade80"></i>Selected</span></div>' +
         (groups || '<div class="text-muted">No plots found.</div>') + '</div>' +
-        '<div id="pgDetail" class="border rounded-3 p-3" style="align-self:start;background:#f8fafc"><div class="text-muted small">Tap a <strong>light-blue</strong> plot to see its details.</div></div></div>' +
+        '<div id="pgDetail" class="border rounded-3 p-3" style="align-self:start;background:#f8fafc;position:sticky;top:0"><div class="text-muted small">Tap a <strong>light-blue</strong> plot to see it and its details.</div></div></div>' +
         '<div class="hm-foot"><button type="button" class="btn btn-light" id="hmCancel">Cancel</button>' +
         '<button type="button" class="btn btn-primary" id="hmOk" disabled>Select this plot</button></div></div>';
     document.body.appendChild(wrap);
@@ -2615,11 +2725,8 @@ async function openPlotGridModal(size) {
         if (tile) {
             pick = tile.getAttribute('data-id');
             wrap.querySelectorAll('.pg-match').forEach(t => t.classList.toggle('on', t === tile));
-            const sz = parseInt(tile.getAttribute('data-size')) || 0, blk = tile.getAttribute('data-block'), kh = tile.getAttribute('data-khasra');
-            wrap.querySelector('#pgDetail').innerHTML =
-                '<div class="fw-bold" style="font-size:1.05rem">Plot ' + esc(tile.getAttribute('data-no')) + '</div>' +
-                '<div class="text-muted small mb-2">' + sz + ' sq.yd' + (blk ? ' · Block ' + esc(blk) : '') + (kh ? ' · Khasra ' + esc(kh) : '') + '</div>' +
-                '<div class="d-flex justify-content-between"><span>' + sz + ' sq.yd × ' + f(rate) + '</span><strong>' + f(sz * rate) + '</strong></div>';
+            const plot = plots.find(p => String(p.id) === pick);
+            if (plot) wrap.querySelector('#pgDetail').innerHTML = plotDetailHtml(plot, rate);
             wrap.querySelector('#hmOk').disabled = false;
             return;
         }
@@ -3007,19 +3114,6 @@ function renderProjectDetails(res) {
     set('projectDetailDescription', descriptionText(res.description)
         || 'Review the project location before choosing your payment plan.');
     set('projectDetailLocation', location);
-    const inventoryEl = document.getElementById('projectDetailInventory');
-    if (inventoryEl) {
-        inventoryEl.replaceChildren();
-        const groups = Array.isArray(res.inventory_groups) ? res.inventory_groups : [];
-        groups.forEach(g => {
-            const row = document.createElement('div');
-            const type = Number(g.house_type_id) > 0
-                ? `${g.plot_kind === 'shop' ? 'Building' : 'House'}: ${g.house_name || 'House'}`
-                : (g.plot_kind === 'shop' ? 'Commercial plot' : 'Residential plot');
-            row.textContent = `${g.block ? 'Block ' + g.block : 'No block'} · ${type} · ${Number(g.size_value)} sq. yd · ${g.available} available / ${g.total} total`;
-            inventoryEl.appendChild(row);
-        });
-    }
     panel.classList.remove('d-none');
 }
 

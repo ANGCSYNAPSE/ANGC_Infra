@@ -32,6 +32,8 @@
         .price-display { font-size: 1.4rem; font-weight: 800; color: #f45d3d; }
         .btn-edit-action { background: #fbf3dd; color: #e2b84d; border: 1px solid #e2b84d; border-radius: 0.75rem; width: 45px; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
         .btn-edit-action:hover { background: #e2b84d; color: #fff; }
+        .btn-delete-action { background: #fdecee; color: #dc3545; border: 1px solid #f1aeb5; border-radius: 0.75rem; width: 45px; height: 100%; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .btn-delete-action:hover { background: #dc3545; color: #fff; }
 
         /* ── Project status control ───────────────────────────────────────── */
         .status-block { border-top: 1px solid #eef1f6; padding: 0.9rem 1rem 1rem; background: #fafbfd; }
@@ -93,6 +95,9 @@
                         </div>
                     </div>
 
+                    <?php foreach (['success' => 'success', 'error' => 'danger'] as $fk => $tone): if ($msg = session()->getFlashdata($fk)): ?>
+                        <div class="alert alert-<?= $tone ?> alert-dismissible fade show" role="alert"><?= esc($msg) ?><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+                    <?php endif; endforeach; ?>
                     <div class="row g-4">
                         <?php if(!empty($projects)): foreach($projects as $proj): 
                             $soldPercent = ($proj['total_units'] > 0) ? ($proj['units_sold'] / $proj['total_units']) * 100 : 0;
@@ -143,6 +148,15 @@
                                     <div class="d-flex gap-2">
                                         <a href="/projects/show/<?= $proj['id'] ?>" class="btn btn-primary flex-grow-1 rounded-3 fw-bold">VIEW DETAILS</a>
                                         <a href="/projects/update/<?= $proj['id'] ?>" class="btn-edit-action shadow-sm" title="Edit"><i class="uil uil-edit-alt fs-18"></i></a>
+                                        <form method="post" action="<?= site_url('projects/delete/' . (int) $proj['id']) ?>" class="d-flex"
+                                              data-confirm="<?= esc($proj['project_name'], 'attr') ?> will be removed everywhere: its plots, houses, price list, payment plans and member access. Only a project with no purchases can be deleted."
+                                              data-confirm-title="Delete this project?"
+                                              data-confirm-detail="This cannot be undone."
+                                              data-confirm-tone="danger"
+                                              data-confirm-ok="Delete project">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="btn-delete-action shadow-sm" title="Delete project" aria-label="Delete <?= esc($proj['project_name'], 'attr') ?>"><i class="uil uil-trash-alt fs-18"></i></button>
+                                        </form>
                                     </div>
                                 </div>
 

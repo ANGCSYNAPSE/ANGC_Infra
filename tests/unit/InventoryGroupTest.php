@@ -27,9 +27,16 @@ final class InventoryGroupTest extends TestCase
         $this->assertSame(['added' => 5, 'skipped' => 0], $result);
     }
 
+    public function testRangesCountEveryNumber(): void
+    {
+        $this->assertSame([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 18, 19, 20, 21, 22, 23, 24, 25], InventoryGroupService::numbers('1-10,13,18,19-25'));
+        $this->assertCount(11, InventoryGroupService::numbers('1 - 10, 13'));
+        $this->assertCount(2000, InventoryGroupService::numbers('1-2000'));
+    }
+
     public function testRepeatedAndInvalidNumbersAreRejected(): void
     {
-        foreach (['1,4,2,6,4,7', '1,01', '0,2', '-1,2', '1.5,2', '1,abc', '', '1000000000', implode(',', range(1, 2001))] as $value) {
+        foreach (['1,4,2,6,4,7', '1,01', '0,2', '-1,2', '1.5,2', '1,abc', '', '1000000000', implode(',', range(1, 2001)), '10-1', '1-2001', '1-5,3'] as $value) {
             try {
                 InventoryGroupService::numbers($value);
                 $this->fail('Accepted invalid numbers');

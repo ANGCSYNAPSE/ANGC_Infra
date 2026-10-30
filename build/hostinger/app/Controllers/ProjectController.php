@@ -165,7 +165,7 @@ class ProjectController extends BaseController
 
             $rules = [
                 'project_name' => 'required|max_length[255]',
-                'project_size' => 'required|numeric|greater_than[0]',
+                'project_size' => 'permit_empty|numeric|greater_than_equal_to[0]',   // the plots' total, worked out on save
                 'project_size_unit' => 'required|in_list[Sq. Meters,Sq. Feet,Sq. Yards,Acres]',
                 'total_units' => 'permit_empty|is_natural_no_zero',
                 'unit_base_price' => 'required|numeric|greater_than[0]',
@@ -354,11 +354,14 @@ class ProjectController extends BaseController
             // 1. Prepare Main Project Data
             $projectData = [
                 'project_name'          => $this->request->getPost('project_name'),
-                'project_size'          => $this->request->getPost('project_size'),
+                // not on the form any more: the layout area is the plots' total (syncProjectTotals), kept as is until then
+                'project_size'          => $this->request->getPost('project_size') ?? ($id ? ($this->projectModel->find($id)['project_size'] ?? 0) : 0),
                 'project_size_unit'     => $this->request->getPost('project_size_unit') ?? 'Sq. Meters',
                 // Plot projects have no unit count: the layout area stands in.
                 'total_units'           => $this->request->getPost('total_units') ?: max(1, (int) ceil((float) $this->request->getPost('project_size'))),
-                'access_mode'           => in_array($this->request->getPost('access_mode'), ['all', 'selected'], true) ? $this->request->getPost('access_mode') : 'all',
+                // set on Projects > Project Access; a form without the field keeps the saved choice
+                'access_mode'           => in_array($this->request->getPost('access_mode'), ['all', 'selected'], true) ? $this->request->getPost('access_mode')
+                    : ($id ? ($this->projectModel->find($id)['access_mode'] ?? 'all') : 'all'),
                 'unit_base_price'       => $offeredPrice,
                 'list_unit_price'       => $bspPrice,
                 'launch_discount_per_unit' => $launchDisc,
@@ -461,6 +464,9 @@ class ProjectController extends BaseController
                 // Type: 'plot' (residential plot), 'shop' (commercial plot), 'house:<type>' (residential house)
                 // or 'bld:<type>' (commercial building: a commercial unit priced by its house type).
                 $runType = trim((string) (($this->request->getPost('run_type') ?? [])[$ri] ?? 'plot'));
+                if (!in_array($runType, ['plot', 'shop'], true) && !($isHousing && preg_match('/^(house|bld):.+$/', $runType))) {
+                    return redirect()->back()->withInput()->with('error', $label . 'choose a valid property type.');
+                }
                 $house   = $isHousing && preg_match('/^(house|bld):(.+)$/', $runType, $mt) ? trim($mt[2]) : '';
                 $kind    = ($runType === 'shop' || str_starts_with($runType, 'bld:')) ? 'shop' : 'plot';
                 $sizes = [];
@@ -477,6 +483,12 @@ class ProjectController extends BaseController
                 if (mb_strlen($block) > 20) {
                     return redirect()->back()->withInput()->with('error', $label . 'the block can be at most 20 characters.');
                 }
+                $runPost = fn (string $f): string => trim((string) (($this->request->getPost($f) ?? [])[$ri] ?? ''));
+                foreach (['run_width' => 'width', 'run_length' => 'length'] as $f => $what) {
+                    if ($runPost($f) !== '' && (!is_numeric($runPost($f)) || (float) $runPost($f) < 0 || (float) $runPost($f) > 99999)) {
+                        return redirect()->back()->withInput()->with('error', $label . "the {$what} must be a number of feet.");
+                    }
+                }
                 if ($effType === 'housing' && $house === '') {
                     return redirect()->back()->withInput()->with('error', $label . 'choose the house type for this run of houses.');
                 }
@@ -488,9 +500,15 @@ class ProjectController extends BaseController
                 }
                 $plotRuns[] = [
                     'block' => $block, 'start_no' => (int) $rs, 'count' => $count, 'numbers' => $numbers, 'sizes' => $sizes, 'house' => $house, 'plot_kind' => $kind,
+                    'is_corner' => (int) ((($this->request->getPost('run_corner') ?? [])[$ri] ?? '0') === '1'),
                     'facing' => mb_substr(trim((string) (($this->request->getPost('run_facing') ?? [])[$ri] ?? '')), 0, 30),
                     'plc_type' => (string) (($this->request->getPost('run_plc') ?? [])[$ri] ?? ''),
                     'khasra_no' => mb_substr(trim((string) (($this->request->getPost('run_khasra') ?? [])[$ri] ?? '')), 0, 100),
+                    // the plot sheet's other columns, the same for every plot of the row
+                    'width' => $runPost('run_width'), 'length' => $runPost('run_length'),
+                    'front' => mb_substr($runPost('run_front'), 0, 100), 'north' => mb_substr($runPost('run_north'), 0, 100),
+                    'south' => mb_substr($runPost('run_south'), 0, 100), 'back' => mb_substr($runPost('run_back'), 0, 100),
+                    'remark' => mb_substr($runPost('run_remark'), 0, 255),
                 ];
             }
             try {
@@ -503,10 +521,28 @@ class ProjectController extends BaseController
             if ($plotsCsv && $plotsCsv->getError() === UPLOAD_ERR_NO_FILE) {
                 $plotsCsv = null;
             }
-            if ($plotsCsv && (!$plotsCsv->isValid() || strtolower((string) $plotsCsv->getClientExtension()) !== 'csv')) {
-                return redirect()->back()->withInput()->with('error', 'The plot list must be a .csv file (download the template on the Inventory tab).');
+            if ($plotsCsv) {
+                return redirect()->back()->withInput()->with('error', 'Load the plot sheet into the list first, check it, then save the project.');
             }
-            if (($plotRuns !== [] || $plotsCsv) && !in_array($effType, ['plot', 'housing', 'both'], true)) {
+            // The plot sheet as loaded and corrected on the Inventory tab (one JSON field: see the form).
+            $sheetPlots = [];
+            $sheetUpdates = [];
+            $sheetDupes = 0;
+            $sheetJson = trim((string) $this->request->getPost('sheet_json'));
+            if ($sheetJson !== '') {
+                $table = json_decode($sheetJson, true);
+                if (!is_array($table) || !array_is_list($table) || count($table) > 5000 || array_filter($table, static fn ($r) => !is_array($r)) !== []) {
+                    return redirect()->back()->withInput()->with('error', 'The plot list could not be read. Load the sheet again.');
+                }
+                $sheet = (new \App\Models\ProjectPlotModel())->plotsFromTable((int) $id, $table);
+                if ($sheet['errors'] !== []) {
+                    return redirect()->back()->withInput()->with('error', 'Correct the plot list: ' . implode(' ', array_slice($sheet['errors'], 0, 5)));
+                }
+                $sheetPlots = $sheet['rows'];
+                $sheetUpdates = $sheet['updates'];
+                $sheetDupes = $sheet['dupes'];
+            }
+            if (($plotRuns !== [] || $sheetPlots !== []) && !in_array($effType, ['plot', 'housing', 'both'], true)) {
                 return redirect()->back()->withInput()->with('error', 'Choose a project type before adding plots.');
             }
             $inventoryNote = '';
@@ -636,7 +672,7 @@ class ProjectController extends BaseController
 
                 // 3d. Inventory: the runs and the CSV from the Inventory tab (house types are saved above,
                 // so a run of houses can name one).
-                if ($plotRuns !== [] || $plotsCsv) {
+                if ($plotRuns !== [] || $sheetPlots !== [] || $sheetUpdates !== [] || $sheetDupes > 0) {
                     $plotModel = new \App\Models\ProjectPlotModel();
                     $types = array_column($this->db->table('project_house_types')->select('id, name, size_value')
                         ->where('project_id', $projectId)->get()->getResultArray(), null, 'name');
@@ -648,20 +684,24 @@ class ProjectController extends BaseController
                             $run['sizes'] = [(float) $type['size_value']];   // a house's size comes from its type
                         }
                         $res = $plotModel->addRun((int) $projectId, $run, $type ? (int) $type['id'] : null);
+                        if ($res['skipped'] > 0) {
+                            throw new \RuntimeException('A plot number was just added by another save. Reload the project and check the numbers. Nothing from this save was added.');
+                        }
                         $added += $res['added'];
                         $skipped += $res['skipped'];
                     }
-                    if ($plotsCsv) {
-                        $res = $plotModel->importCsv((int) $projectId, $plotsCsv->getTempName());
-                        if (is_string($res)) {
-                            throw new \RuntimeException($res);
-                        }
-                        $added += $res['added'];
-                        $skipped += $res['dupes'];
-                        if ($res['errors'] !== []) {
-                            $inventoryNote .= ' ' . count($res['errors']) . ' CSV row(s) skipped: ' . implode(' ', array_slice($res['errors'], 0, 3));
-                        }
+                    // saved plots corrected in the list (only this project's: plotsFromTable checked the ids)
+                    foreach ($sheetUpdates as $pid => $set) {
+                        $this->db->table('project_plots')->where('id', $pid)->where('project_id', (int) $projectId)->update($set);
                     }
+                    if ($sheetPlots !== []) {
+                        $phaseId = $plotModel->defaultPhaseId((int) $projectId);
+                        foreach (array_chunk($sheetPlots, 500) as $chunk) {
+                            $plotModel->insertBatch(array_map(static fn ($r) => ['project_id' => (int) $projectId, 'release_phase_id' => $phaseId] + $r, $chunk));
+                        }
+                        $added += count($sheetPlots);
+                    }
+                    $skipped += $sheetDupes;
                     $plotModel->syncProjectTotals((int) $projectId);
                     $inventoryNote = ' ' . $added . ' plot(s) added' . ($skipped ? ", {$skipped} skipped (number already existed)" : '') . '.' . $inventoryNote;
                 }
@@ -745,6 +785,57 @@ class ProjectController extends BaseController
     /**
      * Shows the Edit form with all relational data
      */
+    /** Money and rank history: while any of these hold a row for the project, it cannot be deleted. */
+    private const PROJECT_HISTORY_TABLES = ['payments', 'incomes', 'income_adjustments', 'refunds', 'payment_penalties',
+        'registry_bookings', 'resale_units', 'user_project_totals', 'user_project_rank', 'ranks'];
+
+    /** The project's own setup and inventory, removed with it. */
+    private const PROJECT_SETUP_TABLES = ['project_plots', 'project_house_types', 'project_khasra_details', 'project_maps',
+        'project_milestones', 'project_price_slabs', 'project_pricing_tiers', 'price_tiers', 'project_release_phases',
+        'project_settings', 'project_user_access', 'project_rank_values', 'payment_plans', 'payment_default_units',
+        'registry_available_dates', 'coupons', 'roi_codes', 'notifications'];
+
+    /**
+     * Delete a project with its setup and inventory (PROJECT_SETUP_TABLES): plots, houses, price list, payment
+     * plans, member access, its notifications. Refused once anyone has bought into it or it carries money / rank
+     * history (PROJECT_HISTORY_TABLES, or a plot that is not available): set it Disabled instead.
+     */
+    public function delete($id = null)
+    {
+        $id = (int) $id;
+        $project = $this->projectModel->find($id);
+        if (!$project) {
+            return redirect()->to('/projects/list')->with('error', 'That project no longer exists.');
+        }
+        $bought = $this->db->table('project_plots')->where('project_id', $id)->where('status !=', 'available')->countAllResults()
+            + (int) $project['units_sold'];
+        foreach (self::PROJECT_HISTORY_TABLES as $t) {
+            if ($this->db->tableExists($t) && $this->db->fieldExists('project_id', $t)) {
+                $bought += $this->db->table($t)->where('project_id', $id)->countAllResults();
+            }
+        }
+        if ($bought > 0) {
+            return redirect()->to('/projects/list')->with('error', $project['project_name'] . ' has purchases or income records, so it cannot be deleted. Set its status to Disabled to stop new purchases.');
+        }
+
+        $tables = array_filter(self::PROJECT_SETUP_TABLES, fn ($t) => $this->db->tableExists($t) && $this->db->fieldExists('project_id', $t));
+        try {
+            $this->db->transException(true)->transStart();
+            foreach ($tables as $t) {
+                $this->db->table($t)->where('project_id', $id)->delete();
+            }
+            $this->projectModel->delete($id);
+            $this->db->transComplete();
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            log_message('error', 'Project delete failed: ' . $e->getMessage());
+            return redirect()->to('/projects/list')->with('error', 'The project could not be deleted. Nothing was removed.');
+        }
+        (new \App\Models\ActivityLogModel())->logActivity('Deleted project #' . $id . ' ' . $project['project_name'], 'project', session()->get('user_id'), session()->get('user_id'));
+
+        return redirect()->to('/projects/list')->with('success', $project['project_name'] . ' was deleted.');
+    }
+
     public function update($id = null)
     {
         $data['project'] = $this->projectModel->find($id);

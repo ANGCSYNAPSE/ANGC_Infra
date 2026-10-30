@@ -93,3 +93,6 @@ INV-*.pdf
 writable/local-ca-bundle.pem
 public/uploads/*
 !public/uploads/index.html
+
+# local database backups (member data: never commit)
+writable/backups/

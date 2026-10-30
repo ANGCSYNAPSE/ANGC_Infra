@@ -58,38 +58,14 @@ if (is_array($oldPost)) {
                 $selHouse  = (bool) array_intersect($propSel, ['res_house', 'com_building']);
             ?>
             <div class="pd-form mb-4">
-                <div class="row g-3 align-items-center">
+                <div class="row g-3 align-items-start">
                     <label class="col-md-2 col-form-label" for="pdName">Project Name:</label>
                     <div class="col-md-4">
                         <input type="hidden" name="total_units" id="totalUnits" value="<?= esc($project['total_units'] ?? '') ?>">
+                        <?php /* the layout area is the plots' total (set on save) and is measured in sq. yd */ ?>
+                        <input type="hidden" name="project_size_unit" value="<?= esc($project['project_size_unit'] ?? 'Sq. Yards') ?>">
                         <input type="text" name="project_name" id="pdName" class="form-control" placeholder="Enter project name" value="<?= esc($project['project_name'] ?? '') ?>" required>
                     </div>
-                    <label class="col-md-2 col-form-label" for="pdSize">Total Layout Area:</label>
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <input type="number" name="project_size" id="pdSize" step="0.01" class="form-control" placeholder="Enter layout area" value="<?= esc($project['project_size'] ?? '') ?>" required>
-                            <select name="project_size_unit" class="form-select" style="max-width: 110px;">
-                                <?php foreach (['Sq. Meters' => 'Sq.M', 'Sq. Feet' => 'Sq.F', 'Sq. Yards' => 'Sq.Yd', 'Acres' => 'Acre'] as $unit => $label): ?>
-                                <option value="<?= esc($unit) ?>" <?= ($project['project_size_unit'] ?? 'Sq. Yards') === $unit ? 'selected' : '' ?>><?= esc($label) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                    </div>
-
-                    <label class="col-md-2 col-form-label align-self-start" for="description">Description:</label>
-                    <div class="col-md-10">
-                        <?php
-                            // A plain text box. Descriptions saved by the old rich-text editor are HTML:
-                            // shown here as their text, one paragraph / line per line.
-                            $descText = (string) ($project['description'] ?? '');
-                            if ($descText !== strip_tags($descText)) {
-                                $descText = html_entity_decode(strip_tags(preg_replace('#<br\s*/?>|</(p|div|li|h[1-6])>#i', "\n", $descText)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                                $descText = trim(preg_replace("/\n{3,}/", "\n\n", $descText));
-                            }
-                        ?>
-                        <textarea name="description" id="description" class="form-control" rows="2" placeholder="Enter description"><?= esc($descText) ?></textarea>
-                    </div>
-
                     <label class="col-md-2 col-form-label">Project Type:</label>
                     <div class="col-md-4">
                         <input type="hidden" name="types_present" value="1">
@@ -119,15 +95,6 @@ if (is_array($oldPost)) {
                             </div>
                         <?php endif; ?>
                     </div>
-                    <label class="col-md-2 col-form-label" for="pdAccess">Access:</label>
-                    <div class="col-md-4">
-                        <?php $am = $project['access_mode'] ?? 'all'; ?>
-                        <select name="access_mode" id="pdAccess" class="form-select">
-                            <option value="all" <?= $am === 'all' ? 'selected' : '' ?>>Open to all members</option>
-                            <option value="selected" <?= $am === 'selected' ? 'selected' : '' ?>>Selected members only</option>
-                        </select>
-                    </div>
-
                     <label class="col-md-2 col-form-label" for="pdAddr">Address:</label>
                     <div class="col-md-4"><input type="text" name="project_address" id="pdAddr" class="form-control" value="<?= esc($project['project_address'] ?? '') ?>" placeholder="Full street address"></div>
                     <label class="col-md-2 col-form-label" for="pdCity">City:</label>
@@ -143,7 +110,21 @@ if (is_array($oldPost)) {
                     <label class="col-md-2 col-form-label" for="pdMaps">Google Maps URL:</label>
                     <div class="col-md-4"><input type="text" name="location" id="pdMaps" class="form-control" value="<?= esc($project['location'] ?? '') ?>" placeholder="https://maps.google.com/..."></div>
 
-                    <label class="col-md-2 col-form-label align-self-start" for="imgUpload">Project Images:</label>
+                    <label class="col-md-2 col-form-label" for="description">Description:</label>
+                    <div class="col-md-10">
+                        <?php
+                            // A plain text box. Descriptions saved by the old rich-text editor are HTML:
+                            // shown here as their text, one paragraph / line per line.
+                            $descText = (string) ($project['description'] ?? '');
+                            if ($descText !== strip_tags($descText)) {
+                                $descText = html_entity_decode(strip_tags(preg_replace('#<br\s*/?>|</(p|div|li|h[1-6])>#i', "\n", $descText)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                $descText = trim(preg_replace("/\n{3,}/", "\n\n", $descText));
+                            }
+                        ?>
+                        <textarea name="description" id="description" class="form-control pd-desc" rows="1" placeholder="Short description of the project"><?= esc($descText) ?></textarea>
+                    </div>
+
+                    <label class="col-md-2 col-form-label" for="imgUpload">Project Images:</label>
                     <div class="col-md-4">
                         <input type="file" name="project_images_upload[]" id="imgUpload" class="form-control" multiple accept="image/*">
                         
@@ -168,8 +149,8 @@ if (is_array($oldPost)) {
                         <?php endif; ?>
                         <div id="newImagePreview" class="mt-3 d-flex flex-wrap gap-2"></div>
                     </div>
-                    <label class="col-md-2 col-form-label align-self-start" for="pdMap">3D Map / Embed:</label>
-                    <div class="col-md-4"><textarea name="map" id="pdMap" class="form-control" rows="3" placeholder="&lt;iframe&gt; embed code..."><?= $project['map'] ?? '' ?></textarea></div>
+                    <label class="col-md-2 col-form-label" for="pdMap">3D Map / Embed:</label>
+                    <div class="col-md-4"><textarea name="map" id="pdMap" class="form-control pd-desc" rows="1" placeholder="&lt;iframe&gt; embed code"><?= $project['map'] ?? '' ?></textarea></div>
 
                 </div>
             </div>
@@ -181,7 +162,6 @@ if (is_array($oldPost)) {
                 $oldRuns = is_array($oldPost) ? (array) ($oldPost['run_numbers'] ?? []) : [];
                 $runRows = $oldRuns !== [] ? array_keys($oldRuns) : [0];
                 $runVal  = static fn (string $f, $i) => is_array($oldPost) ? (string) (($oldPost[$f] ?? [])[$i] ?? '') : '';
-                $invStats = $isEdit ? (new \App\Models\ProjectPlotModel())->statsForProject((int) $projectId) : null;
             ?>
             <div class="card mb-4 border-light-subtle shadow-sm" id="plotRunsCard">
                 <div class="card-body p-4">
@@ -189,28 +169,29 @@ if (is_array($oldPost)) {
                         <h6 class="text-primary fw-bold mb-0"><i class="fas fa-th me-2"></i>PLOTS &amp; HOUSES</h6>
                         <button type="button" class="btn btn-sm btn-primary" id="addRunBtn"><i class="fas fa-plus me-1"></i>Add Row</button>
                     </div>
-                    <?php if ($invStats && $invStats['total_plots'] > 0): ?>
-                        <div class="alert alert-light border small py-2 mb-3">
-                            This project already has <strong><?= (int) $invStats['total_plots'] ?></strong> plot(s)
-                            (<?php $bits = []; foreach ($invStats['by_status'] as $st => $v) { if ($v['plots'] > 0) { $bits[] = $v['plots'] . ' ' . $st; } } echo esc(implode(', ', $bits)); ?>).
-                            New plots and houses will be added to this list.
-                            <?= view('partials/inventory_groups', ['groups' => (new \App\Models\ProjectPlotModel())->inventoryGroups((int) $projectId)]) ?>
-                        </div>
-                    <?php endif; ?>
-                    <p class="small text-muted mt-2">Enter the plot or house numbers, for example: <strong>1, 4, 2, 6, 7</strong>. Enter their size. Use a new row for a different size or type. The count is automatic.</p>
+                    <p class="small text-muted mt-2">Enter the plot or house numbers, for example: <strong>1-10, 13, 18, 19-25</strong>. Enter their size. Use a new row for a different size or type. The count is automatic.</p>
                     <div id="inventoryGroupSummary" class="alert alert-light border small" aria-live="polite"></div>
-                    <div class="table-responsive">
-                        <table class="table table-sm align-middle mb-2" id="plotRunsTable">
+                    <div>
+                        <table class="table table-sm align-middle mb-2 stack-table" id="plotRunsTable">
                             <thead class="table-light">
-                                <tr>
-                                    <th style="min-width:80px;">Block</th>
-                                    <th style="min-width:220px;">Plot / House Nos.</th>
-                                    <th style="min-width:75px;">Count</th>
-                                    <th style="min-width:130px;">Size (sq. yd)</th>
-                                    <th style="min-width:170px;">Type</th>
-                                    <th style="min-width:110px;">Facing</th>
-                                    <th style="min-width:110px;">PLC</th>
-                                    <th style="min-width:110px;">Khasra No.</th>
+                                <?php $sh = static fn (string $k): string => esc(\App\Models\ProjectPlotModel::SHEET_COLUMNS[$k][0]); /* headings as on the plot sheet */ ?>
+                                <tr class="text-nowrap">
+                                    <th style="min-width:75px;"><?= $sh('block') ?></th>
+                                    <th style="min-width:190px;"><?= $sh('plot_no') ?></th>
+                                    <th style="min-width:70px;"><?= $sh('plot_count') ?></th>
+                                    <th style="min-width:85px;"><?= $sh('width') ?></th>
+                                    <th style="min-width:85px;"><?= $sh('length') ?></th>
+                                    <th style="min-width:100px;"><?= $sh('size_value') ?></th>
+                                    <th style="min-width:150px;">Type</th>
+                                    <th style="min-width:110px;"><?= $sh('facing') ?></th>
+                                    <th style="min-width:110px;"><?= $sh('front') ?></th>
+                                    <th style="min-width:100px;"><?= $sh('north') ?></th>
+                                    <th style="min-width:100px;"><?= $sh('south') ?></th>
+                                    <th style="min-width:100px;"><?= $sh('back') ?></th>
+                                    <th style="min-width:95px;">PLC</th>
+                                    <th style="min-width:80px;">Corner</th>
+                                    <th style="min-width:100px;">Khasra No.</th>
+                                    <th style="min-width:120px;"><?= $sh('remark') ?></th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -218,9 +199,11 @@ if (is_array($oldPost)) {
                                 <?php foreach ($runRows as $ri): ?>
                                 <tr class="run-row">
                                     <td><input type="text" name="run_block[]" class="form-control form-control-sm" maxlength="20" placeholder="A" value="<?= esc($runVal('run_block', $ri)) ?>"></td>
-                                    <td><input type="text" name="run_numbers[]" class="form-control form-control-sm" placeholder="1, 4, 2, 6, 7" aria-label="Plot or house numbers" value="<?= esc($runVal('run_numbers', $ri)) ?>"><div class="small text-danger run-error" aria-live="polite"></div></td>
+                                    <td><input type="text" name="run_numbers[]" class="form-control form-control-sm" placeholder="1-10, 13, 18, 19-25" aria-label="Plot or house numbers" value="<?= esc($runVal('run_numbers', $ri)) ?>"><div class="small text-danger run-error" aria-live="polite"></div></td>
                                     <td><input type="number" name="run_count[]" class="form-control form-control-sm bg-light" readonly tabindex="-1" aria-label="Number of plots or houses" value="0"></td>
-                                    <td><input type="number" name="run_sizes[]" class="form-control form-control-sm run-sizes" min="0.01" step="0.01" placeholder="100" value="<?= esc($runVal('run_sizes', $ri)) ?>"></td>
+                                    <td><input type="number" name="run_width[]" class="form-control form-control-sm" min="0" step="0.01" placeholder="ft" aria-label="Width (ft)" value="<?= esc($runVal('run_width', $ri)) ?>"></td>
+                                    <td><input type="number" name="run_length[]" class="form-control form-control-sm" min="0" step="0.01" placeholder="ft" aria-label="Length (ft)" value="<?= esc($runVal('run_length', $ri)) ?>"></td>
+                                    <td><input type="number" name="run_sizes[]" class="form-control form-control-sm run-sizes" min="0.01" step="0.01" placeholder="100" aria-label="Area (sq. yd)" value="<?= esc($runVal('run_sizes', $ri)) ?>"></td>
                                     <td>
                                         <?php /* plot = residential plot, shop = commercial plot, house:<name> = a house type */ ?>
                                         <select name="run_type[]" class="form-select form-select-sm run-house" data-value="<?= esc($runVal('run_type', $ri)) ?>">
@@ -234,6 +217,9 @@ if (is_array($oldPost)) {
                                             <?php endforeach; ?>
                                         </select>
                                     </td>
+                                    <?php foreach (['run_front' => 'Road 30 Ft', 'run_north' => '', 'run_south' => '', 'run_back' => ''] as $sf => $ph): ?>
+                                    <td><input type="text" name="<?= $sf ?>[]" class="form-control form-control-sm" maxlength="100" placeholder="<?= esc($ph) ?>" aria-label="<?= esc(ucfirst(substr($sf, 4))) ?> side" value="<?= esc($runVal($sf, $ri)) ?>"></td>
+                                    <?php endforeach; ?>
                                     <td>
                                         <select name="run_plc[]" class="form-select form-select-sm">
                                             <?php foreach (['none' => 'None', 'single' => 'Single', 'double' => 'Double'] as $pv => $pl): ?>
@@ -241,20 +227,57 @@ if (is_array($oldPost)) {
                                             <?php endforeach; ?>
                                         </select>
                                     </td>
-                                    <td><input type="text" name="run_khasra[]" class="form-control form-control-sm" maxlength="100" value="<?= esc($runVal('run_khasra', $ri)) ?>"></td>
-                                    <td><button type="button" class="btn btn-sm btn-outline-danger run-del" title="Remove this run"><i class="fas fa-trash-alt"></i></button></td>
+                                    <td><select name="run_corner[]" class="form-select form-select-sm"><option value="0">No</option><option value="1" <?= $runVal('run_corner', $ri) === '1' ? 'selected' : '' ?>>Yes</option></select></td>
+                                    <td><input type="text" name="run_khasra[]" class="form-control form-control-sm" maxlength="100" aria-label="Khasra no." value="<?= esc($runVal('run_khasra', $ri)) ?>"></td>
+                                    <td><input type="text" name="run_remark[]" class="form-control form-control-sm" maxlength="255" aria-label="Remark" value="<?= esc($runVal('run_remark', $ri)) ?>"></td>
+                                    <td class="cell-del"><button type="button" class="btn btn-sm btn-outline-danger run-del" title="Remove this run"><i class="fas fa-trash-alt"></i></button></td>
                                 </tr>
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
                     <div class="row g-3 align-items-center mt-1">
-                        <label class="col-md-2 col-form-label fw-semibold" for="plotsCsv">Or import a CSV:</label>
+                        <label class="col-md-2 col-form-label fw-semibold" for="plotsCsv">Plot sheet (.xlsx / CSV):</label>
                         <div class="col-md-6">
-                            <input type="file" name="plots_csv" id="plotsCsv" class="form-control" accept=".csv">
+                            <div class="input-group">
+                                <input type="file" id="plotsCsv" class="form-control" accept=".csv,.xlsx" aria-describedby="csvReviewMessage">
+                                <button type="button" class="btn btn-primary" id="loadSheetBtn"><i class="fas fa-table me-1"></i>Load plots</button>
+                            </div>
                         </div>
                         <div class="col-md-4 small">
-                            <a href="<?= site_url('projectplots/template') ?>"><i class="fas fa-file-download me-1"></i>Download the CSV template</a>
+                            <a href="<?= site_url('projectplots/template?review=1') ?>"><i class="fas fa-file-download me-1"></i>Download the sheet template</a>
+                        </div>
+                    </div>
+                    <p class="small text-muted mt-2 mb-1">One plot per row, with the plot sheet's headings: <?= esc(implode(', ', array_column(\App\Models\ProjectPlotModel::SHEET_COLUMNS, 0))) ?>. Plot No. and AREA (SQYDS) are needed; columns can be in any order. Load the sheet, correct any plot below, then save the project. Plot numbers already saved are skipped.</p>
+                    <div id="csvReviewMessage" class="small" role="status" aria-live="polite"></div>
+                    <?php
+                        // the list: what was posted (a refused save), else on Edit the project's saved plots, in sheet order
+                        $sheetSaved = is_array($oldPost) ? (string) ($oldPost['sheet_json'] ?? '')
+                            : ($isEdit ? (($r = (new \App\Models\ProjectPlotModel())->sheetRowsForProject((int) $projectId)) ? json_encode($r) : '') : '');
+                    ?>
+                    <input type="hidden" name="sheet_json" id="sheetJson" value="<?= esc($sheetSaved, 'attr') ?>">
+                    <div id="sheetReview" class="mt-3" hidden>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <strong id="sheetCount"></strong>
+                            <input type="search" id="sheetFind" class="form-control form-control-sm" style="max-width:200px;" placeholder="Find plot no." aria-label="Find plot number">
+                            <button type="button" class="btn btn-sm btn-outline-primary ms-auto" id="sheetAdd"><i class="fas fa-plus me-1"></i>Add plot</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="sheetClear"><i class="fas fa-times me-1"></i>Remove all</button>
+                        </div>
+                        <?php /* wide screens show every column; narrower ones scroll sideways */ ?>
+                        <div class="table-responsive border rounded">
+                            <table class="table table-sm table-hover align-middle mb-0 sheet-table">
+                                <thead class="table-light"><tr id="sheetHead"></tr></thead>
+                                <tbody id="sheetBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+                            <span class="small text-muted" id="sheetPageInfo" aria-live="polite"></span>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <nav aria-label="Pages of the plot list"><ul class="pagination pagination-sm mb-0 sheet-pages" id="sheetPager"></ul></nav>
+                                <select class="form-select form-select-sm" id="sheetPageSize" style="width:auto;" aria-label="Plots per page">
+                                    <?php foreach ([10, 25, 50, 100] as $ps): ?><option value="<?= $ps ?>"><?= $ps ?> / page</option><?php endforeach; ?>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -311,22 +334,24 @@ if (is_array($oldPost)) {
 
             </div>
             <div class="tab-pane fade" id="pt-price" role="tabpanel" aria-labelledby="pt-price-tab">
+            <div class="row g-3 mb-4 price-cards">
             <!-- SECTION 2: FINANCIAL SETTINGS -->
-            <div class="card mb-4 border-warning-subtle bg-warning-subtle bg-opacity-10">
+            <div class="col-xl-4 col-lg-6">
+            <div class="card h-100 mb-0 border-warning-subtle bg-warning-subtle bg-opacity-10">
                 <div class="card-body">
                     <h6 class="text-warning-emphasis fw-bold mb-3"><i class="fas fa-wallet me-2"></i>FINANCIAL SETTINGS</h6>
                     <div class="row g-3">
                         <div class="col-12" id="basePriceCol">
                             <div class="row g-3">
-                                <div class="col-md-4">
+                                <div class="col-12">
                                     <label class="form-label">Basic selling price (BSP) per <span class="size-unit-label">Sq. Yard</span> (₹)</label>
                                     <input type="number" name="list_unit_price" id="bspInput" class="form-control" step="0.01" min="0" value="<?= esc($project['list_unit_price'] ?? '') ?>" placeholder="e.g. 20950">
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-12">
                                     <label class="form-label">Inaugural discount per <span class="size-unit-label">Sq. Yard</span> (₹)</label>
                                     <input type="number" name="launch_discount_per_unit" id="discInput" class="form-control" step="0.01" min="0" value="<?= esc(($project['launch_discount_per_unit'] ?? 0) > 0 ? $project['launch_discount_per_unit'] : '') ?>" placeholder="e.g. 5000">
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-12">
                                     <label class="form-label">Offered price per <span class="size-unit-label">Sq. Yard</span> (₹) <span class="text-muted fw-normal">&mdash; base price</span></label>
                                     <input type="number" name="unit_base_price" id="offeredInput" class="form-control" step="0.01" value="<?= esc($project['unit_base_price'] ?? '') ?>" required>
                                 </div>
@@ -335,67 +360,72 @@ if (is_array($oldPost)) {
                     </div>
                 </div>
             </div>
+            </div>
 
             <!-- PRICE STEPS BY AREA SOLD (plots) -->
-            <div class="card mb-4 border-light-subtle shadow-sm" id="slabCard">
+            <div class="col-xl-4 col-lg-6">
+            <div class="card h-100 mb-0 border-success-subtle bg-success-subtle bg-opacity-10" id="slabCard">
                 <div class="card-body">
-                    <h6 class="fw-bold mb-3"><i class="fas fa-stairs me-2"></i>PRICE STEPS BY AREA SOLD</h6>
+                    <h6 class="text-success-emphasis fw-bold mb-3"><i class="fas fa-chart-line me-2"></i>PRICE STEPS <span class="fw-normal text-muted small">(by area sold)</span></h6>
                     <input type="hidden" name="slab_present" value="1">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-sm align-middle bg-white mb-2">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>After total sold (Sq. Yd)</th>
-                                    <th>Price change per Sq. Yd (&#8377;, &minus; to decrease)</th>
-                                    <th>New price per Sq. Yd (&#8377;)</th>
-                                    <th style="width:44px;"></th>
-                                </tr>
-                            </thead>
-                            <tbody id="slabBody">
-                                <?php foreach (($priceSlabs ?? []) as $s): ?>
-                                <tr>
-                                    <td><input type="number" name="slab_after[]" class="form-control form-control-sm sl-after" min="1" step="any" value="<?= esc(is_numeric($s['after_sqyd']) ? (float) $s['after_sqyd'] : $s['after_sqyd'], 'attr') ?>"></td>
-                                    <td><input type="number" name="slab_change[]" class="form-control form-control-sm sl-change" step="any" value="<?= esc(is_numeric($s['change_per_sqyd']) ? (float) $s['change_per_sqyd'] : $s['change_per_sqyd'], 'attr') ?>"></td>
-                                    <td><input type="text" class="form-control form-control-sm bg-light sl-rate" readonly tabindex="-1"></td>
-                                    <td><button type="button" class="btn btn-sm btn-outline-danger sl-del" aria-label="Remove step"><i class="fas fa-trash"></i></button></td>
-                                </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
+                    <?php /* one box per step, labelled fields like the other two cards (built by slabRowHtml in the script too) */ ?>
+                    <div id="slabBody">
+                        <?php foreach (($priceSlabs ?? []) as $s): ?>
+                        <div class="slab-row">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="slab-title">Step</span>
+                                <button type="button" class="btn btn-sm btn-outline-danger sl-del" aria-label="Remove step"><i class="fas fa-trash"></i></button>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6"><label class="form-label">After sold (sq. yd)</label>
+                                    <input type="number" name="slab_after[]" class="form-control sl-after" min="1" step="any" placeholder="e.g. 10000" value="<?= esc(is_numeric($s['after_sqyd']) ? (float) $s['after_sqyd'] : $s['after_sqyd'], 'attr') ?>"></div>
+                                <div class="col-6"><label class="form-label">Change (&#8377; / sq. yd)</label>
+                                    <input type="number" name="slab_change[]" class="form-control sl-change" step="any" placeholder="e.g. 500 or -500" value="<?= esc(is_numeric($s['change_per_sqyd']) ? (float) $s['change_per_sqyd'] : $s['change_per_sqyd'], 'attr') ?>"></div>
+                                <div class="col-12"><label class="form-label">New price (&#8377; / sq. yd)</label>
+                                    <input type="text" class="form-control sl-rate" readonly tabindex="-1"></div>
+                            </div>
+                        </div>
+                        <?php endforeach; ?>
                     </div>
+                    <p class="small text-muted mb-2" id="slabEmpty">No price steps: every plot sells at the offered price.</p>
+                    <div class="small text-muted mb-2">Use a minus change to lower the price.</div>
                     <button type="button" class="btn btn-sm btn-outline-primary" id="addSlab"><i class="fas fa-plus me-1"></i>Add price step</button>
                 </div>
             </div>
+            </div>
 
             <!-- ADDITIONAL CHARGES (plots and houses) -->
-            <div class="card mb-4 border-info-subtle bg-info-subtle bg-opacity-10" id="chargesCard">
+            <div class="col-xl-4 col-lg-12">
+            <div class="card h-100 mb-0 border-info-subtle bg-info-subtle bg-opacity-10" id="chargesCard">
                 <div class="card-body">
-                    <h6 class="text-info-emphasis fw-bold mb-1"><i class="fas fa-receipt me-2"></i>ADDITIONAL CHARGES (paid at registry)</h6>
+                    <h6 class="text-info-emphasis fw-bold mb-3"><i class="fas fa-receipt me-2"></i>ADDITIONAL CHARGES <span class="fw-normal text-muted small">(paid at registry)</span></h6>
                     <?php $newProj = empty($project['id']); ?>
                     <div class="row g-3">
-                        <div class="col-md-3">
+                        <div class="col-6">
                             <label class="form-label">EDC per <span class="size-unit-label">Sq. Yard</span> (₹)</label>
                             <input type="number" name="edc_per_sqyd" class="form-control" step="0.01" min="0" value="<?= esc($newProj ? '100' : ($project['edc_per_sqyd'] ?? 0)) ?>">
                             <div class="form-text" id="edcPreview"></div>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Maintenance charge (₹)</label>
+                        <div class="col-6">
+                            <label class="form-label">Maintenance (₹)</label>
                             <input type="number" name="maintenance_amount" class="form-control" step="0.01" min="0" value="<?= esc($newProj ? '20000' : ($project['maintenance_amount'] ?? 0)) ?>">
                         </div>
-                        <div class="col-md-2">
-                            <label class="form-label">Maintenance period (years)</label>
+                        <div class="col-4">
+                            <label class="form-label">Period (years)</label>
                             <input type="text" name="maintenance_label" class="form-control" maxlength="60" value="<?= esc($newProj ? '2' : ($project['maintenance_label'] ?? '')) ?>" placeholder="e.g. 2">
                         </div>
-                        <div class="col-md-2">
-                            <label class="form-label">PLC &mdash; single (%)</label>
+                        <div class="col-4">
+                            <label class="form-label">PLC single (%)</label>
                             <input type="number" name="plc_single_percent" class="form-control" step="0.01" min="0" max="100" value="<?= esc($newProj ? '10' : ($project['plc_single_percent'] ?? 0)) ?>">
                         </div>
-                        <div class="col-md-2">
-                            <label class="form-label">PLC &mdash; double (%)</label>
+                        <div class="col-4">
+                            <label class="form-label">PLC double (%)</label>
                             <input type="number" name="plc_double_percent" class="form-control" step="0.01" min="0" max="100" value="<?= esc($newProj ? '15' : ($project['plc_double_percent'] ?? 0)) ?>">
                         </div>
                     </div>
                 </div>
+            </div>
+            </div>
             </div>
 
             <!-- HOUSE TYPES (housing projects) -->
@@ -407,13 +437,13 @@ if (is_array($oldPost)) {
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
-                        <table class="table table-bordered table-sm align-middle bg-white shadow-sm">
-                            <thead class="table-light">
+                        <table class="table table-sm align-middle mb-0 house-price-table">
+                            <thead>
                                 <tr>
-                                    <th style="width:110px;">Size (Sq. Yd)</th>
-                                    <th>Plot Cost (&#8377;)</th>
-                                    <th>Building Cost (&#8377;)</th>
-                                    <th style="white-space:nowrap;min-width:190px;">GST on construction (%)</th>
+                                    <th style="width:14%;">Size (sq. yd)</th>
+                                    <th>Plot (&#8377;)</th>
+                                    <th>Building (&#8377;)</th>
+                                    <th style="width:14%;">GST (%)</th>
                                     <th>Total (&#8377;)</th>
                                 </tr>
                             </thead>
@@ -429,7 +459,7 @@ if (is_array($oldPost)) {
                                     <td><input type="number" name="house_plot_cost[]" class="form-control form-control-sm h-plot" min="0" step="1" value="<?= esc($h['plot_cost'] ?? '', 'attr') ?>"></td>
                                     <td><input type="number" name="house_build_cost[]" class="form-control form-control-sm h-build" min="0" step="1" value="<?= esc($h['building_cost'] ?? '', 'attr') ?>"></td>
                                     <td><input type="number" name="house_gst[]" class="form-control form-control-sm h-gst" min="0" max="100" step="any" placeholder="GST %" value="<?= esc($h['construction_gst_percent'] ?? '', 'attr') ?>"></td>
-                                    <td><input type="text" class="form-control form-control-sm h-total bg-light" readonly></td>
+                                    <td><input type="text" class="form-control form-control-sm h-total fw-bold" readonly tabindex="-1"></td>
                                 </tr>
                                 <?php
                                     // A house type not saved yet is priced without typing: plot cost = size x the offered price
@@ -462,34 +492,33 @@ if (is_array($oldPost)) {
                                 <tr class="h-detail">
                                     <td colspan="5" class="bg-light p-0">
                                       <details class="h-details">
-                                        <summary class="px-3 py-2 small fw-semibold text-success-emphasis" style="cursor:pointer;"><i class="fas fa-calculator me-1"></i><span class="h-sum-text">Cost breakdown</span> <span class="text-muted fw-normal">&mdash; click to open</span></summary>
-                                        <div class="p-3">
-                                        <div class="row g-2 small mb-2 pb-2 border-bottom">
-                                            <div class="col-md-12 fw-semibold text-success-emphasis">Cost breakdown <span class="text-muted fw-normal">(defaults follow the company's plot &amp; construction summary sheet)</span></div>
-                                            <div class="col-md-3"><label class="form-label mb-0">Plot cost</label>
+                                        <summary class="h-sum"><i class="fas fa-chevron-right h-chev"></i><span class="h-sum-text">Cost details</span><span class="h-sum-hint">Edit rates</span></summary>
+                                        <div class="h-detail-body">
+                                        <div class="row g-2">
+                                            <div class="col-md-3"><label class="form-label">Plot cost by</label>
                                                 <select name="house_plot_mode[]" class="form-select form-select-sm h-pmode">
-                                                    <option value="rate" <?= ($h['plot_cost_mode'] ?? 'fixed') === 'rate' ? 'selected' : '' ?>>Plot size &times; rate per sq.yd</option>
+                                                    <option value="rate" <?= ($h['plot_cost_mode'] ?? 'fixed') === 'rate' ? 'selected' : '' ?>>Size &times; rate</option>
                                                     <option value="fixed" <?= ($h['plot_cost_mode'] ?? 'fixed') !== 'rate' ? 'selected' : '' ?>>Fixed amount</option>
                                                 </select></div>
-                                            <div class="col-md-2"><label class="form-label mb-0">Plot rate / sq.yd (&#8377;)</label>
+                                            <div class="col-md-3"><label class="form-label">Plot rate (&#8377;/sq.yd)</label>
                                                 <input type="number" name="house_plot_rate[]" class="form-control form-control-sm h-prate" min="0" step="any" value="<?= esc($h['plot_rate'] ?? '', 'attr') ?>"
                                                        data-auto="<?= (empty($h['plot_rate']) || abs((float) $h['plot_rate'] - (float) ($project['unit_base_price'] ?? 0)) < 0.005) ? '1' : '0' ?>"></div>
-                                            <div class="col-md-3"><label class="form-label mb-0">Construction cost</label>
+                                            <div class="col-md-3"><label class="form-label">Building cost by</label>
                                                 <select name="house_build_mode[]" class="form-select form-select-sm h-bmode">
-                                                    <option value="per_sqft" <?= ($h['building_cost_mode'] ?? 'fixed') === 'per_sqft' ? 'selected' : '' ?>>Built-up area (sq.ft) &times; rate &mdash; grows with size</option>
+                                                    <option value="per_sqft" <?= ($h['building_cost_mode'] ?? 'fixed') === 'per_sqft' ? 'selected' : '' ?>>Built-up &times; rate</option>
                                                     <option value="fixed" <?= ($h['building_cost_mode'] ?? 'fixed') !== 'per_sqft' ? 'selected' : '' ?>>Fixed amount</option>
                                                 </select></div>
-                                            <div class="col-md-2"><label class="form-label mb-0">Rate / sq.ft (&#8377;)</label>
+                                            <div class="col-md-3"><label class="form-label">Build rate (&#8377;/sq.ft)</label>
                                                 <input type="number" name="house_build_rate[]" class="form-control form-control-sm h-brate" min="0" step="any" value="<?= esc($h['construction_rate'] ?? '', 'attr') ?>"></div>
-                                            <div class="col-md-2"><label class="form-label mb-0">Built-up (sq.ft)</label>
+                                            <div class="col-md-3"><label class="form-label">Built-up (sq.ft)</label>
                                                 <input type="number" name="house_build_sqft[]" class="form-control form-control-sm h-bsqft" min="0" step="0.01" value="<?= esc($h['construction_sqft'] ?? '', 'attr') ?>"
                                                        data-auto="<?= (empty($h['construction_sqft']) || abs((float) $h['construction_sqft'] - (float) ($h['size_value'] ?? 0) * 18.6) < 0.01) ? '1' : '0' ?>"></div>
-                                            <div class="col-md-5"><label class="form-label mb-0">Cost note shown to the buyer</label>
+                                            <div class="col-md-3"><label class="form-label">Note for buyer</label>
                                                 <input type="text" name="house_cost_note[]" class="form-control form-control-sm h-note" maxlength="120" placeholder="e.g. Construction rate + GST" value="<?= esc(($h['cost_note'] ?? '') !== '' ? $h['cost_note'] : 'Construction rate + GST', 'attr') ?>"
                                                        data-auto="<?= preg_match('/^(Construction rate \+ ([\d.]+% )?GST)?$/', (string) ($h['cost_note'] ?? '')) ? '1' : '0' ?>"></div>
-                                            <div class="col-md-2"><label class="form-label mb-0">Rent / unit / month: min (&#8377;)</label>
+                                            <div class="col-md-3"><label class="form-label">Rent min (&#8377;/month)</label>
                                                 <input type="number" name="house_rent_min[]" class="form-control form-control-sm" min="0" step="1" value="<?= esc($h['rent_min'] ?? '', 'attr') ?>"></div>
-                                            <div class="col-md-2"><label class="form-label mb-0">Rent / unit / month: max (&#8377;)</label>
+                                            <div class="col-md-3"><label class="form-label">Rent max (&#8377;/month)</label>
                                                 <input type="number" name="house_rent_max[]" class="form-control form-control-sm" min="0" step="1" value="<?= esc($h['rent_max'] ?? '', 'attr') ?>"></div>
                                         </div>
                                         </div>
@@ -542,12 +571,77 @@ if (is_array($oldPost)) {
 .proj-tabs .nav-link { border: 0; border-bottom: 3px solid transparent; color: #6b7280; font-weight: 600; padding: 10px 16px; white-space: nowrap; background: none; }
 .proj-tabs .nav-link:hover { color: #1d1d1f; }
 .proj-tabs .nav-link.active { color: #f45d3d; border-bottom-color: #f45d3d; background: none; }
-.pd-form .col-form-label { font-weight: 600; color: #374151; font-size: .9rem; padding-top: 0; padding-bottom: 0; }
+.pd-form .col-form-label { font-weight: 600; color: #374151; font-size: .9rem; padding-top: .55rem; padding-bottom: 0; }
+/* the description and embed boxes start one line tall, like the other fields, and grow when dragged */
+.pd-form .pd-desc { min-height: calc(1.5em + .75rem + 2px); resize: vertical; }
 .pd-form .form-control, .pd-form .form-select { background-color: #f6f7f9; border-color: #e3e6eb; }
 .pd-form .form-control:focus, .pd-form .form-select:focus { background-color: #fff; }
 .pd-type .dropdown-item { cursor: pointer; padding: 8px 10px; }
 .pd-type .dropdown-item:active { background: #fdeee9; color: inherit; }
+/* Plot rows: each row is a card of labelled fields that wrap, so no column is out of sight (labels come from the
+   table head, copied into data-label by the script). The loaded-plot list does the same below 1200px. */
+.price-cards > div:has(> .card[hidden]) { display: none; }
+/* House types: one block per house, the totals row on top, the rates folded under it */
+.house-price-table { border-collapse: separate; border-spacing: 0; }
+.house-price-table tbody tr:not(.h-detail) td { position: relative; }
+.house-price-table thead th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; border: 0; padding: 0 6px 6px; }
+.house-price-table tbody tr:not(.h-detail) td { background: #fff; border: 0; border-top: 1px solid #e5e7eb; padding: 10px 6px 6px; }
+.house-price-table tbody tr:not(.h-detail) td:first-child { border-left: 1px solid #e5e7eb; border-top-left-radius: 12px; }
+.house-price-table tbody tr:not(.h-detail) td:last-child { border-right: 1px solid #e5e7eb; border-top-right-radius: 12px; }
+.house-price-table tr.h-detail > td { background: #fff !important; border: 1px solid #e5e7eb; border-top: 0; border-radius: 0 0 12px 12px; padding: 0 !important; }
+.house-price-table .h-total { background: #ecfdf3; border-color: #bbf7d0; color: #166534; }
+.h-sum { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px; color: #374151; cursor: pointer; list-style: none; border-top: 1px dashed #e5e7eb; }
+.h-sum::-webkit-details-marker { display: none; }
+.h-sum .h-chev { font-size: 10px; color: #16a34a; transition: transform .15s; }
+details[open] > .h-sum .h-chev { transform: rotate(90deg); }
+.h-sum .h-sum-text { flex: 1; font-weight: 600; }
+.h-sum .h-sum-hint { font-size: 12px; color: #16a34a; }
+.h-detail-body { padding: 4px 12px 12px; }
+.h-detail-body .form-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; margin-bottom: 3px; }
+.price-cards .form-label { font-size: .85rem; margin-bottom: .25rem; }
+/* price steps: one light box per step, labelled fields like the other two cards */
+.slab-row { background: rgba(255, 255, 255, .7); border: 1px solid #d1e7dd; border-radius: 12px; padding: 10px 12px 12px; margin-bottom: 10px; }
+.slab-row .slab-title { font-size: .8rem; font-weight: 700; color: #0f5132; text-transform: uppercase; letter-spacing: .04em; }
+.slab-row .sl-rate { background: #f6f7f9; font-weight: 600; }
+.stack-table, .stack-table tbody { display: block; counter-reset: runrow; }
+.stack-table thead { display: none; }
+/* equal columns, so every field lines up with the one above it: 8 per line (2 lines) on wide screens */
+.stack-table tr { counter-increment: runrow; position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px 12px; padding: 46px 16px 14px; margin-bottom: 12px; border: 1px solid #e9ecef; border-radius: 12px; background: #fff; }
+.stack-table td { display: block; padding: 0; border: 0; min-width: 0; }
+.stack-table td::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the card's top bar: "Row n" on the left, delete in the top-right corner */
+.stack-table td.cell-del { position: absolute; top: 10px; left: 16px; right: 12px; display: flex; align-items: center; justify-content: space-between; }
+.stack-table td.cell-del::before { content: "Row " counter(runrow); margin: 0; font-size: 12px; color: #374151; }
+.stack-table .form-control, .stack-table .form-select { width: 100%; }
+.sheet-pages .page-link { min-width: 34px; text-align: center; border-radius: 8px !important; margin: 0 2px; color: #374151; }
+.sheet-pages .page-item.active .page-link { background: #f45d3d; border-color: #f45d3d; color: #fff; }
+.sheet-pages .page-item.disabled .page-link { color: #c0c4cc; }
+@media (max-width: 1199.98px) { .stack-table tr { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) {
+    .stack-table tr, .sheet-table tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+    /* the loaded-plot list: every column fits the width, headings may wrap, compact fields */
+    .sheet-table { table-layout: fixed; width: 100%; }
+    .sheet-table th { white-space: normal; font-size: 11px; line-height: 1.2; vertical-align: bottom; padding: 6px 4px; }
+    .sheet-table td { padding: 4px; }
+    .sheet-table .form-control, .sheet-table .form-select { width: 100%; min-width: 0; padding: .2rem .4rem; font-size: .8rem; border-radius: 8px; }
+    .sheet-table .form-select { padding-right: 1.3rem; background-position: right .3rem center; }
+    /* a narrow field opens wider and a little larger while pointed at or typed in, so its whole value reads */
+    .sheet-table td { position: relative; }
+    .sheet-table .form-control:hover, .sheet-table .form-control:focus { position: relative; z-index: 3; width: max(100%, 190px); font-size: .9rem; box-shadow: 0 6px 18px rgba(16, 24, 40, .16); background: #fff; transition: width .12s ease; }
+}
+@media (max-width: 1199.98px) {
+    .sheet-table, .sheet-table tbody { display: block; }
+    .sheet-table thead { display: none; }
+    .sheet-table tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px 10px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid #e9ecef; border-radius: 12px; }
+    .sheet-table td { display: block; padding: 0; border: 0; min-width: 0; }
+    .sheet-table td::before { content: attr(data-label); display: block; margin-bottom: 3px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: #6b7280; }
+    .sheet-table td.cell-del { display: flex; align-items: flex-end; justify-content: flex-end; }
+    .sheet-table td.cell-del::before { content: none; }
+}
 </style>
+<script src="<?= base_url('assets/js/inventory-csv.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/inventory-csv.js') ?>"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // A required field on a hidden tab blocks the save without a visible message: open its tab first.
@@ -605,7 +699,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // rows added in the draft (price steps) are re-created before the values go back in
         const slabB = document.getElementById('slabBody');
         if (slabB && typeof addSlabRow === 'function') {
-            while (slabB.rows.length < (data.fields['slab_after[]'] || []).length) addSlabRow();
+            while (slabB.querySelectorAll('.slab-row').length < (data.fields['slab_after[]'] || []).length) addSlabRow();
         }
         const seen = {};
         draftFields().forEach(el => {
@@ -618,6 +712,7 @@ document.addEventListener('DOMContentLoaded', function() {
         projForm.querySelectorAll('.pd-type-opt, #bspInput, #discInput').forEach(el => el.dispatchEvent(new Event(el.type === 'checkbox' ? 'change' : 'input', { bubbles: true })));
         if (typeof syncHouseSizes === 'function') { syncHouseSizes(); houseComputeAll(); }
         if (typeof slabRates === 'function') slabRates();
+        if (window.renderPlotSheet) window.renderPlotSheet();
         if (tabBtns[data.tab] && window.bootstrap) bootstrap.Tab.getOrCreateInstance(tabBtns[data.tab]).show();
         return true;
     }
@@ -701,6 +796,12 @@ document.addEventListener('DOMContentLoaded', function() {
     [cbPlot, cbHousing].forEach(c => { if (c) c.addEventListener('change', applyType); });
     // Inventory tab: plot / house runs.
     const runBody = document.querySelector('#plotRunsTable tbody');
+    // each field of a plot row shows its column name (the rows are cards: see .stack-table); added rows are copies
+    if (runBody) {
+        const runHeads = [...document.querySelectorAll('#plotRunsTable thead th')].map(th => th.textContent.trim());
+        runBody.querySelectorAll('.run-row').forEach(tr => [...tr.children].forEach((td, i) => { if (runHeads[i]) td.dataset.label = runHeads[i]; }));
+    }
+    const savedInventoryNumbers = <?= json_encode($isEdit ? array_column((new \App\Models\ProjectPlotModel())->select('plot_no')->where('project_id', (int) $projectId)->findAll(), 'plot_no') : [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     function houseNames() {
         return [...document.querySelectorAll('input[name="house_name[]"]')].filter(i => !i.disabled).map(i => i.value.trim()).filter(Boolean);
     }
@@ -754,18 +855,17 @@ document.addEventListener('DOMContentLoaded', function() {
         const summary = document.getElementById('inventoryGroupSummary');
         if (!summary || !runBody) return;
         const blocks = new Map();
-        const used = new Set();
+        const used = new Set(savedInventoryNumbers.map(InventoryCsv.key));
         let total = 0, area = 0;
         runBody.querySelectorAll('.run-row').forEach(row => {
             const input = row.querySelector('[name="run_numbers[]"]');
-            const parts = input.value.trim().split(/[,\s]+/).filter(Boolean);
-            const valid = parts.every(n => /^\d+$/.test(n) && Number(n) >= 1 && Number(n) <= 999999999);
-            const numbers = valid ? parts.map(Number) : [];
+            const parsed = input.value.trim() ? InventoryCsv.numbers(input.value) : {numbers: [], error: ''};   // ranges like 1-10 count every number
+            const numbers = parsed.numbers;
             const blockKey = row.querySelector('[name="run_block[]"]').value.trim().toLowerCase();
-            let error = !valid ? 'Use numbers separated by commas.' : parts.length > 2000 ? 'Use up to 2,000 numbers per row.' : '';
+            let error = parsed.error;
             numbers.forEach(n => {
-                const key = `${blockKey}:${n}`;
-                if (used.has(key)) error = `Number ${n} is repeated in this block. Use it only once.`;
+                const key = InventoryCsv.key(blockKey ? `${blockKey}-${n}` : String(n));
+                if (used.has(key)) error = `Number ${n} is already saved or entered in this block.`;
                 used.add(key);
             });
             input.setCustomValidity(error);
@@ -793,6 +893,195 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     if (runBody) {
+        const csvInput = document.getElementById('plotsCsv');
+        const csvMessage = document.getElementById('csvReviewMessage');
+        let csvLoading = false;
+        csvInput.closest('form').addEventListener('submit', e => {
+            if (csvLoading) {
+                e.preventDefault();
+                csvMessage.textContent = 'Please wait for the CSV rows to load before saving.';
+            }
+        });
+        // Plot sheet: the server reads it (xlsx or CSV), the plots show below to be checked and corrected,
+        // and the table goes with the project as one JSON field (a field per cell would pass PHP's input limit).
+        const sheetJson = document.getElementById('sheetJson'), sheetBody = document.getElementById('sheetBody');
+        // the plot sheet's columns, in its order: [key, heading, text | num | facing | auto] (ProjectPlotModel::SHEET_COLUMNS)
+        const sheetDef = <?= json_encode(array_map(static fn ($k, $c) => [$k, $c[0], $c[2]], array_keys(\App\Models\ProjectPlotModel::SHEET_COLUMNS), \App\Models\ProjectPlotModel::SHEET_COLUMNS), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const sheetCols = sheetDef.filter(d => d[2] !== 'auto').map(d => d[0]);
+        const sheetAuto = (k, r, i) => k === 'sr_no' ? i + 1 : k === 'plot_count' ? 1
+            : (parseFloat(r.size_value) > 0 ? (parseFloat(r.size_value) * 0.83612736).toFixed(2) : '');   // AREA (SQM) from sq. yd
+        let sheetRows = [];
+        try { sheetRows = JSON.parse(sheetJson.value || '[]'); } catch (e) { sheetRows = []; }
+        const escA = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        function sheetStore() {
+            sheetJson.value = sheetRows.length ? JSON.stringify(sheetRows) : '';
+            const savedN = sheetRows.filter(r => r.id).length;
+            document.getElementById('sheetCount').textContent = sheetRows.length + ' plots' + (savedN ? ' (' + savedN + ' saved, ' + (sheetRows.length - savedN) + ' new)' : '') + ' · '
+                + sheetRows.reduce((t, r) => t + (parseFloat(r.size_value) || 0), 0).toLocaleString('en-IN', {maximumFractionDigits: 2}) + ' sq. yd';
+            document.getElementById('sheetReview').hidden = !sheetRows.length;
+        }
+        // The list shows the serial, then Block, then the rest (the block's plot range is not shown: the plot numbers hold it).
+        // (NO. OF PLOT is always 1, so it is not shown either; the serial reads "Sr. No.")
+        const sheetView = [['sr_no', 'Sr. No.', 'auto'], ...sheetDef.filter(d => d[0] === 'block'),
+            ...sheetDef.filter(d => !['sr_no', 'block', 'block_range', 'plot_count'].includes(d[0]))];
+        // share of the width per column (table-layout: fixed), so the whole row is visible without scrolling
+        const sheetWidth = (k, kind) => ({sr_no: 4, plot_count: 4, block: 5, plot_no: 6, width: 6, length: 6, area_sqm: 6, size_value: 7, facing: 8, remark: 9, front: 9})[k] || 7;
+        document.getElementById('sheetHead').innerHTML = sheetView.map(([k, head, kind]) =>
+            '<th style="width:' + sheetWidth(k, kind) + '%">' + escA(head) + '</th>').join('') + '<th style="width:4%"></th>';
+        let SHEET_PAGE = 10;
+        let sheetPage = 0;
+        function renderSheet() {
+            try { sheetRows = JSON.parse(sheetJson.value || '[]'); } catch (e) { sheetRows = []; }
+            const q = document.getElementById('sheetFind').value.trim().toLowerCase();
+            const shown = sheetRows.map((r, i) => i).filter(i => q === '' || String(sheetRows[i].plot_no || '').toLowerCase().includes(q));
+            const pages = Math.max(1, Math.ceil(shown.length / SHEET_PAGE));
+            sheetPage = Math.min(Math.max(0, sheetPage), pages - 1);
+            sheetBody.innerHTML = shown.slice(sheetPage * SHEET_PAGE, (sheetPage + 1) * SHEET_PAGE).map(i => {
+                const r = sheetRows[i];
+                return '<tr data-i="' + i + '">' + sheetView.map(([k, head, kind]) => kind === 'auto'
+                    ? '<td class="text-muted small text-nowrap" data-label="' + escA(head) + '" data-auto="' + k + '">' + sheetAuto(k, r, i) + '</td>'
+                    : kind === 'facing'
+                    ? '<td data-label="' + escA(head) + '"><select class="form-select form-select-sm" data-k="facing" aria-label="' + escA(head) + '">'
+                        + ['', 'East', 'West', 'North', 'South'].map(f => '<option value="' + f + '"' + (f.toLowerCase() === String(r.facing || '').trim().toLowerCase() ? ' selected' : '') + '>' + (f || '—') + '</option>').join('') + '</select></td>'
+                    : '<td data-label="' + escA(head) + '"><input class="form-control form-control-sm" data-k="' + k + '" aria-label="' + escA(head) + '" title="' + escA(r[k]) + '" value="' + escA(r[k]) + '"'
+                        + ((r.id && k === 'plot_no') || (r.id && k === 'size_value' && r.status && r.status !== 'available') ? ' readonly' : '') + '"'
+                        + (kind === 'num' ? ' type="number" step="0.01" min="0"' : '') + '></td>').join('')
+                    + '<td class="cell-del">' + (r.id
+                        ? '<span class="badge rounded-pill text-bg-light border" title="Saved plot: delete it in Plot Inventory">' + escA(r.status || 'saved') + '</span>'
+                        : '<button type="button" class="btn btn-sm btn-outline-danger sheet-del" aria-label="Remove plot ' + escA(r.plot_no) + '"><i class="fas fa-trash-alt"></i></button>') + '</td></tr>';
+            }).join('') || '<tr><td colspan="' + (sheetView.length + 1) + '" class="text-muted small text-center py-3">No plot matches.</td></tr>';
+            document.getElementById('sheetPageInfo').textContent = 'Plots ' + (shown.length ? sheetPage * SHEET_PAGE + 1 : 0) + '–'
+                + Math.min(shown.length, (sheetPage + 1) * SHEET_PAGE) + ' of ' + shown.length;
+            // ‹ 1 … 4 5 6 … 53 ›: the first, the last and the pages around the current one, each a click away
+            const nums = [...new Set([0, sheetPage - 1, sheetPage, sheetPage + 1, pages - 1].filter(p => p >= 0 && p < pages))].sort((a, b) => a - b);
+            const item = (p, label, opts = {}) => '<li class="page-item' + (opts.active ? ' active' : '') + (opts.disabled ? ' disabled' : '') + '">'
+                + '<button type="button" class="page-link" data-page="' + p + '"' + (opts.active ? ' aria-current="page"' : '') + (opts.disabled ? ' disabled' : '')
+                + (opts.aria ? ' aria-label="' + opts.aria + '"' : '') + '>' + label + '</button></li>';
+            let links = item(sheetPage - 1, '&lsaquo;', {disabled: sheetPage === 0, aria: 'Previous page'});
+            nums.forEach((p, n) => {
+                if (n && p - nums[n - 1] > 1) links += '<li class="page-item disabled"><span class="page-link">&hellip;</span></li>';
+                links += item(p, p + 1, {active: p === sheetPage, aria: 'Page ' + (p + 1)});
+            });
+            links += item(sheetPage + 1, '&rsaquo;', {disabled: sheetPage >= pages - 1, aria: 'Next page'});
+            document.getElementById('sheetPager').innerHTML = pages > 1 ? links : '';
+            sheetStore();
+        }
+        document.getElementById('sheetPager').addEventListener('click', e => {
+            const b = e.target.closest('[data-page]');
+            if (b && !b.disabled) { sheetPage = Number(b.dataset.page); renderSheet(); }
+        });
+        document.getElementById('sheetPageSize').addEventListener('change', e => {
+            const first = sheetPage * SHEET_PAGE;   // keep the plot at the top of the page in view
+            SHEET_PAGE = Number(e.target.value) || 10;
+            sheetPage = Math.floor(first / SHEET_PAGE);
+            renderSheet();
+        });
+        sheetBody.addEventListener('input', e => {
+            const k = e.target.dataset.k, tr = e.target.closest('tr');
+            if (k && tr) {
+                sheetRows[tr.dataset.i][k] = e.target.value; sheetStore();
+                if (e.target.tagName === 'INPUT') e.target.title = e.target.value;
+                const sqm = tr.querySelector('[data-auto="area_sqm"]');
+                if (sqm && k === 'size_value') sqm.textContent = sheetAuto('area_sqm', sheetRows[tr.dataset.i]);
+            }
+        });
+        sheetBody.addEventListener('click', e => {
+            const b = e.target.closest('.sheet-del');
+            if (b) { sheetRows.splice(b.closest('tr').dataset.i, 1); sheetJson.value = JSON.stringify(sheetRows); renderSheet(); }
+        });
+        document.getElementById('sheetAdd').addEventListener('click', () => {
+            const last = sheetRows[sheetRows.length - 1] || {};
+            sheetRows.push(Object.fromEntries(sheetCols.map(k => [k, k === 'block' ? (last.block || '') : ''])));
+            sheetJson.value = JSON.stringify(sheetRows);
+            document.getElementById('sheetFind').value = '';
+            sheetPage = Math.ceil(sheetRows.length / SHEET_PAGE) - 1;   // the new plot's page
+            renderSheet();
+            sheetBody.lastElementChild.querySelector('[data-k="plot_no"]').focus();
+        });
+        document.getElementById('sheetClear').addEventListener('click', () => {
+            if (!confirm('Remove the plots not saved yet from this list? Saved plots stay.')) return;
+            sheetJson.value = JSON.stringify(sheetRows.filter(r => r.id)); renderSheet(); csvMessage.textContent = '';
+        });
+        document.getElementById('sheetFind').addEventListener('input', () => { sheetPage = 0; renderSheet(); });
+        window.renderPlotSheet = renderSheet;   // the draft restore re-draws the list
+        renderSheet();
+
+        document.getElementById('loadSheetBtn').addEventListener('click', async () => {
+            const file = csvInput.files[0];
+            if (!file) { csvMessage.className = 'small text-danger'; csvMessage.textContent = 'Choose the plot sheet first.'; return; }
+            csvLoading = true; csvInput.disabled = true;
+            csvMessage.className = 'small text-muted';
+            csvMessage.textContent = 'Reading the sheet…';
+            try {
+                if (!/\.(csv|xlsx)$/i.test(file.name) || file.size > 5 * 1024 * 1024) throw new Error('Choose an .xlsx or CSV file smaller than 5 MB.');
+                const text = /\.xlsx$/i.test(file.name) ? '' : await file.text();
+                if (!text || /plot no/i.test(text.split(/\r?\n/, 1)[0])) {
+                    const tokenEl = projForm.querySelector('input[name="<?= csrf_token() ?>"]');
+                    const fd = new FormData();
+                    fd.append('sheet', file);
+                    fd.append('<?= csrf_token() ?>', tokenEl ? tokenEl.value : '');
+                    const res = await fetch('<?= site_url('projectplots/readsheet') ?>', {method: 'POST', body: fd, headers: {'X-Requested-With': 'XMLHttpRequest'}});
+                    const data = await res.json().catch(() => ({}));
+                    if (data.csrf && tokenEl) tokenEl.value = data.csrf;
+                    if (!res.ok || data.error || !Array.isArray(data.rows)) throw new Error(data.error || 'Could not read the sheet.');
+                    const unsaved = sheetRows.filter(r => !r.id).length;
+                    if (unsaved && !confirm('Replace the ' + unsaved + ' new plots in the list with this sheet? Saved plots stay.')) { csvMessage.textContent = ''; return; }
+                    const keyOf = v => InventoryCsv.key(String(v || '').replace(/^(\d+)\s+([A-Za-z])$/, '$1$2'));
+                    const savedRows = sheetRows.filter(r => r.id), byNo = new Map(savedRows.map(r => [keyOf(r.plot_no), r]));
+                    const added = [];
+                    data.rows.forEach(r => {
+                        const row = Object.fromEntries(sheetCols.map(k => [k, r[k] ?? '']));
+                        const old = byNo.get(keyOf(row.plot_no));
+                        if (old) Object.assign(old, row, {id: old.id, status: old.status, plot_no: old.plot_no}); else added.push(row);
+                    });
+                    sheetJson.value = JSON.stringify([...savedRows, ...added]);
+                    sheetPage = 0;
+                    renderSheet();
+                    csvMessage.className = 'small text-success';
+                    csvMessage.textContent = `${data.rows.length} plots loaded from ${file.name}. Check them below, then save the project.`;
+                    return;
+                }
+                syncRunHouses();
+                const existing = [...savedInventoryNumbers];
+                runBody.querySelectorAll('.run-row').forEach(row => {
+                    const input = row.querySelector('[name="run_numbers[]"]');
+                    if (!input.checkValidity()) throw new Error('Fix the marked plot numbers in the table first.');
+                    const block = row.querySelector('[name="run_block[]"]').value.trim();
+                    InventoryCsv.numbers(input.value).numbers.forEach(n => existing.push(block ? block + '-' + n : String(n)));
+                });
+                const types = [...runBody.querySelector('.run-house').options].filter(o => !o.disabled).map(o => {
+                    const name = o.value.replace(/^(house|bld):/, '');
+                    const house = [...document.querySelectorAll('[name="house_name[]"]')].find(i => i.value.trim() === name);
+                    return {value: o.value, size: house?.closest('tr').querySelector('[name="house_size[]"]').value};
+                });
+                const groups = InventoryCsv.groups(text, types, existing);
+                const fragment = document.createDocumentFragment();
+                groups.forEach(g => {
+                    const row = runBody.querySelector('.run-row').cloneNode(true);
+                    const values = {run_block: g.block, run_numbers: g.numbers.join(', '), run_count: g.numbers.length, run_sizes: g.size, run_type: g.type, run_facing: g.facing, run_plc: g.plc, run_corner: g.corner, run_khasra: g.khasra,
+                        run_width: '', run_length: '', run_front: '', run_north: '', run_south: '', run_back: '', run_remark: ''};
+                    Object.entries(values).forEach(([name, value]) => {
+                        const el = row.querySelector(`[name="${name}[]"]`);
+                        el.value = value; el.setCustomValidity('');
+                    });
+                    row.querySelector('.run-house').dataset.value = g.type;
+                    fragment.appendChild(row);
+                });
+                // Only remove completely unused starter rows after the whole file passes validation.
+                runBody.querySelectorAll('.run-row').forEach(row => {
+                    if (['run_numbers', 'run_block', 'run_sizes', 'run_khasra'].every(n => !row.querySelector(`[name="${n}[]"]`).value.trim())) row.remove();
+                });
+                runBody.appendChild(fragment);
+                syncRunHouses();
+                csvMessage.className = 'small text-success';
+                csvMessage.textContent = `${groups.reduce((sum, g) => sum + g.numbers.length, 0)} plots / houses added to the table. Check the rows, then save the project.`;
+            } catch (error) {
+                csvMessage.className = 'small text-danger';
+                csvMessage.textContent = `${error.message} No CSV rows were added.`;
+            } finally {
+                csvLoading = false; csvInput.disabled = false; csvInput.value = '';
+            }
+        });
         document.getElementById('addRunBtn').addEventListener('click', function () {
             const row = runBody.querySelector('.run-row').cloneNode(true);
             const last = runBody.lastElementChild;
@@ -854,7 +1143,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const slabBody = document.getElementById('slabBody');
     function slabRates() {
         if (!slabBody) return;
-        const rows = [...slabBody.querySelectorAll('tr')];
+        const rows = [...slabBody.querySelectorAll('.slab-row')];
+        rows.forEach((row, i) => { row.querySelector('.slab-title').textContent = 'Step ' + (i + 1); });
+        document.getElementById('slabEmpty').hidden = rows.length > 0;
         const sorted = rows.map(tr => ({ tr, a: parseFloat(tr.querySelector('.sl-after').value), c: parseFloat(tr.querySelector('.sl-change').value) || 0 }))
             .sort((x, y) => (isNaN(x.a) ? Infinity : x.a) - (isNaN(y.a) ? Infinity : y.a));
         let rate = parseFloat((offEl || {}).value) || 0;
@@ -867,17 +1158,27 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     function addSlabRow() {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td><input type="number" name="slab_after[]" class="form-control form-control-sm sl-after" min="1" step="any" placeholder="e.g. 10000"></td>
-            <td><input type="number" name="slab_change[]" class="form-control form-control-sm sl-change" step="any" placeholder="e.g. 500 or -500"></td>
-            <td><input type="text" class="form-control form-control-sm bg-light sl-rate" readonly tabindex="-1"></td>
-            <td><button type="button" class="btn btn-sm btn-outline-danger sl-del" aria-label="Remove step"><i class="fas fa-trash"></i></button></td>`;
-        slabBody.appendChild(tr);
-        return tr;
+        const row = document.createElement('div');
+        row.className = 'slab-row';
+        row.innerHTML = `<div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="slab-title">Step</span>
+                <button type="button" class="btn btn-sm btn-outline-danger sl-del" aria-label="Remove step"><i class="fas fa-trash"></i></button>
+            </div>
+            <div class="row g-2">
+                <div class="col-6"><label class="form-label">After sold (sq. yd)</label>
+                    <input type="number" name="slab_after[]" class="form-control sl-after" min="1" step="any" placeholder="e.g. 10000"></div>
+                <div class="col-6"><label class="form-label">Change (&#8377; / sq. yd)</label>
+                    <input type="number" name="slab_change[]" class="form-control sl-change" step="any" placeholder="e.g. 500 or -500"></div>
+                <div class="col-12"><label class="form-label">New price (&#8377; / sq. yd)</label>
+                    <input type="text" class="form-control sl-rate" readonly tabindex="-1"></div>
+            </div>`;
+        slabBody.appendChild(row);
+        slabRates();
+        return row;
     }
     if (slabBody) {
         document.getElementById('addSlab').addEventListener('click', () => { addSlabRow().querySelector('.sl-after').focus(); });
-        slabBody.addEventListener('click', e => { const b = e.target.closest('.sl-del'); if (b) { b.closest('tr').remove(); slabRates(); } });
+        slabBody.addEventListener('click', e => { const b = e.target.closest('.sl-del'); if (b) { b.closest('.slab-row').remove(); slabRates(); } });
         slabBody.addEventListener('input', slabRates);
         [bspEl, discEl, offEl].forEach(el => { if (el) el.addEventListener('input', () => setTimeout(slabRates)); });
         slabRates();
@@ -947,9 +1248,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const sumEl = d.querySelector('.h-sum-text');
         if (sumEl) {
             const gst = num(tr.querySelector('.h-gst'));
-            sumEl.textContent = 'Plot ' + (size || 0) + ' sq.yd' + (pRate ? ' \u00d7 ' + m2(num(pr)) : '') + ' = ' + m2(num(plot)) +
-                '  +  Construction ' + (bRate ? num(d.querySelector('.h-bsqft')) + ' sq.ft \u00d7 ' + m2(num(d.querySelector('.h-brate'))) + (gst ? ' + ' + gst + '% GST' : '') + ' = ' : '') + m2(num(build)) +
-                '  =  ' + m2(num(plot) + num(build));
+            const lakh = n => { n = Number(n) || 0; return '\u20b9' + (n >= 1e7 ? (n / 1e7).toFixed(2) + ' Cr' : n >= 1e5 ? (n / 1e5).toFixed(2) + ' L' : n.toLocaleString('en-IN')); };
+            sumEl.textContent = (size || 0) + ' sq.yd  \u00b7  Plot ' + lakh(num(plot)) + '  +  Building ' + lakh(num(build)) + (gst ? ' (incl. ' + gst + '% GST)' : '')
+                + '  =  ' + lakh(num(plot) + num(build));
+            sumEl.title = 'Plot ' + (size || 0) + ' sq.yd' + (pRate ? ' \u00d7 ' + m2(num(pr)) : '') + ' = ' + m2(num(plot)) + '; Building ' + (bRate ? num(d.querySelector('.h-bsqft')) + ' sq.ft \u00d7 ' + m2(num(d.querySelector('.h-brate'))) : '') + ' = ' + m2(num(build));
         }
     }
     function houseComputeAll() { document.querySelectorAll('#houseContainer tr:not(.h-detail)').forEach(houseCompute); houseTotals(); }
@@ -984,31 +1286,30 @@ document.addEventListener('DOMContentLoaded', function() {
             <td><input type="number" name="house_plot_cost[]" class="form-control form-control-sm h-plot" min="0" step="1"></td>
             <td><input type="number" name="house_build_cost[]" class="form-control form-control-sm h-build" min="0" step="1"></td>
             <td><input type="number" name="house_gst[]" class="form-control form-control-sm h-gst" min="0" max="100" step="any" placeholder="GST %"></td>
-            <td><input type="text" class="form-control form-control-sm h-total bg-light" readonly></td>`;
+            <td><input type="text" class="form-control form-control-sm h-total fw-bold" readonly tabindex="-1"></td>`;
         houseContainer.appendChild(tr);
         const dr = document.createElement('tr');
         dr.className = 'h-detail';
         const baseRateEl = document.getElementById('offeredInput');
         const defPlotRate = (baseRateEl && parseFloat(baseRateEl.value) > 0) ? baseRateEl.value : '';
         dr.innerHTML = `<td colspan="5" class="bg-light p-0"><details class="h-details">
-        <summary class="px-3 py-2 small fw-semibold text-success-emphasis" style="cursor:pointer;"><i class="fas fa-calculator me-1"></i><span class="h-sum-text">Cost breakdown</span></summary><div class="p-3">
-        <div class="row g-2 small mb-2 pb-2 border-bottom">
-            <div class="col-md-12 fw-semibold text-success-emphasis">Cost breakdown <span class="text-muted fw-normal">(defaults follow the company's plot &amp; construction summary sheet)</span></div>
-            <div class="col-md-3"><label class="form-label mb-0">Plot cost</label>
-                <select name="house_plot_mode[]" class="form-select form-select-sm h-pmode"><option value="rate" selected>Plot size &times; rate per sq.yd</option><option value="fixed">Fixed amount</option></select></div>
-            <div class="col-md-2"><label class="form-label mb-0">Plot rate / sq.yd (&#8377;)</label>
+        <summary class="h-sum"><i class="fas fa-chevron-right h-chev"></i><span class="h-sum-text">Cost details</span><span class="h-sum-hint">Edit rates</span></summary><div class="h-detail-body">
+        <div class="row g-2">
+            <div class="col-md-3"><label class="form-label">Plot cost by</label>
+                <select name="house_plot_mode[]" class="form-select form-select-sm h-pmode"><option value="rate" selected>Size &times; rate</option><option value="fixed">Fixed amount</option></select></div>
+            <div class="col-md-3"><label class="form-label">Plot rate (&#8377;/sq.yd)</label>
                 <input type="number" name="house_plot_rate[]" class="form-control form-control-sm h-prate" min="0" step="any" value="${defPlotRate}" data-auto="1"></div>
-            <div class="col-md-3"><label class="form-label mb-0">Construction cost</label>
-                <select name="house_build_mode[]" class="form-select form-select-sm h-bmode"><option value="per_sqft" selected>Built-up area (sq.ft) &times; rate &mdash; grows with size</option><option value="fixed">Fixed amount</option></select></div>
-            <div class="col-md-2"><label class="form-label mb-0">Rate / sq.ft (&#8377;)</label>
+            <div class="col-md-3"><label class="form-label">Building cost by</label>
+                <select name="house_build_mode[]" class="form-select form-select-sm h-bmode"><option value="per_sqft" selected>Built-up &times; rate</option><option value="fixed">Fixed amount</option></select></div>
+            <div class="col-md-3"><label class="form-label">Build rate (&#8377;/sq.ft)</label>
                 <input type="number" name="house_build_rate[]" class="form-control form-control-sm h-brate" min="0" step="any" value="2100"></div>
-            <div class="col-md-2"><label class="form-label mb-0">Built-up (sq.ft)</label>
+            <div class="col-md-3"><label class="form-label">Built-up (sq.ft)</label>
                 <input type="number" name="house_build_sqft[]" class="form-control form-control-sm h-bsqft" min="0" step="0.01" data-auto="1"></div>
-            <div class="col-md-5"><label class="form-label mb-0">Cost note shown to the buyer</label>
+            <div class="col-md-3"><label class="form-label">Note for buyer</label>
                 <input type="text" name="house_cost_note[]" class="form-control form-control-sm h-note" maxlength="120" placeholder="e.g. Construction rate + GST" value="Construction rate + GST" data-auto="1"></div>
-            <div class="col-md-2"><label class="form-label mb-0">Rent / unit / month: min (&#8377;)</label>
+            <div class="col-md-3"><label class="form-label">Rent min (&#8377;/month)</label>
                 <input type="number" name="house_rent_min[]" class="form-control form-control-sm" min="0" step="1"></div>
-            <div class="col-md-2"><label class="form-label mb-0">Rent / unit / month: max (&#8377;)</label>
+            <div class="col-md-3"><label class="form-label">Rent max (&#8377;/month)</label>
                 <input type="number" name="house_rent_max[]" class="form-control form-control-sm" min="0" step="1"></div>
         </div>
         </div></details></td>`;

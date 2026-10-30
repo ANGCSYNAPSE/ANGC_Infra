@@ -243,25 +243,17 @@
                     <?php
                         // Helper function to determine if current URL matches a given URL
                         $isActive = function($url) {
-                            $currentUri = trim(current_url(false), '/');
-                            $checkUrl = trim(str_replace(base_url(), '', site_url($url)), '/');
+                            // both as paths: current_url() is the full address, so comparing it to a path never matched
+                            $currentUri = trim(str_replace([base_url(), 'index.php/'], '', current_url(false)), '/');
+                            $checkUrl = trim(str_replace([base_url(), 'index.php/'], '', site_url($url)), '/');
 
-                            // Direct match
-                            if ($currentUri === $checkUrl) {
+                            // The page itself or a page under it (projectplots -> projectplots/inventory)
+                            if ($currentUri === $checkUrl || str_starts_with($currentUri, $checkUrl . '/')) {
                                 return true;
                             }
 
-                            // Segment-based match (for nested routes)
-                            $currentSegments = explode('/', $currentUri);
-                            $checkSegments = explode('/', $checkUrl);
-
-                            if (!empty($currentSegments[0]) && !empty($checkSegments[0])) {
-                                if ($currentSegments[0] === $checkSegments[0]) {
-                                    return true;
-                                }
-                            }
-
-                            return false;
+                            // A one-word item is active on any page of that section
+                            return !str_contains($checkUrl, '/') && explode('/', $currentUri)[0] === $checkUrl;
                         };
 
                         // Helper to check if a collapse parent should be open
@@ -343,7 +335,7 @@
                                         <li <?php echo $isActive('projects/create') ? 'class="active"' : ''; ?>><a href="/projects/create" <?php echo $isActive('projects/create') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Add Project</a></li>
                                         <?php
                                             // Highlight "All Projects" if viewing project list or a specific project detail
-                                            $allProjectsHighlight = $isActive('projects/list') || (($currentPath === 'projects/show' || strpos($currentPath, 'projects/show/') === 0));
+                                            $allProjectsHighlight = $isActive('projects/list') || $isActive('projects/show') || $isActive('projects/update') || $isActive('projects/view');
                                         ?>
                                         <li <?php echo $allProjectsHighlight ? 'class="active"' : ''; ?>><a href="/projects/list" <?php echo $allProjectsHighlight ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>All Projects</a></li>
                                         <li <?php echo $isActive('projects/access') ? 'class="active"' : ''; ?>><a href="/projects/access" <?php echo $isActive('projects/access') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Project Access</a></li>

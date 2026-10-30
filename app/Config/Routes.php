@@ -805,8 +805,8 @@ $routes->group('projects', ['filter' => ['auth', 'permission:project-manage:view
     // 6. JSON API for Project Details
     $routes->get('getproject/(:num)', 'ProjectController::getProjectDetails/$1', ['filter' => 'permission:project-manage:view']);
     
-    // 7. Delete (If needed)
-    $routes->get('delete/(:num)', 'ProjectController::delete/$1', ['filter' => 'permission:project-manage:edit']);
+    // 7. Delete a project nobody has bought into (POST: it removes the project and everything under it)
+    $routes->post('delete/(:num)', 'ProjectController::delete/$1', ['filter' => 'permission:project-manage:delete']);
     // 8. Lifecycle status — only an Active project accepts new purchases
     $routes->post('setstatus', 'ProjectController::setStatus', ['filter' => 'permission:project-manage:edit']);
 });
@@ -832,6 +832,7 @@ $routes->group('projectplots', ['filter' => ['auth', 'permission:project-manage:
     // 4. CSV import / template / export
     $routes->post('import', 'ProjectPlotController::import', ['filter' => 'permission:project-manage:create']);
     $routes->get('template', 'ProjectPlotController::template', ['filter' => 'permission:project-manage:view']);
+    $routes->post('readsheet', 'ProjectPlotController::readSheet'); // plot sheet -> rows to check on the project form
     $routes->get('export', 'ProjectPlotController::export', ['filter' => 'permission:project-manage:view']);
     // 5. Interactive layout map (base linework served separately + cached)
     $routes->get('map', 'ProjectPlotController::map');

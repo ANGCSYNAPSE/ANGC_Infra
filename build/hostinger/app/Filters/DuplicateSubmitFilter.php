@@ -26,7 +26,7 @@ class DuplicateSubmitFilter implements FilterInterface
     public const WINDOW_SECONDS = 8;
 
     /** Requests that repeat legitimately with identical bodies (polling, lookups, live validation). */
-    private const SKIP = '#(records|feed|unread|markread|mark-read|validate|preview|pendingpay|getdetails|search|lookup|unreadcount|stream|ping|heartbeat|plotgrid|getplots|getproject|plotmap|applydisc|gateway-callback|webhook|login|logout|lock/verify|otp|captcha|abandon|device-token|refresh)#i';
+    private const SKIP = '#(records|feed|unread|markread|mark-read|validate|preview|readsheet|pendingpay|getdetails|search|lookup|unreadcount|stream|ping|heartbeat|plotgrid|getplots|getproject|plotmap|applydisc|gateway-callback|webhook|login|logout|lock/verify|otp|captcha|abandon|device-token|refresh)#i';
 
     public function before(RequestInterface $request, $arguments = null)
     {

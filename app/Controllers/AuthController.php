@@ -68,17 +68,14 @@ class AuthController extends BaseController
             return redirect()->back()->withInput();
         }
 
-        // *** ADMIN SEPARATION ***
-        // Administrators / back-office staff must use the dedicated admin login.
-        // Any company/staff user (user_kind='staff', which covers the Company
-        // Account type whose verified=7 is NOT in the numeric group below) as
-        // well as the legacy verified codes 4/8/9/10 are bounced to /admin/login
-        // so the member and admin portals stay separate.
+        // *** ONE LOGIN FOR EVERYONE ***
+        // Administrators / back-office staff (user_kind='staff', incl. the Company
+        // Account verified=7, plus the legacy verified codes 4/8/9/10) are signed in
+        // through the admin sign-in from this same form: no separate URL to remember.
         $isStaff = ($user['user_kind'] ?? 'member') === 'staff'
             || in_array((int) $user['verified'], [4, 8, 9, 10], true);
         if ($isStaff) {
-            $this->activityLogModel->logActivity('Admin used member login, redirected: ' . $email, 'auth', $user['id'], $user['id']);
-            return redirect()->to('/admin/login')->with('error', 'Administrators must sign in via the admin login.');
+            return $this->adminAuthenticate();
         }
 
         // *** EMAIL VERIFICATION CHECK ***
@@ -254,11 +251,11 @@ class AuthController extends BaseController
         }
 
         if ($user['email_conf'] == 0) {
-            return redirect()->to('/admin/login')->with('error', 'Please verify your email address first.');
+            return redirect()->back()->with('error', 'Please verify your email address first.');
         }
         if ($user['status'] === 'inactive') {
             $this->activityLogModel->logActivity('Admin login for inactive account: ' . $email, 'auth', $user['id'], $user['id']);
-            return redirect()->to('/admin/login')->with('error', 'Your account is inactive. Please contact support.');
+            return redirect()->back()->with('error', 'Your account is inactive. Please contact support.');
         }
 
         // Build the session (mirrors authenticate()).
@@ -266,7 +263,7 @@ class AuthController extends BaseController
         if (! $role) {
             log_message('error', 'Admin login blocked because user ' . $user['id']
                 . ' references missing role_id ' . var_export($user['role_id'], true));
-            return redirect()->to('/admin/login')->with('error', 'Your account setup is incomplete. Please contact support.');
+            return redirect()->back()->with('error', 'Your account setup is incomplete. Please contact support.');
         }
         $utype = ($role['name'] === 'Admin');
 
@@ -311,16 +308,11 @@ class AuthController extends BaseController
     {
         $userId = $this->session->get('user_id');
         $email = $this->session->get('email');
-        // Decide the destination BEFORE destroying the session: admins/staff
-        // (verified 4/8/9/10 or isAdmin) return to the admin login.
-        $isAdmin = $this->session->get('isAdmin')
-            || $this->session->get('user_kind') === 'staff'
-            || in_array((int) $this->session->get('verified'), [4, 8, 9, 10], true);
         $this->session->destroy();
         // Log logout
         $this->activityLogModel->logActivity('User logged out : '.$email, 'auth', $userId, $userId);
-        $target = $isAdmin ? '/admin/login' : '/login';
-        return redirect()->to($target)->with('success', 'You have been logged out.');
+        // everyone signs in on /login (staff are recognised there)
+        return redirect()->to('/login')->with('success', 'You have been logged out.');
     }
 
     /**

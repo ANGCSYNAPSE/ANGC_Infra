@@ -131,7 +131,7 @@ class DashboardController extends BaseController
         $liveRole = $this->roleModel->find((int) ($user['role_id'] ?? 0));
         if (! $liveRole) {
             $this->session->destroy();
-            return redirect()->to('/admin/login')
+            return redirect()->to('/login')
                 ->with('error', 'Your account role is no longer available. Please contact an administrator.');
         }
         $liveRoleName = (string) ($liveRole['name'] ?? '');
@@ -281,7 +281,8 @@ class DashboardController extends BaseController
             // The selected-project dashboard therefore reports the distinct
             // members with a verified payment in this scope, rather than the
             // same global user count under every project.
-            $totUsers = $this->countPurchasingMembers($projectScope);
+            // All projects: approved member accounts. One project: the members who bought in it.
+            $totUsers = $projectScope === null ? $this->userModel->countApprovedMembers() : $this->countPurchasingMembers($projectScope);
             $todaysUsers = $this->userModel->countTodaysRecords();
             $pendingKYCUsers = $this->userModel->countTotalPendingRecords();
             $unVerifiedUsers = $this->userModel->countTotalUnVerifiedRecords();

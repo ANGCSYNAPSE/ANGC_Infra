@@ -24,6 +24,7 @@ class ProjectPlotModel extends Model
     // imported plots with no map geometry.
     protected $allowedFields = [
         'project_id', 'plot_no', 'plot_kind', 'block', 'khasra_no', 'house_type_id', 'size_value', 'size_is_provisional',
+        'width_ft', 'length_ft', 'remark',   // as on the company's plot sheet
         'facing', 'is_corner', 'plc_type', 'status', 'release_phase_id', 'sale_id', 'user_id', 'held_until',
         'map_poly', 'map_label_x', 'map_label_y',
         // what each side abuts (see add_plot_side_attributes.sql)
@@ -272,6 +273,31 @@ class ProjectPlotModel extends Model
     /** The four sides, named from the road looking into the plot. */
     public const SIDES = ['front', 'rear', 'left', 'right'];
 
+    /**
+     * The company's plot (area) sheet, column by column in its own order: key => [heading as the sheet writes it,
+     * other headings accepted for it, how the review list shows it]. Uploads are matched by heading (any case,
+     * any spacing); the template and the review list are built from this list. "Block SR. No." and "Block SR. NO."
+     * read the same, so the first such column is the serial and the second the block's plot range.
+     * auto = worked out, not typed: the serial, NO. OF PLOT (1 per row), AREA (SQM) from the sq. yd.
+     */
+    public const SHEET_COLUMNS = [
+        'sr_no'       => ['Block SR. No.', [], 'auto'],
+        'block_range' => ['Block SR. NO.', [], 'text'],
+        'plot_no'     => ['Plot No.', ['plot no', 'plot_no', 'plot number'], 'text'],
+        'remark'      => ['Remark New', ['remark', 'remarks'], 'text'],
+        'plot_count'  => ['NO. OF PLOT', [], 'auto'],
+        'block'       => ['Block', [], 'text'],
+        'width'       => ['WIDTH', ['width (ft)'], 'num'],
+        'length'      => ['LENTH', ['length', 'length (ft)'], 'num'],
+        'area_sqm'    => ['AREA (SQM)', [], 'auto'],
+        'size_value'  => ['AREA (SQYDS)', ['size_value', 'area (sq yds)', 'area (sq. yds)'], 'num'],
+        'facing'      => ['Facing', [], 'facing'],
+        'front'       => ['Front', [], 'text'],
+        'north'       => ['Noth Side', ['north side', 'north'], 'text'],
+        'south'       => ['South Side', ['south'], 'text'],
+        'back'        => ['Back Side', ['back', 'rear'], 'text'],
+    ];
+
     /** What a side can abut. Keys match the ENUM in the database. */
     public const SIDE_TYPES = [
         'plot'          => 'Adjoining plot',
@@ -301,10 +327,14 @@ class ProjectPlotModel extends Model
             $out['by_status'][$s] = ['plots' => 0, 'area' => 0.0];
         }
 
+        // a plot the sheet marks taken counts as sold / booked (see remarkStatus)
+        $st = $this->hasRemark()
+            ? "CASE WHEN status = 'available' AND remark IS NOT NULL AND TRIM(remark) <> '' THEN IF(TRIM(remark) LIKE 'regist%', 'sold', 'booked') ELSE status END"
+            : 'status';
         $rows = $this->db->table($this->table)
-            ->select('status, COUNT(*) AS plots, COALESCE(SUM(size_value),0) AS area')
+            ->select("{$st} AS status, COUNT(*) AS plots, COALESCE(SUM(size_value),0) AS area", false)
             ->where('project_id', $projectId)
-            ->groupBy('status')
+            ->groupBy('1', false)
             ->get()->getResultArray();
 
         foreach ($rows as $r) {
@@ -475,7 +505,12 @@ class ProjectPlotModel extends Model
             ->where('p.project_id', $projectId);
 
         if (!empty($f['status'])) {
-            $b->where('p.status', $f['status']);
+            if ($this->hasRemark()) {
+                // the status the list shows: a plot the sheet marks taken is sold / booked, not available
+                $b->where("CASE WHEN p.status = 'available' AND p.remark IS NOT NULL AND TRIM(p.remark) <> '' THEN IF(TRIM(p.remark) LIKE 'regist%', 'sold', 'booked') ELSE p.status END = " . $this->db->escape($f['status']), null, false);
+            } else {
+                $b->where('p.status', $f['status']);
+            }
         }
         if (!empty($f['block'])) {
             $b->where('p.block', $f['block']);
@@ -497,7 +532,8 @@ class ProjectPlotModel extends Model
               ->groupEnd();
         }
 
-        return $b->orderBy('p.block', 'ASC')->orderBy('p.plot_no', 'ASC')->get()->getResultArray();
+        // the order the plots were entered in: the plot sheet's own sequence
+        return $b->orderBy('p.id', 'ASC')->get()->getResultArray();
     }
 
     /** True if this plot_no already exists in the project (optionally excluding one id). */
@@ -560,12 +596,35 @@ class ProjectPlotModel extends Model
      */
     public function sellableQuery(int $projectId)
     {
-        return $this->db->table($this->table . ' p')
+        $q = $this->db->table($this->table . ' p')
             ->join('project_release_phases ph', 'ph.id = p.release_phase_id', 'inner')
             ->where('p.project_id', $projectId)
             ->where('p.status', 'available')
             ->where('p.size_is_provisional', 0)
             ->where('ph.is_open', 1);
+        if ($this->hasRemark()) {
+            $q->where("(p.remark IS NULL OR p.remark = '')", null, false);   // a plot the sheet marks taken is not for sale
+        }
+
+        return $q;
+    }
+
+    /**
+     * A plot the plot sheet marks as taken (Remark New: Registry, Full Payment, a buyer's name...) was sold outside
+     * the app: it is not for sale and counts as sold (Registry...) or booked (anything else).
+     */
+    public static function remarkStatus(?string $remark): ?string
+    {
+        $remark = trim((string) $remark);
+
+        return $remark === '' ? null : (preg_match('/^regist/i', $remark) ? 'sold' : 'booked');
+    }
+
+    private function hasRemark(): bool
+    {
+        static $has = null;
+
+        return $has ??= $this->db->fieldExists('remark', $this->table);
     }
 
     /** Is this specific plot on sale right now? Used as the booking gate. */
@@ -580,7 +639,7 @@ class ProjectPlotModel extends Model
         if (!$row) {
             return ['ok' => false, 'error' => 'That plot does not belong to the selected project.', 'plot' => null];
         }
-        if ($row['status'] !== 'available') {
+        if ($row['status'] !== 'available' || self::remarkStatus($row['remark'] ?? null) !== null) {
             return ['ok' => false, 'error' => 'Plot ' . $row['plot_no'] . ' is no longer available.', 'plot' => $row];
         }
         if ((int) $row['size_is_provisional'] === 1) {
@@ -677,7 +736,7 @@ class ProjectPlotModel extends Model
                 $skipped++;
                 continue;
             }
-            $rows[] = [
+            $row = [
                 'project_id'       => $projectId,
                 'plot_no'          => $plotNo,
                 'plot_kind'        => ($run['plot_kind'] ?? 'plot') === 'shop' ? 'shop' : 'plot',
@@ -690,7 +749,14 @@ class ProjectPlotModel extends Model
                 'plc_type'         => $plc,
                 'status'           => 'available',
                 'release_phase_id' => $phaseId,
+                'width_ft'         => isset($run['width']) && $run['width'] !== '' ? (float) $run['width'] : null,
+                'length_ft'        => isset($run['length']) && $run['length'] !== '' ? (float) $run['length'] : null,
+                'remark'           => ($run['remark'] ?? '') !== '' ? $run['remark'] : null,
             ];
+            if (array_filter([$run['front'] ?? '', $run['north'] ?? '', $run['south'] ?? '', $run['back'] ?? ''], 'strlen') !== []) {
+                $row += self::sideColumns((string) ($run['facing'] ?? ''), (string) ($run['front'] ?? ''), (string) ($run['north'] ?? ''), (string) ($run['south'] ?? ''), (string) ($run['back'] ?? ''));
+            }
+            $rows[] = $row;
             $existing[$plotNo] = true;
         }
         if ($rows !== []) {
@@ -703,80 +769,386 @@ class ProjectPlotModel extends Model
     }
 
     /**
-     * Import plots from a CSV (header row with at least plot_no and size_value; block, khasra_no,
-     * facing, is_corner, plc_type optional, any order). Bad rows are reported and skipped, existing
-     * numbers are skipped, the rest are added to the open "Open for sale" phase.
+     * Import plots from a CSV or .xlsx: the company's area sheet (Plot No., Block, AREA (SQYDS), Facing, Front,
+     * North Side, South Side, Back Side) or the older template (plot_no, size_value, block, ...). Bad rows are
+     * reported and skipped, existing numbers are skipped, the rest are added to the open "Open for sale" phase.
      *
      * @return array{added:int,dupes:int,errors:list<string>}|string counts, or why the file could not be read
      */
-    public function importCsv(int $projectId, string $path)
+    public function importCsv(int $projectId, string $path, string $ext = 'csv')
     {
-        $fh = fopen($path, 'r');
-        if ($fh === false) {
-            return 'Could not read the uploaded file.';
+        $res = $this->sheetPlots($projectId, $path, $ext);
+        if (is_string($res)) {
+            return $res;
         }
-        $header = fgetcsv($fh);
-        if ($header === false) {
-            fclose($fh);
-            return 'That CSV file is empty.';
-        }
-        $cols = [];
-        foreach ($header as $i => $h) {
-            $cols[strtolower(trim((string) $h))] = $i;
-        }
-        if (!isset($cols['plot_no'], $cols['size_value'])) {
-            fclose($fh);
-            return 'The CSV must contain at least the columns: plot_no, size_value.';
+        if ($res['rows'] !== []) {
+            $this->insertBatch($res['rows']);
         }
 
-        $existing = array_flip(array_column($this->select('plot_no')->where('project_id', $projectId)->findAll(), 'plot_no'));
-        $val = static fn (array $r, string $key): string => isset($cols[$key], $r[$cols[$key]]) ? trim((string) $r[$cols[$key]]) : '';
-        $phaseId = $this->defaultPhaseId($projectId);
+        return ['added' => count($res['rows']), 'dupes' => $res['dupes'], 'errors' => $res['errors']];
+    }
+
+    /**
+     * Read an inventory file into plot rows ready to insert (nothing is saved).
+     *
+     * @return array{rows:list<array>,dupes:int,errors:list<string>}|string
+     */
+    public function sheetPlots(int $projectId, string $path, string $ext = 'csv')
+    {
+        $table = self::sheetTable($path, $ext);
+
+        return is_string($table) ? $table : $this->plotsFromTable($projectId, $table);
+    }
+
+    /**
+     * An inventory file as one row per plot, keyed by SHEET_COLUMNS (+ khasra_no, is_corner, plc_type of the older
+     * template). The block is carried down where the area sheet writes it only on a block's first plot; blank and
+     * totals rows are left out. This is what the admin reviews.
+     *
+     * @return list<array<string,string>>|string
+     */
+    public static function sheetTable(string $path, string $ext = 'csv')
+    {
+        $lines = strtolower($ext) === 'xlsx' ? self::xlsxRows($path) : self::csvRows($path);
+        if (is_string($lines)) {
+            return $lines;
+        }
+        $header = array_shift($lines);
+        if ($header === null) {
+            return 'That file is empty.';
+        }
+        $norm = static fn ($h): string => strtolower(preg_replace('/\s+/', ' ', trim((string) $h)));
+        $known = [];
+        foreach (self::SHEET_COLUMNS as $k => [$heading, $also]) {
+            $known[$k] = array_map($norm, array_merge([$heading], $also));
+        }
+        $known += ['khasra_no' => ['khasra_no', 'khasra no'], 'is_corner' => ['is_corner'], 'plc_type' => ['plc_type']];
+        // Each heading goes to the first column key it names that is still free (the sheet repeats
+        // "AREA (SQYDS)" and has two "Block SR. No." columns).
+        $cols = [];
+        foreach ($header as $i => $h) {
+            foreach ($known as $k => $names) {
+                if (!isset($cols[$k]) && in_array($norm($h), $names, true)) {
+                    $cols[$k] = $i;
+                    break;
+                }
+            }
+        }
+        if (!isset($cols['plot_no'], $cols['size_value'])) {
+            return 'The file needs a plot number column (Plot No.) and an area column (AREA (SQYDS)).';
+        }
+        // The area sheet (it has the side columns) writes the block once, on the first plot of each block.
+        $isSheet = isset($cols['front']) || isset($cols['back']);
+        $table = [];
+        $block = '';
+        foreach ($lines as $r) {
+            $v = [];
+            foreach ($cols as $k => $i) {
+                $v[$k] = trim((string) ($r[$i] ?? ''));
+            }
+            $block = ($isSheet && ($v['block'] ?? '') === '') ? $block : ($v['block'] ?? '');
+            if (self::plotKey($v['plot_no']) === '') {
+                continue;   // blank or a totals row
+            }
+            $v['plot_no'] = self::plotKey($v['plot_no']);
+            $v['block'] = $block;
+            foreach (['size_value', 'width', 'length'] as $k) {
+                if (is_numeric($v[$k] ?? null)) {
+                    $v[$k] = (string) round((float) $v[$k], 2);
+                }
+            }
+            unset($v['sr_no'], $v['plot_count'], $v['area_sqm']);   // worked out again from the row
+            $table[] = $v;
+        }
+
+        return $table;
+    }
+
+    /**
+     * Plot rows ready to insert from a reviewed table (see sheetTable), and the changes to plots already saved
+     * (rows carrying their `id`, as the edit form lists them). Nothing is saved.
+     *
+     * @param list<array<string,mixed>> $table
+     * @return array{rows:list<array>,updates:array<int,array>,dupes:int,errors:list<string>}
+     */
+    public function plotsFromTable(int $projectId, array $table): array
+    {
+        $saved = array_column($this->where('project_id', $projectId)->findAll(), null, 'id');
+        $existing = array_flip(array_map([self::class, 'plotKey'], array_column($saved, 'plot_no')));
+        $updates = [];
+        $phaseId = $projectId > 0 ? $this->defaultPhaseId($projectId) : null;
         $rows = [];
         $errors = [];
         $dupes = 0;
-        $line = 1;
-        while (($r = fgetcsv($fh)) !== false) {
-            $line++;
-            if (count(array_filter($r, static fn ($v) => trim((string) $v) !== '')) === 0) {
-                continue; // blank line
+        $inFile = [];
+        foreach (array_values($table) as $n => $v) {
+            $val = static fn (string $key): string => trim((string) ($v[$key] ?? ''));
+            $savedId = (int) ($v['id'] ?? 0);
+            if ($savedId > 0) {
+                if (!isset($saved[$savedId])) {
+                    $errors[] = 'Row ' . ($n + 1) . ': that saved plot is no longer in this project. Reload the page.';
+                    continue;
+                }
+                $v['plot_no'] = $saved[$savedId]['plot_no'];   // a saved plot keeps its number
             }
-            $plotNo = $val($r, 'plot_no');
-            $size   = (float) $val($r, 'size_value');
-            if ($plotNo === '') {
-                $errors[] = "Line {$line}: missing plot_no.";
+            $plotNo = self::plotKey($val('plot_no'));
+            $line = 'Row ' . ($n + 1) . ($plotNo !== '' ? " (plot {$plotNo})" : '');
+            $size = $val('size_value');
+            if ($plotNo === '' || mb_strlen($plotNo) > 50) {
+                $errors[] = "{$line}: enter a plot number (up to 50 characters).";
                 continue;
             }
-            if ($size <= 0) {
-                $errors[] = "Line {$line}: size_value must be greater than 0.";
+            if (!is_numeric($size) || (float) $size <= 0) {
+                $errors[] = "{$line}: enter an area above 0.";
+                continue;
+            }
+            if (isset($inFile[$plotNo])) {
+                $errors[] = "{$line}: this plot number is in the list twice.";
+                continue;
+            }
+            foreach (['width' => 'width', 'length' => 'length'] as $k => $label) {
+                if ($val($k) !== '' && (!is_numeric($val($k)) || (float) $val($k) < 0)) {
+                    $errors[] = "{$line}: the {$label} must be a number.";
+                    continue 2;
+                }
+            }
+            $inFile[$plotNo] = true;
+            if ($savedId > 0) {
+                // a saved plot: its sheet details follow the list; its area only while nobody has bought or held it
+                $was = $saved[$savedId];
+                if (abs((float) $was['size_value'] - (float) $size) > 0.004 && $was['status'] !== 'available') {
+                    $errors[] = "{$line}: this plot is {$was['status']}, so its area cannot change.";
+                    continue;
+                }
+                $facing = ucfirst(strtolower($val('facing')));
+                $set = [
+                    'block'      => mb_substr($val('block'), 0, 20) ?: null,
+                    'size_value' => round((float) $size, 2),
+                    'width_ft'   => $val('width') !== '' ? round((float) $val('width'), 2) : null,
+                    'length_ft'  => $val('length') !== '' ? round((float) $val('length'), 2) : null,
+                    'remark'     => mb_substr($val('remark'), 0, 255) ?: null,
+                    'facing'     => mb_substr($facing, 0, 30) ?: null,
+                ];
+                // the sides only when they read differently from what is saved (keeps sides traced from the map)
+                if (self::sheetSides($was) != ['front' => $val('front'), 'north' => $val('north'), 'south' => $val('south'), 'back' => $val('back')]
+                    || ucfirst(strtolower((string) $was['facing'])) !== $facing) {
+                    $set += self::sideColumns($facing, $val('front'), $val('north'), $val('south'), $val('back'));
+                }
+                // only what changed; an untouched saved plot is not written at all
+                $set = array_filter($set, static fn ($v, $k) => (string) ($was[$k] ?? '') !== (string) ($v ?? '')
+                    && !(is_numeric($was[$k] ?? null) && is_numeric($v) && abs((float) $was[$k] - (float) $v) < 0.0001), ARRAY_FILTER_USE_BOTH);
+                if ($set !== []) {
+                    $updates[$savedId] = $set;
+                }
                 continue;
             }
             if (isset($existing[$plotNo])) {
                 $dupes++;
                 continue;
             }
-            $corner = strtolower($val($r, 'is_corner'));
-            $plc    = strtolower($val($r, 'plc_type'));
-            $rows[] = [
+            $corner = strtolower($val('is_corner'));
+            $plc    = strtolower($val('plc_type'));
+            $facing = ucfirst(strtolower($val('facing')));
+            $row = [
                 'project_id'       => $projectId,
-                'plot_no'          => mb_substr($plotNo, 0, 50),
-                'block'            => mb_substr($val($r, 'block'), 0, 20) ?: null,
-                'khasra_no'        => mb_substr($val($r, 'khasra_no'), 0, 100) ?: null,
-                'size_value'       => $size,
-                'facing'           => mb_substr($val($r, 'facing'), 0, 30) ?: null,
+                'plot_no'          => $plotNo,
+                'block'            => mb_substr($val('block'), 0, 20) ?: null,
+                'khasra_no'        => mb_substr($val('khasra_no'), 0, 100) ?: null,
+                'size_value'       => round((float) $size, 2),
+                'width_ft'         => $val('width') !== '' ? round((float) $val('width'), 2) : null,
+                'length_ft'        => $val('length') !== '' ? round((float) $val('length'), 2) : null,
+                'remark'           => mb_substr($val('remark'), 0, 255) ?: null,
+                'facing'           => mb_substr($facing, 0, 30) ?: null,
                 'is_corner'        => in_array($corner, ['1', 'y', 'yes', 'true'], true) ? 1 : 0,
                 'plc_type'         => in_array($plc, ['single', 'double'], true) ? $plc : 'none',
                 'status'           => 'available',
                 'release_phase_id' => $phaseId,
             ];
-            $existing[$plotNo] = true;
-        }
-        fclose($fh);
-        if ($rows !== []) {
-            $this->insertBatch($rows);
+            if (array_key_exists('front', $v) || array_key_exists('back', $v)) {
+                $row += self::sideColumns($facing, $val('front'), $val('north'), $val('south'), $val('back'));
+            }
+            $rows[] = $row;
         }
 
-        return ['added' => count($rows), 'dupes' => $dupes, 'errors' => $errors];
+        return ['rows' => $rows, 'updates' => $updates, 'dupes' => $dupes, 'errors' => $errors];
+    }
+
+    /**
+     * A project's saved plots as rows of the plot list on the edit form (sheet order; see plotsFromTable).
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function sheetRowsForProject(int $projectId): array
+    {
+        $out = [];
+        foreach ($this->where('project_id', $projectId)->orderBy('id', 'ASC')->findAll() as $p) {
+            $num = static fn ($v): string => ($v === null || $v === '') ? '' : rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.');
+            $out[] = ['id' => (int) $p['id'], 'status' => $p['status'], 'block_range' => '', 'plot_no' => $p['plot_no'],
+                'remark' => (string) ($p['remark'] ?? ''), 'block' => (string) ($p['block'] ?? ''),
+                'width' => $num($p['width_ft'] ?? null), 'length' => $num($p['length_ft'] ?? null), 'size_value' => $num($p['size_value']),
+                'facing' => (string) ($p['facing'] ?? '')] + self::sheetSides($p);
+        }
+
+        return $out;
+    }
+
+    /**
+     * The plot sheet's Front / North Side / South Side / Back Side as the plot's side columns. Sides are seen from
+     * the road: an East-facing plot has north on its right, a West-facing one on its left.
+     */
+    public static function sideColumns(string $facing, string $front, string $north, string $south, string $back): array
+    {
+        $sides = ['front' => $front, 'rear' => $back];
+        if ($facing === 'East') {
+            $sides += ['right' => $north, 'left' => $south];
+        } elseif ($facing === 'West') {
+            $sides += ['left' => $north, 'right' => $south];
+        }
+        $out = [];
+        foreach (self::SIDES as $sd) {
+            [$out["side_{$sd}_type"], $out["side_{$sd}_ref"], $out["side_{$sd}_width_ft"]] = self::sideCell($sides[$sd] ?? '');
+        }
+        $out['sides_source'] = 'manual';
+
+        return $out;
+    }
+
+    /**
+     * A saved plot's sides written back the way the plot sheet writes them (Front, Noth Side, South Side, Back Side);
+     * the reverse of sideColumns().
+     *
+     * @return array{front:string,north:string,south:string,back:string}
+     */
+    public static function sheetSides(array $p): array
+    {
+        $text = static fn (string $sd): string => self::sideText($p, $sd);
+        $facing = ucfirst(strtolower((string) ($p['facing'] ?? '')));
+        [$north, $south] = match ($facing) {
+            'East'  => [$text('right'), $text('left')],
+            'West'  => [$text('left'), $text('right')],
+            default => ['', ''],
+        };
+
+        return ['front' => $text('front'), 'north' => $north, 'south' => $south, 'back' => $text('rear')];
+    }
+
+    /** One side of a saved plot as the sheet writes it: "Road 30 Ft", "Boundary Wall", a neighbour's plot no. */
+    public static function sideText(array $p, string $sd): string
+    {
+        $type = (string) ($p["side_{$sd}_type"] ?? '');
+        $ref  = trim((string) ($p["side_{$sd}_ref"] ?? ''));
+        $w    = $p["side_{$sd}_width_ft"] ?? null;
+
+        return match ($type) {
+            'road'          => 'Road' . ($w !== null && $w !== '' ? ' ' . rtrim(rtrim(number_format((float) $w, 2, '.', ''), '0'), '.') . ' Ft' : ''),
+            'boundary_wall' => 'Boundary Wall',
+            ''              => '',
+            default         => $ref !== '' ? $ref : (self::SIDE_TYPES[$type] ?? ''),
+        };
+    }
+
+    /** "112 A" and "112A" are the same plot. */
+    public static function plotKey(string $no): string
+    {
+        return (string) preg_replace('/^(\d+)\s+([A-Za-z])$/', '$1$2', (string) preg_replace('/\s+/', ' ', trim($no)));
+    }
+
+    /**
+     * One side cell of the area sheet: "Road 30 Ft", "Boundry Wall", a park / open space, or a neighbour's plot no.
+     *
+     * @return array{0:?string,1:?string,2:?float} type, reference, road width (ft)
+     */
+    public static function sideCell(string $v): array
+    {
+        $v = trim($v);
+        if ($v === '') {
+            return [null, null, null];
+        }
+        if (preg_match('/^road\b/i', $v)) {
+            return ['road', null, preg_match('/(\d+(?:\.\d+)?)/', $v, $m) ? (float) $m[1] : null];
+        }
+        if (preg_match('/^bound\w*\s*wall/i', $v)) {
+            return ['boundary_wall', null, null];
+        }
+        if (preg_match('/park|green/i', $v)) {
+            return ['park', mb_substr($v, 0, 100), null];
+        }
+        if (preg_match('/open/i', $v)) {
+            return ['open_space', mb_substr($v, 0, 100), null];
+        }
+        if (preg_match('/^\d/', $v)) {
+            return ['plot', mb_substr(self::plotKey($v), 0, 100), null];
+        }
+
+        return ['other', mb_substr($v, 0, 100), null];
+    }
+
+    /** @return list<list<string>>|string */
+    private static function csvRows(string $path)
+    {
+        $fh = fopen($path, 'r');
+        if ($fh === false) {
+            return 'Could not read the uploaded file.';
+        }
+        $rows = [];
+        while (($r = fgetcsv($fh)) !== false) {
+            $rows[] = $r;
+        }
+        fclose($fh);
+        if (isset($rows[0][0])) {
+            $rows[0][0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $rows[0][0]);
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The first worksheet of an .xlsx as rows of cell text (cached formula results, not formulas).
+     *
+     * @return list<list<string>>|string
+     */
+    public static function xlsxRows(string $path)
+    {
+        $zip = new \ZipArchive();
+        if ($zip->open($path) !== true) {
+            return 'Could not open that Excel file. Save it as .xlsx or CSV and try again.';
+        }
+        $strings = [];
+        if (($xml = $zip->getFromName('xl/sharedStrings.xml')) !== false) {
+            foreach (simplexml_load_string($xml)->si as $si) {
+                $t = '';
+                foreach ($si->xpath('.//*[local-name()="t"]') as $part) {
+                    $t .= (string) $part;
+                }
+                $strings[] = $t;
+            }
+        }
+        // shortcut: reads sheet1 (the first sheet as saved); follow workbook.xml rels if a file ever puts data elsewhere
+        $xml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        if ($xml === false) {
+            return 'That Excel file has no worksheet.';
+        }
+        $rows = [];
+        foreach (simplexml_load_string($xml)->sheetData->row as $row) {
+            $cells = [];
+            foreach ($row->c as $c) {
+                $col = 0;
+                foreach (str_split((string) preg_replace('/\d/', '', (string) $c['r'])) as $ch) {
+                    $col = $col * 26 + ord($ch) - 64;
+                }
+                $type = (string) $c['t'];
+                $v = $type === 'inlineStr' ? (string) $c->is->t : (string) $c->v;
+                $cells[$col - 1] = $type === 's' ? ($strings[(int) $v] ?? '') : $v;
+            }
+            $line = [];
+            for ($i = 0, $max = $cells === [] ? -1 : max(array_keys($cells)); $i <= $max; $i++) {
+                $line[] = $cells[$i] ?? '';
+            }
+            $rows[] = $line;
+        }
+
+        return $rows;
     }
 
     /** How many plots in this project are not in any phase (i.e. withheld). */

@@ -413,6 +413,23 @@ class UserModel extends Model
     }
 
     /**
+     * Approved member accounts (not staff, not rejected, not deleted): the admin dashboard's "Approved Members".
+     */
+    public function countApprovedMembers(): int
+    {
+        $b = $this->db->table('users')
+            ->where('verified >=', 3)
+            ->whereNotIn('verified', [4, 5, 8, 9, 10])
+            ->where('status', 'active')
+            ->where('deleted_at', null);
+        if ($this->db->fieldExists('user_kind', 'users')) {
+            $b->where("(user_kind IS NULL OR user_kind <> 'staff')", null, false);
+        }
+
+        return $b->countAllResults();
+    }
+
+    /**
      * Count All Active User minus Admin
      */
     public function countActiveUsers()
@@ -584,13 +601,13 @@ class UserModel extends Model
             $newlyFoundMembers = []; // Reset for the new loop
 
             // Find all users whose `sponsor_id` is in the list of members we just found
+            // Approved members of the team, bought yet or not. The count used to need a purchase for members
+            // ('User'), so a team of approved members read 0 until someone bought (and again after a reset).
             $builder = $this->db->table('users');
             $builder->select('ref_code');
-            if ($utype == 'User') {
-                $builder->where('total_purchase_value >', '0');
-            }
             $builder->where('verified >=', '3');        //ALL Other USers except Admin
             $builder->where('verified !=', '5');        //REJECTED USers
+            $builder->where('deleted_at', null);
             
             
             // The `whereIn` clause will look for all members sponsored by the ones

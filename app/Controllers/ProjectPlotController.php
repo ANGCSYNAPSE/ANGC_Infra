@@ -1080,10 +1080,17 @@ class ProjectPlotController extends BaseController
     {
         $out = fopen('php://temp', 'r+');
         if ($this->request->getGet('review')) {
-            fputcsv($out, ['plot_no', 'block', 'size_value', 'type', 'house_type', 'facing', 'plc_type', 'khasra_no', 'is_corner']);
-            fputcsv($out, ['1', 'A', '100', 'plot', '', 'East', 'none', '', '0']);
-            fputcsv($out, ['4', 'A', '100', 'plot', '', 'East', 'none', '', '0']);
-            fputcsv($out, ['2', 'A', '120', 'plot', '', 'North', 'single', '', '1']);
+            // the company's plot sheet, every column in its order (ProjectPlotModel::SHEET_COLUMNS);
+            // the block and its plot range are written once, on the first plot of each block
+            fputcsv($out, array_column(ProjectPlotModel::SHEET_COLUMNS, 0));
+            $samples = [
+                ['sr_no' => 1, 'block_range' => '1 to 16', 'plot_no' => '1', 'plot_count' => 1, 'block' => '1', 'width' => '24.41', 'length' => '55.00', 'area_sqm' => '124.76', 'size_value' => '149.21', 'facing' => 'East', 'front' => 'Road 30 Ft', 'north' => '2', 'south' => 'Boundry Wall', 'back' => '16'],
+                ['sr_no' => 2, 'plot_no' => '2', 'plot_count' => 1, 'width' => '24.41', 'length' => '55.00', 'area_sqm' => '124.76', 'size_value' => '149.21', 'facing' => 'East', 'front' => 'Road 30 Ft', 'north' => '3', 'south' => '1', 'back' => '15'],
+                ['sr_no' => 3, 'block_range' => '99 - 113F', 'plot_no' => '112 A', 'remark' => 'Registry', 'plot_count' => 1, 'block' => '5', 'width' => '19.43', 'length' => '45.00', 'area_sqm' => '81.25', 'size_value' => '97.15', 'facing' => 'West', 'front' => 'Road 30 Ft', 'north' => 'Road 30 Ft', 'south' => '112 B', 'back' => '113 A'],
+            ];
+            foreach ($samples as $r) {
+                fputcsv($out, array_map(static fn ($k) => $r[$k] ?? '', array_keys(ProjectPlotModel::SHEET_COLUMNS)));
+            }
         } else {
         fputcsv($out, ['plot_no', 'block', 'khasra_no', 'size_value', 'facing', 'is_corner']);
         fputcsv($out, ['A-001', 'A', '', '95', 'East', '0']);
@@ -1095,7 +1102,7 @@ class ProjectPlotController extends BaseController
 
         return $this->response
             ->setHeader('Content-Type', 'text/csv')
-            ->setHeader('Content-Disposition', 'attachment; filename="plot-import-template.csv"')
+            ->setHeader('Content-Disposition', 'attachment; filename="nivara-plot-sheet-template.csv"')
             ->setBody($csv);
     }
 
@@ -1104,6 +1111,29 @@ class ProjectPlotController extends BaseController
      * skipped rather than aborting the whole file — a 500-row upload with three
      * bad rows should still land the other 497.
      */
+    /**
+     * AJAX (Add / Edit Project, Inventory tab): the plot sheet (.xlsx or CSV) as rows for the admin to check and
+     * correct before saving the project. Nothing is saved here.
+     */
+    public function readSheet()
+    {
+        $file = $this->request->getFile('sheet');
+        $ext  = $file ? strtolower((string) $file->getClientExtension()) : '';
+        $out  = ['csrf' => csrf_hash()];   // the token turns over on every POST; the form needs the new one to save
+        if (!$file || !$file->isValid() || !in_array($ext, ['csv', 'xlsx'], true) || $file->getSize() > 5 * 1024 * 1024) {
+            return $this->response->setJSON($out + ['error' => 'Choose the plot sheet as an .xlsx or .csv file under 5 MB.']);
+        }
+        $table = ProjectPlotModel::sheetTable($file->getTempName(), $ext);
+        if (is_string($table)) {
+            return $this->response->setJSON($out + ['error' => $table]);
+        }
+        if (count($table) > 5000) {
+            return $this->response->setJSON($out + ['error' => 'Load up to 5,000 plots at a time.']);
+        }
+
+        return $this->response->setJSON($out + ['rows' => $table]);
+    }
+
     public function import()
     {
         $projectId = (int) $this->request->getPost('project_id');
@@ -1116,11 +1146,12 @@ class ProjectPlotController extends BaseController
         if (!$file || !$file->isValid()) {
             return redirect()->back()->with('error', 'Please choose a CSV file to upload.');
         }
-        if (strtolower((string) $file->getClientExtension()) !== 'csv') {
-            return redirect()->back()->with('error', 'Please upload a .csv file.');
+        $ext = strtolower((string) $file->getClientExtension());
+        if (!in_array($ext, ['csv', 'xlsx'], true)) {
+            return redirect()->back()->with('error', 'Please upload a .csv or .xlsx file.');
         }
 
-        $res = $this->plotModel->importCsv($projectId, $file->getTempName());
+        $res = $this->plotModel->importCsv($projectId, $file->getTempName(), $ext);
         if (is_string($res)) {
             return redirect()->back()->with('error', $res);
         }

@@ -252,30 +252,42 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                     </div>
                                 <?php else: ?>
                                     <table id="plotTable" class="table" width="100%">
+                                        <?php $sh = static fn (string $k): string => esc(\App\Models\ProjectPlotModel::SHEET_COLUMNS[$k][0]); /* headings as on the plot sheet */ ?>
                                         <thead>
                                             <tr>
-                                                <th>Plot No</th>
-                                                <th>Block</th>
-                                                <th>Khasra No.</th>
-                                                <th>Size</th>
-                                                <th>Facing</th>
+                                                <th>Sr. No.</th>
+                                                <th><?= $sh('block') ?></th>
+                                                <th><?= $sh('plot_no') ?></th>
+                                                <th><?= $sh('width') ?></th>
+                                                <th><?= $sh('length') ?></th>
+                                                <th><?= $sh('area_sqm') ?></th>
+                                                <th><?= $sh('size_value') ?></th>
+                                                <th><?= $sh('facing') ?></th>
+                                                <th><?= $sh('front') ?></th>
+                                                <th><?= $sh('north') ?></th>
+                                                <th><?= $sh('south') ?></th>
+                                                <th><?= $sh('back') ?></th>
                                                 <th>Status</th>
-                                                <th>Sale / Holder</th>
-                                                <th>Hold Expires</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                        <?php foreach ($plots as $p):
+                                        <?php
+                                        $num = static fn ($v): string => ($v === null || $v === '') ? '—' : rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.');
+                                        foreach ($plots as $sr => $p):
                                             $status    = $p['status'];
                                             $committed = in_array($status, \App\Models\ProjectPlotModel::COMMITTED, true);
                                             $heldTs    = $p['held_until'] ? strtotime($p['held_until']) : 0;
                                             $expired   = $status === 'held' && $heldTs > 0 && $heldTs < $now;
+                                            $sides     = \App\Models\ProjectPlotModel::sheetSides($p);
                                         ?>
                                             <tr>
-                                                <td>
+                                                <td data-order="<?= $sr ?>"><span class="pp-sub"><?= $sr + 1 ?></span></td>
+                                                <td><span class="pp-mobile-mono"><?= esc($p['block'] ?: '—') ?></span></td>
+                                                <td data-order="<?= $sr ?>">
                                                     <span class="pp-user-name"><?= esc($p['plot_no']) ?></span>
                                                     <?php if (!empty($p['house_type_name'])): ?><span class="pp-sub d-block"><?= esc($p['house_type_name']) ?></span><?php endif; ?>
+                                                    <?php if (!empty($p['khasra_no'])): ?><span class="pp-sub d-block">Khasra <?= esc($p['khasra_no']) ?></span><?php endif; ?>
                                                     <?php if ((int) $p['is_corner'] === 1): ?>
                                                         <span class="pp-status-badge primary" style="margin-left:6px;">Corner</span>
                                                     <?php endif; ?>
@@ -283,34 +295,28 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                                         <span class="pp-status-badge warning" style="margin-left:6px;"><?= $p['plc_type'] === 'double' ? 'Double PLC' : 'Single PLC' ?></span>
                                                     <?php endif; ?>
                                                 </td>
-                                                <td><span class="pp-mobile-mono"><?= esc($p['block'] ?: '—') ?></span></td>
-                                                <td><span class="pp-mobile-mono"><?= esc(($p['khasra_no'] ?? '') ?: '—') ?></span></td>
-                                                <td data-order="<?= esc($p['size_value'], 'attr') ?>">
-                                                    <span class="pp-mobile-mono"><?= rtrim(rtrim(number_format((float) $p['size_value'], 2), '0'), '.') ?></span>
-                                                    <span class="pp-sub"><?= esc($unit) ?></span>
-                                                </td>
+                                                <td data-order="<?= (float) ($p['width_ft'] ?? 0) ?>"><span class="pp-mobile-mono"><?= $num($p['width_ft'] ?? null) ?></span></td>
+                                                <td data-order="<?= (float) ($p['length_ft'] ?? 0) ?>"><span class="pp-mobile-mono"><?= $num($p['length_ft'] ?? null) ?></span></td>
+                                                <td data-order="<?= (float) $p['size_value'] ?>"><span class="pp-sub"><?= number_format((float) $p['size_value'] * 0.83612736, 2) ?></span></td>
+                                                <td data-order="<?= esc($p['size_value'], 'attr') ?>"><span class="pp-mobile-mono"><?= $num($p['size_value']) ?></span></td>
                                                 <td><span class="pp-sub"><?= esc($p['facing'] ?: '—') ?></span></td>
+                                                <?php foreach (['front', 'north', 'south', 'back'] as $sd): ?>
+                                                <td><span class="pp-sub"><?= esc($sides[$sd] ?: '—') ?></span></td>
+                                                <?php endforeach; ?>
                                                 <td>
+                                                    <?php $marked = $status === 'available' ? \App\Models\ProjectPlotModel::remarkStatus($p['remark'] ?? null) : null; ?>
+                                                    <?php if ($marked): /* taken outside the app: the sheet's remark is its status */ ?>
+                                                        <span class="pp-status-badge <?= $marked ?>" title="From the plot sheet"><?= esc($p['remark']) ?></span>
+                                                    <?php else: ?>
                                                     <span class="pp-status-badge <?= $expired ? 'expired' : esc($status, 'attr') ?>">
                                                         <?= $expired ? 'Hold expired' : ucfirst($status) ?>
                                                     </span>
-                                                </td>
-                                                <td>
-                                                    <?php if ($p['sale_id']): ?>
-                                                        <span class="pp-mobile-mono"><?= esc($p['sale_id']) ?></span><br>
-                                                        <span class="pp-sub">
-                                                            <?= esc(trim((string) $p['holder_name']) ?: 'Unknown') ?>
-                                                            <?= $p['holder_ref'] ? ' · ' . esc($p['holder_ref']) : '' ?>
-                                                        </span>
-                                                    <?php else: ?>
-                                                        <span class="pp-sub">—</span>
                                                     <?php endif; ?>
-                                                </td>
-                                                <td data-order="<?= $heldTs ?>">
+                                                    <?php if ($p['sale_id']): ?>
+                                                        <span class="pp-sub d-block mt-1"><?= esc($p['sale_id']) ?> · <?= esc(trim((string) $p['holder_name']) ?: 'Unknown') ?><?= $p['holder_ref'] ? ' · ' . esc($p['holder_ref']) : '' ?></span>
+                                                    <?php endif; ?>
                                                     <?php if ($status === 'held' && $p['held_until']): ?>
-                                                        <span class="pp-sub"><?= date('d M Y, H:i', $heldTs) ?></span>
-                                                    <?php else: ?>
-                                                        <span class="pp-sub">—</span>
+                                                        <span class="pp-sub d-block">until <?= date('d M Y, H:i', $heldTs) ?></span>
                                                     <?php endif; ?>
                                                 </td>
                                                 <td>
@@ -378,12 +384,12 @@ $qs = static function (array $over) use ($filters, $projectId) {
                 lengthMenu: [[50, 100, 250, -1], [50, 100, 250, "All"]],
                 pageLength: 50,
                 responsive: true,
-                order: [[1, 'asc'], [0, 'asc']],
+                order: [],   // as entered: the plot sheet's sequence (click a heading to sort)
                 dom:
                     '<"#pp-dt-toolbar"' + '<"#pp-dt-toolbar-left"l>' + '<"#pp-dt-toolbar-right"f>' + '>' +
                     'rt' +
                     '<"#pp-dt-footer"' + '<"#pp-dt-footer-info"i>' + '<"#pp-dt-footer-paging"p>' + '>',
-                columnDefs: [{ orderable: false, targets: [8] }],
+                columnDefs: [{ orderable: false, targets: [13] }, { responsivePriority: 1, targets: [2, 12, 13] }],
                 language: { emptyTable: "No plots found.", zeroRecords: "No matching plots found." }
             });
         });

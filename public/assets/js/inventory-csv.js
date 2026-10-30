@@ -77,10 +77,27 @@
             return chunks;
         });
     }
+    // "1-10, 13, 18, 19-25" -> the 19 numbers it names; same rules as InventoryGroupService::numbers().
+    function numbers(value) {
+        const parts = String(value).trim().replace(/(\d)\s*-\s*(\d)/g, '$1-$2').split(/[,\s]+/).filter(Boolean);
+        const out = new Set();
+        for (const part of parts) {
+            const m = /^([1-9]\d{0,8})(?:-([1-9]\d{0,8}))?$/.exec(part);
+            if (!m) return {numbers: [], error: 'Use numbers separated by commas, or a range such as 1-10.'};
+            const from = Number(m[1]), to = Number(m[2] || m[1]);
+            if (from > to) return {numbers: [], error: `Write the range ${part} from the lower number, e.g. ${to}-${from}.`};
+            if (to - from + out.size >= 2000) return {numbers: [], error: 'Use up to 2,000 numbers per row.'};
+            for (let n = from; n <= to; n++) {
+                if (out.has(n)) return {numbers: [], error: `Number ${n} is repeated. Enter each number only once.`};
+                out.add(n);
+            }
+        }
+        return {numbers: [...out], error: ''};
+    }
     function key(value) {
         return String(value).trim().toLowerCase().replace(/(^|-)0*(\d+)$/, (_, prefix, n) => prefix + Number(n));
     }
-    const api = {parse, groups, key};
+    const api = {parse, groups, key, numbers};
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.InventoryCsv = api;
 })(typeof window === 'undefined' ? globalThis : window);

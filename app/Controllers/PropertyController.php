@@ -272,7 +272,6 @@ class PropertyController extends BaseController
         if (in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
             // PLOT-3: expired checkout holds return to inventory before we read it.
             (new \App\Models\ProjectPlotModel())->reclaimExpiredHolds((int) $id);
-            $project['inventory_groups'] = (new \App\Models\ProjectPlotModel())->inventoryGroups((int) $id);
 
             // Only SELLABLE plots are offered: released in an open phase, with a
             // confirmed area. Withheld stock stays invisible to buyers.
@@ -423,7 +422,6 @@ class PropertyController extends BaseController
             $plotModel->sellableQuery($projectId)->select('p.id')->get()->getResultArray(), 'id'
         ));
         $rows = db_connect()->table('project_plots')
-            ->select('id, plot_no, block, khasra_no, size_value, status')
             ->where('project_id', $projectId)
             ->orderBy('block', 'ASC')->orderBy('plot_no', 'ASC')
             ->limit(3000)->get()->getResultArray();
@@ -439,6 +437,12 @@ class PropertyController extends BaseController
                 'area'     => (float) $r['size_value'],
                 'status'   => $r['status'],
                 'sellable' => isset($sellable[$r['id']]),
+                // the land itself, for the picker's plot view (the sheet's remark is not sent)
+                'width'    => isset($r['width_ft']) ? (float) $r['width_ft'] : null,
+                'length'   => isset($r['length_ft']) ? (float) $r['length_ft'] : null,
+                'facing'   => (string) ($r['facing'] ?? ''),
+                'sides'    => array_map(static fn ($sd) => [(string) ($r["side_{$sd}_type"] ?? ''), \App\Models\ProjectPlotModel::sideText($r, $sd)],
+                    ['front' => 'front', 'back' => 'rear', 'left' => 'left', 'right' => 'right']),
             ];
         }
 
