@@ -13,10 +13,11 @@ class AddPaymentPlotNo extends Migration
 {
     public function up()
     {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
         if (! $this->db->fieldExists('plot_no', 'payments')) {
             $this->db->query("ALTER TABLE `payments` ADD COLUMN `plot_no` varchar(120) NULL DEFAULT NULL AFTER `sold_units`");
         }
-        if ($this->db->tableExists('project_plots')) {
+        if ($this->db->tableExists('project_plots', false)) {
             $this->db->query("UPDATE `payments` p
                 JOIN (SELECT sale_id, GROUP_CONCAT(plot_no ORDER BY id SEPARATOR ', ') AS nos
                       FROM `project_plots` WHERE sale_id IS NOT NULL AND sale_id <> '' GROUP BY sale_id) pp

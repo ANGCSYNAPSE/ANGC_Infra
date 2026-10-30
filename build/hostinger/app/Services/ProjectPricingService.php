@@ -75,7 +75,8 @@ class ProjectPricingService
     /**
      * Price steps by area sold on a priced project row (from either pricing engine): when the project has steps,
      * its rate per sq. yd is the offered price moved by every step this plot crosses. Sold area = approved +
-     * awaiting verification (`effective_units_sold`), the same count the engines already use.
+     * awaiting verification (`effective_units_sold`, the count the engines already use) + the plots the plot
+     * sheet marks taken (ProjectPlotModel::remarkSoldArea), which no payment records.
      */
     public static function applySlabs(array &$out, BaseConnection $db, int $plotSize): void
     {
@@ -83,7 +84,9 @@ class ProjectPricingService
         if ($slabs === []) {
             return;
         }
-        $rate = self::slabRate((float) ($out['unit_base_price'] ?? 0), $slabs, (float) ($out['effective_units_sold'] ?? 0), (float) $plotSize);
+        // area sold = sold through the app (approved + awaiting verification) + plots the sheet marks taken
+        $sold = (float) ($out['effective_units_sold'] ?? 0) + (new \App\Models\ProjectPlotModel())->remarkSoldArea((int) ($out['id'] ?? 0));
+        $rate = self::slabRate((float) ($out['unit_base_price'] ?? 0), $slabs, $sold, (float) $plotSize);
         $rateInt = (int) round($rate);
         $out['current_value_raw']  = $rateInt;
         $out['current_value']      = number_format($rateInt, 0, '.', '');

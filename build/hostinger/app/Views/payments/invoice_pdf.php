@@ -158,7 +158,7 @@ $gold  = '#b8923a';
         <?php if ((float) $roiDiscount > 0): ?>
         <tr>
             <td class="c"><?= $sr++ ?></td>
-            <td><strong>Launch Discount</strong><div class="desc-sub">Discount on the plot rate</div></td>
+            <td><strong>Inaugural Discount</strong><div class="desc-sub">Discount on the plot rate</div></td>
             <td class="c">&mdash;</td>
             <td class="r">&mdash;</td>
             <td class="r">- <?= $inr($roiDiscount) ?></td>
@@ -173,7 +173,7 @@ $gold  = '#b8923a';
     <tr><td style="border:0;"></td><td class="l">Less: Credit Note</td><td class="v">- <?= $inr($creditNote) ?></td></tr>
     <?php endif; ?>
     <?php if ((float) $roiDiscount > 0): ?>
-    <tr><td style="border:0;"></td><td class="l">Less: Launch Discount</td><td class="v">- <?= $inr($roiDiscount) ?></td></tr>
+    <tr><td style="border:0;"></td><td class="l">Less: Inaugural Discount</td><td class="v">- <?= $inr($roiDiscount) ?></td></tr>
     <?php endif; ?>
     <tr class="box"><td style="border:0;"></td><td class="l grand">Net Plot Value</td><td class="v grand"><?= $inr($billed) ?></td></tr>
     <?php if ((float) ($paidBefore ?? 0) > 0): ?>

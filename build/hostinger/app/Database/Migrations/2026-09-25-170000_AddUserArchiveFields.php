@@ -8,6 +8,7 @@ class AddUserArchiveFields extends Migration
 {
     public function up()
     {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
         $columns = [
             'deleted_at' => ['type' => 'DATETIME', 'null' => true, 'after' => 'updated_at'],
             'deleted_by' => ['type' => 'INT', 'unsigned' => true, 'null' => true, 'after' => 'deleted_at'],

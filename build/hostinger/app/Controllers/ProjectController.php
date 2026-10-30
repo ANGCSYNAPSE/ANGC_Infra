@@ -860,49 +860,39 @@ class ProjectController extends BaseController
      */
     public function getPropertyCost($id = null)
     {
-        
         $project = $this->projectModel->find($id);
         if (!$project) return redirect()->to('/projects/list');
+        $id = (int) $id;
+        $plots = new \App\Models\ProjectPlotModel();
 
-        // 1. Fetch Relational Data
-        $khasras = $this->db->table('project_khasra_details')->where('project_id', $id)->get()->getResultArray();
-        $tiers   = $this->db->table('project_pricing_tiers')->where('project_id', $id)->orderBy('start_unit', 'ASC')->get()->getResultArray();
+        // Stock by block, with the plot sheet's remarks counted as sold / booked (as Plot Inventory shows them)
+        $hasRemark = $this->db->fieldExists('remark', 'project_plots');
+        $st = $hasRemark
+            ? "CASE WHEN status = 'available' AND remark IS NOT NULL AND TRIM(remark) <> '' THEN IF(TRIM(remark) LIKE 'regist%', 'sold', 'booked') ELSE status END"
+            : 'status';
+        $blocks = $this->db->query(
+            "SELECT COALESCE(NULLIF(block, ''), '-') AS block, COUNT(*) AS plots, SUM(size_value) AS area,
+                    SUM(s = 'available') AS available, SUM(s = 'held') AS held, SUM(s = 'booked') AS booked, SUM(s = 'sold') AS sold
+               FROM (SELECT block, size_value, {$st} AS s, id FROM project_plots WHERE project_id = ?) x
+              GROUP BY COALESCE(NULLIF(block, ''), '-') ORDER BY MIN(id)", [$id]
+        )->getResultArray();
 
-        // 2. PRICING CALCULATION LOGIC
-        $basePrice = (float)$project['unit_base_price'];
-        $unitsSold = (int)$project['units_sold'];
-        $currentPrice = $basePrice;
+        $plans = $this->db->tableExists('payment_plans')
+            ? $this->db->table('payment_plans')->select('label, kind, code')->where('project_id', $id)
+                ->where('is_active', 1)->where('superseded_by', null)->orderBy('display_order')->get()->getResultArray()
+            : [];
 
-        // Iterate through tiers to apply compounded interest
-        foreach ($tiers as $tier) {
-            $t_start = (int)$tier['start_unit'];
-            $t_end   = (int)$tier['end_unit'];
-            $step    = (int)$tier['increase_step'];
-            $val     = (float)$tier['increase_value'] / 100;
-
-            if ($unitsSold >= $t_start) {
-                // Determine how many units in this tier have been sold
-                $tierCoverage = min($unitsSold, $t_end) - ($t_start - 1);
-                $increments = floor($tierCoverage / $step);
-                
-                for ($i = 0; $i < $increments; $i++) {
-                    $currentPrice += ($currentPrice * $val);
-                }
-            }
-        }
-
-        // 3. PREPARE DATA FOR VIEW
-        $project['current_value'] = number_format($currentPrice, 2);
-        $data['project'] = $project;
-
-        // Note: 'khasras' and 'tiers' keys are already set in $data above.
-        // return view('projects/show', $data);
-        // var_dump($project);exit();
         return view('projects/show', [
             'project' => $project,
-            'khasras' => $khasras,
-            'tiers'   => $tiers,
-            'current_value' => number_format($currentPrice, 2)
+            'khasras' => [],
+            'tiers'   => [],
+            'details' => [
+                'stats'      => $plots->statsForProject($id),
+                'blocks'     => $blocks,
+                'slabs'      => \App\Services\ProjectPricingService::slabsFor($this->db, $id),
+                'houseTypes' => $plots->houseTypesForProject($id),
+                'plans'      => $plans,
+            ],
         ]);
     }
 

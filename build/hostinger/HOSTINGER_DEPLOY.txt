@@ -37,6 +37,10 @@ DATABASE  (build/nivara_grand_database.sql, next to this folder)
         2026-10-27-100000  payment_plans.kind (plot / housing): separate house Full Payment + Milestone plans
         2026-10-28-100000  payments.plot_no: the plot a sale bought, shown on every invoice / receipt of that sale
         2026-10-28-110000  projects.property_types: the Project Type dropdown (residential / commercial plot, house, building)
+        2026-10-29-100000  project_price_slabs: price steps by area sold (Price List)
+        2026-10-30-100000  project_plots.width_ft / length_ft / remark: the plot sheet's WIDTH, LENTH, Remark New
+    The full database file already contains these (its migrations table is up to date), so after importing it
+    "php spark migrate" has nothing left to do. All migrations also build a correct database from an empty one.
     IMPORTANT: run "php spark migrate" before opening the purchase page or Settings > Payment Plans,
     or both will fail (they read the new payment_plans.kind column).
     After migrating, open each project in Admin > Projects, check the pricing / charges /

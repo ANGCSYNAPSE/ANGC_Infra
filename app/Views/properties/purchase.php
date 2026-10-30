@@ -1903,7 +1903,7 @@ const RZP_MAX_TXN = <?= (int) rzp_max_order_amount() ?>;
 // PLOT-2: plot-type projects (e.g. Nova Grid) sell whole plots, so the per-txn
 // UNIT cap does not apply — the plot size (95-185 sq.yд) is the quantity.
 window.IS_PLOT_PROJECT = false;
-window.PLOT_EFFECTIVE  = 0;   // effective ₹/sq.yд (list - launch discount)
+window.PLOT_EFFECTIVE  = 0;   // effective ₹/sq.yd (list - inaugural discount)
 window.PLOT_LIST       = 0;   // list ₹/sq.yд
 function txnHardMax(stepMax){
     if (window.IS_PLOT_PROJECT) return Number.MAX_SAFE_INTEGER; // plot size governs
@@ -2447,7 +2447,7 @@ function renderPlotMode(res) {
     if (listEl) listEl.textContent = (list > eff) ? ('₹' + list.toLocaleString('en-IN')) : '';
     document.getElementById('plot_eff_price').textContent = eff.toLocaleString('en-IN');
     document.getElementById('plot_off_line').textContent = (off > 0)
-        ? ('Launch discount ₹' + off.toLocaleString('en-IN') + '/sq.yd applied') : '';
+        ? ('Inaugural discount ₹' + off.toLocaleString('en-IN') + '/sq.yd applied') : '';
 
     // unit_cost drives calculateTotal + masterGross (qty × unit_cost).
     document.getElementById('unit_cost').value = eff;

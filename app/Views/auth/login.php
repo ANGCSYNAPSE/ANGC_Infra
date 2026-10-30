@@ -348,7 +348,6 @@
         </div>
 
         <div class="auth-header">
-            <span class="auth-eyebrow">Member Portal</span>
             <h1 class="auth-title">Welcome back.</h1>
             <p class="auth-subtitle">Sign in to your Nivara Grand dashboard</p>
         </div>

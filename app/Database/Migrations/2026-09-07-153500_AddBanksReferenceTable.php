@@ -15,7 +15,8 @@ class AddBanksReferenceTable extends Migration
 {
     public function up()
     {
-        if ($this->db->tableExists('banks')) {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
+        if ($this->db->tableExists('banks', false)) {
             return;
         }
 
@@ -62,7 +63,7 @@ class AddBanksReferenceTable extends Migration
 
     public function down()
     {
-        if ($this->db->tableExists('banks')) {
+        if ($this->db->tableExists('banks', false)) {
             $this->forge->dropTable('banks', true);
         }
     }

@@ -52,36 +52,6 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                 <span><?= $project ? esc($project['project_name']) : 'Plots' ?></span>
                             </div>
                         </div>
-                        <?php if ($project): ?>
-                            <div class="pp-header-actions">
-                                <a href="<?= base_url('projectplots') ?>" class="pp-btn pp-btn-ghost"
-                                   title="Every project keeps its own separate plot inventory">
-                                    <i class="bi bi-grid"></i> All Projects
-                                </a>
-                                <a href="<?= base_url('projectplots/reclaim?project_id=' . $projectId) ?>" class="pp-btn pp-btn-ghost"
-                                   title="Free any hold whose 30-minute timer has run out">
-                                    <i class="bi bi-arrow-counterclockwise"></i> Reclaim Expired Holds
-                                </a>
-                                <a href="<?= base_url('projectplots/map?project_id=' . $projectId) ?>" class="pp-btn pp-btn-ghost">
-                                    <i class="bi bi-map"></i> Layout Map
-                                </a>
-                                <a href="<?= base_url('projectplots/phases?project_id=' . $projectId) ?>" class="pp-btn pp-btn-ghost">
-                                    <i class="bi bi-flag"></i> Release Phases
-                                </a>
-                                <a href="<?= base_url('projectplots/mapmanage?project_id=' . $projectId) ?>" class="pp-btn pp-btn-ghost">
-                                    <i class="bi bi-bounding-box"></i> Map &amp; Schedule
-                                </a>
-                                <a href="<?= base_url('projectplots/export?' . $qs([])) ?>" class="pp-btn pp-btn-ghost">
-                                    <i class="bi bi-download"></i> Export CSV
-                                </a>
-                                <a href="<?= base_url('projectplots/bulk?project_id=' . $projectId) ?>" class="pp-btn pp-btn-ghost">
-                                    <i class="bi bi-layers"></i> Bulk Add / Import
-                                </a>
-                                <a href="<?= base_url('projectplots/create?project_id=' . $projectId) ?>" class="pp-btn pp-btn-primary">
-                                    <i class="bi bi-plus-lg"></i> Add Plot
-                                </a>
-                            </div>
-                        <?php endif; ?>
                     </div>
 
                     <?php if (session()->getFlashdata('success')): ?>
@@ -248,10 +218,19 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                     <div class="pp-empty">
                                         <i class="bi bi-inbox"></i>
                                         <p class="mb-1"><strong>No plots match this view.</strong></p>
-                                        <p class="mb-0">Adjust the filters, or add inventory with <em>Bulk Add / Import</em>.</p>
+                                        <p class="mb-0">Adjust the filters, or add plots on <em>Edit Project &rsaquo; Inventory</em>.</p>
                                     </div>
                                 <?php else: ?>
-                                    <table id="plotTable" class="table" width="100%">
+                                    <style>
+                                        /* one line per plot: values never wrap, columns share the width evenly */
+                                        .plot-sheet-table th, .plot-sheet-table td { white-space: nowrap; padding: 12px 14px !important; vertical-align: middle; }
+                                        .plot-sheet-table td { font-size: .86rem; color: #1e293b; }
+                                        .plot-sheet-table td .pp-sub { font-size: .84rem; color: #475569; }
+                                        .plot-sheet-table td:nth-child(n+4):nth-child(-n+7) { text-align: right; }
+                                        .plot-sheet-table th:nth-child(n+4):nth-child(-n+7) { text-align: right; }
+                                        #pp-dt-footer { padding: 12px 16px; }
+                                    </style>
+                                    <table id="plotTable" class="table plot-sheet-table" width="100%">
                                         <?php $sh = static fn (string $k): string => esc(\App\Models\ProjectPlotModel::SHEET_COLUMNS[$k][0]); /* headings as on the plot sheet */ ?>
                                         <thead>
                                             <tr>
@@ -268,7 +247,6 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                                 <th><?= $sh('south') ?></th>
                                                 <th><?= $sh('back') ?></th>
                                                 <th>Status</th>
-                                                <th>Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -319,39 +297,6 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                                         <span class="pp-sub d-block">until <?= date('d M Y, H:i', $heldTs) ?></span>
                                                     <?php endif; ?>
                                                 </td>
-                                                <td>
-                                                    <div class="pp-actions">
-                                                        <a href="<?= base_url('projectplots/edit/' . $p['id']) ?>" class="pp-btn-action edit" title="Edit plot">
-                                                            <i class="bi bi-pencil-fill"></i>
-                                                        </a>
-
-                                                        <?php if ($status === 'held'): ?>
-                                                            <a href="<?= base_url('projectplots/release/' . $p['id']) ?>" class="pp-btn-action warn"
-                                                               title="Release this hold back to inventory"
-                                                               data-confirm="Plot <?= esc($p['plot_no'], 'attr') ?> will go back into available inventory and can be bought by someone else."
-                                                               data-confirm-title="Release this hold?"
-                                                               data-confirm-tone="warning"
-                                                               data-confirm-ok="Release plot">
-                                                                <i class="bi bi-unlock-fill"></i>
-                                                            </a>
-                                                        <?php elseif ($committed): ?>
-                                                            <span class="pp-btn-action disabled" title="<?= ucfirst($status) ?> — unwind through the refund flow">
-                                                                <i class="bi bi-lock-fill"></i>
-                                                            </span>
-                                                        <?php endif; ?>
-
-                                                        <?php if ($status === 'available'): ?>
-                                                            <a href="<?= base_url('projectplots/delete/' . $p['id']) ?>" class="pp-btn-action danger" title="Delete plot"
-                                                               data-confirm="Plot <?= esc($p['plot_no'], 'attr') ?> will be permanently removed from this project's inventory."
-                                                               data-confirm-title="Delete plot"
-                                                               data-confirm-detail="This cannot be undone. Project totals will be recalculated."
-                                                               data-confirm-tone="danger"
-                                                               data-confirm-ok="Delete plot">
-                                                                <i class="bi bi-trash-fill"></i>
-                                                            </a>
-                                                        <?php endif; ?>
-                                                    </div>
-                                                </td>
                                             </tr>
                                         <?php endforeach; ?>
                                         </tbody>
@@ -383,13 +328,13 @@ $qs = static function (array $over) use ($filters, $projectId) {
             $('#plotTable').DataTable({
                 lengthMenu: [[50, 100, 250, -1], [50, 100, 250, "All"]],
                 pageLength: 50,
-                responsive: true,
+                responsive: false,   // every column shown; the table scrolls sideways on narrow screens
                 order: [],   // as entered: the plot sheet's sequence (click a heading to sort)
+                // no "Show N entries" / search bar: the filters above the table do that
                 dom:
-                    '<"#pp-dt-toolbar"' + '<"#pp-dt-toolbar-left"l>' + '<"#pp-dt-toolbar-right"f>' + '>' +
-                    'rt' +
+                    '<"table-responsive"t>' +
                     '<"#pp-dt-footer"' + '<"#pp-dt-footer-info"i>' + '<"#pp-dt-footer-paging"p>' + '>',
-                columnDefs: [{ orderable: false, targets: [13] }, { responsivePriority: 1, targets: [2, 12, 13] }],
+                autoWidth: false,
                 language: { emptyTable: "No plots found.", zeroRecords: "No matching plots found." }
             });
         });

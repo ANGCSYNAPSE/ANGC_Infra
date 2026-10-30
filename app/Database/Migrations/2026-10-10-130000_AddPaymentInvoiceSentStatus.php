@@ -9,7 +9,8 @@ class AddPaymentInvoiceSentStatus extends Migration
 {
     public function up()
     {
-        if ($this->db->tableExists('payments') && ! $this->db->fieldExists('invoice_sent_at', 'payments')) {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
+        if ($this->db->tableExists('payments', false) && ! $this->db->fieldExists('invoice_sent_at', 'payments')) {
             $this->forge->addColumn('payments', [
                 'invoice_sent_at' => [
                     'type'    => 'DATETIME',
@@ -22,7 +23,7 @@ class AddPaymentInvoiceSentStatus extends Migration
 
     public function down()
     {
-        if ($this->db->tableExists('payments') && $this->db->fieldExists('invoice_sent_at', 'payments')) {
+        if ($this->db->tableExists('payments', false) && $this->db->fieldExists('invoice_sent_at', 'payments')) {
             $this->forge->dropColumn('payments', 'invoice_sent_at');
         }
     }

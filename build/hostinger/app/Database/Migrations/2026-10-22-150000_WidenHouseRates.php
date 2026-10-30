@@ -9,7 +9,8 @@ class WidenHouseRates extends Migration
 {
     public function up()
     {
-        if ($this->db->tableExists('project_house_types')) {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
+        if ($this->db->tableExists('project_house_types', false)) {
             foreach (['plot_rate', 'construction_rate'] as $c) {
                 if ($this->db->fieldExists($c, 'project_house_types')) {
                     $this->db->query("ALTER TABLE `project_house_types` MODIFY `{$c}` decimal(14,4) DEFAULT NULL");
@@ -20,7 +21,7 @@ class WidenHouseRates extends Migration
 
     public function down()
     {
-        if ($this->db->tableExists('project_house_types')) {
+        if ($this->db->tableExists('project_house_types', false)) {
             foreach (['plot_rate', 'construction_rate'] as $c) {
                 if ($this->db->fieldExists($c, 'project_house_types')) {
                     $this->db->query("ALTER TABLE `project_house_types` MODIFY `{$c}` decimal(12,2) DEFAULT NULL");

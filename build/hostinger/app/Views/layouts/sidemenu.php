@@ -244,8 +244,9 @@
                         // Helper function to determine if current URL matches a given URL
                         $isActive = function($url) {
                             // both as paths: current_url() is the full address, so comparing it to a path never matched
-                            $currentUri = trim(str_replace([base_url(), 'index.php/'], '', current_url(false)), '/');
-                            $checkUrl = trim(str_replace([base_url(), 'index.php/'], '', site_url($url)), '/');
+                            // the route path from the request itself: http/https, www, host or a sub-folder can't make it mismatch
+                            $currentUri = trim(service('request')->getUri()->getRoutePath(), '/');
+                            $checkUrl = trim($url, '/');
 
                             // The page itself or a page under it (projectplots -> projectplots/inventory)
                             if ($currentUri === $checkUrl || str_starts_with($currentUri, $checkUrl . '/')) {
@@ -258,9 +259,9 @@
 
                         // Helper to check if a collapse parent should be open
                         $hasActiveChild = function($childUrls) {
-                            $currentUri = trim(current_url(false), '/');
+                            $currentUri = trim(service('request')->getUri()->getRoutePath(), '/');
                             foreach ($childUrls as $url) {
-                                $checkUrl = trim(str_replace(base_url(), '', site_url($url)), '/');
+                                $checkUrl = trim($url, '/');
                                 $currentSegments = explode('/', $currentUri);
                                 $checkSegments = explode('/', $checkUrl);
                                 if (!empty($currentSegments[0]) && !empty($checkSegments[0])) {
@@ -320,7 +321,7 @@
                         <!-- Admin User -->
                         <?php if (strtolower(esc(session()->get('role_name'))) == 'admin'){ ?>
                             <?php
-                                $currentPath = str_replace(base_url(), '', current_url(false));
+                                $currentPath = service('request')->getUri()->getRoutePath();
                                 $currentPath = trim($currentPath, '/');
                                 $projectsActive = ($currentPath === 'projects' || strpos($currentPath, 'projects/') === 0) || ($currentPath === 'projectplots' || strpos($currentPath, 'projectplots/') === 0) || $isActive('settings/paymentplans');
                             ?>
@@ -346,7 +347,7 @@
                             </li>
                             
                             <?php
-                                $currentPath = str_replace(base_url(), '', current_url(false));
+                                $currentPath = service('request')->getUri()->getRoutePath();
                                 $currentPath = trim($currentPath, '/');
                                 $usersActive = ($currentPath === 'users' || strpos($currentPath, 'users/') === 0) || ($currentPath === 'userlists' || strpos($currentPath, 'userlists/') === 0);
                             ?>
@@ -388,7 +389,7 @@
                                 }
                             ?>
                             <?php
-                                $currentPath = str_replace(base_url(), '', current_url(false));
+                                $currentPath = service('request')->getUri()->getRoutePath();
                                 $currentPath = trim($currentPath, '/');
                                 $paymentsActive = ($currentPath === 'payments' || strpos($currentPath, 'payments/') === 0);
                             ?>
@@ -459,7 +460,7 @@
                                 }
                             ?>
                             <?php
-                                $currentPath = str_replace(base_url(), '', current_url(false));
+                                $currentPath = service('request')->getUri()->getRoutePath();
                                 $currentPath = trim($currentPath, '/');
                                 $propertiesActive = ($currentPath === 'properties' || strpos($currentPath, 'properties/') === 0);
                             ?>
@@ -488,7 +489,7 @@
                             </li>
 
                             <?php
-                                $currentPath = str_replace(base_url(), '', current_url(false));
+                                $currentPath = service('request')->getUri()->getRoutePath();
                                 $currentPath = trim($currentPath, '/');
                                 $teamActive = ($currentPath === 'team' || strpos($currentPath, 'team/') === 0);
                             ?>
@@ -507,7 +508,7 @@
                             </li>
 
                             <?php
-                                $currentPath = str_replace(base_url(), '', current_url(false));
+                                $currentPath = service('request')->getUri()->getRoutePath();
                                 $currentPath = trim($currentPath, '/');
                                 $incomeActive = ($currentPath === 'income' || strpos($currentPath, 'income/') === 0);
                             ?>
@@ -530,7 +531,7 @@
                             </li>
 
                             <?php
-                                $currentPath = str_replace(base_url(), '', current_url(false));
+                                $currentPath = service('request')->getUri()->getRoutePath();
                                 $currentPath = trim($currentPath, '/');
                                 $withdrawalsActive = ($currentPath === 'withdrawals' || strpos($currentPath, 'withdrawals/') === 0);
                             ?>
@@ -563,7 +564,7 @@
                             </li>
 
                             <?php
-                                $currentPath = str_replace(base_url(), '', current_url(false));
+                                $currentPath = service('request')->getUri()->getRoutePath();
                                 $currentPath = trim($currentPath, '/');
                                 $registryActive = ($currentPath === 'registry' || strpos($currentPath, 'registry/') === 0);
                             ?>
@@ -606,7 +607,7 @@
                             <!-- Settings opens the unified settings screen; its own
                                  secondary menu covers App/Email/Company/Company Users. -->
                             <?php
-                                $currentPath = str_replace(base_url(), '', current_url(false));
+                                $currentPath = service('request')->getUri()->getRoutePath();
                                 $currentPath = trim($currentPath, '/');
                                 $isSettingsActive = ($currentPath === 'settings' || strpos($currentPath, 'settings/') === 0);
                             ?>
@@ -624,7 +625,7 @@
                             </li>
 
                             <?php
-                                $currentPath = str_replace(base_url(), '', current_url(false));
+                                $currentPath = service('request')->getUri()->getRoutePath();
                                 $currentPath = trim($currentPath, '/');
                                 $couponsActive = ($currentPath === 'coupons' || strpos($currentPath, 'coupons/') === 0);
                             ?>
@@ -642,7 +643,7 @@
                             </li>
 
                             <?php
-                                $currentPath = str_replace(base_url(), '', current_url(false));
+                                $currentPath = service('request')->getUri()->getRoutePath();
                                 $currentPath = trim($currentPath, '/');
                                 $roiActive = ($currentPath === 'payments/roi' || strpos($currentPath, 'payments/roi/') === 0);
                             ?>

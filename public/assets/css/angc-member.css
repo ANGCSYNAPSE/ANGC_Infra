@@ -200,7 +200,7 @@ body .nav-second-level > li > a {
   border-radius: 12px !important; color: #8e8e93 !important; font-weight: 500;
   transition: background-color .2s, color .2s, transform .2s var(--ng-ease);
 }
-body .nav-second-level > li > a:hover, body .nav-second-level > li.menuitem-active > a, body .nav-second-level > li > a.active {
+body .nav-second-level > li > a:hover, body .nav-second-level > li.menuitem-active > a, body .nav-second-level > li.active > a, body .nav-second-level > li > a.active {
   color: #2f6fb5 !important; background-color: #f1f6fd !important;
 }
 body .nav-second-level > li > a:hover { transform: translateX(2px); }
@@ -660,7 +660,7 @@ body.user-portal #sidebar-menu .side-menu > li.active > a i.mi, body.user-portal
 body.user-portal #sidebar-menu.gs-member .side-menu > li.active > a span.gs-tile i.mi, body.user-portal #sidebar-menu.gs-member .side-menu > li.menuitem-active > a span.gs-tile i.mi,
 body.user-portal #sidebar-menu a.is-pending i.mi { color: #BFE0FB !important; }
 body.user-portal .nav-second-level > li > a { color: #B8B8BE !important; border-radius: 12px !important; }
-body.user-portal .nav-second-level > li > a:hover, body.user-portal .nav-second-level > li.menuitem-active > a, body.user-portal .nav-second-level > li > a.active { color: #FFFFFF !important; background: rgba(255, 255, 255, .07) !important; }
+body.user-portal .nav-second-level > li > a:hover, body.user-portal .nav-second-level > li.menuitem-active > a, body.user-portal .nav-second-level > li.active > a, body.user-portal .nav-second-level > li > a.active { color: #FFFFFF !important; background: rgba(255, 255, 255, .07) !important; }
 body.user-portal #sidebar-menu .menu-arrow, body.user-portal #sidebar-menu .menu-arrow::before { color: #A0A0A6 !important; }
 /* share-links card in the sidebar */
 body.user-portal #sidebar-menu .gs-share, body.user-portal #sidebar-menu [class*="share"] { background: rgba(255, 255, 255, .06) !important; border-color: transparent !important; border-radius: 20px !important; color: #D4D4D9 !important; }

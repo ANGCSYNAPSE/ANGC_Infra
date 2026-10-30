@@ -349,9 +349,10 @@ class ProjectPlotModel extends Model
     /** Actual stock grouped by block, property kind, house type and exact area. */
     public function inventoryGroups(int $projectId): array
     {
+        $free = $this->hasRemark() ? " AND (p.remark IS NULL OR TRIM(p.remark) = '')" : '';   // as sellableQuery
         return $this->db->table($this->table . ' p')
             ->select('p.block, p.plot_kind, p.house_type_id, h.name AS house_name, p.size_value, COUNT(*) AS total', false)
-            ->select("SUM(CASE WHEN p.status = 'available' AND p.size_is_provisional = 0 AND ph.is_open = 1 THEN 1 ELSE 0 END) AS available", false)
+            ->select("SUM(CASE WHEN p.status = 'available' AND p.size_is_provisional = 0 AND ph.is_open = 1{$free} THEN 1 ELSE 0 END) AS available", false)
             ->join('project_house_types h', 'h.id = p.house_type_id', 'left')
             ->join('project_release_phases ph', 'ph.id = p.release_phase_id', 'left')
             ->where('p.project_id', $projectId)
@@ -618,6 +619,23 @@ class ProjectPlotModel extends Model
         $remark = trim((string) $remark);
 
         return $remark === '' ? null : (preg_match('/^regist/i', $remark) ? 'sold' : 'booked');
+    }
+
+    /**
+     * Area (whole sq. yd) of the plots the sheet marks taken (see remarkStatus): sold outside the app, so they count
+     * as area sold for the price steps although no payment records them.
+     */
+    public function remarkSoldArea(int $projectId): int
+    {
+        if ($projectId <= 0 || !$this->hasRemark()) {
+            return 0;
+        }
+
+        return (int) ($this->db->table($this->table)
+            ->select('COALESCE(SUM(ROUND(size_value)), 0) AS a', false)
+            ->where('project_id', $projectId)->where('status', 'available')
+            ->where("remark IS NOT NULL AND TRIM(remark) <> ''", null, false)
+            ->get()->getRow()->a ?? 0);
     }
 
     private function hasRemark(): bool

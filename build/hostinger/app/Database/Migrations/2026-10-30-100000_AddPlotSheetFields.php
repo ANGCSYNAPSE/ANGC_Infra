@@ -11,6 +11,7 @@ class AddPlotSheetFields extends Migration
 {
     public function up()
     {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
         $fields = [
             'width_ft'  => ['type' => 'DECIMAL', 'constraint' => '8,2', 'null' => true, 'after' => 'size_value'],
             'length_ft' => ['type' => 'DECIMAL', 'constraint' => '8,2', 'null' => true, 'after' => 'width_ft'],

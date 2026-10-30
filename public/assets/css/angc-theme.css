@@ -200,7 +200,7 @@ body .nav-second-level > li > a {
   border-radius: 12px !important; color: #777777 !important; font-weight: 500;
   transition: background-color .2s, color .2s, transform .2s var(--ng-ease);
 }
-body .nav-second-level > li > a:hover, body .nav-second-level > li.menuitem-active > a, body .nav-second-level > li > a.active {
+body .nav-second-level > li > a:hover, body .nav-second-level > li.menuitem-active > a, body .nav-second-level > li.active > a, body .nav-second-level > li > a.active {
   color: #d94a2b !important; background-color: #fdf1ed !important;
 }
 body .nav-second-level > li > a:hover { transform: translateX(2px); }

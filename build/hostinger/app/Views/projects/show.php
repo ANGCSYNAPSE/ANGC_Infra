@@ -88,7 +88,8 @@
                             echo view('projects/viewdetails', [
                                 'project' => $project,
                                 'khasras' => $khasras,
-                                'tiers'   => $tiers
+                                'tiers'   => $tiers,
+                                'details' => $details ?? [],
                             ]);
                         } else if ((strtolower(esc(session()->get('role_name'))) == 'user')){ 
                             echo view('layouts/dashboard'); 

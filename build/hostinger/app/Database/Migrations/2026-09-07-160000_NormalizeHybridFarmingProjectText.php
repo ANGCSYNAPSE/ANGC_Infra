@@ -8,7 +8,8 @@ class NormalizeHybridFarmingProjectText extends Migration
 {
     public function up()
     {
-        if (! $this->db->tableExists('projects')) {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
+        if (! $this->db->tableExists('projects', false)) {
             return;
         }
 

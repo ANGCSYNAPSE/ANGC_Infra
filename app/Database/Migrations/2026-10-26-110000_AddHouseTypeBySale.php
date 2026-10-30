@@ -13,14 +13,15 @@ class AddHouseTypeBySale extends Migration
 {
     public function up()
     {
-        if ($this->db->tableExists('project_plots') && ! $this->db->fieldExists('house_type_by_sale', 'project_plots')) {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
+        if ($this->db->tableExists('project_plots', false) && ! $this->db->fieldExists('house_type_by_sale', 'project_plots')) {
             $this->db->query("ALTER TABLE `project_plots` ADD COLUMN `house_type_by_sale` tinyint(1) NOT NULL DEFAULT 0 AFTER `house_type_id`");
         }
     }
 
     public function down()
     {
-        if ($this->db->tableExists('project_plots') && $this->db->fieldExists('house_type_by_sale', 'project_plots')) {
+        if ($this->db->tableExists('project_plots', false) && $this->db->fieldExists('house_type_by_sale', 'project_plots')) {
             $this->db->query('ALTER TABLE `project_plots` DROP COLUMN `house_type_by_sale`');
         }
     }

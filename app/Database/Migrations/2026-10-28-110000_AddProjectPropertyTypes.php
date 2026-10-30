@@ -13,6 +13,7 @@ class AddProjectPropertyTypes extends Migration
 {
     public function up()
     {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
         if (! $this->db->fieldExists('property_types', 'projects')) {
             $this->db->query("ALTER TABLE `projects` ADD COLUMN `property_types` varchar(100) NULL DEFAULT NULL AFTER `project_type`");
         }

@@ -15,7 +15,8 @@ class AddHouseCostModes extends Migration
 {
     public function up()
     {
-        if (! $this->db->tableExists('project_house_types')) {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
+        if (! $this->db->tableExists('project_house_types', false)) {
             return;
         }
         $add = [
@@ -36,7 +37,7 @@ class AddHouseCostModes extends Migration
     public function down()
     {
         foreach (['plot_cost_mode', 'plot_rate', 'building_cost_mode', 'construction_rate', 'construction_sqft', 'cost_note'] as $col) {
-            if ($this->db->tableExists('project_house_types') && $this->db->fieldExists($col, 'project_house_types')) {
+            if ($this->db->tableExists('project_house_types', false) && $this->db->fieldExists($col, 'project_house_types')) {
                 $this->db->query("ALTER TABLE `project_house_types` DROP COLUMN `{$col}`");
             }
         }

@@ -143,7 +143,7 @@
                                         <?php else: ?>
                                             <p class="pp-sub mb-0" style="padding:8px 0;">
                                                 <i class="bi bi-inbox"></i> No plots loaded yet — use
-                                                <strong>Bulk Add / Import</strong> to create this project's inventory.
+                                                <strong>Edit Project &rsaquo; Inventory</strong> to add this project's plots.
                                             </p>
                                         <?php endif; ?>
                                     </div>
@@ -157,15 +157,6 @@
                                                 <i class="bi bi-map"></i> Layout Map
                                             </a>
                                         <?php endif; ?>
-                                        <a href="<?= base_url('projectplots/bulk?project_id=' . $pid) ?>" class="pp-btn pp-btn-ghost">
-                                            <i class="bi bi-layers"></i> Bulk Add / Import
-                                        </a>
-                                        <a href="<?= base_url('projectplots/phases?project_id=' . $pid) ?>" class="pp-btn pp-btn-ghost">
-                                            <i class="bi bi-flag"></i> Phases
-                                        </a>
-                                        <a href="<?= base_url('projectplots/mapmanage?project_id=' . $pid) ?>" class="pp-btn pp-btn-ghost">
-                                            <i class="bi bi-bounding-box"></i> Map &amp; Schedule
-                                        </a>
                                     </div>
                                 </div>
                             <?php endforeach; ?>

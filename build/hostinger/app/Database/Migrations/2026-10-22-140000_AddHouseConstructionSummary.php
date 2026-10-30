@@ -9,7 +9,8 @@ class AddHouseConstructionSummary extends Migration
 {
     public function up()
     {
-        if (! $this->db->tableExists('project_house_types')) {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
+        if (! $this->db->tableExists('project_house_types', false)) {
             return;
         }
         $add = [
@@ -27,7 +28,7 @@ class AddHouseConstructionSummary extends Migration
     public function down()
     {
         foreach (['construction_rate', 'gst_extra', 'includes_text'] as $col) {
-            if ($this->db->tableExists('project_house_types') && $this->db->fieldExists($col, 'project_house_types')) {
+            if ($this->db->tableExists('project_house_types', false) && $this->db->fieldExists($col, 'project_house_types')) {
                 $this->db->query("ALTER TABLE `project_house_types` DROP COLUMN `{$col}`");
             }
         }

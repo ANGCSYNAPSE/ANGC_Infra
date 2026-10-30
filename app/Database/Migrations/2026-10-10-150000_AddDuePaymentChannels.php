@@ -9,7 +9,8 @@ class AddDuePaymentChannels extends Migration
 {
     public function up()
     {
-        if ($this->db->tableExists('payments')) {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
+        if ($this->db->tableExists('payments', false)) {
             // payment_method used to be a restrictive ENUM. Make it a bounded
             // text field so the approved manual channels cannot be rejected by
             // MySQL and existing legacy payment labels remain intact.

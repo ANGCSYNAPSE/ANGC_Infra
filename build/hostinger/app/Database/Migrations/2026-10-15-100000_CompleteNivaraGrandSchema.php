@@ -9,6 +9,7 @@ class CompleteNivaraGrandSchema extends Migration
 {
     public function up()
     {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
         $columns = [
             'users' => [
                 'commission_reassign_to' => 'INT NULL',

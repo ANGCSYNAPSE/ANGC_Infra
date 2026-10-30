@@ -9,7 +9,8 @@ class AddUserBankDisableStatus extends Migration
 {
     public function up()
     {
-        if ($this->db->tableExists('userbank') && ! $this->db->fieldExists('is_disabled', 'userbank')) {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
+        if ($this->db->tableExists('userbank', false) && ! $this->db->fieldExists('is_disabled', 'userbank')) {
             $this->forge->addColumn('userbank', [
                 'is_disabled' => [
                     'type'       => 'TINYINT',
@@ -23,7 +24,7 @@ class AddUserBankDisableStatus extends Migration
 
     public function down()
     {
-        if ($this->db->tableExists('userbank') && $this->db->fieldExists('is_disabled', 'userbank')) {
+        if ($this->db->tableExists('userbank', false) && $this->db->fieldExists('is_disabled', 'userbank')) {
             $this->forge->dropColumn('userbank', 'is_disabled');
         }
     }

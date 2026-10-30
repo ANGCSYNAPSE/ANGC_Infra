@@ -13,7 +13,8 @@ class AddProjectPriceSlabs extends Migration
 {
     public function up()
     {
-        if ($this->db->tableExists('project_price_slabs')) {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
+        if ($this->db->tableExists('project_price_slabs', false)) {
             return;
         }
         $this->forge->addField([

@@ -12,7 +12,8 @@ class AddHousingMilestonesAndDetails extends Migration
 {
     public function up()
     {
-        if (! $this->db->tableExists('project_milestones')) {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
+        if (! $this->db->tableExists('project_milestones', false)) {
             $this->db->query("CREATE TABLE `project_milestones` (
                 `id` int unsigned NOT NULL AUTO_INCREMENT,
                 `project_id` int unsigned NOT NULL,
@@ -26,7 +27,7 @@ class AddHousingMilestonesAndDetails extends Migration
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         }
 
-        if ($this->db->tableExists('project_house_types')) {
+        if ($this->db->tableExists('project_house_types', false)) {
             $add = [
                 'unit_config'       => "varchar(255) DEFAULT NULL",
                 'construction_area' => "varchar(255) DEFAULT NULL",
@@ -48,7 +49,7 @@ class AddHousingMilestonesAndDetails extends Migration
     {
         $this->db->query('DROP TABLE IF EXISTS `project_milestones`');
         foreach (['unit_config', 'construction_area', 'plot_dimensions', 'rental_units', 'rent_min', 'rent_max', 'roi_note'] as $col) {
-            if ($this->db->tableExists('project_house_types') && $this->db->fieldExists($col, 'project_house_types')) {
+            if ($this->db->tableExists('project_house_types', false) && $this->db->fieldExists($col, 'project_house_types')) {
                 $this->db->query("ALTER TABLE `project_house_types` DROP COLUMN `{$col}`");
             }
         }

@@ -13,9 +13,10 @@ class AddProjectPlotMapSchema extends Migration
 {
     public function up()
     {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
         $db = $this->db;
 
-        if ($db->tableExists('project_plots')) {
+        if ($db->tableExists('project_plots', false)) {
             $columns = [
                 'plot_kind' => "ENUM('plot','shop') NOT NULL DEFAULT 'plot' AFTER `plot_no`",
                 'size_is_provisional' => "TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 = size derived from the drawing, not an official schedule' AFTER `size_value`",
@@ -31,7 +32,7 @@ class AddProjectPlotMapSchema extends Migration
             }
         }
 
-        if (! $db->tableExists('project_maps')) {
+        if (! $db->tableExists('project_maps', false)) {
             $this->forge->addField([
                 'project_id' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true],
                 'view_x' => ['type' => 'DECIMAL', 'constraint' => '10,2', 'default' => 0],
@@ -50,10 +51,10 @@ class AddProjectPlotMapSchema extends Migration
 
     public function down()
     {
-        if ($this->db->tableExists('project_maps')) {
+        if ($this->db->tableExists('project_maps', false)) {
             $this->forge->dropTable('project_maps', true);
         }
-        if ($this->db->tableExists('project_plots')) {
+        if ($this->db->tableExists('project_plots', false)) {
             foreach (['map_label_y', 'map_label_x', 'map_poly', 'size_is_provisional', 'plot_kind'] as $column) {
                 if ($this->db->fieldExists($column, 'project_plots')) {
                     $this->forge->dropColumn('project_plots', $column);

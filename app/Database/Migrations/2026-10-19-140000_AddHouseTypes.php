@@ -13,6 +13,7 @@ class AddHouseTypes extends Migration
 {
     public function up()
     {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
         $this->db->query("CREATE TABLE IF NOT EXISTS `project_house_types` (
             `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
             `project_id` INT UNSIGNED NOT NULL,
@@ -27,7 +28,7 @@ class AddHouseTypes extends Migration
             KEY `idx_pht_project` (`project_id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
-        if ($this->db->tableExists('project_plots') && ! $this->db->fieldExists('house_type_id', 'project_plots')) {
+        if ($this->db->tableExists('project_plots', false) && ! $this->db->fieldExists('house_type_id', 'project_plots')) {
             $this->db->query('ALTER TABLE `project_plots` ADD COLUMN `house_type_id` INT UNSIGNED NULL DEFAULT NULL AFTER `khasra_no`');
         }
     }

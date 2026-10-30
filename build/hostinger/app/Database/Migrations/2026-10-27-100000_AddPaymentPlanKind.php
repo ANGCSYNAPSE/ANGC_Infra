@@ -15,7 +15,8 @@ class AddPaymentPlanKind extends Migration
 {
     public function up()
     {
-        if (! $this->db->tableExists('payment_plans')) {
+        $this->db->resetDataCache(); // see each change made by the migrations before this one (cached table / column lists go stale)
+        if (! $this->db->tableExists('payment_plans', false)) {
             return;
         }
         if (! $this->db->fieldExists('kind', 'payment_plans')) {
@@ -33,7 +34,7 @@ class AddPaymentPlanKind extends Migration
 
     public function down()
     {
-        if (! $this->db->tableExists('payment_plans') || ! $this->db->fieldExists('kind', 'payment_plans')) {
+        if (! $this->db->tableExists('payment_plans', false) || ! $this->db->fieldExists('kind', 'payment_plans')) {
             return;
         }
         // House plans have no place in the old shape.
