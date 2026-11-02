@@ -96,3 +96,6 @@ public/uploads/*
 
 # local database backups (member data: never commit)
 writable/backups/
+
+# Database export for Hostinger: contains member data, never commit it
+build/nivara_grand_database.sql

@@ -9,7 +9,7 @@
  * @var array $rows  [ ['project'=>..,'stats'=>..,'has_map'=>bool,'provisional'=>int], ... ]
  */
 ?>
-<?= view('plots/_head', ['title' => $title ?? 'Plot Inventory']) ?>
+<?= view('plots/_head', ['title' => $title ?? 'Inventory']) ?>
 <style>
     .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 20px; }
     .proj-card { background: var(--pp-surface); border: 1px solid var(--pp-border); border-radius: var(--pp-radius);
@@ -33,7 +33,7 @@
     .mini .n.bk { color: var(--pp-info); } .mini .n.sd { color: var(--pp-danger); }
 
     .proj-foot { padding: 14px 22px; background: #fafbfd; border-top: 1px solid var(--pp-border);
-                 display: flex; gap: 8px; flex-wrap: wrap; }
+                 display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .tag { display: inline-flex; align-items: center; gap: 5px; font-size: .68rem; font-weight: 600;
            padding: 3px 9px; border-radius: 100px; }
     .tag.map  { background: var(--pp-success-bg); color: var(--pp-success); }
@@ -57,13 +57,13 @@
 
                     <div class="pp-page-header">
                         <div class="pp-title-group">
-                            <h1>Plot Inventory</h1>
+                            <h1>Inventory</h1>
                             <div class="pp-breadcrumb">
                                 <a href="javascript:void(0);">ANGC Infra</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
                                 <a href="<?= base_url('projects/list') ?>">Projects</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
-                                <span>All Plot Projects</span>
+                                <span>All Projects</span>
                             </div>
                         </div>
                         <div class="pp-header-actions">

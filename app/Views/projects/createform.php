@@ -35,7 +35,9 @@ if (is_array($oldPost)) {
                 <li class="nav-item" role="presentation"><button class="nav-link active" id="pt-details-tab" data-bs-toggle="tab" data-bs-target="#pt-details" type="button" role="tab" aria-controls="pt-details" aria-selected="true"><i class="fas fa-info-circle me-1"></i>Project Details</button></li>
                 <li class="nav-item" role="presentation"><button class="nav-link" id="pt-inventory-tab" data-bs-toggle="tab" data-bs-target="#pt-inventory" type="button" role="tab" aria-controls="pt-inventory" aria-selected="false"><i class="fas fa-layer-group me-1"></i>Inventory</button></li>
                 <li class="nav-item" role="presentation"><button class="nav-link" id="pt-price-tab" data-bs-toggle="tab" data-bs-target="#pt-price" type="button" role="tab" aria-controls="pt-price" aria-selected="false"><i class="fas fa-tag me-1"></i>Price List</button></li>
+                <?php /* Commission tab hidden for now (Save is on Price List); its fields still post their saved values.
                 <li class="nav-item" role="presentation"><button class="nav-link" id="pt-commission-tab" data-bs-toggle="tab" data-bs-target="#pt-commission" type="button" role="tab" aria-controls="pt-commission" aria-selected="false"><i class="fas fa-coins me-1"></i>Commission</button></li>
+                */ ?>
             </ul>
             <div class="tab-content">
             <div class="tab-pane fade show active" id="pt-details" role="tabpanel" aria-labelledby="pt-details-tab">
@@ -127,13 +129,13 @@ if (is_array($oldPost)) {
                     <label class="col-md-2 col-form-label" for="imgUpload">Project Images:</label>
                     <div class="col-md-4">
                         <input type="file" name="project_images_upload[]" id="imgUpload" class="form-control" multiple accept="image/*">
-                        
-                        <?php 
+                    </div>
+                    <!-- the images sit to the right of the upload box -->
+                    <div class="col-md-6 d-flex flex-wrap align-items-center gap-2">
+                        <?php
                         $imgs = $project['project_images'] ?? [];
                         if (is_string($imgs)) $imgs = json_decode($imgs, true) ?? [];
                         if (!empty($imgs)): ?>
-                            <div class="mt-3">
-                                <p class="fw-bold mb-2 small">Existing Images:</p>
                                 <div class="d-flex flex-wrap gap-2">
                                     <?php foreach ($imgs as $url): ?>
                                         <div class="position-relative border rounded p-1 bg-light" style="width: 80px; height: 80px;">
@@ -145,12 +147,14 @@ if (is_array($oldPost)) {
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
-                            </div>
                         <?php endif; ?>
-                        <div id="newImagePreview" class="mt-3 d-flex flex-wrap gap-2"></div>
+                        <div id="newImagePreview" class="d-flex flex-wrap gap-2"></div>
                     </div>
+                    <?php /* 3D Map / Embed: hidden for now; the saved code is kept (hidden field below) so saving does not wipe it.
                     <label class="col-md-2 col-form-label" for="pdMap">3D Map / Embed:</label>
                     <div class="col-md-4"><textarea name="map" id="pdMap" class="form-control pd-desc" rows="1" placeholder="&lt;iframe&gt; embed code"><?= $project['map'] ?? '' ?></textarea></div>
+                    */ ?>
+                    <input type="hidden" name="map" value="<?= esc($project['map'] ?? '', 'attr') ?>">
 
                 </div>
             </div>
@@ -310,7 +314,7 @@ if (is_array($oldPost)) {
                                 <?php foreach ($hInv as $hi => $h): ?>
                                 <tr>
                                     <td><input type="text" name="house_name[]" class="form-control form-control-sm hinv-name" maxlength="120" placeholder="e.g. 2 BHK Villa" value="<?= esc($h['name'] ?? '', 'attr') ?>"></td>
-                                    <td><input type="number" name="house_size[]" class="form-control form-control-sm hinv-size" min="1" step="0.01" value="<?= esc($h['size_value'] ?? '', 'attr') ?>"></td>
+                                    <td><select name="house_size[]" class="form-select form-select-sm hinv-size" aria-label="Size (sq. yd)"><?php if (($h['size_value'] ?? '') !== ''): $hs = rtrim(rtrim(number_format((float) $h['size_value'], 2, '.', ''), '0'), '.'); ?><option value="<?= esc($hs, 'attr') ?>" selected><?= esc($hs) ?></option><?php else: ?><option value="">Select area</option><?php endif; ?></select></td>
                                     <td>
                                         <input type="hidden" name="house_plan_existing[]" value="<?= esc($h['floor_plan'] ?? '', 'attr') ?>">
                                         <?php if (!empty($h['floor_plan'])): ?>
@@ -329,6 +333,47 @@ if (is_array($oldPost)) {
                             </tbody>
                         </table>
                     </div>
+                </div>
+            </div>
+
+            <!-- SHOP PLOTS (commercial land): added like plot rows (type "shop"), with their own rate -->
+            <?php
+                $shopSaved = $isEdit ? (new \App\Models\ProjectPlotModel())->select('size_value, COUNT(*) AS n', false)
+                    ->where('project_id', (int) $projectId)->where('plot_kind', 'shop')->where('(house_type_id IS NULL OR house_type_id = 0)', null, false)
+                    ->groupBy('size_value')->orderBy('size_value')->findAll() : [];
+            ?>
+            <div class="card mb-4 border-warning-subtle shadow-sm" id="shopPlotsCard">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <h6 class="fw-bold mb-0" style="color:#b45309;"><svg class="ic-store me-2" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9h18v1.2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 12.5V20h14v-7.5"/><path d="M10 20v-5h4v5"/></svg>SHOP PLOTS <span class="fw-normal text-muted small">(commercial land)</span></h6>
+                        <button type="button" class="btn btn-sm btn-warning text-white" id="addShopRow"><i class="fas fa-plus me-1"></i>Add Shops</button>
+                    </div>
+                    <div class="row g-3 align-items-end mb-2">
+                        <div class="col-12 small text-muted">
+                            Their price is on the <strong>Price List</strong> tab (Shop Plots).
+                            <?php if ($shopSaved): ?>
+                                Saved: <?= esc(implode(' · ', array_map(static fn ($r) => (int) $r['n'] . ' × ' . rtrim(rtrim(number_format((float) $r['size_value'], 2), '0'), '.') . ' sq. yd', $shopSaved))) ?>
+                                (<?= array_sum(array_column($shopSaved, 'n')) ?> shop plots — see Inventory).
+                            <?php else: ?>
+                                No shop plots yet. Use <strong>Add Shops</strong>: a block (e.g. <strong>S</strong>), the shop numbers (e.g. <strong>1-10</strong>) and their size — saved as S-001 … S-010.
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <table class="table table-sm align-middle mb-0" id="shopRunsTable">
+                        <thead class="table-light">
+                            <tr class="text-nowrap small">
+                                <th style="min-width:80px;">Block</th>
+                                <th style="min-width:190px;">Shop numbers</th>
+                                <th style="min-width:110px;">Area (sq. yd)</th>
+                                <th style="min-width:90px;">Width (ft)</th>
+                                <th style="min-width:90px;">Length (ft)</th>
+                                <th style="min-width:120px;">Facing</th>
+                                <th style="min-width:130px;">Front</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
                 </div>
             </div>
 
@@ -394,34 +439,83 @@ if (is_array($oldPost)) {
             </div>
             </div>
 
-            <!-- ADDITIONAL CHARGES (plots and houses) -->
+            <!-- ADDITIONAL CHARGES (plots and houses): third card beside Price List and Price Steps -->
             <div class="col-xl-4 col-lg-12">
             <div class="card h-100 mb-0 border-info-subtle bg-info-subtle bg-opacity-10" id="chargesCard">
                 <div class="card-body">
-                    <h6 class="text-info-emphasis fw-bold mb-3"><i class="fas fa-receipt me-2"></i>ADDITIONAL CHARGES <span class="fw-normal text-muted small">(paid at registry)</span></h6>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="text-info-emphasis fw-bold mb-0"><i class="fas fa-receipt me-2"></i>ADDITIONAL CHARGES <span class="fw-normal text-muted small">(paid at registry)</span></h6>
+                        <button type="button" class="btn btn-sm btn-info text-white" id="addChargeBtn" title="Add a charge"><i class="fas fa-plus me-1"></i>Add</button>
+                    </div>
+                    <?php // saved as "plot,house,shop"; a refused save brings the switches back as a list
+                          $chargesFor = is_array($project['charges_for'] ?? null) ? $project['charges_for'] : explode(',', (string) ($project['charges_for'] ?? 'plot,house,shop')); ?>
+                    <!-- which purchases show these charges (off = no additional charges for that purchase) -->
+                    <div class="d-flex flex-wrap gap-3 mb-3 cc-for" role="group" aria-label="Charges apply to">
+                        <?php foreach (['plot' => 'Plot', 'house' => 'House', 'shop' => 'Shop'] as $ck => $cl): ?>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch" name="charges_for[]" value="<?= $ck ?>" id="chFor_<?= $ck ?>" <?= in_array($ck, $chargesFor, true) ? 'checked' : '' ?>>
+                            <label class="form-check-label small fw-semibold" for="chFor_<?= $ck ?>"><?= $cl ?></label>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
                     <?php $newProj = empty($project['id']); ?>
-                    <div class="row g-3">
-                        <div class="col-6">
-                            <label class="form-label">EDC per <span class="size-unit-label">Sq. Yard</span> (₹)</label>
-                            <input type="number" name="edc_per_sqyd" class="form-control" step="0.01" min="0" value="<?= esc($newProj ? '100' : ($project['edc_per_sqyd'] ?? 0)) ?>">
-                            <div class="form-text" id="edcPreview"></div>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label">Maintenance (₹)</label>
-                            <input type="number" name="maintenance_amount" class="form-control" step="0.01" min="0" value="<?= esc($newProj ? '20000' : ($project['maintenance_amount'] ?? 0)) ?>">
+                    <!-- three small fields per row: registry charges, then PLC -->
+                    <div class="row g-2 cc-grid">
+                        <div class="col-4">
+                            <label class="form-label" title="EDC per sq. yard (₹)">EDC / <span class="size-unit-label">Sq. Yard</span> (₹)</label>
+                            <input type="number" name="edc_per_sqyd" class="form-control form-control-sm" step="0.01" min="0" value="<?= esc($newProj ? '100' : ($project['edc_per_sqyd'] ?? 0)) ?>">
                         </div>
                         <div class="col-4">
-                            <label class="form-label">Period (years)</label>
-                            <input type="text" name="maintenance_label" class="form-control" maxlength="60" value="<?= esc($newProj ? '2' : ($project['maintenance_label'] ?? '')) ?>" placeholder="e.g. 2">
+                            <label class="form-label" title="Maintenance, a fixed amount per plot (₹)">Maintenance (₹)</label>
+                            <input type="number" name="maintenance_amount" class="form-control form-control-sm" step="0.01" min="0" value="<?= esc($newProj ? '20000' : ($project['maintenance_amount'] ?? 0)) ?>">
                         </div>
                         <div class="col-4">
-                            <label class="form-label">PLC single (%)</label>
-                            <input type="number" name="plc_single_percent" class="form-control" step="0.01" min="0" max="100" value="<?= esc($newProj ? '10' : ($project['plc_single_percent'] ?? 0)) ?>">
+                            <label class="form-label" title="Maintenance per sq. yard, added to the fixed amount (₹)">Maint. / <span class="size-unit-label">Sq. Yard</span> (₹)</label>
+                            <input type="number" name="maintenance_per_sqyd" class="form-control form-control-sm" step="0.01" min="0" value="<?= esc($newProj ? '0' : ($project['maintenance_per_sqyd'] ?? 0)) ?>">
                         </div>
                         <div class="col-4">
-                            <label class="form-label">PLC double (%)</label>
-                            <input type="number" name="plc_double_percent" class="form-control" step="0.01" min="0" max="100" value="<?= esc($newProj ? '15' : ($project['plc_double_percent'] ?? 0)) ?>">
+                            <label class="form-label" title="Maintenance period (years)">Period (years)</label>
+                            <input type="text" name="maintenance_label" class="form-control form-control-sm" maxlength="60" value="<?= esc($newProj ? '2' : ($project['maintenance_label'] ?? '')) ?>" placeholder="e.g. 2">
                         </div>
+                        <div class="col-8"><div class="form-text mt-0 cc-edc" id="edcPreview"></div></div>
+                        <div class="col-4">
+                            <label class="form-label" title="PLC single: 1 condition">PLC single (%)</label>
+                            <input type="number" name="plc_single_percent" class="form-control form-control-sm" step="0.01" min="0" max="100" value="<?= esc($newProj ? '10' : ($project['plc_single_percent'] ?? 0)) ?>" title="1 condition">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" title="PLC double: 2 conditions">PLC double (%)</label>
+                            <input type="number" name="plc_double_percent" class="form-control form-control-sm" step="0.01" min="0" max="100" value="<?= esc($newProj ? '15' : ($project['plc_double_percent'] ?? 0)) ?>" title="2 conditions">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" title="PLC triple: 3 or more conditions">PLC triple (%)</label>
+                            <input type="number" name="plc_triple_percent" class="form-control form-control-sm" step="0.01" min="0" max="100" value="<?= esc($newProj ? '0' : ($project['plc_triple_percent'] ?? 0)) ?>" title="3 or more conditions">
+                        </div>
+                        <div class="col-12"><div class="form-text mt-0">PLC: single = 1, double = 2, triple = 3+ of corner, park facing, road over 30 ft, east facing.</div></div>
+                    </div>
+                    <!-- the admin's own charges ("Add"), saved with the project; same inputs as the fields above -->
+                    <?php $extra = json_decode((string) ($project['extra_charges'] ?? ''), true) ?: [];
+                          if (is_array($oldPost) && isset($oldPost['extra_name'])) {   // a refused save: the charges as they were typed
+                              $extra = [];
+                              foreach ((array) $oldPost['extra_name'] as $i => $n) {
+                                  $extra[] = ['name' => (string) $n, 'basis' => (string) ($oldPost['extra_basis'][$i] ?? 'fixed'),
+                                              'amount' => (string) ($oldPost['extra_amount'][$i] ?? ''), 'for' => array_filter(explode(',', (string) ($oldPost['extra_for'][$i] ?? 'plot,house,shop')))];
+                              }
+                          } $basisUnit = ['fixed' => '₹', 'per_sqyd' => '₹ / sq. yd', 'percent' => '%'];
+                          $forLabel = static fn (array $f): string => implode(' · ', array_map('ucfirst', $f)); ?>
+                    <div class="row g-2 cc-grid mt-1" id="extraList">
+                        <?php foreach ($extra as $c): ?>
+                        <div class="col-4 extra-item">
+                            <?php $cFor = (array) ($c['for'] ?? ['plot', 'house', 'shop']); ?>
+                            <label class="form-label text-truncate d-block" title="<?= esc($c['name'] . ' — ' . $forLabel($cFor), 'attr') ?>"><?= esc($c['name']) ?> (<?= esc($basisUnit[$c['basis']] ?? '') ?>) <span class="cc-hint"><?= esc($forLabel($cFor)) ?></span></label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" name="extra_amount[]" class="form-control" step="0.01" min="0.01" <?= $c['basis'] === 'percent' ? 'max="100"' : '' ?> required value="<?= esc((string) $c['amount'], 'attr') ?>">
+                                <button type="button" class="btn btn-outline-danger ec-del" title="Delete this charge" aria-label="Delete <?= esc($c['name'], 'attr') ?>"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                            <input type="hidden" name="extra_name[]" value="<?= esc($c['name'], 'attr') ?>">
+                            <input type="hidden" name="extra_basis[]" value="<?= esc($c['basis'], 'attr') ?>">
+                            <input type="hidden" name="extra_for[]" value="<?= esc(implode(',', $cFor), 'attr') ?>">
+                        </div>
+                        <?php endforeach; ?>
                     </div>
                 </div>
             </div>
@@ -532,6 +626,20 @@ if (is_array($oldPost)) {
                 </div>
             </div>
 
+            <!-- SHOP PLOTS: the price of commercial land (the shops themselves are added on the Inventory tab) -->
+            <div class="card mb-4 border-warning-subtle bg-warning-subtle bg-opacity-10" id="shopPriceCard">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3" style="color:#b45309;"><svg class="ic-store me-2" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9h18v1.2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 12.5V20h14v-7.5"/><path d="M10 20v-5h4v5"/></svg>SHOP PLOTS <span class="fw-normal text-muted small">(commercial land)</span></h6>
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label">Shop rate per <span class="size-unit-label">Sq. Yard</span> (₹)</label>
+                            <input type="number" name="shop_rate_per_sqyd" class="form-control" min="0" step="0.01" value="<?= esc((string) ((float) ($project['shop_rate_per_sqyd'] ?? 0) ?: ''), 'attr') ?>" placeholder="blank = same BSP as plots">
+                        </div>
+                        <div class="col-md-8 small text-muted">Buyers see a <strong>Shop</strong> option beside Plot and Housing; shop plots are priced at this rate (PLC and additional charges still apply).</div>
+                    </div>
+                </div>
+            </div>
+
             </div>
             <div class="tab-pane fade" id="pt-commission" role="tabpanel" aria-labelledby="pt-commission-tab">
             <div class="card mb-4 border-light-subtle shadow-sm">
@@ -540,11 +648,11 @@ if (is_array($oldPost)) {
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label">Shared % (project base)</label>
-                            <input type="number" name="project_base_percent" class="form-control" step="0.01" value="<?= esc($project['project_base_percent'] ?? '0') ?>" required>
+                            <input type="number" name="project_base_percent" class="form-control" step="0.01" value="<?= esc($project['project_base_percent'] ?? '0') ?>">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Min Withdrawal (₹)</label>
-                            <input type="number" name="min_withdrawal_value" class="form-control" value="<?= esc($project['min_withdrawal_value'] ?? '500') ?>" required>
+                            <input type="number" name="min_withdrawal_value" class="form-control" value="<?= esc($project['min_withdrawal_value'] ?? '500') ?>">
                         </div>
                     </div>
                 </div>
@@ -590,6 +698,25 @@ if (is_array($oldPost)) {
 .house-price-table tbody tr:not(.h-detail) td:last-child { border-right: 1px solid #e5e7eb; border-top-right-radius: 12px; }
 .house-price-table tr.h-detail > td { background: #fff !important; border: 1px solid #e5e7eb; border-top: 0; border-radius: 0 0 12px 12px; padding: 0 !important; }
 .house-price-table .h-total { background: #ecfdf3; border-color: #bbf7d0; color: #166534; }
+/* one card per house type: the row's fields get their own labels, so it reads on a phone too */
+.house-price-table, .house-price-table tbody { display: block; width: 100%; counter-reset: htype; }
+.house-price-table thead { display: none; }
+.house-price-table tbody tr:not(.h-detail) { counter-increment: htype; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 12px;
+    background: #fff; border: 1px solid #e5e7eb; border-bottom: 0; border-radius: 14px 14px 0 0; padding: 12px 14px 10px; margin-top: 12px; }
+.house-price-table tbody tr:not(.h-detail)::before { content: 'House type ' counter(htype); grid-column: 1 / -1; font-weight: 700; font-size: .85rem; color: #166534; }
+.house-price-table tbody tr:not(.h-detail) td { display: block; padding: 0 !important; border: 0 !important; background: none !important; border-radius: 0 !important; }
+.house-price-table tbody tr:not(.h-detail) td::before { display: block; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; margin-bottom: 4px; }
+.house-price-table tbody tr:not(.h-detail) td:nth-child(1)::before { content: 'Size (sq. yd)'; }
+.house-price-table tbody tr:not(.h-detail) td:nth-child(2)::before { content: 'Plot (₹)'; }
+.house-price-table tbody tr:not(.h-detail) td:nth-child(3)::before { content: 'Building (₹)'; }
+.house-price-table tbody tr:not(.h-detail) td:nth-child(4)::before { content: 'GST (%)'; }
+.house-price-table tbody tr:not(.h-detail) td:nth-child(5)::before { content: 'Total (₹)'; }
+.house-price-table tr.h-detail { display: block; }
+.house-price-table tr.h-detail > td { display: block; border-top: 1px dashed #e5e7eb !important; }
+@media (max-width: 767.98px) {
+    .house-price-table tbody tr:not(.h-detail) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .house-price-table tbody tr:not(.h-detail) td:nth-child(5) { grid-column: 1 / -1; }
+}
 .h-sum { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px; color: #374151; cursor: pointer; list-style: none; border-top: 1px dashed #e5e7eb; }
 .h-sum::-webkit-details-marker { display: none; }
 .h-sum .h-chev { font-size: 10px; color: #16a34a; transition: transform .15s; }
@@ -599,6 +726,34 @@ details[open] > .h-sum .h-chev { transform: rotate(90deg); }
 .h-detail-body { padding: 4px 12px 12px; }
 .h-detail-body .form-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; margin-bottom: 3px; }
 .price-cards .form-label { font-size: .85rem; margin-bottom: .25rem; }
+.ic-store { width: 1.35em; height: 1.35em; vertical-align: -.3em; }   /* the shop icon, drawn inline (the theme's icon font has none) */
+/* additional charges: the admin's own ones, and the "Add charge" popup */
+/* additional charges card: compact labels and inputs */
+#chargesCard .cc-grid .form-label { font-size: .7rem; margin-bottom: .15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+#chargesCard .cc-grid .form-control, #chargesCard .cc-grid .input-group-sm > .form-control, #chargesCard .cc-grid .input-group-sm > .btn {
+    height: 32px !important; min-height: 32px !important; padding: 3px 10px !important; font-size: .82rem !important; border-radius: 9px; }
+#chargesCard .cc-grid .input-group-sm > .form-control { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#chargesCard .cc-grid .input-group-sm > .btn { padding: 3px 9px !important; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+#chargesCard .cc-grid { --bs-gutter-y: .5rem; }
+#chargesCard .cc-edc:empty { display: none; }
+#chargesCard .cc-hint { font-weight: 400; color: #6c757d; }
+#chargesCard .form-text { font-size: .7rem; }
+.ec-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid #cfe8f3; height: 100%; }
+.ec-card strong { display: block; font-size: .9rem; color: #0f172a; }
+.ec-card small { color: #64748b; font-size: .76rem; }
+.ec-back { position: fixed; inset: 0; z-index: 2000; background: rgba(17, 24, 39, .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ec-back[hidden] { display: none; }
+.ec-box { background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, .2); }
+.ec-box h5 { font-weight: 700; margin-bottom: 4px; }
+/* Cancel: the "discard what you entered?" popup */
+.pc-back { position: fixed; inset: 0; z-index: 2000; background: rgba(17, 24, 39, .45); display: none; align-items: center; justify-content: center; padding: 16px; }
+.pc-back.open { display: flex; }
+.pc-box { background: #fff; border-radius: 16px; max-width: 420px; width: 100%; padding: 26px 24px 20px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .2); }
+.pc-icon { width: 54px; height: 54px; border-radius: 50%; background: #fdecea; color: #e8552f; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px; }
+.pc-box h5 { font-weight: 700; margin-bottom: 6px; }
+.pc-box p { color: #6b7280; font-size: .9rem; margin-bottom: 20px; }
+.pc-actions { display: flex; gap: 10px; justify-content: center; }
+.pc-actions .btn { min-width: 130px; border-radius: 10px; font-weight: 600; }
 /* price steps: one light box per step, labelled fields like the other two cards */
 .slab-row { background: rgba(255, 255, 255, .7); border: 1px solid #d1e7dd; border-radius: 12px; padding: 10px 12px 12px; margin-bottom: 10px; }
 .slab-row .slab-title { font-size: .8rem; font-weight: 700; color: #0f5132; text-transform: uppercase; letter-spacing: .04em; }
@@ -670,11 +825,32 @@ document.addEventListener('DOMContentLoaded', function() {
     // Cancel: throw away everything entered (and the browser draft) and start again on this page —
     // a fresh form for a new project, the saved values for an existing one.
     const cancelBtn = document.getElementById('projCancel');
-    if (cancelBtn) cancelBtn.addEventListener('click', function () {
-        if (!confirm('Discard everything entered in this form?')) return;
-        try { localStorage.removeItem(draftKey); sessionStorage.setItem(draftKey + '_cancelled', '1'); } catch (e) {}
-        location.replace('<?= site_url($isEdit ? 'projects/update/' . (int) $projectId : 'projects/create') ?>');
-    });
+    if (cancelBtn) {
+        const pop = document.createElement('div');
+        pop.className = 'pc-back';
+        pop.setAttribute('role', 'dialog');
+        pop.setAttribute('aria-modal', 'true');
+        pop.setAttribute('aria-labelledby', 'pcTitle');
+        pop.innerHTML = '<div class="pc-box"><div class="pc-icon"><i class="fas fa-exclamation-triangle"></i></div>'
+            + '<h5 id="pcTitle">Discard this <?= $isEdit ? 'edit' : 'project' ?>?</h5>'
+            + '<p><?= $isEdit ? 'Your changes will be lost and the saved details shown again.' : 'Everything you entered in this form will be cleared.' ?></p>'
+            + '<div class="pc-actions"><button type="button" class="btn btn-light" data-pc="keep">Keep editing</button>'
+            + '<button type="button" class="btn btn-danger" data-pc="discard">Yes, discard</button></div></div>';
+        document.body.appendChild(pop);
+        const close = () => { pop.classList.remove('open'); cancelBtn.focus(); };
+        pop.addEventListener('click', e => {
+            const act = e.target.closest('[data-pc]')?.dataset.pc;
+            if (e.target === pop || act === 'keep') return close();
+            if (act !== 'discard') return;
+            try { localStorage.removeItem(draftKey); sessionStorage.setItem(draftKey + '_cancelled', '1'); } catch (e) {}
+            location.replace('<?= site_url($isEdit ? 'projects/update/' . (int) $projectId : 'projects/create') ?>');
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop.classList.contains('open')) close(); });
+        cancelBtn.addEventListener('click', function () {
+            pop.classList.add('open');
+            pop.querySelector('[data-pc="keep"]').focus();
+        });
+    }
     const draftFields = () => [...projForm.elements].filter(el => el.name && el.type !== 'file' && el.type !== 'submit' && el.type !== 'button' && el.name !== '<?= csrf_token() ?>' && el.name !== 'types_present');
     function formValues() {
         const fields = {};
@@ -707,6 +883,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const v = vals[seen[el.name] = (seen[el.name] ?? -1) + 1];
             if (v === undefined || el.disabled) return;
             if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v; else el.value = v;
+            if (el.tagName === 'SELECT' && v && el.value !== v) { el.add(new Option(v, v)); el.value = v; }
         });
         // let the page's own listeners (type dropdown, price calculators) catch up with the restored values
         projForm.querySelectorAll('.pd-type-opt, #bspInput, #discInput').forEach(el => el.dispatchEvent(new Event(el.type === 'checkbox' ? 'change' : 'input', { bubbles: true })));
@@ -913,12 +1090,23 @@ document.addEventListener('DOMContentLoaded', function() {
         let sheetRows = [];
         try { sheetRows = JSON.parse(sheetJson.value || '[]'); } catch (e) { sheetRows = []; }
         const escA = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        // a saved plot's status as Plot Inventory shows it: the sheet's remark (Registry..., Full Payment, a name)
+        // marks an otherwise available plot sold / booked (ProjectPlotModel::remarkStatus)
+        function plotStatusBadge(r) {
+            let st = r.status || 'available';
+            const remark = String(r.remark || '').trim();
+            if (st === 'available' && remark) st = /^regist/i.test(remark) ? 'sold' : 'booked';
+            const tone = {available: 'success', sold: 'danger', booked: 'primary', held: 'warning'}[st] || 'secondary';
+            return '<span class="badge rounded-pill plot-status bg-' + tone + '-subtle text-' + tone + '-emphasis border border-' + tone + '-subtle" title="Saved plot: delete it in Inventory">'
+                + st.charAt(0).toUpperCase() + st.slice(1) + '</span>';
+        }
         function sheetStore() {
             sheetJson.value = sheetRows.length ? JSON.stringify(sheetRows) : '';
             const savedN = sheetRows.filter(r => r.id).length;
             document.getElementById('sheetCount').textContent = sheetRows.length + ' plots' + (savedN ? ' (' + savedN + ' saved, ' + (sheetRows.length - savedN) + ' new)' : '') + ' · '
                 + sheetRows.reduce((t, r) => t + (parseFloat(r.size_value) || 0), 0).toLocaleString('en-IN', {maximumFractionDigits: 2}) + ' sq. yd';
             document.getElementById('sheetReview').hidden = !sheetRows.length;
+            if (window.refreshHouseSizes) window.refreshHouseSizes();
         }
         // The list shows the serial, then Block, then the rest (the block's plot range is not shown: the plot numbers hold it).
         // (NO. OF PLOT is always 1, so it is not shown either; the serial reads "Sr. No.")
@@ -947,7 +1135,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         + ((r.id && k === 'plot_no') || (r.id && k === 'size_value' && r.status && r.status !== 'available') ? ' readonly' : '') + '"'
                         + (kind === 'num' ? ' type="number" step="0.01" min="0"' : '') + '></td>').join('')
                     + '<td class="cell-del">' + (r.id
-                        ? '<span class="badge rounded-pill text-bg-light border" title="Saved plot: delete it in Plot Inventory">' + escA(r.status || 'saved') + '</span>'
+                        ? plotStatusBadge(r)
                         : '<button type="button" class="btn btn-sm btn-outline-danger sheet-del" aria-label="Remove plot ' + escA(r.plot_no) + '"><i class="fas fa-trash-alt"></i></button>') + '</td></tr>';
             }).join('') || '<tr><td colspan="' + (sheetView.length + 1) + '" class="text-muted small text-center py-3">No plot matches.</td></tr>';
             document.getElementById('sheetPageInfo').textContent = 'Plots ' + (shown.length ? sheetPage * SHEET_PAGE + 1 : 0) + '–'
@@ -983,6 +1171,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (e.target.tagName === 'INPUT') e.target.title = e.target.value;
                 const sqm = tr.querySelector('[data-auto="area_sqm"]');
                 if (sqm && k === 'size_value') sqm.textContent = sheetAuto('area_sqm', sheetRows[tr.dataset.i]);
+                const badge = tr.querySelector('.plot-status');
+                if (badge && k === 'remark') badge.outerHTML = plotStatusBadge(sheetRows[tr.dataset.i]);
             }
         });
         sheetBody.addEventListener('click', e => {
@@ -1276,7 +1466,27 @@ document.addEventListener('DOMContentLoaded', function() {
             if (tr && sz) tr.querySelector('.h-size').value = sz.value;
         });
     }
-    setTimeout(() => { syncOffered(); syncHouseSizes(); houseComputeAll(); }, 0);
+    // House type sizes: the plot areas of the plot sheet (and the plot rows' sizes); an area another house type
+    // already uses is not offered again. Each list keeps its own pick.
+    function refreshHouseSizes() {
+        const fmt = n => String(Math.round(n * 100) / 100);
+        const areas = new Set();
+        try { JSON.parse(document.getElementById('sheetJson')?.value || '[]').forEach(r => { const n = parseFloat(r.size_value); if (n > 0) areas.add(fmt(n)); }); } catch (e) {}
+        document.querySelectorAll('[name="run_sizes[]"]').forEach(i => { const n = parseFloat(i.value); if (n > 0) areas.add(fmt(n)); });
+        const sorted = [...areas].sort((a, b) => a - b);
+        const sels = [...document.querySelectorAll('#houseInvContainer .hinv-size')];
+        sels.forEach(sel => {
+            const own = sel.value;
+            const taken = new Set(sels.filter(o => o !== sel).map(o => o.value).filter(Boolean));
+            const list = sorted.filter(a => !taken.has(a));
+            if (own && !list.includes(own)) list.unshift(own);
+            sel.innerHTML = '<option value="">' + (sorted.length ? 'Select area' : 'Load the plot sheet first') + '</option>'
+                + list.map(a => '<option value="' + a + '"' + (a === own ? ' selected' : '') + '>' + a + ' sq. yd</option>').join('');
+        });
+    }
+    window.refreshHouseSizes = refreshHouseSizes;
+    document.addEventListener('change', e => { if (e.target.classList && (e.target.classList.contains('hinv-size') || e.target.name === 'run_sizes[]')) refreshHouseSizes(); });
+    setTimeout(() => { syncOffered(); syncHouseSizes(); houseComputeAll(); refreshHouseSizes(); }, 0);
     const addHouse = document.getElementById('addHouseRow');
     if (addHouse) addHouse.onclick = () => {
         const tr = document.createElement('tr');
@@ -1320,7 +1530,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (inv) {
             const ir = document.createElement('tr');
             ir.innerHTML = `<td><input type="text" name="house_name[]" class="form-control form-control-sm hinv-name" maxlength="120" placeholder="e.g. 2 BHK Villa"></td>
-            <td><input type="number" name="house_size[]" class="form-control form-control-sm hinv-size" min="1" step="0.01"></td>
+            <td><select name="house_size[]" class="form-select form-select-sm hinv-size" aria-label="Size (sq. yd)"><option value="">Select area</option></select></td>
             <td><input type="hidden" name="house_plan_existing[]" value=""><input type="file" name="house_plan[]" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,image/gif"></td>
             <td><input type="text" name="house_unit_config[]" class="form-control form-control-sm" maxlength="255" placeholder="e.g. 8 RK units"></td>
             <td><input type="text" name="house_area[]" class="form-control form-control-sm" maxlength="255" placeholder="e.g. GF 900 + 1F 960 sq.ft"></td>
@@ -1328,6 +1538,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <td><input type="number" name="house_rental_units[]" class="form-control form-control-sm" min="0" step="1"></td>
             <td><input type="text" name="house_roi_note[]" class="form-control form-control-sm" maxlength="255"></td>
             <td><button type="button" class="btn btn-sm btn-outline-danger remove-house" title="Remove this house type"><i class="fas fa-trash-alt"></i></button></td>`;
+            setTimeout(refreshHouseSizes);
             inv.appendChild(ir);
             ir.querySelector('.hinv-name').focus();
         }
@@ -1350,6 +1561,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (tr) { if (tr.nextElementSibling && tr.nextElementSibling.classList.contains('h-detail')) tr.nextElementSibling.remove(); tr.remove(); }
         btn.closest('tr').remove();
         if (typeof syncRunHouses === 'function') syncRunHouses();
+        refreshHouseSizes();   // its area is free for the other house types again
     });
 
 
@@ -1418,4 +1630,98 @@ document.addEventListener('DOMContentLoaded', function() {
         };
     }
 });
+
+// ── Additional charges: "Add charge" popup (every field required) and delete ──
+(function () {
+    const add = document.getElementById('addChargeBtn'), list = document.getElementById('extraList'), empty = document.getElementById('extraEmpty');
+    if (!add || !list) return;
+    const LBL = { fixed: 'Fixed (₹ per plot)', per_sqyd: '₹ per sq. yd', percent: '% of basic cost' };
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    const sync = () => { if (empty) empty.hidden = list.children.length > 0; };
+    list.addEventListener('click', e => { const b = e.target.closest('.ec-del'); if (b) { b.closest('.extra-item').remove(); sync(); } });
+
+    const pop = document.createElement('div');
+    pop.className = 'ec-back';
+    pop.hidden = true;
+    pop.innerHTML = '<form class="ec-box" role="dialog" aria-modal="true" aria-labelledby="ecTitle" novalidate>'
+        + '<h5 id="ecTitle">Add a charge</h5><p class="text-muted small mb-3">Paid at registry, shown to the buyer under Additional charges.</p>'
+        + '<label class="form-label" for="ecName">Charge name</label><input class="form-control mb-3" id="ecName" maxlength="60" required placeholder="e.g. Club membership">'
+        + '<label class="form-label" for="ecBasis">How it is charged</label><select class="form-select mb-3" id="ecBasis" required><option value="">Choose…</option>'
+        + Object.keys(LBL).map(k => '<option value="' + k + '">' + LBL[k] + '</option>').join('') + '</select>'
+        + '<label class="form-label" for="ecAmount">Amount</label><input class="form-control mb-1" id="ecAmount" type="number" min="0.01" step="0.01" required placeholder="e.g. 5000">'
+        + '<div class="form-text mb-3" id="ecHint">₹ for fixed or per sq. yd, % for a share of the basic cost.</div>'
+        + '<div class="form-label mb-1">Applies to</div><div class="d-flex gap-3 mb-1" id="ecFor">'
+        + [['plot', 'Plot'], ['house', 'House'], ['shop', 'Shop']].map(([v, l]) => '<div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="ecFor_' + v + '" value="' + v + '" checked><label class="form-check-label" for="ecFor_' + v + '">' + l + '</label></div>').join('')
+        + '</div><div class="form-text text-danger mb-3" id="ecForErr" hidden>Choose at least one.</div>'
+        + '<div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-light" data-ec="cancel">Cancel</button><button type="submit" class="btn btn-info text-white">Add charge</button></div></form>';
+    document.body.appendChild(pop);
+    const form = pop.querySelector('form');
+    const close = () => { pop.hidden = true; add.focus(); };
+    pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('[data-ec="cancel"]')) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) close(); });
+    pop.querySelector('#ecBasis').addEventListener('change', e => { pop.querySelector('#ecAmount').max = e.target.value === 'percent' ? '100' : ''; });
+    add.addEventListener('click', () => { form.reset(); pop.querySelector('#ecForErr').hidden = true; pop.hidden = false; pop.querySelector('#ecName').focus(); });
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!form.reportValidity()) return;   // name, basis and amount are all required
+        const name = pop.querySelector('#ecName').value.trim(), basis = pop.querySelector('#ecBasis').value, amount = pop.querySelector('#ecAmount').value;
+        if (!name) { pop.querySelector('#ecName').focus(); return; }
+        const fors = [...pop.querySelectorAll('#ecFor input:checked')].map(i => i.value);
+        pop.querySelector('#ecForErr').hidden = fors.length > 0;
+        if (!fors.length) return;   // a charge for nobody is not a charge
+        const forLbl = fors.map(f => f.charAt(0).toUpperCase() + f.slice(1)).join(' · ');
+        const col = document.createElement('div');
+        col.className = 'col-4 extra-item';
+        const UNIT = { fixed: '₹', per_sqyd: '₹ / sq. yd', percent: '%' };
+        col.innerHTML = '<label class="form-label text-truncate d-block" title="' + esc(name + ' — ' + forLbl) + '">' + esc(name) + ' (' + UNIT[basis] + ') <span class="cc-hint">' + forLbl + '</span></label>'
+            + '<div class="input-group input-group-sm"><input type="number" name="extra_amount[]" class="form-control" step="0.01" min="0.01"'
+            + (basis === 'percent' ? ' max="100"' : '') + ' required value="' + esc(amount) + '">'
+            + '<button type="button" class="btn btn-outline-danger ec-del" title="Delete this charge"><i class="fas fa-trash-alt"></i></button></div>'
+            + '<input type="hidden" name="extra_name[]" value="' + esc(name) + '"><input type="hidden" name="extra_basis[]" value="' + basis + '">'
+            + '<input type="hidden" name="extra_for[]" value="' + fors.join(',') + '">';
+        list.appendChild(col);
+        sync();
+        close();
+    });
+})();
+
+// ── Shop plots: each row posts the same fields as a plot row (type "shop"), so the save adds them like any run ──
+(function () {
+    const add = document.getElementById('addShopRow'), body = document.querySelector('#shopRunsTable tbody');
+    if (!add || !body) return;
+    const FACING = ['', 'East', 'West', 'North', 'South', 'North-East', 'North-West', 'South-East', 'South-West'];
+    const hidden = (n, v) => '<input type="hidden" name="' + n + '[]" value="' + v + '">';
+    add.addEventListener('click', () => {
+        const tr = document.createElement('tr');
+        tr.className = 'shop-row';
+        tr.innerHTML =
+            // the block keeps shop numbers apart from plots: block S, shops 1-10 = S-001 … S-010
+            '<td><input type="text" name="run_block[]" class="form-control form-control-sm" maxlength="20" value="S" required aria-label="Block"></td>'
+            + '<td><input type="text" name="run_numbers[]" class="form-control form-control-sm" placeholder="1-10, 12" required aria-label="Shop numbers"></td>'
+            + '<td><input type="number" name="run_sizes[]" class="form-control form-control-sm" min="0.01" step="0.01" placeholder="50" required aria-label="Area (sq. yd)"></td>'
+            + '<td><input type="number" name="run_width[]" class="form-control form-control-sm" min="0" step="0.01" placeholder="ft" aria-label="Width (ft)"></td>'
+            + '<td><input type="number" name="run_length[]" class="form-control form-control-sm" min="0" step="0.01" placeholder="ft" aria-label="Length (ft)"></td>'
+            + '<td><select name="run_facing[]" class="form-select form-select-sm">' + FACING.map(f => '<option value="' + f + '">' + (f || '—') + '</option>').join('') + '</select></td>'
+            + '<td><input type="text" name="run_front[]" class="form-control form-control-sm" maxlength="100" placeholder="Road 30 Ft" aria-label="Front"></td>'
+            + '<td><button type="button" class="btn btn-sm btn-outline-danger shop-del" title="Remove these shops"><i class="fas fa-trash-alt"></i></button>'
+            // the plot-row fields this table does not show, so every row posts the same set (the save reads them by position)
+            + hidden('run_type', 'shop') + hidden('run_count', '0') + hidden('run_north', '') + hidden('run_south', '') + hidden('run_back', '')
+            + hidden('run_plc', 'none') + hidden('run_corner', '0') + hidden('run_khasra', '') + hidden('run_remark', '') + '</td>';
+        body.appendChild(tr);
+        tr.querySelector('input').focus();
+    });
+    body.addEventListener('click', e => { const b = e.target.closest('.shop-del'); if (b) b.closest('tr').remove(); });
+})();
+
+// Keep the form's CSRF token current: a save in another tab replaces it (single-use tokens), and the save here would be
+// refused with "The action you requested is not allowed". Refreshed when you come back to the tab and every minute.
+(function () {
+    const tok = document.querySelector('#projectForm input[name="<?= csrf_token() ?>"]');
+    if (!tok) return;
+    const refresh = () => fetch('<?= site_url('csrf-token') ?>', { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(r => r.ok ? r.json() : null).then(d => { if (d && d.hash) tok.value = d.hash; }).catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    window.addEventListener('focus', refresh);
+    setInterval(refresh, 60000);
+})();
 </script>

@@ -96,13 +96,16 @@
     }
 
     function activePlans() {
-        const set = (window.PLAN_RULES || {})[window.SELECTED_PROJECT_ID];
+        // plots, or the house / rental set (purchase.php planRuleSet)
+        const set = typeof window.planRuleSet === 'function' ? window.planRuleSet() : (window.PLAN_RULES || {})[window.SELECTED_PROJECT_ID];
         if (!set || !set.plans) return [];
         return Object.values(set.plans).sort((a, b) => (a.order || 0) - (b.order || 0));
     }
 
     window.genericRendererEnabled = function () {
-        return !!window.PLAN_GENERIC_RENDER
+        // Houses / rental use it only while one of the admin's own plans is selected (purchase.php adds their tabs).
+        const houseCustom = !!window.IS_HOUSING && typeof window.customPlanRule === 'function' && !!window.customPlanRule();
+        return (!!window.PLAN_GENERIC_RENDER || houseCustom)
             && document.getElementById('generic-plan-wrap') !== null
             && activePlans().length > 0;
     };
@@ -198,7 +201,7 @@
 
     function renderTabs(q) {
         const row = document.getElementById('generic-plan-tabs');
-        if (!row) return;
+        if (!row || window.IS_HOUSING) return;   // houses: the tabs are the main row's
 
         row.innerHTML = '';
         const offered = activePlans().filter(isOffered);

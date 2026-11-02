@@ -13,7 +13,7 @@ final class SingleLoginTest extends CIUnitTestCase
 {
     public function testStaffOnMemberLoginAreSignedInAsAdmin(): void
     {
-        $src = (string) file_get_contents(APPPATH . 'Controllers/AuthController.php');
+        $src = str_replace("\r\n", "\n", (string) file_get_contents(APPPATH . 'Controllers/AuthController.php'));   // either line ending
         $member = substr($src, strpos($src, 'public function authenticate()'), 3000);
 
         $this->assertStringContainsString("if (\$isStaff) {\n            return \$this->adminAuthenticate();", $member);

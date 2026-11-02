@@ -48,6 +48,13 @@ $activeSetting = $activeSetting ?? '';
 
     .st-body { padding:0 32px 48px; margin-top:-52px; position:relative; z-index:10; }
     @media (max-width:768px){ .st-hero{padding:24px 16px 72px;} .st-body{padding:0 16px 40px;} }
+    .st-hero.plain { background:none; padding:24px 32px 12px; }
+    .st-hero.plain::before { display:none; }
+    .st-hero.plain .st-breadcrumb, .st-hero.plain .st-breadcrumb a { color:#667085; }
+    .st-hero.plain .st-hero-title { color:#101828; }
+    .st-hero.plain .st-hero-sub { color:#667085; }
+    .st-hero.plain + .st-body { margin-top:0; }
+    @media (max-width:768px){ .st-hero.plain{padding:20px 16px 8px;} }
 
     /* 3-column shell */
     .settings-shell { display:flex; gap:22px; align-items:flex-start; }
@@ -233,7 +240,7 @@ $activeSetting = $activeSetting ?? '';
 </style>
 
 <!-- HERO -->
-<div class="st-hero">
+<div class="st-hero<?= !empty($plainHero) ? ' plain' : '' ?>">
     <div class="st-hero-content">
         <div class="st-breadcrumb">
             <a href="<?= site_url('dashboard') ?>">ANGC Infra</a><span>/</span>

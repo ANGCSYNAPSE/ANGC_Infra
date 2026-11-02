@@ -42,6 +42,7 @@ class Filters extends BaseFilters
         'apiauth'       => \App\Filters\ApiAuthFilter::class,   // Mobile API Bearer-token guard
         'once'          => \App\Filters\DuplicateSubmitFilter::class, // refuses a double-clicked / double-submitted request
         'sessionsync'   => \App\Filters\SessionSyncFilter::class,     // refreshes status / rank / role in the session from the DB
+        'postlimit'     => \App\Filters\PostLimitFilter::class,       // a form too large for PHP is refused with the reason (before csrf)
     ];
 
     /**
@@ -81,6 +82,7 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             // 'honeypot',
+            'postlimit',   // before csrf: an oversized post loses its CSRF token too (see App\Filters\PostLimitFilter)
             'csrf' => ['except' => ['users/pendingrecords', 'users/vrecords', 'users/records', 'users/rejrecords', 'payments/gateway-callback', 'api/*']], // Enable CSRF protection globally (api/* uses Bearer-token auth, not CSRF)
             // 'csrf' => ['except' => [ 'users/records', 'users/rejrecords']], // Enable CSRF protection globally
             // 'invalidchars',

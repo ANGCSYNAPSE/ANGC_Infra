@@ -18,6 +18,14 @@ class PaymentPlanModel extends Model
     /** What a plan row applies to: plots (every plan that existed before houses) or built houses. */
     public const KIND_PLOT    = 'plot';
     public const KIND_HOUSING = 'housing';
+    /** Rental units: plots / houses sold as Commercial Buildings (plot_kind 'shop'); same plan shapes as houses. */
+    public const KIND_RENTAL  = 'rental';
+
+    /** Kinds that work like houses (Full Payment + Milestone over the construction stages). */
+    public static function isHouseKind(string $kind): bool
+    {
+        return $kind === self::KIND_HOUSING || $kind === self::KIND_RENTAL;
+    }
 
     protected $allowedFields = [
         'project_id',
@@ -99,23 +107,19 @@ class PaymentPlanModel extends Model
      *
      * @return int number of plans created
      */
-    public function seedHousingDefaultsForProject(int $projectId): int
+    public function seedHousingDefaultsForProject(int $projectId, string $kind = self::KIND_HOUSING): int
     {
         if ($projectId <= 0) {
             return 0;
         }
 
-        $svc      = new \App\Services\PlanTermsService();
-        $defaults = [
-            'full'      => $svc->terms('full'),
-            'milestone' => ['down_payment' => ['type' => 'fixed', 'amount' => 0]] + (array) $svc->terms('milestone'),
-        ];
-        $created = 0;
+        $defaults = ['full' => self::standardTerms($kind, 'full'), 'milestone' => self::standardTerms($kind, 'milestone')];
+        $created  = 0;
         $order   = 0;
 
         foreach ($defaults as $code => $terms) {
             $displayOrder = $order++;
-            if ($terms === null || $this->where('project_id', $projectId)->where('code', $code)->where('kind', self::KIND_HOUSING)->countAllResults() > 0) {
+            if ($terms === null || $this->where('project_id', $projectId)->where('code', $code)->where('kind', $kind)->countAllResults() > 0) {
                 continue;
             }
             $eligibility = $terms['eligibility'] ?? ['min_qty' => 1, 'max_qty' => null];
@@ -124,7 +128,7 @@ class PaymentPlanModel extends Model
             $this->insert([
                 'project_id'    => $projectId,
                 'code'          => $code,
-                'kind'          => self::KIND_HOUSING,
+                'kind'          => $kind,
                 'version'       => 1,
                 'label'         => $terms['label'] ?? $code,
                 'subtitle'      => null,
@@ -174,6 +178,7 @@ class PaymentPlanModel extends Model
     public const STANDARD = [
         self::KIND_PLOT    => ['full', 'part', 'emi', '90day'],
         self::KIND_HOUSING => ['full', 'milestone'],
+        self::KIND_RENTAL  => ['full', 'milestone'],
     ];
 
     /**
@@ -188,7 +193,7 @@ class PaymentPlanModel extends Model
         $svc = new \App\Services\PlanTermsService();
         $out = [];
         foreach (self::STANDARD[$kind] ?? [] as $code) {
-            $label = $kind === self::KIND_HOUSING && $code === 'milestone' ? 'Milestone Plan' : (string) ($svc->terms($code)['label'] ?? $code);
+            $label = self::isHouseKind($kind) && $code === 'milestone' ? 'Milestone Plan' : (string) ($svc->terms($code)['label'] ?? $code);
             $out[$code] = ['code' => $code, 'label' => $label, 'subtitle' => null, 'standard' => true, 'template_id' => null];
         }
         $rows = $this->where('kind', $kind)->where('superseded_by', null)
@@ -207,6 +212,54 @@ class PaymentPlanModel extends Model
      * each project edits its own copy. Returns false when the project already has the plan or no
      * project has it.
      */
+    /** A standard plan's starting terms (the ones the seeders use), or null for a code that is not standard. */
+    /** Most plans one project may offer per kind (Plots / Houses / Rental), counting switched-off ones. */
+    public const MAX_PLANS = 6;
+
+    /** How many plans (current versions, offered or not) a project has for one kind. */
+    public function countCurrent(int $projectId, string $kind): int
+    {
+        return $this->where('project_id', $projectId)->where('kind', $kind)->where('superseded_by', null)->countAllResults();
+    }
+
+    public static function standardTerms(string $kind, string $code): ?array
+    {
+        $terms = (new \App\Services\PlanTermsService())->terms($code);
+        if ($terms !== null && $code === 'milestone' && self::isHouseKind($kind)) {
+            $terms = ['down_payment' => ['type' => 'fixed', 'amount' => 0]] + $terms;   // 0 = stage 1's own share
+        }
+
+        return $terms;
+    }
+
+    /**
+     * Standard plans this project has deleted (or never had) for one kind, which "Add a plan" can bring back.
+     * The plots' Staged Plan is left out: it is switched on and off by its stages.
+     *
+     * @return list<string>
+     */
+    public function missingStandard(int $projectId, string $kind): array
+    {
+        return array_values(array_filter(self::STANDARD[$kind] ?? [], fn ($code) => $this->currentVersion($projectId, $code, $kind) === null));
+    }
+
+    /** The version number a new row for this plan takes (deleted rows keep theirs, so a re-added plan does not clash). */
+    public function nextVersion(int $projectId, string $kind, string $code): int
+    {
+        $row = $this->where('project_id', $projectId)->where('kind', $kind)->where('code', $code)->selectMax('version')->first();
+
+        return (int) ($row['version'] ?? 0) + 1;
+    }
+
+    /**
+     * Delete a plan: it is no longer offered or listed. The rows stay (superseded by themselves) so payments made
+     * under it keep their history and the standard set is not seeded back.
+     */
+    public function retire(array $row): void
+    {
+        $this->update((int) $row['id'], ['superseded_by' => (int) $row['id'], 'is_active' => 0]);
+    }
+
     public function copyPlan(int $projectId, string $kind, string $code): bool
     {
         $item = array_column($this->catalogue($kind), null, 'code')[$code] ?? null;
@@ -219,7 +272,7 @@ class PaymentPlanModel extends Model
         }
 
         return (bool) $this->insert([
-            'project_id' => $projectId, 'code' => $code, 'kind' => $kind, 'version' => 1,
+            'project_id' => $projectId, 'code' => $code, 'kind' => $kind, 'version' => $this->nextVersion($projectId, $kind, $code),
             'label' => $tpl['label'], 'subtitle' => $tpl['subtitle'], 'terms' => $tpl['terms'], 'eligibility' => $tpl['eligibility'],
             'display_order' => $tpl['display_order'], 'is_active' => 1, 'superseded_by' => null, 'created_by' => session()->get('user_id') ?: null,
         ]);

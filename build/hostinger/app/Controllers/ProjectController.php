@@ -10,6 +10,28 @@ class ProjectController extends BaseController
     protected $projectModel;
     protected $db;
 
+    /** Purchases additional charges can apply to. */
+    private const CHARGE_KINDS = ['plot', 'house', 'shop'];
+
+    /** The admin's own additional charges (name, basis, amount, for) as stored JSON; incomplete rows are dropped. */
+    private static function extraChargesFromPost(array $names, array $bases, array $amounts, array $fors = []): ?string
+    {
+        $out = [];
+        foreach ($names as $i => $name) {
+            $name   = mb_substr(trim((string) $name), 0, 60);
+            $basis  = (string) ($bases[$i] ?? '');
+            $amount = round((float) ($amounts[$i] ?? 0), 2);
+            // which purchases this charge applies to (plot / house / shop); none ticked = the charge is dropped
+            $for    = array_values(array_intersect(self::CHARGE_KINDS, explode(',', (string) ($fors[$i] ?? implode(',', self::CHARGE_KINDS)))));
+            if ($name === '' || ! in_array($basis, ['fixed', 'per_sqyd', 'percent'], true) || $amount <= 0 || $for === []) {
+                continue;
+            }
+            $out[] = ['name' => $name, 'basis' => $basis, 'amount' => $basis === 'percent' ? min(100.0, $amount) : $amount, 'for' => $for];
+        }
+
+        return $out === [] ? null : json_encode($out, JSON_UNESCAPED_UNICODE);
+    }
+
     public function __construct()
     {
         $this->projectModel = new ProjectModel();
@@ -368,9 +390,15 @@ class ProjectController extends BaseController
                 // charges paid at registry (EDC per sq.yd, a fixed maintenance charge, PLC as % of the basic cost)
                 'edc_per_sqyd'          => round(max(0, (float) $this->request->getPost('edc_per_sqyd')), 2),
                 'maintenance_amount'    => round(max(0, (float) $this->request->getPost('maintenance_amount')), 2),
+                'maintenance_per_sqyd'  => round(max(0, (float) $this->request->getPost('maintenance_per_sqyd')), 2),
                 'maintenance_label'     => mb_substr(trim((string) $this->request->getPost('maintenance_label')), 0, 60) ?: null,
                 'plc_single_percent'    => min(100, round(max(0, (float) $this->request->getPost('plc_single_percent')), 2)),
                 'plc_double_percent'    => min(100, round(max(0, (float) $this->request->getPost('plc_double_percent')), 2)),
+                'plc_triple_percent'    => min(100, round(max(0, (float) $this->request->getPost('plc_triple_percent')), 2)),
+                'shop_rate_per_sqyd'    => round(max(0, (float) $this->request->getPost('shop_rate_per_sqyd')), 2),
+                'extra_charges'         => self::extraChargesFromPost((array) $this->request->getPost('extra_name'), (array) $this->request->getPost('extra_basis'), (array) $this->request->getPost('extra_amount'), (array) $this->request->getPost('extra_for')),
+                // the switches on Additional Charges (all off = no additional charges for any purchase)
+                'charges_for'           => implode(',', array_intersect(self::CHARGE_KINDS, (array) $this->request->getPost('charges_for'))),
                 'project_base_percent'  => $this->request->getPost('project_base_percent'),
                 'min_withdrawal_value'  => $this->request->getPost('min_withdrawal_value'),
                 'is_processing_payment' => $this->request->getPost('is_processing_payment') ?? 0,

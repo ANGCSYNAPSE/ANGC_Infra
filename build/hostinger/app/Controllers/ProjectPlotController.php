@@ -86,7 +86,7 @@ class ProjectPlotController extends BaseController
         }
 
         return view('plots/overview', [
-            'title' => 'Plot Inventory',
+            'title' => 'Inventory',
             'rows'  => $rows,
         ]);
     }
@@ -115,7 +115,7 @@ class ProjectPlotController extends BaseController
         ];
 
         return view('plots/list', [
-            'title'    => 'Plot Inventory',
+            'title'    => 'Inventory',
             'projects' => $projects,
             'project'  => $this->projectModel->find($projectId),
             'plots'    => $this->plotModel->listForAdmin($filters),
@@ -753,7 +753,7 @@ class ProjectPlotController extends BaseController
             'khasra_no'  => trim((string) $this->request->getPost('khasra_no')) ?: null,
             'facing'     => trim((string) $this->request->getPost('facing')) ?: null,
             'is_corner'  => $this->request->getPost('is_corner') ? 1 : 0,
-            'plc_type'   => in_array((string) $this->request->getPost('plc_type'), ['single', 'double'], true) ? (string) $this->request->getPost('plc_type') : 'none',
+            'plc_type'   => in_array((string) $this->request->getPost('plc_type'), \App\Models\ProjectPlotModel::PLC_TYPES, true) ? (string) $this->request->getPost('plc_type') : 'none',
         ];
 
         // ── what each side abuts ────────────────────────────────────────────

@@ -301,7 +301,7 @@
                                 }
                             }
                         ?>
-                        <?php if ($sidebarRole === 'company' && $companyModules['project-access']): ?>
+                        <?php if (false && $sidebarRole === 'company' && $companyModules['project-access']): // Project Access: hidden for now ?>
                             <li <?php echo $isActive('projects/access') ? 'class="active"' : ''; ?>>
                                 <a href="<?= site_url('projects/access') ?>" <?php echo $isActive('projects/access') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;"' : ''; ?>>
                                     <i data-feather="user-check"></i>
@@ -339,8 +339,10 @@
                                             $allProjectsHighlight = $isActive('projects/list') || $isActive('projects/show') || $isActive('projects/update') || $isActive('projects/view');
                                         ?>
                                         <li <?php echo $allProjectsHighlight ? 'class="active"' : ''; ?>><a href="/projects/list" <?php echo $allProjectsHighlight ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>All Projects</a></li>
+                                        <?php /* Project Access: hidden for now
                                         <li <?php echo $isActive('projects/access') ? 'class="active"' : ''; ?>><a href="/projects/access" <?php echo $isActive('projects/access') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Project Access</a></li>
-                                        <li <?php echo $isActive('projectplots') ? 'class="active"' : ''; ?>><a href="/projectplots" <?php echo $isActive('projectplots') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Plot Inventory</a></li>
+                                        */ ?>
+                                        <li <?php echo $isActive('projectplots') ? 'class="active"' : ''; ?>><a href="/projectplots" <?php echo $isActive('projectplots') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Inventory</a></li>
                                         <li <?php echo $isActive('settings/paymentplans') ? 'class="active"' : ''; ?>><a href="/settings/paymentplans" <?php echo $isActive('settings/paymentplans') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Payment Plans</a></li>
                                     </ul>
                                 </div>
@@ -609,7 +611,8 @@
                             <?php
                                 $currentPath = service('request')->getUri()->getRoutePath();
                                 $currentPath = trim($currentPath, '/');
-                                $isSettingsActive = ($currentPath === 'settings' || strpos($currentPath, 'settings/') === 0);
+                                $isSettingsActive = ($currentPath === 'settings' || strpos($currentPath, 'settings/') === 0)
+                                    && strpos($currentPath, 'settings/paymentplans') !== 0;   // Payment Plans sits under Projects
                             ?>
                             <li <?php echo $isSettingsActive ? 'class="active"' : ''; ?>>
                                 <a href="/settings/appsettings" <?php echo $isSettingsActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;"' : ''; ?>>
@@ -754,6 +757,9 @@
                                 <div class="collapse" id="propertymgmt">
                                     <ul class="nav-second-level">
                                         <li><a href="/properties/purchase">Purchase</a></li>
+                                        <?php if (esc(session()->get('broker_investor')) === 'Broker'): ?>
+                                        <li><a href="/properties/held">Hold Properties</a></li>
+                                        <?php endif; ?>
                                         <li><a href="/properties/purchasehistory">Purchase History</a></li>
                                     </ul>
                                 </div>

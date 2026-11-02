@@ -45,14 +45,16 @@ class PaymentPlanController extends BaseController
     {
         $projects  = $this->projects->orderBy('id', 'ASC')->findAll();
         $projectId = (int) ($this->request->getGet('project') ?: ($projects[0]['id'] ?? 0));
-        // Plots (the original plans) or Houses (Full Payment + Milestone for built houses).
-        $kind      = $this->request->getGet('kind') === PaymentPlanModel::KIND_HOUSING ? PaymentPlanModel::KIND_HOUSING : PaymentPlanModel::KIND_PLOT;
+        // Plots (the original plans), Houses (Full Payment + Milestone for built houses) or Rental (the same for
+        // units sold as Commercial Buildings).
+        $kind      = self::kindFrom((string) $this->request->getGet('kind'));
 
         // A project with no plans of this kind gets the standard set, so the
         // screen is never an empty "run the SQL" state.
-        if ($projectId > 0 && $this->plans->where('project_id', $projectId)->where('kind', $kind)->countAllResults() === 0) {
-            $kind === PaymentPlanModel::KIND_HOUSING
-                ? $this->plans->seedHousingDefaultsForProject($projectId)
+        if ($projectId > 0 && $kind !== PaymentPlanModel::KIND_RENTAL
+            && $this->plans->where('project_id', $projectId)->where('kind', $kind)->countAllResults() === 0) {
+            PaymentPlanModel::isHouseKind($kind)
+                ? $this->plans->seedHousingDefaultsForProject($projectId, $kind)
                 : $this->plans->seedDefaultsForProject($projectId);
         }
 
@@ -97,6 +99,10 @@ class PaymentPlanController extends BaseController
             // Custom plans other projects have that this one does not (Reuse a plan).
             'reusable'      => $projectId > 0 ? array_values(array_filter($this->plans->catalogue($kind),
                                     fn ($p) => $p['template_id'] !== null && $this->plans->currentVersion($projectId, $p['code'], $kind) === null)) : [],
+            // Standard plans this project deleted, which "Add a plan" can bring back: code => name.
+            'planCount'     => $projectId > 0 ? $this->plans->countCurrent($projectId, $kind) : 0,
+            'restorable'    => $projectId > 0 ? array_intersect_key(array_column($this->plans->catalogue($kind), 'label', 'code'),
+                                    array_flip($this->plans->missingStandard($projectId, $kind))) : [],
         ]);
     }
 
@@ -112,11 +118,18 @@ class PaymentPlanController extends BaseController
         }
     }
 
-    /** Where to go back to after a change: the same project and the same Plots / Houses tab. */
+    /** Where to go back to after a change: the same project and the same Plots / Houses / Rental tab. */
     private function backTo(array $plan): string
     {
-        return 'settings/paymentplans?project=' . (int) $plan['project_id']
-            . (($plan['kind'] ?? PaymentPlanModel::KIND_PLOT) === PaymentPlanModel::KIND_HOUSING ? '&kind=housing' : '');
+        $kind = $plan['kind'] ?? PaymentPlanModel::KIND_PLOT;
+
+        return 'settings/paymentplans?project=' . (int) $plan['project_id'] . ($kind !== PaymentPlanModel::KIND_PLOT ? '&kind=' . $kind : '');
+    }
+
+    /** The tab asked for: plot (default), housing or rental. */
+    private static function kindFrom(string $kind): string
+    {
+        return in_array($kind, [PaymentPlanModel::KIND_HOUSING, PaymentPlanModel::KIND_RENTAL], true) ? $kind : PaymentPlanModel::KIND_PLOT;
     }
 
     // ── POST settings/paymentplans/stages ────────────────────────────────────
@@ -179,13 +192,16 @@ class PaymentPlanController extends BaseController
     public function reuse()
     {
         $projectId = (int) $this->request->getPost('project_id');
-        $kind      = $this->request->getPost('kind') === PaymentPlanModel::KIND_HOUSING ? PaymentPlanModel::KIND_HOUSING : PaymentPlanModel::KIND_PLOT;
-        $back      = 'settings/paymentplans?project=' . $projectId . ($kind === PaymentPlanModel::KIND_HOUSING ? '&kind=housing' : '');
+        $kind      = self::kindFrom((string) $this->request->getPost('kind'));
+        $back      = 'settings/paymentplans?project=' . $projectId . ($kind !== PaymentPlanModel::KIND_PLOT ? '&kind=' . $kind : '');
         if ($projectId <= 0 || ! $this->projects->find($projectId)) {
             return redirect()->back()->with('error', 'Choose a project first.');
         }
 
         $code = (string) $this->request->getPost('code');
+        if ($this->plans->countCurrent($projectId, $kind) >= PaymentPlanModel::MAX_PLANS) {
+            return redirect()->to($back)->with('error', 'A project can have at most ' . PaymentPlanModel::MAX_PLANS . ' plans here. Delete one first.');
+        }
         if ($kind === PaymentPlanModel::KIND_PLOT) {
             $this->useGenericPanelsFor($projectId, $code);
         }
@@ -306,15 +322,24 @@ class PaymentPlanController extends BaseController
     public function create()
     {
         $projectId = (int) $this->request->getPost('project_id');
-        $code      = strtolower(trim((string) $this->request->getPost('new_code')));
+        $kind      = self::kindFrom((string) $this->request->getPost('kind'));
+        $type      = (string) $this->request->getPost('plan_type');
         $label     = trim((string) $this->request->getPost('label'));
 
         if ($projectId <= 0) {
             return redirect()->back()->withInput()->with('error', 'Choose a project first.');
         }
 
+        if ($this->plans->countCurrent($projectId, $kind) >= PaymentPlanModel::MAX_PLANS) {
+            return redirect()->back()->withInput()->with('error', 'A project can have at most ' . PaymentPlanModel::MAX_PLANS . ' plans here. Delete one first.');
+        }
+
+        // A standard plan starts from its standard terms; any other is a new plan under the admin's own code.
+        $standard = in_array($type, $this->plans->missingStandard($projectId, $kind), true);
+        $code     = $standard ? $type : strtolower(trim((string) $this->request->getPost('new_code')));
+
         // A code is used in URLs, JSON keys and the `plan` column (16 chars).
-        if (! preg_match('/^[a-z0-9][a-z0-9_-]{1,15}$/', $code)) {
+        if (! $standard && ! preg_match('/^[a-z0-9][a-z0-9_-]{1,15}$/', $code)) {
             return redirect()->back()->withInput()->with('error',
                 'The code must be 2-16 characters: lowercase letters, digits, hyphen or underscore.');
         }
@@ -330,15 +355,14 @@ class PaymentPlanController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Give the plan a name members will see.');
         }
 
-        // Unique per project, including superseded rows -- a code is the
-        // identity of a plan across its versions, not of one row.
-        $clash = $this->plans->where('project_id', $projectId)->where('code', $code)->where('kind', PaymentPlanModel::KIND_PLOT)->first();
-        if ($clash) {
+        // One current plan per code; a deleted plan's code can be used again (its new row takes the next version).
+        if ($this->plans->currentVersion($projectId, $code, $kind) !== null) {
             return redirect()->back()->withInput()->with('error',
                 'This project already has a plan with the code "' . $code . '".');
         }
 
-        $terms = self::termsFromPost(null, (array) $this->request->getPost());
+        $base  = $standard ? ['code' => $code, 'terms' => json_encode(PaymentPlanModel::standardTerms($kind, $code))] : null;
+        $terms = self::termsFromPost($base, array_merge((array) $this->request->getPost(), ['code' => $code]));
         if (isset($terms['__error'])) {
             return redirect()->back()->withInput()->with('error', $terms['__error']);
         }
@@ -352,7 +376,9 @@ class PaymentPlanController extends BaseController
 
         // The original hand-written panels exist only for the four codes this site launched with, so a
         // project offering any other plan has its panels built from the plan terms.
-        $this->useGenericPanelsFor($projectId, $code);
+        if ($kind === PaymentPlanModel::KIND_PLOT) {
+            $this->useGenericPanelsFor($projectId, $code);
+        }
 
         $eligibility = [
             'min_qty' => max(0, (int) $this->request->getPost('min_qty')),
@@ -361,12 +387,13 @@ class PaymentPlanController extends BaseController
                 : max(0, (int) $this->request->getPost('max_qty')),
         ];
 
-        $order = $this->plans->where('project_id', $projectId)->selectMax('display_order')->first();
+        $order = $this->plans->where('project_id', $projectId)->where('kind', $kind)->selectMax('display_order')->first();
 
         $this->plans->insert([
             'project_id'    => $projectId,
             'code'          => $code,
-            'version'       => 1,
+            'kind'          => $kind,
+            'version'       => $this->plans->nextVersion($projectId, $kind, $code),
             'label'         => $label,
             'subtitle'      => trim((string) $this->request->getPost('subtitle')) ?: null,
             'terms'         => json_encode($terms, JSON_UNESCAPED_SLASHES),
@@ -376,9 +403,27 @@ class PaymentPlanController extends BaseController
             'created_by'    => (int) session()->get('user_id'),
         ]);
 
-        return redirect()->to('settings/paymentplans?project=' . $projectId)
+        return redirect()->to($this->backTo(['project_id' => $projectId, 'kind' => $kind]))
             ->with('success', $label . ' created. It is offered to members'
                 . ($this->request->getPost('is_active') ? ' now.' : ' once you switch it on.'));
+    }
+
+    // ── POST settings/paymentplans/delete ────────────────────────────────────
+    public function delete()
+    {
+        $plan = $this->plans->find((int) $this->request->getPost('plan_id'));
+        if (! $plan || ! empty($plan['superseded_by'])) {
+            return redirect()->back()->with('error', 'That plan no longer exists.');
+        }
+        // The plots' Staged Plan is offered by its stages; deleting its booking row would leave the stages with no plan.
+        if ($plan['code'] === 'milestone' && ($plan['kind'] ?? PaymentPlanModel::KIND_PLOT) === PaymentPlanModel::KIND_PLOT) {
+            return redirect()->to($this->backTo($plan))->with('error', 'Switch the Staged Plan off in its stages instead.');
+        }
+
+        $this->plans->retire($plan);
+
+        return redirect()->to($this->backTo($plan))
+            ->with('success', $plan['label'] . ' deleted. Purchases already made under it are not changed; you can add it back with "Add a plan".');
     }
 
     // ── POST settings/paymentplans/toggle ────────────────────────────────────

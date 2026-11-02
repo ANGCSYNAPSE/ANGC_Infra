@@ -25,7 +25,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
     return http_build_query(array_filter(array_merge($base, $over), static fn($v) => $v !== '' && $v !== null));
 };
 ?>
-<?= view('plots/_head', ['title' => $title ?? 'Plot Inventory']) ?>
+<?= view('plots/_head', ['title' => $title ?? 'Inventory']) ?>
 
 <body>
     <div id="wrapper">
@@ -43,11 +43,11 @@ $qs = static function (array $over) use ($filters, $projectId) {
 
                     <div class="pp-page-header">
                         <div class="pp-title-group">
-                            <h1><?= $project ? esc($project['project_name']) : 'Plot Inventory' ?></h1>
+                            <h1><?= $project ? esc($project['project_name']) : 'Inventory' ?></h1>
                             <div class="pp-breadcrumb">
                                 <a href="javascript:void(0);">ANGC Infra</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
-                                <a href="<?= base_url('projectplots') ?>">Plot Inventory</a>
+                                <a href="<?= base_url('projectplots') ?>">Inventory</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
                                 <span><?= $project ? esc($project['project_name']) : 'Plots' ?></span>
                             </div>
@@ -85,7 +85,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                             <?php
                             $tiles = [
                                 'available' => ['Available', 'bi-unlock'],
-                                'held'      => ['Held (in checkout)', 'bi-hourglass-split'],
+                                'held'      => ['On Hold', 'bi-hourglass-split'],
                                 'booked'    => ['Booked', 'bi-bookmark-check'],
                                 'sold'      => ['Sold', 'bi-patch-check'],
                             ];
@@ -111,9 +111,14 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                     <div class="pp-card-title-icon"><i class="bi bi-grid-3x3-gap-fill"></i></div>
                                     <?= esc($project['project_name'] ?? 'Plots') ?>
                                 </div>
-                                <span class="pp-sub">
-                                    Holds expire automatically after <?= \App\Models\ProjectPlotModel::HOLD_MINUTES ?> minutes.
-                                </span>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="pp-sub">
+                                        Checkout holds end after <?= \App\Models\ProjectPlotModel::HOLD_MINUTES ?> minutes, broker holds after <?= \App\Models\ProjectPlotModel::BROKER_HOLD_HOURS ?> hours.
+                                    </span>
+                                    <button type="button" class="pp-btn pp-btn-ghost" id="printInventory" title="Print the inventory sheet (every plot matching the filters)">
+                                        <i class="bi bi-printer"></i> Print
+                                    </button>
+                                </div>
                             </div>
 
                             <!-- ── Filters ─────────────────────────────────── -->
@@ -129,11 +134,11 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                     </select>
                                 </div>
                                 <div class="f">
-                                    <label for="status">Status</label>
-                                    <select name="status" id="status">
+                                    <label for="plot_status">Status</label>
+                                    <select name="status" id="plot_status"><?php /* not id="status": the theme's app.js fades #status out (page loader) */ ?>
                                         <option value="">All</option>
                                         <?php foreach (['available', 'held', 'booked', 'sold'] as $s): ?>
-                                            <option value="<?= $s ?>" <?= ($filters['status'] ?? '') === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
+                                            <option value="<?= $s ?>" <?= ($filters['status'] ?? '') === $s ? 'selected' : '' ?>><?= $s === 'held' ? 'On Hold' : ucfirst($s) ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
@@ -229,6 +234,8 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                         .plot-sheet-table td:nth-child(n+4):nth-child(-n+7) { text-align: right; }
                                         .plot-sheet-table th:nth-child(n+4):nth-child(-n+7) { text-align: right; }
                                         #pp-dt-footer { padding: 12px 16px; }
+                                        .plot-sheet-table td:last-child { white-space: nowrap; }
+                                        .plot-sheet-table .pp-buyer { display: inline-block; max-width: 160px; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
                                     </style>
                                     <table id="plotTable" class="table plot-sheet-table" width="100%">
                                         <?php $sh = static fn (string $k): string => esc(\App\Models\ProjectPlotModel::SHEET_COLUMNS[$k][0]); /* headings as on the plot sheet */ ?>
@@ -269,8 +276,8 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                                     <?php if ((int) $p['is_corner'] === 1): ?>
                                                         <span class="pp-status-badge primary" style="margin-left:6px;">Corner</span>
                                                     <?php endif; ?>
-                                                    <?php if (in_array($p['plc_type'] ?? 'none', ['single', 'double'], true)): ?>
-                                                        <span class="pp-status-badge warning" style="margin-left:6px;"><?= $p['plc_type'] === 'double' ? 'Double PLC' : 'Single PLC' ?></span>
+                                                    <?php if (in_array($p['plc_type'] ?? 'none', \App\Models\ProjectPlotModel::PLC_TYPES, true)): ?>
+                                                        <span class="pp-status-badge warning" style="margin-left:6px;"><?= ucfirst($p['plc_type']) ?> PLC</span>
                                                     <?php endif; ?>
                                                 </td>
                                                 <td data-order="<?= (float) ($p['width_ft'] ?? 0) ?>"><span class="pp-mobile-mono"><?= $num($p['width_ft'] ?? null) ?></span></td>
@@ -287,11 +294,11 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                                         <span class="pp-status-badge <?= $marked ?>" title="From the plot sheet"><?= esc($p['remark']) ?></span>
                                                     <?php else: ?>
                                                     <span class="pp-status-badge <?= $expired ? 'expired' : esc($status, 'attr') ?>">
-                                                        <?= $expired ? 'Hold expired' : ucfirst($status) ?>
+                                                        <?= $expired ? 'Hold expired' : ($status === 'held' ? (\App\Models\ProjectPlotModel::isBrokerHold($p) ? 'On Hold · Broker' : 'On Hold') : ucfirst($status)) ?>
                                                     </span>
                                                     <?php endif; ?>
-                                                    <?php if ($p['sale_id']): ?>
-                                                        <span class="pp-sub d-block mt-1"><?= esc($p['sale_id']) ?> · <?= esc(trim((string) $p['holder_name']) ?: 'Unknown') ?><?= $p['holder_ref'] ? ' · ' . esc($p['holder_ref']) : '' ?></span>
+                                                    <?php if ($p['sale_id']): $buyer = $p['sale_id'] . ' · ' . (trim((string) $p['holder_name']) ?: 'Unknown') . ($p['holder_ref'] ? ' · ' . $p['holder_ref'] : ''); ?>
+                                                        <span class="pp-sub pp-buyer" title="<?= esc($buyer, 'attr') ?>"><?= esc(trim((string) $p['holder_name']) ?: $p['sale_id']) ?></span>
                                                     <?php endif; ?>
                                                     <?php if ($status === 'held' && $p['held_until']): ?>
                                                         <span class="pp-sub d-block">until <?= date('d M Y, H:i', $heldTs) ?></span>
@@ -336,6 +343,34 @@ $qs = static function (array $over) use ($filters, $projectId) {
                     '<"#pp-dt-footer"' + '<"#pp-dt-footer-info"i>' + '<"#pp-dt-footer-paging"p>' + '>',
                 autoWidth: false,
                 language: { emptyTable: "No plots found.", zeroRecords: "No matching plots found." }
+            });
+
+            // Print the whole sheet: every plot the filters matched, not only the page on screen.
+            $('#printInventory').on('click', function () {
+                const dt = $('#plotTable').DataTable();
+                const head = $('#plotTable thead').clone();
+                head.find('th').removeAttr('class style aria-sort aria-label tabindex');
+                const rows = dt.rows({ search: 'applied', order: 'applied' }).nodes().toArray()
+                    .map(tr => { const c = tr.cloneNode(true); c.querySelectorAll('.pp-buyer').forEach(b => b.textContent = b.title); return c.outerHTML; }).join('');
+                const title = <?= json_encode(($project['project_name'] ?? 'Plots') . ' — Inventory') ?>;
+                const filters = $('.pp-filters').first().find('select, input[name="q"]').toArray()
+                    .filter(el => el.name !== 'project_id' && el.value)
+                    .map(el => $('label[for="' + el.id + '"]').text().trim() + ': ' + (el.tagName === 'SELECT' ? el.options[el.selectedIndex].text.trim() : el.value)).join(' · ');
+                const w = window.open('', '_blank');
+                if (!w) { alert('Please allow pop-ups to print the inventory.'); return; }
+                const esc = t => String(t).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
+                w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' +
+                    'body{font-family:Arial,sans-serif;margin:16px;color:#111}h1{font-size:18px;margin:0 0 4px}.meta{font-size:11px;color:#555;margin-bottom:10px}' +
+                    'table{width:100%;border-collapse:collapse;font-size:10.5px}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}' +
+                    'th{background:#f1f1f1;text-transform:uppercase;font-size:9.5px}tr{page-break-inside:avoid}thead{display:table-header-group}' +
+                    '.pp-status-badge{font-weight:700}.pp-sub,.pp-buyer{margin-left:4px;color:#444}.d-block{display:block}' +
+                    '@page{size:A4 landscape;margin:10mm}</style></head><body>' +
+                    '<h1>' + esc(title) + '</h1><div class="meta">' + dt.rows({ search: 'applied' }).count() + ' plots' + (filters ? ' · ' + esc(filters) : '') +
+                    ' · printed ' + new Date().toLocaleString('en-IN') + '</div>' +
+                    '<table><thead>' + head.html() + '</thead><tbody>' + rows + '</tbody></table></body></html>');
+                w.document.close();
+                w.focus();
+                setTimeout(() => w.print(), 300);
             });
         });
     </script>

@@ -91,6 +91,29 @@
             width: 100%; transition: opacity .2s; letter-spacing: 0.02em;
         }
         .btn-proceed:hover { opacity: .88; color: #fff; }
+        /* broker hold (48 hours) */
+        .btn-hold { margin-top: 10px; width: 100%; padding: 11px; border-radius: 10px; font-weight: 600; font-size: .92rem;
+                    background: #fff; color: #b45309; border: 1.5px solid #f59e0b; transition: background .2s; }
+        .btn-hold:hover { background: #fffbeb; }
+        .btn-hold:disabled { opacity: .6; cursor: wait; }
+        .hold-note { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: .82rem; }
+        .hold-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .hold-note .hn-text { flex: 1 1 160px; }
+        .hold-note .hn-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 9px; background: #f59e0b; color: #fff;
+                             font-weight: 700; font-size: .8rem; text-decoration: none; white-space: nowrap; transition: background .2s; }
+        .hold-note .hn-btn:hover { background: #d97706; color: #fff; }
+        /* hold popup (question / result) */
+        .hp-back { position: fixed; inset: 0; z-index: 2147483100; background: rgba(15,23,42,.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .hp-box { background: #fff; border-radius: 18px; max-width: 420px; width: 100%; padding: 26px 24px 20px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.25); animation: hpIn .18s ease; }
+        .hp-ico { width: 56px; height: 56px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+        .hp-ico.ask { background: #fef3c7; color: #b45309; } .hp-ico.ok { background: #dcfce7; color: #15803d; } .hp-ico.err { background: #fee2e2; color: #dc2626; }
+        .hp-box h5 { font-weight: 700; margin: 0 0 6px; color: #0f172a; }
+        .hp-box p { color: #64748b; font-size: .9rem; margin: 0 0 20px; line-height: 1.5; }
+        .hp-acts { display: flex; gap: 10px; justify-content: center; }
+        .hp-acts button { min-width: 130px; border-radius: 10px; font-weight: 600; padding: 10px 16px; border: 1px solid transparent; }
+        .hp-no { background: #f1f5f9; color: #334155; border-color: #e2e8f0 !important; }
+        .hp-yes { background: #f59e0b; color: #fff; } .hp-yes:hover { background: #d97706; }
+        @keyframes hpIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
         .btn-proceed:active { opacity: .75; }
 
         /* ─────────────────────────────────────────
@@ -304,6 +327,80 @@
             margin-top: 14px;
         }
         .btn-proceed-payment:hover { opacity: .88; color: #fff; }
+        /* BSP label */
+        .unit-price-display .bsp-full { text-transform: none; font-weight: 500; opacity: .85; }
+        /* Plot Size / house plan picker */
+        .sz-native { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
+        .sz-picker { position: relative; margin-bottom: .5rem; }
+        .sz-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border: 1.5px solid #cbd5e1;
+                  border-radius: 12px; background: #fff; color: #0f172a; font-weight: 600; font-size: .95rem; text-align: left; transition: border-color .15s, box-shadow .15s; }
+        .sz-btn:hover, .sz-picker.open .sz-btn { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+        .sz-btn svg { flex: 0 0 auto; color: #64748b; transition: transform .2s; }
+        .sz-picker.is-empty .sz-val { color: #64748b; font-weight: 500; }
+        .sz-wait { display: none !important; }
+        .sz-picker.open .sz-btn svg { transform: rotate(180deg); }
+        .sz-panel { position: fixed; z-index: 2147483000; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
+                    box-shadow: 0 18px 48px rgba(15,23,42,.22); padding: 14px; overflow-y: auto; animation: szIn .14s ease; }
+        @keyframes szIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+        .sz-head { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #64748b; margin-bottom: 10px; }
+        .sz-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+        .sz-item { height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #e2e8f0; background: #f8fafc;
+                   border-radius: 10px; padding: 0 4px; line-height: 1.1; text-align: center; transition: background .12s, border-color .12s; }
+        .sz-item strong { display: block; font-size: 1rem; color: #0f172a; }
+        .sz-item small { font-size: .66rem; color: #64748b; }
+        .sz-item:hover { background: #eff6ff; border-color: #93c5fd; }
+        .sz-item.on { background: #2563eb; border-color: #2563eb; } .sz-item.on strong, .sz-item.on small { color: #fff; }
+        .sz-panel.is-house .sz-list { grid-template-columns: 1fr; }
+        .sz-panel.is-house .sz-item { height: auto; align-items: flex-start; text-align: left; padding: 10px 12px; }
+        .sz-panel.is-house .sz-item small { font-size: .78rem; }
+        .sz-picker { margin-bottom: 12px; }
+        #housePicker > .btn { margin-bottom: 12px !important; }
+        /* payment plan card in steps */
+        .ps-track { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; font-size: .74rem; color: #94a3b8; font-weight: 600; }
+        .ps-track i { flex: 1; height: 2px; background: #e2e8f0; border-radius: 2px; }
+        .ps-dot { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .ps-dot b { width: 22px; height: 22px; border-radius: 50%; background: #e2e8f0; color: #64748b; display: inline-flex; align-items: center; justify-content: center; font-size: .72rem; }
+        .plan-steps[data-step="1"] .ps-dot[data-n="1"], .plan-steps[data-step="2"] .ps-dot[data-n="2"], .plan-steps[data-step="3"] .ps-dot[data-n="3"] { color: #0f172a; }
+        .plan-steps[data-step="1"] .ps-dot[data-n="1"] b, .plan-steps[data-step="2"] .ps-dot[data-n="2"] b, .plan-steps[data-step="3"] .ps-dot[data-n="3"] b { background: #00b09b; color: #fff; }
+        .plan-steps[data-step="2"] .ps-dot[data-n="1"] b, .plan-steps[data-step="3"] .ps-dot[data-n="1"] b, .plan-steps[data-step="3"] .ps-dot[data-n="2"] b { background: #ccfbf1; color: #0f766e; }
+        .ps-nav { display: flex; gap: 10px; align-items: stretch; }
+        .ps-nav .btn-proceed-payment { flex: 1; }
+        .ps-back { margin-top: 14px; border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 10px; padding: 0 16px; font-weight: 600; font-size: .88rem; }
+        .ps-back:hover { background: #f8fafc; }
+        .ps-chosen { display: none; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; background: #f0fdfa; border: 1px solid #99f6e4; margin-bottom: 14px; }
+        .ps-chosen > div { flex: 1; } .ps-chosen-lbl { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: #64748b; font-weight: 600; }
+        .ps-chosen strong { font-size: 1rem; color: #0f172a; }
+        .ps-change { border: 1px solid #5eead4; background: #fff; color: #0f766e; border-radius: 99px; padding: 5px 14px; font-size: .78rem; font-weight: 700; }
+        /* step 1: plan tabs + what is paid today; step 2: the chosen plan's details, registry charges, discounts */
+        /* 1 plan tabs + today · 2 the plan's details + registry charges · 3 discount codes, then Proceed to Payment */
+        .plan-steps[data-step="1"] .plan-panel, .plan-steps[data-step="1"] #registry-charges, .plan-steps[data-step="1"] .discount-wrap,
+        .plan-steps[data-step="1"] .ps-to-discount, .plan-steps[data-step="1"] .ps-to-pay, .plan-steps[data-step="1"] #generic-plan-panel { display: none !important; }
+        .plan-steps:not([data-step="1"]) #plan-tabs-row, .plan-steps:not([data-step="1"]) #generic-plan-tabs, .plan-steps:not([data-step="1"]) .sum-row,
+        .plan-steps:not([data-step="1"]) .sum-total, .plan-steps:not([data-step="1"]) #s_net_sub, .plan-steps:not([data-step="1"]) .ps-next { display: none !important; }
+        .plan-steps:not([data-step="1"]) .ps-chosen { display: flex; }
+        .plan-steps[data-step="2"] .discount-wrap, .plan-steps[data-step="2"] .ps-to-pay { display: none !important; }
+        .plan-steps[data-step="3"] .plan-panel, .plan-steps[data-step="3"] #generic-plan-panel, .plan-steps[data-step="3"] #registry-charges,
+        .plan-steps[data-step="3"] .ps-to-discount { display: none !important; }
+        .plan-steps[data-step="3"] .discount-wrap { margin-top: 0; }
+        /* Details on wide screens: the plan column widens into one box of two parts — the plan's figures on the left;
+           its terms, the penalty note and the additional charges on the right — so nothing needs scrolling */
+        @media (min-width: 1200px) {
+            #payment-panel-col.ps-wide { flex: 0 0 66.666%; max-width: 66.666%; }
+            .plan-steps.ps-wide[data-step="2"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row dense; column-gap: 20px; align-items: start; }
+            .plan-steps.ps-wide[data-step="2"] > * { grid-column: 1 / -1; }
+            .plan-steps.ps-wide[data-step="2"] > .plan-panel.active:not([style*="none"]) { display: contents !important; }
+            .plan-steps.ps-wide[data-step="2"] .plan-panel.active > .plan-info-box { grid-column: 1; grid-row: span 3; margin-top: 0; }
+            .plan-steps.ps-wide[data-step="2"] .plan-panel.active > :not(.plan-info-box),
+            .plan-steps.ps-wide[data-step="2"] > #registry-charges { grid-column: 2; }
+            .plan-steps.ps-wide[data-step="2"] .plan-panel.active > .plan-terms-box { margin-top: 0; }
+            .plan-steps.ps-wide[data-step="2"] > #registry-charges { margin-top: 10px !important; }
+        }
+        /* a copy of the plan column's Proceed button, pinned to the bottom while the real one is scrolled out of view */
+        #floatProceed { position: fixed; bottom: 16px; z-index: 1040; display: none; margin-top: 0; box-shadow: 0 10px 28px rgba(0,176,155,.35); }
+        #floatProceed.show { display: block; }
+        #selection-preview-col .p3d-stage { height: 300px; }
+        #selection-preview-col .sp-plan { border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; padding: 8px; text-align: center; }
+        #selection-preview-col .sp-plan img { max-width: 100%; max-height: 380px; object-fit: contain; border-radius: 8px; }
         .btn-proceed-payment:active { opacity: .75; }
         .btn-proceed-payment:disabled { opacity: .5; cursor: not-allowed; }
 
@@ -477,6 +574,23 @@
             margin-top: 8px;
         }
         .pg-secure-note i { color: #1d4ed8; margin-right: 3px; }
+        /* Make Payment, compact: one way to pay (online), so its tile and note are not shown; tighter gaps; Pay Now
+           right under the heading of the payment box */
+        #pay-mode-section { display: none !important; }
+        #payment-mode-col .mode-card-outer .card-body { padding: 14px 16px; }
+        #payment-mode-col #selected-plan-recap { margin-bottom: 10px !important; padding: 10px 12px; }
+        #payment-mode-col .tc-shared-wrap { margin-bottom: 10px !important; }
+        #payment-mode-col #tc-scroll { max-height: 120px !important; }
+        #payment-mode-col #tc-hint { margin-bottom: 4px !important; }
+        #payment-mode-col .form-check.terms-check-wrap { padding-top: 7px; padding-bottom: 7px; margin-bottom: 6px !important; }
+        #payment-mode-col .pg-box { display: flex; flex-direction: column; padding: 12px 14px; margin-bottom: 8px; }
+        #payment-mode-col .pg-box .pg-logo { display: none; }
+        #payment-mode-col .pg-box .pg-title { order: 1; }
+        #payment-mode-col .pg-box .pg-subtitle { order: 2; margin-bottom: 10px; }
+        #payment-mode-col .pg-box .btn-pay-gateway { order: 3; }
+        #payment-mode-col .pg-box .pg-secure-note { order: 4; margin-top: 6px; }
+        #payment-mode-col .pg-box .pg-methods { order: 5; margin: 10px 0 0; }
+        #payment-mode-col .pg-box .blink-warning { order: 6; margin: 8px 0 0; }
 
         /* Form elements inside txn */
         .txn-section .form-label { font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; }
@@ -666,6 +780,7 @@
             border-radius: 6px; padding: 6px 10px; margin-top: 8px;
             text-align: center;
             margin-bottom: 10px;
+            display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap;
         }
         #payment-processing-overlay {
             display: none; flex-direction: column;
@@ -771,6 +886,9 @@
                 <?php if (session()->getFlashdata('error')): ?>
                     <div class="alert alert-danger"><?= session()->getFlashdata('error') ?></div>
                 <?php endif; ?>
+                <?php if (session()->getFlashdata('success')): ?>
+                    <div class="alert alert-success"><?= esc(session()->getFlashdata('success')) ?></div>
+                <?php endif; ?>
 
                 <!-- Loader -->
                 <div id="page-loader">
@@ -790,19 +908,44 @@
                 <style>
                     .mp-chooser{margin-bottom:1.25rem}
                     .mp-chooser-head h5{font-weight:700;color:#173e62;margin:0 0 .15rem}
-                    .mp-proj-card{border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;cursor:pointer;
-                        background:#fff;transition:.18s;height:100%}
+                    /* project card: picture, light body, type chips, Select (same family as the category cards) */
+                    .mp-proj-card{display:flex;flex-direction:column;border:1px solid #fde0d5;border-radius:18px;cursor:pointer;
+                        background:#fffaf7;transition:transform .18s,box-shadow .18s,border-color .18s;height:100%;overflow:hidden}
+                    .mp-proj-card:not(.is-soldout):hover,.mp-proj-card:not(.is-soldout):focus-visible{transform:translateY(-3px);box-shadow:0 14px 32px rgba(15,23,42,.12);border-color:#f2643c;outline:none}
                     .mp-proj-card.is-soldout{cursor:not-allowed;opacity:.55}
-                    .mp-proj-card{overflow:hidden}
-                    .mp-proj-img{display:block;width:calc(100% + 36px);max-width:none;height:150px;object-fit:cover;margin:-16px -18px 14px;background:#f1f5f9}
-                    .mp-proj-name{font-weight:700;color:#0f172a;font-size:1.02rem}
-                    .mp-proj-city{font-size:.82rem;color:#64748b;margin-top:2px}
-                    .mp-proj-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+                    .mp-proj-img{display:block;width:100%;height:170px;object-fit:cover;background:#f1f5f9;transition:transform .4s}
+                    .mp-proj-card:not(.is-soldout):hover .mp-proj-img{transform:scale(1.04)}
+                    .mp-proj-body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+                    .mp-proj-name{font-weight:700;color:#0f172a;font-size:1.12rem}
+                    .mp-proj-city{font-size:.82rem;color:#64748b;margin-top:4px;display:flex;align-items:center;gap:6px}
+                    .mp-proj-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+                    .mp-proj-chip{font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:5px}
+                    .mp-proj-chip.plot{color:#166534;background:#dcfce7}.mp-proj-chip.housing{color:#1d4ed8;background:#dbeafe}.mp-proj-chip.shop{color:#b45309;background:#fef3c7}
+                    .mp-proj-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px}
                     .mp-proj-badge{font-size:.66rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
                         padding:3px 10px;border-radius:100px}
                     .mp-proj-badge.open{color:#1e40af;background:rgba(67,168,143,.12)}
                     .mp-proj-badge.soldout{color:#b23a57;background:rgba(221,92,122,.1)}
-                    .mp-proj-cta{font-size:.8rem;font-weight:700;color:#173e62}
+                    .mp-proj-cta{font-size:.8rem;font-weight:700;color:#fff;background:#f2643c;padding:7px 16px;border-radius:99px;margin-left:auto}
+                    /* What would you like to buy? — one card per category: picture, light tint, Select */
+                    .cat-card{--tint:#f0fdf4;--edge:#bbf7d0;--ink:#166534;height:100%;display:flex;flex-direction:column;border:1px solid var(--edge);border-radius:18px;
+                              background:var(--tint);overflow:hidden;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
+                    .cat-card:hover,.cat-card:focus-visible{transform:translateY(-3px);box-shadow:0 14px 32px rgba(15,23,42,.12);border-color:var(--ink);outline:none}
+                    .cat-housing{--tint:#eff6ff;--edge:#bfdbfe;--ink:#1d4ed8}
+                    .cat-shop{--tint:#fffbeb;--edge:#fde68a;--ink:#b45309}
+                    .cat-img{height:150px;overflow:hidden;background:#e2e8f0}
+                    .cat-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+                    .cat-card:hover .cat-img img{transform:scale(1.05)}
+                    .cat-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+                    .cat-title{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.08rem;color:#0f172a}
+                    .cat-ico{width:34px;height:34px;border-radius:10px;background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+                    .cat-text{font-size:.84rem;color:#475569;line-height:1.45;flex:1}
+                    .ic-store{width:1.3em;height:1.3em;vertical-align:-.25em;flex-shrink:0}
+                    .cat-ico .ic-store{width:20px;height:20px}
+                    .cat-cta{align-self:flex-end;margin-top:6px;padding:7px 16px;border-radius:99px;background:var(--ink);color:#fff;font-size:.8rem;font-weight:700}
+                    .mp-proj-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+                    .mp-proj-loc{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;font-size:.76rem;font-weight:600;color:#e8552f;text-decoration:none;background:#fff;border:1px solid #fde0d5;padding:4px 10px;border-radius:99px}
+                    .mp-proj-loc:hover{text-decoration:underline;color:#e8552f}
                     .mp-proj-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;
                         background:#f7f9fb;border:1px solid #e2e8f0;border-left:4px solid #bfe0fb;border-radius:10px;
                         padding:12px 16px;margin-bottom:1.25rem}
@@ -818,16 +961,22 @@
                     // houses): pick Plot or Housing. Then the purchase screen opens.
                     $catTypes = static function (array $p): array {
                         switch ($p['project_type'] ?? 'unit') {
-                            case 'both':    return ['plot', 'housing'];
-                            case 'housing': return ['housing'];
-                            case 'plot':    return ['plot'];
-                            default:        return [];
+                            case 'both':    $t = ['plot', 'housing']; break;
+                            case 'housing': $t = ['housing']; break;
+                            case 'plot':    $t = ['plot']; break;
+                            default:        $t = [];
                         }
+                        if (! empty($p['has_shops'])) { $t[] = 'shop'; }   // shop plots (commercial land) on sale
+
+                        return $t;
                     };
                     $catMeta = [
                         'plot'    => ['Plot', 'Open plots in the project layout &mdash; pick your plot on the map or by size.', 'fa-map-location-dot'],
                         'housing' => ['Housing', 'Ready-built houses with floor plans &mdash; priced as plot cost + building cost.', 'fa-house'],
+                        'shop'    => ['Shop', 'Commercial land for shops &mdash; pick your shop plot by size.', 'fa-store'],
                     ];
+                    // the shop icon is drawn here: the two icon fonts on this page disagree on it, and it showed blank
+                    $storeSvg = '<svg class="ic-store" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9h18v1.2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 12.5V20h14v-7.5"/><path d="M10 20v-5h4v5"/></svg>';
                 ?>
                 <div id="projectChooser" class="mp-chooser d-none">
                     <div class="mp-chooser-head">
@@ -848,24 +997,39 @@
                                 $prTypes = $catTypes($pr);
                                 $prImgs  = is_string($pr['project_images'] ?? null) ? json_decode($pr['project_images'], true) : ($pr['project_images'] ?? null);
                                 $prCover = (!empty($prImgs) && is_array($prImgs)) ? (string) $prImgs[0] : '';   // same cover as the admin's project card
+                                $prMap   = trim((string) ($pr['location'] ?? ''));   // the Google Maps link from the project form
+                                if (! preg_match('~^https?://~i', $prMap)) { $prMap = ''; }
                             ?>
                             <div class="col-md-6 col-xl-4">
                                 <div class="mp-proj-card <?= $prSold ? 'is-soldout' : '' ?>"
                                      data-types="<?= esc(implode(',', $prTypes)) ?>"
                                      data-project-id="<?= $prId ?>" data-project-name="<?= $prName ?>"
-                                     <?= $prSold ? '' : 'onclick="selectProject(' . $prId . ')"' ?>>
+                                     <?= $prSold ? '' : 'role="button" tabindex="0" onclick="selectProject(' . $prId . ')" onkeydown="if (event.target === this && (event.key === &quot;Enter&quot; || event.key === &quot; &quot;)) { event.preventDefault(); selectProject(' . $prId . '); }"' ?>>
                                     <?php if ($prCover !== ''): ?>
                                         <img class="mp-proj-img" src="<?= esc($prCover, 'attr') ?>" alt="<?= $prName ?>" loading="lazy" onerror="this.remove()">
                                     <?php endif; ?>
-                                    <div class="mp-proj-name"><?= $prName ?></div>
-                                    <?php if ($prCity): ?><div class="mp-proj-city"><?= $prCity ?></div><?php endif; ?>
+                                    <div class="mp-proj-body">
+                                    <div class="mp-proj-head">
+                                        <div class="mp-proj-name"><?= $prName ?></div>
+                                        <?php if ($prMap !== ''): ?>
+                                            <a class="mp-proj-loc" href="<?= esc($prMap, 'attr') ?>" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+                                                <i class="fas fa-map-marker-alt"></i> View location
+                                            </a>
+                                        <?php endif; ?>
+                                    </div>
+                                    <?php if ($prCity): ?><div class="mp-proj-city"><i class="fas fa-location-dot"></i><?= $prCity ?></div><?php endif; ?>
+                                    <?php if (! $prSold && $prTypes): $chipIcon = ['plot' => 'fa-map-location-dot', 'housing' => 'fa-house', 'shop' => 'fa-store']; ?>
+                                        <div class="mp-proj-chips">
+                                            <?php foreach ($prTypes as $t): ?><span class="mp-proj-chip <?= esc($t, 'attr') ?>"><?= $t === 'shop' ? $storeSvg : '<i class="fas ' . ($chipIcon[$t] ?? 'fa-circle') . '"></i>' ?><?= esc(ucfirst($t)) ?></span><?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
                                     <div class="mp-proj-foot">
                                         <?php if ($prSold): ?>
                                             <span class="mp-proj-badge soldout">Currently unavailable</span>
                                         <?php else: ?>
-                                            <span class="mp-proj-badge open"><?= $prTypes ? esc(implode(' + ', array_map(static fn ($k) => ucfirst($k), $prTypes))) : 'Available' ?></span>
-                                            <span class="mp-proj-cta">Select →</span>
+                                            <span class="mp-proj-cta">Select <i class="fas fa-arrow-right ms-1"></i></span>
                                         <?php endif; ?>
+                                    </div>
                                     </div>
                                 </div>
                             </div>
@@ -881,13 +1045,16 @@
                         <p class="text-muted small mb-0" id="typeChooserSub">Choose a category to continue.</p>
                     </div>
                     <div class="row g-3 mt-1">
+                        <?php $catImg = ['plot' => 'nivara-aerial-drone.webp', 'housing' => 'construction-workers.webp', 'shop' => 'shop-fronts.svg']; ?>
                         <?php foreach ($catMeta as $catKey => [$catName, $catText, $catIcon]): ?>
-                            <div class="col-md-6">
-                                <div class="mp-proj-card" data-cat="<?= $catKey ?>" onclick="selectCategory(this.dataset.cat)">
-                                    <div class="mp-proj-name"><i class="fas <?= $catIcon ?> me-2"></i><?= $catName ?></div>
-                                    <div class="mp-proj-city"><?= $catText ?></div>
-                                    <div class="mp-proj-foot">
-                                        <span class="mp-proj-cta ms-auto">Select &rarr;</span>
+                            <div class="col-md-6 col-xl-4">
+                                <div class="cat-card cat-<?= $catKey ?>" data-cat="<?= $catKey ?>" role="button" tabindex="0"
+                                     onclick="selectCategory(this.dataset.cat)" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectCategory(this.dataset.cat); }">
+                                    <div class="cat-img"><img src="<?= base_url('assets/images/' . $catImg[$catKey]) ?>" alt="" loading="lazy"></div>
+                                    <div class="cat-body">
+                                        <div class="cat-title"><span class="cat-ico"><?= $catIcon === 'fa-store' ? $storeSvg : '<i class="fas ' . $catIcon . '"></i>' ?></span><?= $catName ?></div>
+                                        <div class="cat-text"><?= $catText ?></div>
+                                        <span class="cat-cta">Select <i class="fas fa-arrow-right ms-1"></i></span>
                                     </div>
                                 </div>
                             </div>
@@ -982,7 +1149,7 @@
                                 <!-- ── PLOT MODE (development: pick a plot) ── -->
                                 <div id="plotModeBlock" class="d-none">
                                     <div class="unit-price-display">
-                                        <div class="label">Price per Sq. Yard</div>
+                                        <div class="label">BSP <span class="bsp-full">(Basic Selling Price)</span> per sq. yd</div>
                                         <div class="value">
                                             <span id="plot_list_price" class="plot-list"></span><sup>₹</sup><span id="plot_eff_price">—</span>
                                         </div>
@@ -1082,6 +1249,12 @@
                                     <button class="btn-proceed" type="button" onclick="goPayment('investor');">
                                         <i class="fas fa-credit-card me-2"></i>Proceed to Payment
                                     </button>
+                                    <?php if ($isBroker): /* brokers: keep the chosen plot for a client for 48 hours */ ?>
+                                        <button class="btn-hold d-none" type="button" id="btnBrokerHold" onclick="brokerHold()">
+                                            <i class="fas fa-hand-paper me-2"></i>Hold for <?= \App\Models\ProjectPlotModel::BROKER_HOLD_HOURS ?> hours
+                                        </button>
+                                        <div class="hold-note d-none" id="brokerHoldNote"></div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </div>
@@ -1094,6 +1267,15 @@
                         </div>
 
                     </div><!-- /col-lg-3 -->
+
+                    <!-- Your selection: the chosen plot in 3D (or the house's floor plan), beside the picker until
+                         "Proceed to Payment" opens the plan column in its place. Wide screens only. -->
+                    <div class="col-lg-5" id="selection-preview-col" style="display:none;">
+                        <div class="summary-card card">
+                            <div class="card-header"><h5><i class="fas fa-cube me-2"></i>Your selection</h5></div>
+                            <div class="card-body" id="selPreviewBody"></div>
+                        </div>
+                    </div>
 
                     <!-- ══════════════════════════════
                          COL 2 — Payment Summary
@@ -1152,7 +1334,18 @@
                                     <h5>Select Payment Plan</h5>
                                     <button type="button" class="mp-step-back ms-auto" onclick="backToPick();"><i class="fas fa-arrow-left me-1"></i>Back</button>
                                 </div>
-                                <div class="card-body">
+                                <div class="card-body plan-steps" id="planStepsBody" data-step="1">
+                                    <div class="ps-track" aria-hidden="true">
+                                        <span class="ps-dot" data-n="1"><b>1</b> Plan</span><i></i>
+                                        <span class="ps-dot" data-n="2"><b>2</b> Details</span><i></i>
+                                        <span class="ps-dot" data-n="3"><b>3</b> Discount</span>
+                                    </div>
+                                    <!-- step 2: what was chosen, with a way back -->
+                                    <div class="ps-chosen">
+                                        <div><span class="ps-chosen-lbl">Your plan</span><strong id="psPlanName">—</strong></div>
+                                        <div class="text-end"><span class="ps-chosen-lbl">Earnest payment</span><strong id="psPayToday">—</strong></div>
+                                        <button type="button" class="ps-change" onclick="planStep(1)">Change</button>
+                                    </div>
 
 <?= view('partials/plan_engine_js') ?>
 <?= view('partials/plan_panel_generic') ?>
@@ -1222,11 +1415,10 @@
 
                                     <!-- Net payable highlight -->
                                     <div class="sum-total">
-                                        <span class="label" id="s_net_label">Net Payable</span>
+                                        <span class="label" id="s_net_label">Earnest payment</span>
                                         <span class="val" id="s_net">—</span>
                                     </div>
                                     <div class="text-muted text-center" style="font-size:0.7rem;margin-top:6px;" id="s_net_sub"></div>
-                                    <div id="registry-charges" class="mt-2" style="display:none;"></div>
 
                                     <!-- ═══════════════════════════════════
                                          Plan Detail Panels
@@ -1240,8 +1432,8 @@
                                                 <div class="pi-col"><div class="pi-label" id="ms_total_label">Total cost</div><div class="pi-val" style="color:#1d4ed8;" id="ms_total">&mdash;</div></div>
                                                 <div class="pi-col"><div class="pi-label">Pay today (stage 1)</div><div class="pi-val" style="color:#1d4ed8;" id="ms_today">&mdash;</div></div>
                                             </div>
-                                            <details id="ms_sched" class="mt-2" style="background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:6px 10px;">
-                                            <summary style="cursor:pointer;font-size:.8rem;font-weight:700;color:#1d4ed8;"><span id="ms_sched_sum">Payment schedule</span> <span class="text-muted fw-normal">&mdash; tap to view</span></summary>
+                                            <div id="ms_sched" class="mt-2" style="background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:8px 10px;">
+                                            <div style="font-size:.8rem;font-weight:700;color:#1d4ed8;"><span id="ms_sched_sum">Payment schedule</span></div>
                                             <table class="w-100 mt-2 ng-stack" style="border-collapse:collapse;font-size:0.78rem;">
                                                 <thead><tr style="color:#64748b;text-align:left;">
                                                     <th style="padding:4px 6px;">When</th><th style="padding:4px 6px;">Stage</th>
@@ -1249,7 +1441,7 @@
                                                 </tr></thead>
                                                 <tbody id="ms_rows"></tbody>
                                             </table>
-                                            </details>
+                                            </div>
                                             <div class="mt-2" id="ms_house_info"></div>
                                             <div class="text-muted mt-2" style="font-size:.72rem;">Stage 1 is paid online now. Each later stage appears on your dashboard with its due date. Construction and rental figures are approximate.</div>
                                         </div>
@@ -1261,7 +1453,7 @@
                                             <div class="pi-title" style="color:#d97706;"><i class="fas fa-hand-holding-usd me-1"></i>Part Payment Plan</div>
                                             <div class="pi-cols">
                                                 <div class="pi-col">
-                                                    <div class="pi-label">Pay Today</div>
+                                                    <div class="pi-label">Earnest payment</div>
                                                     <div class="pi-val" style="color:#d97706;" id="part_initial">—</div>
                                                 </div>
                                                 <div class="pi-col">
@@ -1273,6 +1465,7 @@
                                                     <div class="pi-val" style="color:#d97706;" id="part_due_date">—</div>
                                                 </div>
                                             </div>
+                                            <div id="part-amount-slot" class="mt-3" style="display:none;"></div>
                                             <table class="w-100 mt-2" style="font-size:0.78rem;border-collapse:collapse;">
                                                 <tbody>
                                                     <tr style="border-bottom:1px solid #ffe082;">
@@ -1535,6 +1728,9 @@
                                         <div class="blink-warning"><i class="fas fa-exclamation-triangle me-1"></i>Missed instalments attract a penalty</div>
                                     </div>
 
+                                    <!-- Charges paid at registry: below the plan's own schedule -->
+                                    <div id="registry-charges" class="mt-2" style="display:none;"></div>
+
                                     <!-- ═══════════════════════════════════
                                          Discount Codes (available for ALL plans)
                                     ═══════════════════════════════════ -->
@@ -1568,10 +1764,24 @@
                                         </div>
                                     </div>
 
-                                    <!-- Proceed to Payment button -->
-                                    <button class="btn-proceed-payment" type="button" id="btn-proceed-to-payment" onclick="proceedToPayment()">
-                                        <i class="fas fa-arrow-right me-2"></i>Proceed to Payment
+                                    <!-- step 1: on to the chosen plan's details -->
+                                    <button class="btn-proceed-payment ps-next" type="button" id="btnPlanNext" onclick="planStep(2)">
+                                        Continue <span id="psNextPlan"></span> <i class="fas fa-arrow-right ms-2"></i>
                                     </button>
+
+                                    <!-- step 2: on to discounts -->
+                                    <div class="ps-nav ps-to-discount">
+                                        <button type="button" class="ps-back" onclick="planStep(1)"><i class="fas fa-arrow-left me-1"></i>Back</button>
+                                        <button class="btn-proceed-payment" type="button" onclick="planStep(3)">Continue to discount <i class="fas fa-arrow-right ms-2"></i></button>
+                                    </div>
+
+                                    <!-- Proceed to Payment button (step 3) -->
+                                    <div class="ps-nav ps-to-pay">
+                                        <button type="button" class="ps-back" onclick="planStep(2)"><i class="fas fa-arrow-left me-1"></i>Back</button>
+                                        <button class="btn-proceed-payment" type="button" id="btn-proceed-to-payment" onclick="proceedToPayment()">
+                                            <i class="fas fa-arrow-right me-2"></i>Proceed to Payment
+                                        </button>
+                                    </div>
 
                                 </div><!-- /card-body -->
                             </div><!-- /summary-card -->
@@ -1881,6 +2091,91 @@ const USER_TYPE            = '<?= $brokerinvestor ?>';
 const HAS_PAID_INITIAL     = <?= $hasPaidInitial ? 'true' : 'false' ?>;
 const IS_BROKER            = <?= $isBroker ? 'true' : 'false' ?>;
 const IS_FIRST_TIME_BROKER  = <?= ($isBroker && !$hasPaidInitial) ? 'true' : 'false' ?>;
+
+// ── Broker hold: keep the chosen plot for 48 hours (Property › Hold Properties lists them) ──
+function brokerHoldWhen(s) {
+    const d = new Date(String(s).replace(' ', 'T'));
+    return isNaN(d) ? s : d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+// The hold popup: a question (resolves true on "Yes") or, with ackOnly, a message with one OK button.
+function holdPopup({ kind = 'ask', title = '', html = '', yes = 'OK', no = 'Cancel', ackOnly = false }) {
+    const svg = {
+        ask: '<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+        ok:  '<polyline points="20 6 9 17 4 12"/>',
+        err: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
+    }[kind];
+    return new Promise(resolve => {
+        const back = document.createElement('div');
+        back.className = 'hp-back';
+        back.setAttribute('role', 'dialog');
+        back.setAttribute('aria-modal', 'true');
+        back.innerHTML = '<div class="hp-box"><div class="hp-ico ' + kind + '"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg></div>'
+            + '<h5></h5><p></p><div class="hp-acts">' + (ackOnly ? '' : '<button type="button" class="hp-no"></button>') + '<button type="button" class="hp-yes"></button></div></div>';
+        back.querySelector('h5').textContent = title;
+        back.querySelector('p').innerHTML = html;
+        back.querySelector('.hp-yes').textContent = yes;
+        if (!ackOnly) back.querySelector('.hp-no').textContent = no;
+        const done = v => { back.remove(); document.removeEventListener('keydown', key); resolve(v); };
+        const key = e => { if (e.key === 'Escape') done(false); };
+        back.addEventListener('click', e => {
+            if (e.target === back || e.target.classList.contains('hp-no')) done(false);
+            else if (e.target.classList.contains('hp-yes')) done(true);
+        });
+        document.addEventListener('keydown', key);
+        document.body.appendChild(back);
+        back.querySelector(ackOnly ? '.hp-yes' : '.hp-no').focus();
+    });
+}
+function syncBrokerHold() {
+    const btn = document.getElementById('btnBrokerHold');
+    if (!btn) return;
+    const opt  = document.getElementById('plot_no_sel')?.selectedOptions?.[0];
+    const id   = opt ? opt.value : '';
+    const held = opt ? (opt.getAttribute('data-held') || '') : '';
+    const note = document.getElementById('brokerHoldNote');
+    btn.classList.toggle('d-none', !id || !!held);
+    note.classList.toggle('d-none', !held);
+    if (held) note.innerHTML = '<span class="hn-text"><i class="fas fa-hand-paper me-1"></i>On hold for you until <strong>' + brokerHoldWhen(held) + '</strong></span>'
+        + '<a class="hn-btn" href="<?= site_url('properties/held') ?>">Hold Properties <span aria-hidden="true">›</span></a>';
+}
+async function brokerHold() {
+    const btn = document.getElementById('btnBrokerHold');
+    const opt = document.getElementById('plot_no_sel')?.selectedOptions?.[0];
+    if (!btn || !opt || !opt.value) return;
+    const what = (window.IS_HOUSING ? 'house ' : 'plot ') + (opt.getAttribute('data-no') || '');
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    const sure = await holdPopup({
+        kind: 'ask', title: 'Put ' + what + ' on hold?',
+        html: 'It is kept for you for <strong><?= \App\Models\ProjectPlotModel::BROKER_HOLD_HOURS ?> hours</strong> and nobody else can buy it. '
+            + 'You can hold up to <?= \App\Models\ProjectPlotModel::BROKER_HOLD_MAX ?> at a time and release it any time.',
+        yes: 'Yes, hold it', no: 'No'
+    });
+    if (!sure) return;
+    const csrf = document.querySelector('input[name^="csrf_"]');
+    const fd = new FormData();
+    fd.append('project_id', window.SELECTED_PROJECT_ID || '');
+    fd.append('plot_id', opt.value);
+    if (csrf) fd.append(csrf.name, csrf.value);
+    btn.disabled = true;
+    try {
+        const r = await (await fetch('<?= site_url('properties/hold') ?>', { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json();
+        if (r.csrf && csrf) document.querySelectorAll('input[name="' + r.csrf.name + '"]').forEach(i => i.value = r.csrf.hash);
+        if (r.ok) {
+            opt.setAttribute('data-held', r.held_until);
+            if (!/on hold for you/.test(opt.textContent)) opt.textContent += ' · on hold for you';
+            syncBrokerHold();
+        }
+        await holdPopup({
+            kind: r.ok ? 'ok' : 'err', ackOnly: true, yes: 'OK',
+            title: r.ok ? 'On hold for you' : 'Could not put this on hold',
+            html: esc(r.message || '') + (r.ok ? '<br>See it under <a href="<?= site_url('properties/held') ?>">Hold Properties</a>.' : '')
+        });
+    } catch (e) {
+        await holdPopup({ kind: 'err', ackOnly: true, yes: 'OK', title: 'Network error', html: 'Please try again.' });
+    } finally {
+        btn.disabled = false;
+    }
+}
 // "Activated" = the member has verified their profile. Unverified BROKERS
 // (verified 0/1/2/5) can BROWSE projects but cannot purchase yet. INVESTORS are
 // always allowed to purchase, verified or not (and never see the verify popup here).
@@ -1941,6 +2236,38 @@ let roiCodeData     = null;
 window.PLAN_RULES = <?= json_encode($planRules ?? [], JSON_UNESCAPED_SLASHES) ?>;
 // Houses: their own Full Payment + Milestone plans (Settings > Payment Plans > Houses), read when a house is bought.
 window.PLAN_RULES_HOUSING = <?= json_encode($planRulesHousing ?? [], JSON_UNESCAPED_SLASHES) ?>;
+window.PLAN_RULES_RENTAL  = <?= json_encode($planRulesRental ?? [], JSON_UNESCAPED_SLASHES) ?>;
+// A house sold as a Commercial Building (plot kind 'shop') takes the project's Rental plans when it has any,
+// as the server decides (PurchaseGuard::planKind); every other house the House plans.
+function houseRuleSet(projectId) {
+    const opt = document.getElementById('plot_no_sel')?.selectedOptions?.[0];
+    const rental = (window.PLAN_RULES_RENTAL || {})[projectId];
+    if (opt && opt.getAttribute('data-kind') === 'shop' && rental && rental.plans && (rental.plans.full || rental.plans.milestone)) return rental;   // as PurchaseGuard::planKind
+    return (window.PLAN_RULES_HOUSING || {})[projectId];
+}
+// The plan set this purchase uses (plots, houses or rental), and the admin's own plans in it (not the built-in five).
+const BUILTIN_PLANS = ['full', 'part', 'emi', '90day', 'milestone'];
+function planRuleSet() {
+    const pid = window.SELECTED_PROJECT_ID;
+    return window.IS_HOUSING ? houseRuleSet(pid) : (window.PLAN_RULES || {})[pid];
+}
+function customPlanRule(code) {
+    code = code || (typeof selectedPlan !== 'undefined' ? selectedPlan : '');
+    if (!code || BUILTIN_PLANS.includes(code)) return null;
+    const set = planRuleSet();
+    return (set && set.plans && set.plans[code]) || null;
+}
+window.planRuleSet = planRuleSet;
+window.customPlanRule = customPlanRule;
+// Today's figure for the admin's own plan, from its terms (the server quotes the same: PaymentController).
+function customPlanQuote(rule) {
+    const dp = rule.down_payment || {};
+    return window.PlanEngine.quote(rule, {
+        gross: masterGross, qty: masterSoldUnits, roi_discount: roiDiscount, coupon_discount: couponDiscount,
+        member_amount: (typeof fullAmount !== 'undefined' && fullAmount > 0) ? fullAmount : (dp.type === 'member_choice' ? (dp.min || 0) : 0),
+        tds_exempt: true
+    });
+}
 window.MS_BOOKING = null;   // house Milestone / plot Staged plan: admin-set booking amount paid online (null = stage 1's own share)
 window.PLOT_STAGED_BOOKING = <?= json_encode((object) ($plotStagedBooking ?? []), JSON_UNESCAPED_SLASHES) ?>;
 
@@ -1991,13 +2318,19 @@ function bracketAmount(brackets, qty) {
 }
 
 const partInitialPayment = (qty) => bracketAmount(partBrackets, qty);
-const partInitial        = () => partInitialPayment(masterSoldUnits);
+// Part Payment set to "the member chooses": at least PART_MIN, as much more as they like (up to the total).
+let PART_MIN = 0;   // 0 = the fixed amount / quantity bands above
+const partChoice  = () => PART_MIN > 0;
+const partCap     = () => Math.max(0, Math.round(masterGross - roiDiscount));   // the credit note comes off today separately
+const partInitial = () => partChoice()
+    ? Math.min(Math.max(fullAmount > 0 ? fullAmount : PART_MIN, Math.min(PART_MIN, partCap())), partCap(), RZP_MAX_TXN)
+    : partInitialPayment(masterSoldUnits);
 
 // Read the chosen project's rules into the values above. Called on project
 // selection; a project with no catalogue rows keeps the defaults.
 function applyPlanRules(projectId) {
     // A house reads the house plans; everything else the plot plans. Called again once the category is known.
-    const houseSet = (window.PLAN_RULES_HOUSING || {})[projectId];
+    const houseSet = houseRuleSet(projectId);
     const useHouse = !!window.IS_HOUSING && houseSet && houseSet.plans && Object.keys(houseSet.plans).length;
     const set = useHouse ? houseSet : (window.PLAN_RULES || {})[projectId];
     const msDp = useHouse && houseSet.plans.milestone ? houseSet.plans.milestone.down_payment : null;
@@ -2021,6 +2354,7 @@ function applyPlanRules(projectId) {
         return current;
     };
     partBrackets = bandsOf(p.part, partBrackets);
+    PART_MIN = (p.part && p.part.down_payment && p.part.down_payment.type === 'member_choice') ? (Number(p.part.down_payment.min) || 0) : 0;
     emiBrackets  = bandsOf(p.emi,  emiBrackets);
     if (p.emi && p.emi.admin_fee)  emiAdminRule = p.emi.admin_fee;
     if (p.emi && p.emi.interest && typeof p.emi.interest.rate === 'number') {
@@ -2057,6 +2391,10 @@ function applyPlanRules(projectId) {
     // planMinQty -- and planEligible() refuses a plan it has no minimum for.
     // The plan existed, priced correctly and was returned by the catalogue; it
     // simply never appeared, at any quantity.
+    // Only the plans this set offers: a plan the admin disabled or deleted must not keep a default minimum
+    // (that left its tab on screen).
+    planMinQty = {};
+    planMaxQty = {};
     Object.keys(p).forEach(function (code) {
         planMinQty[code] = (p[code].min_qty === null || p[code].min_qty === undefined) ? 1 : p[code].min_qty;
         planMaxQty[code] = (p[code].max_qty === undefined) ? null : p[code].max_qty;
@@ -2333,7 +2671,7 @@ function openProject(id, cat) {
     const name = card ? card.getAttribute('data-project-name') : ('Project ' + id);
     const hn = document.getElementById('projectHeaderName');
     const both = card && (card.getAttribute('data-types') || '').indexOf(',') !== -1;
-    if (hn) hn.textContent = name + (both && cat ? ' · ' + (cat === 'housing' ? 'Housing' : 'Plot') : '');
+    if (hn) hn.textContent = name + (both && cat ? ' · ' + ({ housing: 'Housing', shop: 'Shop' }[cat] || 'Plot') : '');
     document.getElementById('changeCategoryBtn')?.classList.toggle('d-none', !both);
     setPurchaseTitle(cat);
 
@@ -2345,7 +2683,7 @@ function openProject(id, cat) {
 
 // Page heading follows what is being bought: "Purchase" until a category is chosen.
 function setPurchaseTitle(cat) {
-    const label = cat === 'housing' ? 'Purchase Housing' : (cat === 'plot' ? 'Purchase Plot' : 'Purchase');
+    const label = cat === 'housing' ? 'Purchase Housing' : (cat === 'plot' ? 'Purchase Plot' : (cat === 'shop' ? 'Purchase Shop' : 'Purchase'));
     const h = document.getElementById('purchasePageTitle');
     if (h) h.textContent = label;
     document.title = document.title.replace(/^(Purchase( Plot| Housing)?)(?= \||$)/, label);
@@ -2398,10 +2736,15 @@ function initProjectSelection() {
     const openCards = Array.from(document.querySelectorAll('#projectChooser .mp-proj-card:not(.is-soldout)'));
     if (openCards.length === 0) return;   // e.g. broker registration-first page (no chooser)
 
-    const pre = parseInt(new URLSearchParams(window.location.search).get('project')) || 0;
+    const qs  = new URLSearchParams(window.location.search);
+    const pre = parseInt(qs.get('project')) || 0;
+    // From Hold Properties: this plot, at the payment plan (?cat=plot|housing&size=<sq.yd or house type>&plot=<id>).
+    const deepPlot = parseInt(qs.get('plot')) || 0;
+    if (deepPlot) window.__deepPlot = { size: qs.get('size') || '', plot: deepPlot };
     // The project cards show even when only one project is open, so the buyer always sees what they are buying into.
     if (pre &&document.querySelector('#projectChooser .mp-proj-card[data-project-id="' + pre + '"]:not(.is-soldout)')) {
-        selectProject(pre);
+        const cat = qs.get('cat');
+        if (deepPlot && ['plot', 'housing', 'shop'].includes(cat)) openProject(pre, cat); else selectProject(pre);
     } else {
         document.getElementById('projectChooser')?.classList.remove('d-none');
     }
@@ -2416,20 +2759,24 @@ function renderPlotMode(res) {
     applyPlanRenderMode(window.SELECTED_PROJECT_ID);
     window.HOUSE_TYPES = window.IS_HOUSING ? (Array.isArray(res.house_types) ? res.house_types : []) : [];
     window.MILESTONES  = window.IS_HOUSING ? (Array.isArray(res.milestones) ? res.milestones : []) : (Array.isArray(res.plot_stages) ? res.plot_stages : []);
-    window.PROJECT_CHARGES = { edc: safeNum(res.edc_per_sqyd), maint: safeNum(res.maintenance_amount), maintLabel: res.maintenance_label || '',
-                               plcS: safeNum(res.plc_single_percent), plcD: safeNum(res.plc_double_percent) };
+    window.PROJECT_CHARGES = { edc: safeNum(res.edc_per_sqyd), maint: safeNum(res.maintenance_amount), maintSq: safeNum(res.maintenance_per_sqyd), maintLabel: res.maintenance_label || '',
+                               plcS: safeNum(res.plc_single_percent), plcD: safeNum(res.plc_double_percent), plcT: safeNum(res.plc_triple_percent),
+                               extra: (() => { try { return JSON.parse(res.extra_charges || '[]') || []; } catch (e) { return []; } })(),
+                               chargesFor: res.charges_for === undefined || res.charges_for === null ? null : String(res.charges_for).split(',').filter(Boolean) };
     const _mt = document.getElementById('plan-tab-milestone-title'); if (_mt) _mt.textContent = window.IS_HOUSING ? 'Milestone Plan' : 'Staged Plan';
     const _mp = document.getElementById('ms_title'); if (_mp) _mp.textContent = window.IS_HOUSING ? 'Milestone Payment Plan' : 'Staged Payment Plan (shares of the basic cost)';
     const _ml = document.getElementById('ms_total_label'); if (_ml) _ml.textContent = window.IS_HOUSING ? 'Total cost' : 'Basic cost';
-    const eff  = safeNum(res.current_value_raw ?? res.unit_base_price);
-    const list = safeNum(res.list_unit_price ?? eff);
-    const off  = safeNum(res.launch_discount_per_unit ?? Math.max(0, list - eff));
+    window.SHOP_RATE = safeNum(res.shop_rate_per_sqyd);   // shop plots (commercial land); 0 = the same BSP
+    const shopRate = window.SELECTED_CATEGORY === 'shop' && window.SHOP_RATE > 0;   // Shop: the shop rate is the BSP shown
+    const eff  = shopRate ? Math.round(window.SHOP_RATE) : safeNum(res.current_value_raw ?? res.unit_base_price);
+    const list = shopRate ? eff : safeNum(res.list_unit_price ?? eff);
+    const off  = shopRate ? 0 : safeNum(res.launch_discount_per_unit ?? Math.max(0, list - eff));
     window.PLOT_EFFECTIVE = eff; window.PLOT_LIST = list;
 
     const title = document.getElementById('unitsCardTitle');
     if (title) title.innerHTML = window.IS_HOUSING
         ? '<i class="fas fa-house me-2"></i>Select Your House'
-        : '<i class="fas fa-map-location-dot me-2"></i>Select Your Plot';
+        : (window.SELECTED_CATEGORY === 'shop' ? '<svg class="ic-store me-2" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9h18v1.2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 12.5V20h14v-7.5"/><path d="M10 20v-5h4v5"/></svg>Select Your Shop' : '<i class="fas fa-map-location-dot me-2"></i>Select Your Plot');
     document.querySelectorAll('#plotListPicker label').forEach(function (l, i) {
         l.textContent = window.IS_HOUSING ? (i === 0 ? 'Choose a House Plan' : 'House Number') : (i === 0 ? 'Plot Size' : 'Plot Number');
         if (i === 1) l.classList.add('d-none');      // the plot / house is picked in a popup
@@ -2470,12 +2817,24 @@ function renderPlotMode(res) {
     // purchase action is gated on verification in proceedToPayment().
     document.getElementById('purchaseUnitsCard')?.classList.remove('d-none');
 
-    sizeSel.innerHTML = window.IS_HOUSING
-        ? sizes.map(h => `<option value="${h.id}" data-size="${h.size}" data-rate="${h.rate}">${h.name} · ${h.size} Sq. Yd · ₹${safeNum(h.total).toLocaleString('en-IN')} · ${h.available} available</option>`).join('')
+    // nothing chosen until the buyer picks: a prompt first (Choose your Plot / House / Shop)
+    const choosePrompt = 'Choose your ' + (window.IS_HOUSING ? 'House' : (window.SELECTED_CATEGORY === 'shop' ? 'Shop' : 'Plot'));
+    sizeSel.innerHTML = `<option value="" selected>${choosePrompt}</option>` + (window.IS_HOUSING
+        ? sizes.map(h => `<option value="${h.id}" data-size="${h.size}" data-rate="${h.rate}" data-total="${safeNum(h.total)}">${h.name} · ${h.size} sq. yd · ₹${safeNum(h.total).toLocaleString('en-IN')}</option>`).join('')
         : sizes.map(s => {
             const sz = Math.round(safeNum(s.size_value));
-            return `<option value="${sz}">${sz} Sq. Yards · ${s.available} available</option>`;
-        }).join('');
+            return `<option value="${sz}">${sz} sq. yd</option>`;
+        }).join(''));
+    buildSizePicker();
+    const deep = window.__deepPlot;
+    if (deep) {   // opened from Hold Properties: that size, then that plot (preselected like a map pick), then the plan
+        window.__deepPlot = null;
+        if (deep.size && Array.from(sizeSel.options).some(o => o.value === String(deep.size))) {
+            sizeSel.value = String(deep.size);
+            window.__mapPickPlotId = deep.plot;
+            window.__deepProceed  = deep.plot;
+        }
+    }
     onPlotSizeChange();
 
     // Offer the layout map only when this project actually has one loaded.
@@ -2667,8 +3026,8 @@ async function openPlotGridModal(size) {
         const tiles = blocks[b].map(p => {
             let cls = 'pg-other', title = p.size + ' sq.yd', dis = ' disabled';
             if (p.status === 'sold') { cls = 'pg-sold'; title = 'Sold'; }
-            else if (p.status === 'held' || p.status === 'booked') { cls = 'pg-held'; title = 'Not available right now'; }
-            else if (!p.sellable) { cls = 'pg-na'; title = 'Not released yet'; }
+            else if ((p.status === 'held' || p.status === 'booked') && !available.has(String(p.id))) { cls = 'pg-held'; title = 'Not available right now'; }
+            else if (!p.sellable && !available.has(String(p.id))) { cls = 'pg-na'; title = 'Not released yet'; }
             else if (p.size === size && available.has(String(p.id))) { cls = 'pg-match'; dis = ''; matchCount++; title = 'Available · ' + p.size + ' sq.yd'; }
             return '<button type="button" class="pg-tile ' + cls + '"' + dis + ' title="' + esc(title) + '" data-id="' + p.id + '" data-size="' + p.size + '"' +
                    ' data-no="' + esc(p.no) + '" data-block="' + esc(p.block) + '" data-khasra="' + esc(p.khasra) + '"><strong>' + esc(p.no) + '</strong><small>' + p.size + '</small></button>';
@@ -2867,7 +3226,76 @@ function showHousePlan(h) {
         '</div>';
 }
 
+// Plot Size / house plan: a picker in the page's own style over the native <select> (which stays the value holder).
+function buildSizePicker() {
+    const sel = document.getElementById('plot_size_sel');
+    if (!sel) return;
+    let pk = document.getElementById('sizePicker');
+    if (!pk) {
+        pk = document.createElement('div');
+        pk.id = 'sizePicker';
+        pk.className = 'sz-picker';
+        pk.innerHTML = '<button type="button" class="sz-btn" aria-haspopup="listbox" aria-expanded="false"><span class="sz-val"></span>'
+            + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>'
+            + '<div class="sz-panel" role="listbox" hidden><div class="sz-head"></div><div class="sz-list"></div></div>';
+        sel.after(pk);
+        sel.classList.add('sz-native');
+        const btn = pk.querySelector('.sz-btn'), panel = pk.querySelector('.sz-panel');
+        document.body.appendChild(panel);   // over the page: the card clips anything that leaves its box
+        // above the field when it fits (else below, else the side with more room, scrolling only then)
+        const place = () => {
+            if (panel.hidden) return;
+            const r = btn.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+            const w = Math.min(Math.max(r.width, 360), vw - 16);
+            panel.style.width = w + 'px';
+            panel.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
+            panel.style.maxHeight = '';
+            const h = panel.offsetHeight, above = r.top - 8, below = vh - r.bottom - 8;
+            const up = h + 6 <= above || (h + 6 > below && above > below);
+            panel.style.maxHeight = (up ? above : below) - 6 + 'px';
+            panel.style.top = (up ? Math.max(8, r.top - 6 - Math.min(h, above - 6)) : r.bottom + 6) + 'px';
+        };
+        const open = o => { panel.hidden = !o; btn.setAttribute('aria-expanded', o ? 'true' : 'false'); pk.classList.toggle('open', o); place(); };
+        btn.addEventListener('click', () => open(panel.hidden));
+        document.addEventListener('click', e => { if (!pk.contains(e.target) && !panel.contains(e.target)) open(false); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
+        window.addEventListener('scroll', place, { passive: true });
+        window.addEventListener('resize', place);
+        panel.addEventListener('click', e => {
+            const it = e.target.closest('.sz-item');
+            if (!it) return;
+            open(false);
+            if (sel.value === it.dataset.v) return;
+            sel.value = it.dataset.v;
+            syncSizePicker();
+            onPlotSizeChange({ isTrusted: true });   // a real choice: opens the plot / house popup as before
+        });
+    }
+    const house = !!window.IS_HOUSING;
+    const panel = document.querySelector('.sz-panel');
+    panel.classList.toggle('is-house', house);
+    panel.querySelector('.sz-head').textContent = house ? 'Choose a house plan' : 'Choose a plot size (sq. yd)';
+    panel.querySelector('.sz-list').innerHTML = Array.from(sel.options).filter(o => o.value !== '').map(o => {
+        const t = o.textContent.split(' · ');
+        return '<button type="button" role="option" class="sz-item" data-v="' + o.value + '">'
+            + (house ? '<strong>' + t[0] + '</strong><small>' + t.slice(1).join(' · ') + '</small>'
+                     : '<strong>' + (parseInt(o.value) || o.textContent) + '</strong><small>sq. yd</small>') + '</button>';
+    }).join('');
+    syncSizePicker();
+}
+function syncSizePicker() {
+    const sel = document.getElementById('plot_size_sel'), pk = document.getElementById('sizePicker');
+    if (!sel || !pk) return;
+    const o = sel.options[sel.selectedIndex];
+    pk.querySelector('.sz-val').textContent = o ? o.textContent : 'Choose';
+    pk.classList.toggle('is-empty', !sel.value);   // the prompt, not a choice
+    // the layout / floor-plan button only once a size, house plan or shop size is chosen
+    document.getElementById('housePicker')?.classList.toggle('sz-wait', !sel.value);
+    document.querySelectorAll('.sz-panel .sz-item').forEach(i => { const on = i.dataset.v === sel.value; i.classList.toggle('on', on); i.setAttribute('aria-selected', on ? 'true' : 'false'); });
+}
+
 function onPlotSizeChange(ev) {
+    syncSizePicker();
     window.__housePopup = !!(ev && ev.isTrusted);   // only a real choice opens the popup
     const sizeSelEl = document.getElementById('plot_size_sel');
     let size = parseInt(sizeSelEl.value) || 0;
@@ -2884,20 +3312,21 @@ function onPlotSizeChange(ev) {
     }
     const pid  = window.SELECTED_PROJECT_ID;
     const noSel = document.getElementById('plot_no_sel');
+    if (!pid || !size) { noSel.innerHTML = ''; onPlotChange(); return; }   // nothing chosen yet (the prompt)
     noSel.innerHTML = '<option>Loading…</option>';
-    if (!pid || !size) return;
+    if (!window.IS_HOUSING && window.SELECTED_CATEGORY) typeQs = '?category=' + encodeURIComponent(window.SELECTED_CATEGORY);   // Shop vs Plot
     jQuery.ajax({
         url: '<?= site_url("properties/getplots/") ?>' + pid + '/' + size + typeQs,
         type: 'GET', dataType: 'json',
         success(r) {
             const plots = (r && r.plots) ? r.plots : [];
-            if (!window.IS_HOUSING && r && r.rate > 0) {   // rate for this size (price steps by area sold)
+            if (!window.IS_HOUSING && r && r.rate > 0 && !(window.SELECTED_CATEGORY === 'shop' && window.SHOP_RATE > 0)) {   // rate for this size (price steps by area sold); shops keep the shop rate
                 window.PLOT_EFFECTIVE = safeNum(r.rate);
                 const uc = document.getElementById('unit_cost'); if (uc) uc.value = window.PLOT_EFFECTIVE;
             }
             if (!plots.length) { noSel.innerHTML = '<option value="">No plots available</option>'; onPlotChange(); return; }
             noSel.innerHTML = plots.map(p =>
-                `<option value="${p.id}" data-no="${p.plot_no}" data-block="${p.block || ''}" data-plc="${p.plc_type || 'none'}" data-khasra="${p.khasra_no || ''}" data-area="${safeNum(p.size_value)}" data-size="${billableUnits(p.size_value)}">${p.plot_no}${p.block ? ' · Block ' + p.block : ''}${p.khasra_no ? ' · Khasra ' + p.khasra_no : ''}</option>`).join('');
+                `<option value="${p.id}" data-no="${p.plot_no}" data-block="${p.block || ''}" data-plc="${p.plc_type || 'none'}" data-facing="${p.facing || ''}" data-kind="${p.plot_kind || 'plot'}" data-khasra="${p.khasra_no || ''}" data-area="${safeNum(p.size_value)}" data-size="${billableUnits(p.size_value)}" data-held="${Number(p.held_by_me) ? (p.held_until || '') : ''}">${p.plot_no}${Number(p.held_by_me) ? ' · on hold for you' : ''}${p.block ? ' · Block ' + p.block : ''}${p.khasra_no ? ' · Khasra ' + p.khasra_no : ''}</option>`).join('');
             // A plot chosen on the map preselects itself here, so the map and the
             // dropdown stay one and the same selection.
             if (window.__mapPickPlotId) {
@@ -2908,6 +3337,13 @@ function onPlotSizeChange(ev) {
             if (!window.__keepPick) { noSel.selectedIndex = -1; }   // nothing is chosen until the buyer picks it
             window.__keepPick = false;
             onPlotChange();
+            if (window.__deepProceed) {   // from Hold Properties: straight to the payment plan for the held plot
+                const want = String(window.__deepProceed);
+                window.__deepProceed = null;
+                if (noSel.value === want) goPayment('investor');
+                else holdPopup({ kind: 'err', ackOnly: true, yes: 'OK', title: 'Hold ended', html: 'Your hold on this plot has ended. Please choose a plot.' });
+                return;
+            }
             if (window.__housePopup) { window.__housePopup = false; openPlotPopup(); }
         },
         error() { noSel.innerHTML = '<option value="">Error loading plots</option>'; }
@@ -2925,6 +3361,91 @@ function syncProceedLock(plotId) {
     btn.title = locked ? (window.IS_HOUSING ? 'Choose your house first' : 'Choose your plot first') : '';
 }
 
+// The selection preview (beside the picker): the plot's 3D scene, or the house's floor plan and facts.
+let selPreviewSeq = 0;
+async function renderSelectionPreview() {
+    const col = document.getElementById('selection-preview-col');
+    if (!col) return;
+    const noSel = document.getElementById('plot_no_sel');
+    const id    = noSel ? noSel.value : '';
+    const ppc   = document.getElementById('payment-panel-col');
+    const seq   = ++selPreviewSeq;
+    const hide  = () => { if (seq === selPreviewSeq) col.style.display = 'none'; };
+    if (!id || (ppc && ppc.style.display === 'block') || window.innerWidth < 1200) return hide();
+    const body = document.getElementById('selPreviewBody');
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    const f = n => '₹' + safeNum(n).toLocaleString('en-IN');
+    if (window.IS_HOUSING) {
+        const h = currentHouseType(), opt = noSel.selectedOptions[0];
+        if (!h || !opt) return hide();
+        const blk = opt.getAttribute('data-block');
+        body.innerHTML = '<div class="d-flex justify-content-between align-items-baseline mb-2"><strong style="font-size:1.05rem">House ' + esc(opt.getAttribute('data-no')) + '</strong>' +
+            '<span class="text-muted small">' + esc(h.name) + ' · ' + h.size + ' sq.yd' + (blk ? ' · Block ' + esc(blk) : '') + '</span></div>' +
+            '<div class="sp-plan">' + (h.floor_plan
+                ? '<a href="' + esc(h.floor_plan) + '" target="_blank" rel="noopener"><img src="' + esc(h.floor_plan) + '" alt="Floor plan"></a><div class="small text-muted mt-1">Floor plan · tap to open full size</div>'
+                : '<div class="text-muted py-5">No floor plan uploaded for this house.</div>') + '</div>' +
+            '<div class="mt-2">' + houseFacts(h) + '</div>' +
+            '<div class="d-flex justify-content-between mt-2 p-2 rounded-3" style="background:#0f172a;color:#e2e8f0"><span>Plot ' + f(h.plot_cost) + ' + building ' + f(h.building_cost) + '</span><strong style="color:#fff">' + f(h.total) + '</strong></div>';
+    } else {
+        const pid = window.SELECTED_PROJECT_ID;
+        window.PLOT_GRID = window.PLOT_GRID || {};
+        if (!window.PLOT_GRID[pid]) {
+            try { window.PLOT_GRID[pid] = (await (await fetch('<?= site_url("properties/plotgrid/") ?>' + pid, {credentials: 'same-origin'})).json()).plots || []; }
+            catch (e) { window.PLOT_GRID[pid] = []; }
+        }
+        if (seq !== selPreviewSeq) return;   // a newer selection is already being drawn
+        const plot = window.PLOT_GRID[pid].find(p => String(p.id) === String(id));
+        if (!plot) return hide();
+        body.innerHTML = plotDetailHtml(plot, safeNum(document.getElementById('unit_cost')?.value) || safeNum(window.PLOT_EFFECTIVE));
+    }
+    if (!document.getElementById('selPreviewCss')) {   // the 3D scene's styles, written for the picker popup
+        const st = document.createElement('style');
+        st.id = 'selPreviewCss';
+        st.textContent = PLOT3D_CSS.split('#houseModal').join('#selection-preview-col');
+        document.head.appendChild(st);
+    }
+    col.style.display = 'block';
+}
+function hideSelectionPreview() {
+    selPreviewSeq++;
+    const col = document.getElementById('selection-preview-col');
+    if (col) col.style.display = 'none';
+}
+
+// Proceed to Payment (plan column): a pinned copy shows while the real button is off screen, so the member
+// does not have to scroll past the whole plan to reach it.
+function syncFloatProceed() {
+    const real = document.getElementById('btn-proceed-to-payment');
+    const ppc  = document.getElementById('payment-panel-col');
+    let fl = document.getElementById('floatProceed');
+    if (!real || !ppc) return;
+    if (!fl) {
+        fl = document.createElement('button');
+        fl.type = 'button';
+        fl.id = 'floatProceed';
+        fl.className = 'btn-proceed-payment';
+        fl.innerHTML = real.innerHTML;
+        fl.addEventListener('click', () => real.click());
+        document.body.appendChild(fl);
+    }
+    const panelOn = ppc.style.display === 'block' && ppc.offsetParent !== null;
+    const pr = ppc.getBoundingClientRect(), rr = real.getBoundingClientRect();
+    if (real.offsetParent === null) { fl.classList.remove('show'); return; }   // not on this step (plan card step 1)
+    const realHidden = rr.top > window.innerHeight - 8;
+    const payOn = document.getElementById('payment-mode-col')?.style.display === 'block';   // already on the payment step
+    const show = panelOn && !payOn && !real.disabled && realHidden && pr.top < window.innerHeight - 80;
+    fl.classList.toggle('show', show);
+    if (show) {
+        const card = real.parentElement.getBoundingClientRect();   // line it up with the plan card's body
+        fl.style.left  = card.left + 'px';
+        fl.style.width = card.width + 'px';
+        fl.disabled = real.disabled;
+    }
+}
+window.addEventListener('scroll', syncFloatProceed, { passive: true });
+window.addEventListener('resize', () => { syncFloatProceed(); renderSelectionPreview(); });
+document.addEventListener('click', () => setTimeout(syncFloatProceed, 0));
+
 function onPlotChange() {
     const noSel  = document.getElementById('plot_no_sel');
     const opt    = noSel.options[noSel.selectedIndex];
@@ -2934,6 +3455,7 @@ function onPlotChange() {
 
     setV('f_plot_id', plotId);
     setV('f_plot_no', plotNo);
+    if (window.IS_HOUSING && window.SELECTED_PROJECT_ID) applyPlanRules(window.SELECTED_PROJECT_ID);   // a building may take the Rental plans
     syncProceedLock(plotId);
     setV('f_house_type_id', (window.IS_HOUSING && plotId) ? (document.getElementById('plot_size_sel')?.value || '') : '');
     if (window.IS_HOUSING) renderHousePicked(opt && plotId ? opt : null); else renderPlotPicked(opt && plotId ? opt : null);
@@ -2943,7 +3465,10 @@ function onPlotChange() {
     if (projUnits) projUnits.value = size;
 
     const area  = opt ? safeNum(opt.getAttribute('data-area')) : 0;
-    const eff   = window.PLOT_EFFECTIVE;
+    // a shop plot sells at the project's shop rate (as the server prices it: ProjectPlotModel::applyShopPricing)
+    const isShop = !window.IS_HOUSING && opt && plotId && opt.getAttribute('data-kind') === 'shop' && safeNum(window.SHOP_RATE) > 0;
+    const eff   = isShop ? Math.round(safeNum(window.SHOP_RATE)) : window.PLOT_EFFECTIVE;
+    if (!window.IS_HOUSING) { const uc = document.getElementById('unit_cost'); if (uc) uc.value = eff; }
     const total = size * eff;
 
     // Plot areas are fractional; billing is per whole sq.yd. Say so plainly
@@ -2973,6 +3498,8 @@ function onPlotChange() {
     }
     calculateTotal();
     refreshLockedPlot();
+    renderSelectionPreview();
+    syncBrokerHold();
 }
 
 // The review/payment panel is already open and the buyer picked a different plot size or
@@ -3445,12 +3972,57 @@ function goPayment(type) {
     lockUnits();
 
     // Show only Card 2 (plan selection) — Card 3 appears after Proceed to Payment
+    hideSelectionPreview();
+    const psBody = document.getElementById('planStepsBody');
+    if (psBody) psBody.dataset.step = '1';
+    syncPlanWide();
+    syncPlanStep();
     document.getElementById('payment-panel-col').style.display = 'block';
     document.getElementById('payment-mode-col').style.display  = 'none';
     setPurchaseStep('plan');
 
     document.getElementById('payment-panel-col').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(syncFloatProceed, 400);
 }
+
+// The plan card's own steps: 1 choose a plan (tabs + what is paid today), 2 that plan's details and registry charges,
+// 3 discount codes (Proceed to Payment), then the Make Payment card.
+function planStepName() {
+    const scope = window.PLAN_GENERIC_RENDER ? document.getElementById('generic-plan-tabs') : document.getElementById('plan-tabs-row');
+    const t = (scope || document).querySelector('.plan-tab.active .plan-tab-title');
+    return t ? t.textContent.trim() : '';
+}
+function syncPlanStep() {
+    const name = planStepName();
+    const n = document.getElementById('psNextPlan'); if (n) n.textContent = name ? 'with ' + name : '';
+    const p = document.getElementById('psPlanName'); if (p) p.textContent = name || '—';
+    const t = document.getElementById('psPayToday'); if (t) t.textContent = (document.getElementById('s_net')?.textContent || '—').trim();
+}
+// Details (step 2) on a wide screen: the plan column widens into the two-part box (see .ps-wide).
+function syncPlanWide() {
+    const body = document.getElementById('planStepsBody'), col = document.getElementById('payment-panel-col');
+    if (!body || !col) return;
+    const wide = window.innerWidth >= 1200 && body.dataset.step === '2' && document.getElementById('payment-mode-col')?.style.display !== 'block';
+    body.classList.toggle('ps-wide', wide);
+    col.classList.toggle('ps-wide', wide);
+}
+window.addEventListener('resize', syncPlanWide);
+
+function planStep(n) {
+    const body = document.getElementById('planStepsBody');
+    if (!body) return;
+    body.dataset.step = String(n);
+    setTimeout(syncPlanWide, 0);
+    syncPlanStep();
+    if (n < 3) document.getElementById('payment-mode-col').style.display = 'none';   // going back closes the payment card
+    document.getElementById('payment-panel-col')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(syncFloatProceed, 300);
+}
+document.addEventListener('DOMContentLoaded', () => {
+    const net = document.getElementById('s_net');
+    if (net) new MutationObserver(syncPlanStep).observe(net, { childList: true, characterData: true, subtree: true });
+    document.addEventListener('click', e => { if (e.target.closest('.plan-tab')) setTimeout(syncPlanStep, 0); });
+});
 
 // Below 1200px one step shows at a time (pick -> plan -> pay); wide desktops keep the three columns side by side.
 function setPurchaseStep(step) {
@@ -3486,10 +4058,10 @@ function setupPlanTabs() {
     const showEmi  = !isReg && !isHouse && planEligible('emi',   qty) && !IS_FIRST_TIME_BROKER;
     const show90   = !isReg && !isHouse && planEligible('90day', qty);
     // Houses offer what Settings > Payment Plans > Houses switches on (no house catalogue yet: both, as before).
-    const houseSet    = isHouse ? (((window.PLAN_RULES_HOUSING || {})[window.SELECTED_PROJECT_ID] || {}).plans || null) : null;
+    const houseSet    = isHouse ? ((houseRuleSet(window.SELECTED_PROJECT_ID) || {}).plans || null) : null;
     const houseOffers = code => !houseSet || !!houseSet[code];
     const showMs   = !isReg && (window.MILESTONES || []).length > 1 && (!isHouse || houseOffers('milestone'));   // houses: unless switched off; plots when the admin offers the staged plan
-    const showFull = !isHouse || houseOffers('full');
+    const showFull = isHouse ? houseOffers('full') : (isReg || planEligible('full', qty));   // plots: unless disabled
     const tabMs    = document.getElementById('plan-tab-milestone');
     if (tabMs) { tabMs.classList.toggle('disabled', !showMs); tabMs.style.display = showMs ? '' : 'none'; }
     const tabFull  = document.getElementById('plan-tab-full');
@@ -3508,11 +4080,33 @@ function setupPlanTabs() {
         tab90.style.display = show90 ? '' : 'none';
     }
 
+    // Houses / rental: the admin's own plans as extra tabs (plots show them through the generic panel's own tabs).
+    const tabsRowEl = document.getElementById('plan-tabs-row');
+    if (tabsRowEl) tabsRowEl.querySelectorAll('.plan-tab-custom').forEach(t => t.remove());
+    const customs = (isHouse && !isReg && houseSet)
+        ? Object.values(houseSet).filter(p => !BUILTIN_PLANS.includes(p.code) && planEligible(p.code, qty)
+            && !(p.instalments && p.instalments.type !== 'none' && IS_FIRST_TIME_BROKER))
+            .sort((a, b) => (a.order || 0) - (b.order || 0))
+        : [];
+    const escT = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    customs.forEach(p => {
+        const t = document.createElement('div');
+        t.className = 'plan-tab plan-tab-custom' + (p.code === selectedPlan ? ' active' : '');
+        t.dataset.plan = p.code;
+        t.id = 'plan-tab-' + p.code;
+        t.onclick = () => selectPlan(p.code);
+        const inst = p.instalments || {};
+        const sub = p.subtitle || (inst.type === 'series' ? inst.count + ' instalments' : inst.type === 'explicit' ? (inst.items || []).length + ' instalments' : 'Settle in one payment');
+        t.innerHTML = '<span class="plan-tab-title">' + escT(p.label) + '</span><span class="plan-tab-sub">' + escT(sub) + '</span>';
+        if (tabsRowEl) tabsRowEl.appendChild(t);
+    });
+
     // If the currently-selected plan isn't eligible for this qty, switch to
     // the first available eligible one. Order of preference: part, emi, 90day.
     const eligibleNow = { full: showFull, part: showPart, emi: showEmi, '90day': show90, milestone: showMs };
+    customs.forEach(p => { eligibleNow[p.code] = true; });
     if (!eligibleNow[selectedPlan]) {
-        const firstAvail = (isHouse ? ['milestone', 'full'] : ['part', 'emi', '90day', 'milestone', 'full']).find(p => eligibleNow[p]);
+        const firstAvail = (isHouse ? ['milestone', 'full'].concat(customs.map(p => p.code)) : ['part', 'emi', '90day', 'milestone', 'full']).find(p => eligibleNow[p]);
         if (firstAvail) {
             selectedPlan = firstAvail;
             activatePlanTabUI(firstAvail);
@@ -3549,6 +4143,16 @@ function activatePlanTabUI(plan) {
     document.querySelectorAll('.plan-panel').forEach(p => p.classList.remove('active'));
     const panel = document.getElementById('panel-' + plan);
     if (panel) panel.classList.add('active');
+
+    // Houses / rental: an admin's own plan is shown by the generic panel (its own tab row stays hidden).
+    const gw = document.getElementById('generic-plan-wrap');
+    if (gw && window.IS_HOUSING) {
+        const custom = !!customPlanRule(plan);
+        gw.style.display = custom ? '' : 'none';
+        const gt = document.getElementById('generic-plan-tabs');
+        if (gt) gt.style.display = 'none';
+        if (custom) document.getElementById('generic-plan-panel')?.classList.add('active');
+    }
 }
 
 // User clicked a plan tab in card 2
@@ -3566,7 +4170,7 @@ function selectPlan(plan) {
         // Drop any amount typed for the previous plan.
         fullAmount = 0;
         const fa = document.getElementById('full_amount');
-        if (fa) fa.value = '';
+        if (fa) { fa.value = ''; delete fa.dataset.touched; }
         const fe = document.getElementById('full_amount_err');
         if (fe) fe.style.display = 'none';
     }
@@ -3676,10 +4280,12 @@ function unlockUnits() {
     roiDiscount    = 0;
     couponDiscount = 0;
     document.getElementById('paymentForm').dataset.submitted = '';
+    syncFloatProceed();
+    renderSelectionPreview();
 }
 
 // ── Charges paid at registry (plots): EDC, maintenance, PLC — the company's plot payment sheet ──────────────
-window.PROJECT_CHARGES = { edc: 0, maint: 0, maintLabel: '', plcS: 0, plcD: 0 };
+window.PROJECT_CHARGES = { edc: 0, maint: 0, maintSq: 0, maintLabel: '', plcS: 0, plcD: 0, plcT: 0 };
 const money2 = n => '₹' + (Math.round(safeNum(n) * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // Charges for the plot chosen right now, or null when this is not a plot purchase / nothing applies.
@@ -3696,6 +4302,9 @@ function maintPeriod(lbl) {
 function registryCharges() {
     if (!window.IS_PLOT_PROJECT) return null;
     const c = window.PROJECT_CHARGES || {};
+    // the purchase: plot, house or shop (project form › Additional charges switches)
+    const kind = window.IS_HOUSING ? 'house' : (window.SELECTED_CATEGORY === 'shop' ? 'shop' : 'plot');
+    if (!(c.chargesFor || ['plot', 'house', 'shop']).includes(kind)) return null;
     const size = parseInt(document.getElementById('proj_units')?.value) || 0;
     const noSel = document.getElementById('plot_no_sel');
     const opt = noSel && noSel.selectedIndex >= 0 ? noSel.options[noSel.selectedIndex] : null;
@@ -3704,12 +4313,21 @@ function registryCharges() {
     const price = masterGross > 0 ? masterGross : Math.round(size * safeNum(document.getElementById('unit_cost')?.value));
     const house = window.IS_HOUSING ? currentHouseType() : null;
     const basic = house ? safeNum(house.plot_cost) : price;   // what PLC is worked out on
-    const pct = plc === 'double' ? safeNum(c.plcD) : (plc === 'single' ? safeNum(c.plcS) : 0);
+    const pct = safeNum({ single: c.plcS, double: c.plcD, triple: c.plcT }[plc]);
+    const of = house ? 'the plot land cost ' + money2(basic) : 'the basic cost';
     const r2 = n => Math.round(n * 100) / 100;
     const rows = [];
     if (safeNum(c.edc) > 0)   rows.push({ label: 'EDC (External Development Charges)', basis: money2(c.edc) + ' × ' + size + ' sq.yd', amount: r2(size * safeNum(c.edc)) });
-    if (safeNum(c.maint) > 0) rows.push({ label: 'Maintenance charge', basis: maintPeriod(c.maintLabel), amount: r2(safeNum(c.maint)) });
-    if (pct > 0)              rows.push({ label: (plc === 'double' ? 'Double' : 'Single') + ' PLC (Preferential Location Charges)', basis: pct + '% of ' + (house ? 'the plot land cost ' + money2(basic) : 'the basic cost'), amount: r2(basic * pct / 100) });
+    const maint = r2(safeNum(c.maint) + size * safeNum(c.maintSq));   // fixed + per sq.yd
+    if (maint > 0)            rows.push({ label: 'Maintenance charge', basis: [safeNum(c.maint) > 0 ? money2(c.maint) : '', safeNum(c.maintSq) > 0 ? money2(c.maintSq) + ' × ' + size + ' sq.yd' : ''].filter(Boolean).join(' + ') + (c.maintLabel ? ' · ' + maintPeriod(c.maintLabel) : ''), amount: maint });
+    if (pct > 0)              rows.push({ label: plc.charAt(0).toUpperCase() + plc.slice(1) + ' PLC (Preferential Location Charges)', basis: pct + '% of ' + of, amount: r2(basic * pct / 100) });
+    (c.extra || []).forEach(x => {   // the admin's own charges (project form › Additional charges › Add charge)
+        const a = safeNum(x.amount);
+        if (a <= 0 || !(x.for || ['plot', 'house', 'shop']).includes(kind)) return;
+        if (x.basis === 'per_sqyd')     rows.push({ label: x.name, basis: money2(a) + ' × ' + size + ' sq.yd', amount: r2(size * a) });
+        else if (x.basis === 'percent') rows.push({ label: x.name, basis: a + '% of ' + of, amount: r2(basic * a / 100) });
+        else                            rows.push({ label: x.name, basis: 'Fixed', amount: r2(a) });
+    });
     if (!rows.length) return null;
     const total = r2(rows.reduce((s, r) => s + r.amount, 0));
     return { rows, total, basic, price, grand: r2(price + total), isHouse: !!house };
@@ -3723,13 +4341,13 @@ function renderRegistryCharges() {
     const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
     box.style.display = '';
     box.innerHTML =
-        '<details id="reg_details"' + (window.__regOpen ? ' open' : '') + ' style="border:1px solid #bfdbfe;border-radius:10px;background:#f5f9ff;padding:10px 12px;font-size:.78rem;">' +
-        '<summary style="cursor:pointer;font-weight:700;color:#1d4ed8;">Payable at registry ' + money2(rc.total) +
-        ' <span class="text-muted fw-normal">· ' + (rc.isHouse ? 'total house cost ' : 'total plot cost ') + money2(rc.grand) + ' — tap to view</span></summary><div class="mt-2">' +
+        '<details id="reg_details"' + (window.__regOpen !== false ? ' open' : '') + ' style="border:1px solid #bfdbfe;border-radius:10px;background:#f5f9ff;padding:10px 12px;font-size:.78rem;">' +
+        '<summary style="cursor:pointer;font-weight:700;color:#1d4ed8;">Additional charges ' + money2(rc.total) +
+        ' <span class="text-muted fw-normal">· at the time of registry · ' + (rc.isHouse ? 'total house cost ' : 'total plot cost ') + money2(rc.grand) + ' — tap to view</span></summary><div class="mt-2">' +
         rc.rows.map(r => '<div class="d-flex justify-content-between gap-2 py-1" style="border-bottom:1px dashed #dbeafe;"><span>' + esc(r.label) + '<small class="d-block text-muted">' + esc(r.basis) + '</small></span><strong class="text-nowrap">' + money2(r.amount) + '</strong></div>').join('') +
-        '<div class="d-flex justify-content-between pt-1"><span>Charges at registry</span><strong>' + money2(rc.total) + '</strong></div>' +
+        '<div class="d-flex justify-content-between pt-1"><span>Additional charges (at the time of registry)</span><strong>' + money2(rc.total) + '</strong></div>' +
         '<div class="d-flex justify-content-between pt-1" style="color:#1d4ed8;"><span class="fw-bold">' + (rc.isHouse ? 'Total house cost (price + charges)' : 'Total plot cost (basic + charges)') + '</span><strong>' + money2(rc.grand) + '</strong></div>' +
-        '<div class="text-muted mt-1" style="font-size:.7rem;">Paid at registry, outside the online payment stages.</div></div></details>';
+        '</div></details>';
     const dd = document.getElementById('reg_details');
     if (dd) dd.addEventListener('toggle', () => { window.__regOpen = dd.open; });
 }
@@ -3808,9 +4426,9 @@ function renderMilestonePanel(net) {
     const f = n => money2(n);
     const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
     tb.innerHTML = q.map((s, i) => {
-        const when = i === 0 ? 'Today' : (s.timeline_label || ('Day ' + s.due_days));
-        const date = i === 0 ? '' : new Date(start + s.due_days * 86400000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-        return '<tr style="border-top:1px solid #dbeafe;"><td style="padding:5px 6px;white-space:nowrap;">' + esc(when) + (date ? '<small class="d-block text-muted">' + date + '</small>' : '') + '</td>' +
+        // today, then each stage's due date
+        const when = i === 0 ? 'Today' : new Date(start + s.due_days * 86400000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        return '<tr style="border-top:1px solid #dbeafe;"><td style="padding:5px 6px;white-space:nowrap;">' + esc(when) + '</td>' +
             '<td style="padding:5px 6px;">' + esc(s.label) + '</td>' +
             '<td style="padding:5px 6px;text-align:right;">' + (window.MS_BOOKING > 0 ? s.share : safeNum(s.percent)) + '%</td>' +
             '<td style="padding:5px 6px;text-align:right;font-weight:700;">' + f(s.amount) + '</td></tr>';
@@ -3818,7 +4436,7 @@ function renderMilestonePanel(net) {
     const rc = registryCharges();
     if (rc) {
         tb.innerHTML +=
-            '<tr style="border-top:1px solid #dbeafe;"><td style="padding:5px 6px;white-space:nowrap;">At registry</td>' +
+            '<tr style="border-top:1px solid #dbeafe;"><td style="padding:5px 6px;white-space:nowrap;">At the time of registry</td>' +
             '<td style="padding:5px 6px;">' + esc(rc.rows.map(r => r.label.replace(/ \(.*\)$/, '')).join(' + ')) + '</td>' +
             '<td style="padding:5px 6px;text-align:right;">&mdash;</td>' +
             '<td style="padding:5px 6px;text-align:right;font-weight:700;">' + f(rc.total) + '</td></tr>' +
@@ -3886,6 +4504,10 @@ function calcNet() {
         const floor = fullMinFirst();
         net = fullAmount > 0 ? Math.min(Math.max(fullAmount, floor), fullMaxFirst()) : floor;
         tds = 0;
+    } else if (customPlanRule() && window.PlanEngine) {
+        // The admin's own plan: today's payment from its terms, already net of the credit note.
+        net = customPlanQuote(customPlanRule()).payable_today;
+        tds = 0;
     } else {
         // Unknown plan — charge nothing rather than guess an amount.
         net = 0;
@@ -3919,9 +4541,10 @@ function payableToday() {
     if (selectedPlan === 'milestone') {
         return Math.max(0, net);   // stage 1 is already a share of the net after RoI and credit note
     }
-    if (selectedPlan === 'full') {
+    if (selectedPlan === 'full' || customPlanRule()) {
         // Already net of BOTH discounts — fullTotalPayable() subtracts the RoI
-        // and the credit note before the member's amount is clamped to it.
+        // and the credit note before the member's amount is clamped to it
+        // (the admin's own plans: the engine quote is net of the note).
         // Subtracting the credit note again here would deduct it twice.
         return Math.max(0, net);
     }
@@ -3937,6 +4560,7 @@ function discountCoversToday() {
     }
     const { net } = calcNet();
     if (selectedPlan === 'milestone') return false;
+    if (customPlanRule()) return couponDiscount > 0 && net <= 0;
     if (selectedPlan === 'full') {
         // net is already post-credit-note, so "the note covers it" means the
         // remaining payable has been reduced to nothing.
@@ -3954,9 +4578,11 @@ function onFullAmountInput() {
     const err = document.getElementById('full_amount_err');
     if (!el) return;
 
-    const cap   = fullTotalPayable();
-    const floor = fullMinFirst();
-    const max   = fullMaxFirst();
+    el.dataset.touched = '1';   // from now on the box holds what the member typed (refreshes do not refill it)
+    const partMode = selectedPlan === 'part' && partChoice();   // the box is serving Part Payment's earnest payment
+    const cap   = partMode ? partCap() : fullTotalPayable();
+    const floor = partMode ? Math.min(PART_MIN, cap) : fullMinFirst();
+    const max   = partMode ? Math.min(cap, RZP_MAX_TXN) : fullMaxFirst();
     const raw   = parseInt(el.value, 10);
 
     fullAmount = isNaN(raw) ? 0 : raw;
@@ -3989,7 +4615,7 @@ function onFullAmountInput() {
 
 function fullPayEverything() {
     const el = document.getElementById('full_amount');
-    fullAmount = fullMaxFirst();   // as much as can be paid online now (the total, up to the gateway limit)
+    fullAmount = (selectedPlan === 'part' && partChoice()) ? Math.min(partCap(), RZP_MAX_TXN) : fullMaxFirst();   // as much as can be paid online now (the total, up to the gateway limit)
     if (el) el.value = fullAmount;
     onFullAmountInput();
 }
@@ -3997,6 +4623,10 @@ function fullPayEverything() {
 // Blocks submission while the typed amount is out of bounds. Called by the
 // gateway and manual submit paths alongside the existing T&C check.
 function fullAmountIsValid() {
+    if (selectedPlan === 'part' && partChoice()) {
+        const cap = partCap(), floor = Math.min(PART_MIN, cap), amt = fullAmount > 0 ? fullAmount : floor;
+        return cap <= 0 || (amt >= floor && amt <= Math.min(cap, RZP_MAX_TXN));
+    }
     if (selectedPlan !== 'full') return true;
     const cap   = fullTotalPayable();
     const floor = fullMinFirst();
@@ -4087,10 +4717,10 @@ function refreshSummary() {
 
     // Net Payable label varies by plan
     const labelMap = {
-        emi:    'Pay Today (Initial)',
-        '90day':'Pay Today (Day 0 Initial)',
-        part:   'Pay Today (Initial)',
-        milestone: 'Pay Today (Stage 1)',
+        emi:    'Earnest payment',
+        '90day':'Earnest payment',
+        part:   'Earnest payment',
+        milestone: 'Earnest payment',
     };
     const subMap = {
         milestone: 'The remaining stages follow on the dates shown.',
@@ -4100,7 +4730,7 @@ function refreshSummary() {
     };
     const lbl = document.getElementById('s_net_label');
     const sub = document.getElementById('s_net_sub');
-    if (lbl) lbl.textContent = labelMap[selectedPlan] || 'Net Payable';
+    if (lbl) lbl.textContent = labelMap[selectedPlan] || 'Earnest payment';
     if (sub) sub.textContent = subMap[selectedPlan]   || '';
 
     // Broker reg credit row — currently no longer used (Full Payment removed),
@@ -4145,9 +4775,10 @@ function refreshSummary() {
             // A fixed first payment is the admin's figure — shown, not editable.
             amtEl.readOnly = !!FULL_FIXED_FIRST;
             if (FULL_FIXED_FIRST) fullAmount = 0;
-            // Seed with the first payment (the admin's minimum / fixed amount) when the member has not typed
-            // anything, so a re-render (qty change, code applied) never overwrites their entry.
-            if (!fullAmount) amtEl.value = floor > 0 ? floor : '';
+            // Seed with the first payment (the admin's minimum / fixed amount) until the member types; after that the
+            // box is theirs — clearing it to type a new amount is not undone (empty = the minimum).
+            amtEl.placeholder = floor > 0 ? String(floor) : '';
+            if (!amtEl.dataset.touched || FULL_FIXED_FIRST) amtEl.value = floor > 0 ? floor : '';
         }
         const payAllBtn = document.querySelector('[onclick="fullPayEverything()"]');
         if (payAllBtn) payAllBtn.style.display = FULL_FIXED_FIRST ? 'none' : '';
@@ -4232,6 +4863,29 @@ function refreshSummary() {
     }
 
     // ── Part Payment plan panel data ──────────────────────────────────────
+    // The amount box lives in Full Payment's panel; it moves into Part Payment's while that plan lets the member choose.
+    if (!window.PLAN_GENERIC_RENDER) {
+        const blk = document.getElementById('full-amount-block'), slot = document.getElementById('part-amount-slot');
+        if (blk && slot) {
+            if (!window.__fabHome) window.__fabHome = { parent: blk.parentNode, next: blk.nextSibling };
+            if (selectedPlan === 'part' && partChoice()) {
+                if (blk.parentNode !== slot) slot.appendChild(blk);
+                const help = document.getElementById('full_amount_help');
+                if (help) help.textContent = 'Earnest payment of at least ' + fmt(Math.min(PART_MIN, partCap())) + ' — pay more if you like. The balance is due within ' + PART_DAYS + ' days.';
+                const el = document.getElementById('full_amount');
+                if (el) {
+                    const min = Math.min(PART_MIN, partCap());
+                    el.readOnly = false;
+                    el.min = min; el.max = Math.min(partCap(), RZP_MAX_TXN);
+                    el.placeholder = String(min);
+                    if (!el.dataset.touched) el.value = min;   // the admin's minimum, until the member types
+                }
+            } else if (blk.parentNode === slot) {
+                window.__fabHome.parent.insertBefore(blk, window.__fabHome.next);
+            }
+            slot.style.display = (selectedPlan === 'part' && partChoice()) ? '' : 'none';
+        }
+    }
     if (selectedPlan === 'part') {
         const partInit = partInitial();
         const balance = Math.max(0, discountedTotal - payTodayNow);   // = Net Investment − amount paid today
@@ -4736,7 +5390,7 @@ function updatePaymentRecap() {
     const totalSavings = roiDiscount + couponDiscount;
     const payToday     = payableToday();   // down payment less any applied discount
 
-    (document.getElementById('recap-plan-name')||{}).textContent = planLabels[selectedPlan] || '—';
+    (document.getElementById('recap-plan-name')||{}).textContent = planLabels[selectedPlan] || planStepName() || '—';   // Staged / Milestone / own plans: the tab's name
     (document.getElementById('recap-units')    ||{}).textContent = masterSoldUnits + ' Sq. Yd';
     (document.getElementById('recap-gross')    ||{}).textContent = fmt(masterGross);
     (document.getElementById('recap-pay-today')||{}).textContent = fmt(payToday);

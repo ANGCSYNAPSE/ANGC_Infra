@@ -385,6 +385,7 @@ class DashboardController extends BaseController
         //   • income parked under review      → incomes.status = 'onhold'
         // Release any lapsed refund holds first, then read the fresh figures.
         (new \App\Services\RefundService())->releaseExpiredLocks();
+        (new \App\Models\ProjectPlotModel())->remindBrokerHolds();   // "your plot hold ends soon" (also: plots:remind-holds cron)
         $refundHold   = (float) ($this->userModel->find($user['id'])['commission_lien_balance'] ?? $user['commission_lien_balance'] ?? 0);
         $onholdIncome = (float) (\Config\Database::connect()->table('incomes')
             ->selectSum('income_amount', 'amt')

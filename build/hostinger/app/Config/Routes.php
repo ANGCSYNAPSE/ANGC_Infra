@@ -311,6 +311,7 @@ $routes->group('settings', ['filter' => ['auth', 'permission:settings:manage']],
     $routes->get('paymentplans',          'PaymentPlanController::index',   ['filter' => 'permission:settings:view']);
     $routes->post('paymentplans/save',    'PaymentPlanController::save');
     $routes->post('paymentplans/toggle',  'PaymentPlanController::toggle');
+    $routes->post('paymentplans/delete',  'PaymentPlanController::delete');
     $routes->post('paymentplans/preview', 'PaymentPlanController::preview');
     $routes->post('paymentplans/render-mode', 'PaymentPlanController::renderMode');
     $routes->post('paymentplans/create',      'PaymentPlanController::create');
@@ -358,6 +359,10 @@ $routes->group('properties', ['filter' => ['auth', 'permission:property-manage:v
     $routes->get('listbyuser/(:num)', 'PropertyController::listByUser/$1'); // Requires Properties:view
     $routes->post('update/(:num)', 'PropertyController::update/$1', ['filter' => 'permission:property-manage:edit']);
     $routes->get('purchasehistory', 'PropertyController::purchaseHistory', ['filter' => 'permission:property-manage:view']);
+    // Broker holds: keep a plot for 48 hours, see / release them (brokers only, checked in the controller)
+    $routes->post('hold', 'PropertyController::holdPlot');
+    $routes->post('hold/release', 'PropertyController::releaseHold');
+    $routes->get('held', 'PropertyController::heldProperties');
     $routes->get('historystate', 'PropertyController::historyState', ['filter' => 'permission:property-manage:view']);
     $routes->get('refund-process/(:any)', 'PropertyController::refundProcess/$1', ['filter' => 'permission:property-manage:view']);
     $routes->get('refund-forms/(:any)', 'PropertyController::refundFormsPdf/$1', ['filter' => 'permission:property-manage:view']); // personalised cancellation pack PDF
@@ -782,6 +787,9 @@ $routes->group('withdrawals', ['filter' => ['auth', 'permission:withdrawal:view'
 //     $routes->post('update/(:num)', 'ProjectController::update/$1', ['filter' => 'permission:project-manage:edit']);
 //     $routes->get('getproject/(:num)', 'ProjectController::getProjectDetails/$1', ['filter' => 'permission:project-manage:view']);
 // });
+// The current CSRF token, for a long-open form whose token another tab's save has replaced (tokens are single-use).
+$routes->get('csrf-token', static fn () => service('response')->setJSON(['name' => csrf_token(), 'hash' => csrf_hash()]), ['filter' => 'auth']);
+
 $routes->group('projects', ['filter' => ['auth', 'permission:project-manage:view']], function($routes) {
     // 1. List View
     $routes->get('list', 'ProjectController::list');

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nivara Grand Hierarchy</title>
+<style>
+  :root { --ink:#1f2937; --muted:#64748b; --line:#cbd5e1; --bg:#ffffff;
+          --inv:#2563eb; --brk:#d97706; --adm:#7c3aed; --stf:#0891b2; --all:#475569; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.5 "Segoe UI", Arial, sans-serif; }
+  .page { max-width:1100px; margin:0 auto; padding:24px 16px 32px; }
+  .pb { break-before:page; page-break-before:always; }
+  h1 { font-size:22px; margin:0 0 2px; }
+  .sub { color:var(--muted); margin:0 0 16px; }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px; align-items:start; }
+  .panel { border:1.5px solid var(--line); border-radius:12px; padding:12px 14px 14px; break-inside:avoid; page-break-inside:avoid; }
+  .panel h2 { margin:0 0 10px; font-size:15px; color:#fff; display:inline-block; padding:4px 12px; border-radius:8px; }
+  .all h2 { background:var(--all); } .inv h2 { background:var(--inv); } .brk h2 { background:var(--brk); } .adm h2 { background:var(--adm); } .stf h2 { background:var(--stf); }
+  ul.tree, ul.tree ul { list-style:none; margin:0; padding:0; }
+  ul.tree ul { margin-left:10px; padding-left:14px; border-left:1.5px solid var(--line); }
+  ul.tree li { position:relative; padding:2px 0; }
+  ul.tree ul > li::before { content:""; position:absolute; left:-14px; top:12px; width:10px; border-top:1.5px solid var(--line); }
+  ul.tree > li > b, ul.tree > li > span.m { font-weight:700; }
+  .t { display:inline-block; font-size:10px; font-weight:600; padding:0 6px; border-radius:8px; background:#fff4d6; color:#8a5a00; border:1px solid #f1d58a; margin-left:4px; white-space:nowrap; }
+  .new { background:#dcfce7; color:#166534; border-color:#86efac; }
+  .key { margin-top:14px; font-size:11.5px; color:var(--muted); }
+  @media print { body { font-size:11px; line-height:1.35; } ul.tree li { padding:0; } ul.tree ul > li::before { top:8px; } .panel { padding:8px 12px 10px; } .panel h2 { margin-bottom:6px; } h1 { font-size:19px; } .sub { margin-bottom:10px; }
+    .page { padding:0; max-width:none; } @page { size:A4 landscape; margin:10mm; } body { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <h1>Nivara Grand — Menu Hierarchy</h1>
+  <p class="sub">What each user sees in the left-side menu, in order.</p>
+
+  <div class="cols">
+    <div class="panel all"><h2>Entry</h2>
+      <ul class="tree">
+        <li><b>Website</b><ul><li>Home + enquiry form</li><li>About · Projects · Contact · FAQ</li></ul></li>
+        <li><b>Register</b><ul><li>"br" link → Broker</li><li>"in" link → Investor</li><li>Verify email</li></ul></li>
+        <li><b>Member Login</b><ul><li>Investor &amp; Broker panel</li></ul></li>
+        <li><b>Admin Login</b><ul><li>Admin &amp; staff panels</li></ul></li>
+        <li><b>Forgot Password</b></li>
+      </ul>
+    </div>
+
+    <div class="panel inv"><h2>Investor</h2>
+      <ul class="tree">
+        <li><b>Dashboard</b></li>
+        <li><b>Bank Accounts</b></li>
+        <li><b>Property</b><ul><li>Purchase</li><li>Purchase History</li></ul></li>
+        <li><b>Registry Process</b></li>
+        <li><b>My Team</b> <span class="t">after 1st member</span><ul><li>Direct Team</li><li>UnPaid Users <span class="t">if allowed</span></li><li>Tree View</li></ul></li>
+        <li><b>Income</b> <span class="t">after 1st member</span><ul><li>Direct Income</li><li>Passive Income</li><li>Rank Upgrade</li></ul></li>
+        <li><b>Withdrawals</b> <span class="t">after 1st member</span><ul><li>Pending</li><li>Approved</li><li>Completed</li><li>Rejected</li><li>History</li></ul></li>
+        <li><b>Notifications</b></li>
+        <li><b>Credit Notes</b> <span class="t">if allowed</span><ul><li>Create</li><li>My Credit Notes</li></ul></li>
+        <li><b>Rank Upgrades</b> <span class="t">if allowed</span></li>
+        <li><b>Profile</b> (top bar)</li>
+        <li><b>Logout</b></li>
+      </ul>
+    </div>
+
+    <div class="panel brk"><h2>Broker</h2>
+      <ul class="tree">
+        <li><b>Dashboard</b></li>
+        <li><b>Bank Accounts</b></li>
+        <li><b>Property</b><ul><li>Purchase</li><li>Hold Properties <span class="t new">Broker only</span></li><li>Purchase History</li></ul></li>
+        <li><b>My Team</b><ul><li>Direct Team</li><li>UnPaid Users <span class="t">if allowed</span></li><li>Tree View</li></ul></li>
+        <li><b>Income</b><ul><li>Direct Income</li><li>Passive Income</li><li>Rank Upgrade</li></ul></li>
+        <li><b>Withdrawals</b><ul><li>Pending</li><li>Approved</li><li>Completed</li><li>Rejected</li><li>History</li></ul></li>
+        <li><b>Notifications</b></li>
+        <li><b>Credit Notes</b> <span class="t">if allowed</span><ul><li>Create</li><li>My Credit Notes</li></ul></li>
+        <li><b>My Credit Notes</b> <span class="t">if assigned</span></li>
+        <li><b>Rank Upgrades</b> <span class="t">if allowed</span></li>
+        <li><b>Profile</b> (top bar)</li>
+        <li><b>Logout</b></li>
+      </ul>
+    </div>
+  </div>
+  <p class="key">Company accounts also see <b>Company Team</b> (owner) or <b>My Referrals</b> (agent). Broker has no Registry Process.</p>
+</div>
+
+<div class="page pb">
+  <h1>Nivara Grand — Admin &amp; Staff</h1>
+  <p class="sub">Admin sees everything. Staff see only their own part.</p>
+
+  <div class="cols">
+    <div class="panel adm"><h2>Admin (1/2)</h2>
+      <ul class="tree">
+        <li><b>Dashboard</b></li>
+        <li><b>Projects</b><ul><li>Add Project</li><li>All Projects</li><li>Inventory</li><li>Payment Plans</li></ul></li>
+        <li><b>Users</b><ul><li>Verified Users<ul><li>Investors</li><li>Brokers</li></ul></li><li>Unverified Users</li><li>All Users</li><li>Deleted Users</li><li>Pending Payment</li><li>Incomplete KYC</li><li>Rejected Users</li><li>Company Users</li><li>Member Lists</li></ul></li>
+        <li><b>Payment</b><ul><li>Verify Details (Stage A)</li><li>Bank Confirm (Stage B)</li><li>Received History</li><li>Rejected / Abandoned</li><li>All Sales</li><li>Upcoming Payments</li><li>Income Adjustments</li></ul></li>
+      </ul>
+    </div>
+
+    <div class="panel adm"><h2>Admin (2/2)</h2>
+      <ul class="tree">
+        <li><b>Sold Property</b><ul><li>Sold Properties</li><li>Refunds</li></ul></li>
+        <li><b>My Team</b><ul><li>Direct Team</li></ul></li>
+        <li><b>Income</b><ul><li>Direct Income</li><li>Passive Income</li><li>Rank Upgrade</li></ul></li>
+        <li><b>Withdrawals</b><ul><li>Pending</li><li>Approved</li><li>Completed</li><li>Rejected</li></ul></li>
+        <li><b>Registry Mgmt</b><ul><li>Slot Booking</li><li>Approved Slots</li><li>Processed Reg</li><li>Missed / Overdue</li></ul></li>
+        <li><b>Ranks Mgmt</b></li>
+        <li><b>Settings</b><ul><li>Application</li><li>Email</li><li>Integrations</li><li>Company Profile</li><li>Company Users</li></ul></li>
+        <li><b>Notifications Mgmt</b></li>
+        <li><b>Credit Notes</b></li>
+        <li><b>RoI Codes</b></li>
+        <li><b>Banners Mgmt</b></li>
+        <li><b>Logout</b></li>
+      </ul>
+    </div>
+
+    <div class="panel stf"><h2>Staff</h2>
+      <ul class="tree">
+        <li><b>Accounts A</b><ul><li>Verify Details (Stage A)</li><li>Approved History</li><li>Rejected / Abandoned</li><li>Upcoming Payments</li></ul></li>
+        <li><b>Accounts B</b><ul><li>Bank Confirm (Stage B)</li><li>Approved History</li><li>Rejected / Abandoned</li><li>Upcoming Payments</li></ul></li>
+        <li><b>KYC Verifier</b><ul><li>Pending KYC</li><li>Verified Users</li><li>Rejected Users</li></ul></li>
+        <li><b>Withdrawal Verifier</b><ul><li>Pending · Approved · Completed · Rejected</li></ul></li>
+        <li><b>Registry Staff</b><ul><li>Slot Booking</li><li>Approved Slots</li><li>Processed Reg</li><li>Missed / Overdue</li></ul></li>
+        <li><b>Company sub-admin</b><ul><li>Member Lists <span class="t">if role allows</span></li></ul></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

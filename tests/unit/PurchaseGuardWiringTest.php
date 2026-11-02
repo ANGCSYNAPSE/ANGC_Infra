@@ -40,7 +40,7 @@ final class PurchaseGuardWiringTest extends CIUnitTestCase
     {
         $src = self::methodSource(PaymentController::class, 'initiateGatewayPayment');
 
-        $this->assertStringContainsString("->firstPayment((int) \$projectId, (float) \$netBilled, \$mKind)", $src);
+        $this->assertStringContainsString("->firstPayment((int) \$projectId, (float) \$netBilled, \$mKind, \$pKind)", $src);
         $this->assertStringContainsString('$amount = $mFirst;', $src);
     }
 

@@ -107,9 +107,10 @@ class MilestonePlanService
     }
 
     /** What the buyer pays online at checkout: stage 1 of the plan (the admin's booking amount, for houses). */
-    public function firstPayment(int $projectId, float $net, string $kind = 'housing'): int
+    public function firstPayment(int $projectId, float $net, string $kind = 'housing', ?string $planKind = null): int
     {
-        $q = $this->quote($this->stagesForProject($projectId, $kind), $net, $this->bookingFor($projectId, $kind));
+        // stages by purchase kind (a rental unit follows the house construction stages); booking by plan kind
+        $q = $this->quote($this->stagesForProject($projectId, $kind), $net, $this->bookingFor($projectId, $planKind ?? $kind));
 
         return $q === [] ? 0 : (int) round($q[0]['amount']);
     }
@@ -169,7 +170,7 @@ class MilestonePlanService
     /** The booking amount of the house Milestone / plot Staged plan (Settings > Payment Plans), or null for stage 1's own share. */
     public function bookingFor(int $projectId, string $kind): ?float
     {
-        return (new PlanCatalogueService())->milestoneBooking($projectId, $kind === 'plot' ? 'plot' : 'housing');
+        return (new PlanCatalogueService())->milestoneBooking($projectId, in_array($kind, ['plot', 'rental'], true) ? $kind : 'housing');
     }
 
     /**

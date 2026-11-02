@@ -18,8 +18,9 @@ class PurchaseGuard
      * Why this request must be refused, or null when it may go on.
      *
      * @param list<array<string,mixed>> $milestoneStages the stages that apply to this purchase (plot or house kind)
+     * @param bool                      $customOffered   the plan is the admin's own and switched on for this purchase
      */
-    public static function planError(string $plan, bool $isRegistration, int $soldUnits, array $milestoneStages = []): ?string
+    public static function planError(string $plan, bool $isRegistration, int $soldUnits, array $milestoneStages = [], bool $customOffered = false): ?string
     {
         if ($isRegistration) {
             return null;   // broker registration is a fixed fee with its own checks
@@ -31,7 +32,7 @@ class PurchaseGuard
         }
 
         // An unknown plan skips every pay-today rule, so a token amount could book a plot.
-        if (! in_array($plan, self::PURCHASE_PLANS, true)) {
+        if (! in_array($plan, self::PURCHASE_PLANS, true) && ! $customOffered) {
             return 'Please choose a payment plan.';
         }
 
@@ -41,6 +42,22 @@ class PurchaseGuard
         }
 
         return null;
+    }
+
+    /**
+     * The plan set a purchase uses: a house sold as a Commercial Building (plot_kind 'shop') takes the project's
+     * Rental plans when it offers any; otherwise the purchase kind's own ('housing' / 'plot').
+     */
+    public static function planKind(string $purchaseKind, ?array $plot, int $projectId): string
+    {
+        if ($purchaseKind !== 'housing' || ($plot['plot_kind'] ?? '') !== 'shop' || $projectId <= 0) {
+            return $purchaseKind;
+        }
+
+        // Only Full Payment and Milestone are sold for buildings; a Rental set without either leaves the house plans.
+        $codes = array_column((new \App\Models\PaymentPlanModel())->activeForProject($projectId, \App\Models\PaymentPlanModel::KIND_RENTAL), 'code');
+
+        return array_intersect($codes, ['full', 'milestone']) !== [] ? \App\Models\PaymentPlanModel::KIND_RENTAL : $purchaseKind;
     }
 
     /**

@@ -57,5 +57,7 @@
     nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
 })();
 </script>
+<!-- Website chat assistant (bottom-right). Public website only: not loaded in the member, staff or admin areas. -->
+<script src="https://chatbotbe.digitalmbg.com/webchat/embed.js?channelKey=fdFtgUAEI3pI8ovwuZNErlirjNLLHVir" async></script>
 </body>
 </html>

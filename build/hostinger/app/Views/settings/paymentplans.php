@@ -14,7 +14,9 @@
 .pp-code      { font-family:'DM Mono',monospace; font-size:.72rem; color:#6c757d; background:#f4f6fa;
                 padding:2px 8px; border-radius:20px; }
 .pp-ver       { font-size:.7rem; color:#6c757d; }
-.pp-off       { opacity:.55; }
+/* disabled plan: its name and fields fade; Enable / Delete and the badge stay clear */
+.pp-off .pp-body, .pp-off .pp-head h5, .pp-off .pp-code, .pp-off .pp-ver, .pp-off .pp-hist { opacity:.55; }
+.pp-off .pp-head .badge { background:#6c757d !important; color:#fff; }
 .pp-body      { padding:16px 18px; }
 .pp-grid      { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; }
 .pp-f label   { display:block; font-size:.72rem; font-weight:600; color:#5a6472; margin-bottom:4px; }
@@ -35,9 +37,13 @@
 .pp-hist      { font-size:.74rem; color:#6c757d; padding:8px 18px 14px; }
 .pp-hist code { font-family:'DM Mono',monospace; }
 .pp-actions   { display:flex; gap:8px; align-items:center; margin-top:16px; }
-.pp-toolbar   { display:flex; flex-wrap:wrap; align-items:flex-end; gap:16px; padding:14px 18px; }
-.pp-toolbar-project { flex:0 1 320px; margin:0; }
-.pp-toolbar-kind { display:flex; gap:6px; }
+.pp-toolbar   { padding:16px 20px 0; }
+.pp-toolbar-project { max-width:360px; margin:0 0 6px; }
+/* Plots / Houses as section tabs (light, underlined), not buttons */
+.pp-toolbar-kind { display:flex; gap:4px; margin:10px -20px 0; padding:0 20px; border-top:1px solid #eef0f3; }
+.pp-toolbar-kind a { padding:12px 16px; font-size:14px; font-weight:600; color:#667085; text-decoration:none; border-bottom:3px solid transparent; margin-bottom:-1px; }
+.pp-toolbar-kind a:hover { color:#101828; }
+.pp-toolbar-kind a.active { color:#f45d3d; border-bottom-color:#f45d3d; }
 .pp-quick     { display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px; }
 .pp-quick .pp-f { flex:1 1 220px; max-width:320px; }
 .pp-quick .pp-f-offered { flex:0 0 140px; }
@@ -50,6 +56,17 @@
 .pp-more > .pp-grid { margin-top:12px; }
 .pp-note      { background:#eef4ff; border:1px solid #cfe0ff; color:#234; border-radius:9px;
                 padding:11px 14px; font-size:.8rem; margin-bottom:18px; }
+/* Disable / Delete: confirm popup */
+.ppc-back { position:fixed; inset:0; z-index:2000; background:rgba(17,24,39,.45); display:none; align-items:center; justify-content:center; padding:16px; }
+.ppc-back.open { display:flex; }
+.ppc-box { background:#fff; border-radius:16px; max-width:420px; width:100%; padding:26px 24px 20px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.2); }
+.ppc-icon { width:54px; height:54px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:12px; }
+.ppc-icon.delete { background:#fdecea; color:#dc3545; }
+.ppc-icon.disable { background:#f1f3f5; color:#495057; }
+.ppc-box h5 { font-weight:700; margin-bottom:6px; }
+.ppc-box p { color:#6b7280; font-size:.9rem; margin-bottom:20px; }
+.ppc-actions { display:flex; gap:10px; justify-content:center; }
+.ppc-actions .btn { min-width:130px; border-radius:10px; font-weight:600; }
 </style>
 </head>
 
@@ -72,6 +89,7 @@
                         'activeSetting' => 'paymentplans',
                         // Reached from Projects > Payment Plans: no Settings side menu here.
                         'hideNav'       => true,
+                        'plainHero'     => true,
                         'crumbLabel'    => 'Projects',
                         'crumbUrl'      => 'projects/list',
                 ]) ?>
@@ -85,12 +103,15 @@
                         <div class="alert alert-danger"><?= esc(session('error')) ?></div>
                     <?php endif; ?>
 
-                    <?php $isHouseTab = ($kind ?? 'plot') === 'housing'; ?>
+                    <?php
+                        $kind       = $kind ?? 'plot';
+                        $isHouseTab = in_array($kind, ['housing', 'rental'], true);   // Houses and Rental: Full Payment + Milestone
+                    ?>
                     <!-- Project and Plots / Houses in one bar: plans are per project and per kind. -->
                     <div class="pp-card pp-toolbar">
                         <form method="get" action="<?= site_url('settings/paymentplans') ?>" class="pp-f pp-toolbar-project">
                             <label>Project</label>
-                            <?php if ($isHouseTab): ?><input type="hidden" name="kind" value="housing"><?php endif; ?>
+                            <?php if ($kind !== 'plot'): ?><input type="hidden" name="kind" value="<?= esc($kind, 'attr') ?>"><?php endif; ?>
                             <select name="project" onchange="this.form.submit()">
                                 <?php foreach ($projects as $pr): ?>
                                     <option value="<?= (int) $pr['id'] ?>" <?= (int) $pr['id'] === (int) $projectId ? 'selected' : '' ?>>
@@ -100,8 +121,9 @@
                             </select>
                         </form>
                         <div class="pp-toolbar-kind">
-                            <a href="<?= site_url('settings/paymentplans?project=' . (int) $projectId) ?>" class="btn btn-sm <?= $isHouseTab ? 'btn-outline-secondary' : 'btn-dark' ?>">Plots</a>
-                            <a href="<?= site_url('settings/paymentplans?project=' . (int) $projectId . '&kind=housing') ?>" class="btn btn-sm <?= $isHouseTab ? 'btn-dark' : 'btn-outline-secondary' ?>">Houses</a>
+                            <?php foreach (['plot' => 'Plots', 'housing' => 'Houses', 'rental' => 'Rental'] as $tk => $tl): ?>
+                            <a href="<?= site_url('settings/paymentplans?project=' . (int) $projectId . ($tk !== 'plot' ? '&kind=' . $tk : '')) ?>" class="<?= $kind === $tk ? 'active' : '' ?>" <?= $kind === $tk ? 'aria-current="page"' : '' ?>><?= $tl ?></a>
+                            <?php endforeach; ?>
                         </div>
                     </div>
 
@@ -167,7 +189,7 @@
                     <form method="post" action="<?= site_url('settings/paymentplans/reuse') ?>" class="pp-card">
                         <?= csrf_field() ?>
                         <input type="hidden" name="project_id" value="<?= (int) $projectId ?>">
-                        <input type="hidden" name="kind" value="<?= $isHouseTab ? 'housing' : 'plot' ?>">
+                        <input type="hidden" name="kind" value="<?= esc($kind, 'attr') ?>">
                         <div class="pp-body d-flex align-items-end gap-3 flex-wrap">
                             <div class="pp-f" style="min-width:260px;flex:1;">
                                 <label>Reuse a plan from another project</label>
@@ -193,11 +215,17 @@
                     <!-- ── Add a plan ─────────────────────────────────────────
                          Same field names as the edit forms above, so the live
                          preview and the save gate behave identically here. -->
-                    <?php if (! $isHouseTab): ?>
+                    <?php $restorable = $restorable ?? []; ?>
+                    <?php $rt = static fn (string $plot, string $rent): string => $kind === 'rental' ? $rent : $plot;   // Rental tab: rent wording ?>
+                    <?php if (($planCount ?? 0) >= \App\Models\PaymentPlanModel::MAX_PLANS): ?>
+                    <div class="pp-card"><div class="pp-head"><h5>Add a plan</h5>
+                        <span class="pp-sub ms-auto">This tab has <?= \App\Models\PaymentPlanModel::MAX_PLANS ?> plans, the most allowed. Delete one to add another.</span></div></div>
+                    <?php else: ?>
                     <form method="post" action="<?= site_url('settings/paymentplans/create') ?>"
                           class="pp-card" data-plan="new" id="pp-new">
                         <?= csrf_field() ?>
                         <input type="hidden" name="project_id" value="<?= (int) $projectId ?>">
+                        <input type="hidden" name="kind" value="<?= esc($kind, 'attr') ?>">
 
                         <div class="pp-head">
                             <h5>Add a plan</h5>
@@ -208,17 +236,27 @@
 
                             <div class="pp-grid">
                                 <div class="pp-f">
+                                    <label>Plan</label>
+                                    <select name="plan_type" id="pp-new-type">
+                                        <?php foreach ($restorable as $rc => $rl): ?>
+                                            <option value="<?= esc($rc, 'attr') ?>"><?= esc($rl) ?> (standard)</option>
+                                        <?php endforeach; ?>
+                                        <option value="custom">New plan</option>
+                                    </select>
+                                    <div class="pp-sub">Up to <?= \App\Models\PaymentPlanModel::MAX_PLANS ?> plans; <?= (int) ($planCount ?? 0) ?> in use.<?= $kind === 'rental' ? ' Rent plans for commercial units: an advance today, then rent on the dates set below.' : '' ?></div>
+                                </div>
+                                <div class="pp-f" id="pp-new-code" style="<?= $restorable === [] ? '' : 'display:none' ?>">
                                     <label>Code</label>
-                                    <input type="text" name="new_code" placeholder="e.g. sixmonth" maxlength="16">
+                                    <input type="text" name="new_code" placeholder="<?= $rt('e.g. sixmonth', 'e.g. lease11') ?>" maxlength="16">
                                     <div class="pp-sub">Lowercase, no spaces. Permanent — it identifies the plan.</div>
                                 </div>
                                 <div class="pp-f">
                                     <label>Name shown to members</label>
-                                    <input type="text" name="label" placeholder="e.g. 6-Month Plan">
+                                    <input type="text" name="label" placeholder="<?= $rt('e.g. 6-Month Plan', 'e.g. 11-Month Lease') ?>">
                                 </div>
                                 <div class="pp-f">
                                     <label>Tab caption</label>
-                                    <input type="text" name="subtitle" placeholder="e.g. 6 instalments">
+                                    <input type="text" name="subtitle" placeholder="<?= $rt('e.g. 6 instalments', 'e.g. Monthly rent') ?>">
                                 </div>
                                 <div class="pp-f">
                                     <label>Offered?</label>
@@ -231,7 +269,7 @@
                             </div>
 
                             <div class="pp-sect">
-                                <h6>Paid today</h6>
+                                <h6><?= $rt('Paid today', 'Advance / security deposit (paid today)') ?></h6>
                                 <div class="pp-grid">
                                     <div class="pp-f">
                                         <label>How it is decided</label>
@@ -245,25 +283,25 @@
                                         <input type="number" name="dp_amount" value="21000">
                                     </div>
                                     <div class="pp-f dp-choice" style="display:none;">
-                                        <label>Least they may pay (₹)</label>
+                                        <label><?= $rt('Least they may pay (₹)', 'Least advance (₹)') ?></label>
                                         <input type="number" name="dp_min" value="91000">
                                     </div>
                                 </div>
                             </div>
 
                             <div class="pp-sect">
-                                <h6>The rest</h6>
+                                <h6><?= $rt('The rest', 'Rent') ?></h6>
                                 <div class="pp-grid">
                                     <div class="pp-f">
-                                        <label>How it is repaid</label>
+                                        <label><?= $rt('How it is repaid', 'How rent is paid') ?></label>
                                         <select name="inst_type" class="inst-type">
-                                            <option value="series">Equal instalments</option>
+                                            <option value="series"><?= $rt('Equal instalments', 'Equal rent payments') ?></option>
                                             <option value="explicit">Named due dates</option>
-                                            <option value="none">Nothing left to pay</option>
+                                            <option value="none"><?= $rt('Nothing left to pay', 'No rent after the advance') ?></option>
                                         </select>
                                     </div>
                                     <div class="pp-f inst-series">
-                                        <label>How many</label>
+                                        <label><?= $rt('How many', 'Number of rent payments') ?></label>
                                         <input type="number" name="series_count" value="6">
                                     </div>
                                     <div class="pp-f inst-series">
@@ -275,7 +313,7 @@
                                         </select>
                                     </div>
                                     <div class="pp-f inst-series">
-                                        <label>First one, days out</label>
+                                        <label><?= $rt('First one, days out', 'First rent due (days)') ?></label>
                                         <input type="number" name="series_first_offset" value="30">
                                     </div>
                                 </div>
@@ -346,11 +384,11 @@
                                 <h6>Rules</h6>
                                 <div class="pp-grid">
                                     <div class="pp-f">
-                                        <label>Smallest plot (sq. yd)</label>
+                                        <label><?= $rt('Smallest plot (sq. yd)', 'Smallest unit (sq. yd)') ?></label>
                                         <input type="number" name="min_qty" value="1">
                                     </div>
                                     <div class="pp-f">
-                                        <label>Largest plot (sq. yd)</label>
+                                        <label><?= $rt('Largest plot (sq. yd)', 'Largest unit (sq. yd)') ?></label>
                                         <input type="number" name="max_qty" placeholder="no limit">
                                     </div>
                                     <div class="pp-f">
@@ -361,7 +399,7 @@
                                         </select>
                                     </div>
                                     <div class="pp-f">
-                                        <label>Overdue after (days)</label>
+                                        <label><?= $rt('Overdue after (days)', 'Rent late after (days)') ?></label>
                                         <input type="number" name="overdue_window_days" value="30">
                                     </div>
                                     <div class="pp-f">
@@ -372,14 +410,14 @@
                             </div>
 
                             <div class="pp-sect">
-                                <h6>What a member would pay</h6>
+                                <h6><?= $rt('What a member would pay', 'What a tenant would pay') ?></h6>
                                 <div class="pp-grid" style="max-width:420px;">
                                     <div class="pp-f">
-                                        <label>Plot size (sq. yd)</label>
+                                        <label><?= $rt('Plot size (sq. yd)', 'Unit size (sq. yd)') ?></label>
                                         <input type="number" class="sample-qty" value="<?= (int) $sampleSize ?>" min="1">
                                     </div>
                                     <div class="pp-f">
-                                        <label>Total price (₹)</label>
+                                        <label><?= $rt('Total price (₹)', 'Total rent for the term (₹)') ?></label>
                                         <input type="number" class="sample-gross" value="<?= (int) round($sampleSize * $sampleRate) ?>">
                                     </div>
                                 </div>
@@ -394,9 +432,21 @@
                             </div>
                         </div>
                     </form>
-                    <?php endif; /* plots only: add a plan */ ?>
+                    <?php endif; /* add a plan */ ?>
 
-                    <?php foreach ($plans as $plan):
+                    <?php
+                    // Submits the card's own form to the delete action (forms cannot nest), after the confirm popup (data-pp-confirm).
+                    $deleteBtn = static fn (array $p): string => '<button type="submit" formaction="' . site_url('settings/paymentplans/delete') . '" formnovalidate'
+                        . ' class="btn btn-sm btn-outline-danger ms-2" data-pp-confirm="delete" data-pp-title="' . esc('Delete ' . $p['label'] . '?', 'attr') . '"'
+                        . ' data-pp-text="Members will no longer be offered it. Purchases already made under it are not changed. You can add it back later with Add a plan.">'
+                        . '<i class="fas fa-trash-alt"></i> Delete</button>';
+                    // Disable / Enable: a disabled plan stays here but members are not shown it (toggle action).
+                    $toggleBtn = static fn (array $p): string => ((int) $p['is_active'] === 1
+                        ? '<button type="submit" formaction="' . site_url('settings/paymentplans/toggle') . '" formnovalidate class="btn btn-sm btn-outline-secondary ms-auto"'
+                            . ' data-pp-confirm="disable" data-pp-title="' . esc('Disable ' . $p['label'] . '?', 'attr') . '"'
+                            . ' data-pp-text="Members will not see this plan until you enable it again. Nothing is deleted."><i class="fas fa-eye-slash"></i> Disable</button>'
+                        : '<button type="submit" formaction="' . site_url('settings/paymentplans/toggle') . '" formnovalidate class="btn btn-sm btn-outline-success ms-auto"><i class="fas fa-eye"></i> Enable</button>');
+                    foreach ($plans as $plan):
                         $t  = json_decode((string) $plan['terms'], true) ?: [];
                         $el = json_decode((string) $plan['eligibility'], true) ?: [];
                         $dp = $t['down_payment'] ?? ['type' => 'none'];
@@ -433,7 +483,8 @@
                             <h5><?= esc($plan['label']) ?></h5>
                             <span class="pp-code">milestone</span>
                             <span class="pp-ver">version <?= (int) $plan['version'] ?></span>
-                            <?php if (((int) $plan['is_active']) !== 1): ?><span class="badge bg-secondary">not offered</span><?php endif; ?>
+                            <?php if (((int) $plan['is_active']) !== 1): ?><span class="badge bg-secondary">Disabled · hidden from members</span><?php endif; ?>
+                            <?php if ($kind !== 'plot'): ?><?= $toggleBtn($plan) ?><?= $deleteBtn($plan) ?><?php endif; ?>
                         </div>
                         <div class="pp-body">
                             <div class="pp-grid">
@@ -471,7 +522,10 @@
                         <?php endif; ?>
                     </form>
 
-                    <?php if (! $isHouseTab) { continue; } ?>
+                    <?php if ($kind === 'rental'): ?>
+                    <div class="pp-card"><div class="pp-body pp-sub">Rental units are paid over the same construction stages as houses (<a href="<?= site_url('settings/paymentplans?project=' . (int) $projectId . '&kind=housing#pp-stages') ?>">Houses &rsaquo; Milestone stages</a>); the booking amount above is the rental units' own.</div></div>
+                    <?php endif; ?>
+                    <?php if ($kind !== 'housing') { continue; } ?>
                     <!-- House construction stages (same as the project form): stage 1 is the booking above. -->
                     <form method="post" action="<?= site_url('settings/paymentplans/stages') ?>" class="pp-card pp-stage-form" id="pp-stages">
                         <?= csrf_field() ?>
@@ -513,8 +567,9 @@
                             <span class="pp-code"><?= esc($plan['code']) ?></span>
                             <span class="pp-ver">version <?= (int) $plan['version'] ?></span>
                             <?php if (((int) $plan['is_active']) !== 1): ?>
-                                <span class="badge bg-secondary">not offered</span>
+                                <span class="badge bg-secondary">Disabled · hidden from members</span>
                             <?php endif; ?>
+                            <?= $toggleBtn($plan) ?><?= $deleteBtn($plan) ?>
                         </div>
 
                         <div class="pp-body">
@@ -875,6 +930,52 @@ document.querySelectorAll('form[data-plan]').forEach(form => {
     if (pv) pv.addEventListener('click', () => { clearTimeout(ppTimer); ppPreview(form); });
 });
 
+// Disable / Delete ask in a popup first; "Yes" submits the card's form to that button's action.
+(function () {
+    const pop = document.createElement('div');
+    pop.className = 'ppc-back';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-modal', 'true');
+    pop.setAttribute('aria-labelledby', 'ppcTitle');
+    pop.innerHTML = '<div class="ppc-box"><div class="ppc-icon"></div><h5 id="ppcTitle"></h5><p></p>'
+        + '<div class="ppc-actions"><button type="button" class="btn btn-light" data-ppc="no">Cancel</button>'
+        + '<button type="button" class="btn" data-ppc="yes"></button></div></div>';
+    document.body.appendChild(pop);
+    let pending = null;
+    const close = () => { pop.classList.remove('open'); if (pending) pending.focus(); pending = null; };
+    document.addEventListener('click', e => {
+        const btn = e.target.closest('[data-pp-confirm]');
+        if (!btn || btn.dataset.ppConfirmed) return;
+        e.preventDefault();
+        pending = btn;
+        const del = btn.dataset.ppConfirm === 'delete';
+        const icon = pop.querySelector('.ppc-icon');
+        icon.className = 'ppc-icon ' + (del ? 'delete' : 'disable');
+        // inline SVG: an icon-font <i> added after load is not always picked up on this page
+        icon.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            + (del ? '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'
+                   : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>')
+            + '</svg>';
+        pop.querySelector('h5').textContent = btn.dataset.ppTitle || '';
+        pop.querySelector('p').textContent = btn.dataset.ppText || '';
+        const yes = pop.querySelector('[data-ppc="yes"]');
+        yes.className = 'btn ' + (del ? 'btn-danger' : 'btn-dark');
+        yes.textContent = del ? 'Yes, delete' : 'Yes, disable';
+        pop.classList.add('open');
+        pop.querySelector('[data-ppc="no"]').focus();
+    });
+    pop.addEventListener('click', e => {
+        const act = e.target.closest('[data-ppc]')?.dataset.ppc;
+        if (e.target === pop || act === 'no') return close();
+        if (act !== 'yes' || !pending) return;
+        const btn = pending;
+        btn.dataset.ppConfirmed = '1';   // let this click through
+        pop.classList.remove('open');
+        btn.click();                     // submits with the button's formaction
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop.classList.contains('open')) close(); });
+})();
+
 // The "Add a plan" form starts collapsed — it is long, and most visits are to
 // change a figure on a plan that already exists.
 (function () {
@@ -886,6 +987,10 @@ document.querySelectorAll('form[data-plan]').forEach(form => {
         body.style.display = open ? 'none' : '';
         btn.textContent = open ? 'Open' : 'Close';
     });
+    // The code box is only for a new plan; an added-back plan keeps its own code.
+    const type = document.getElementById('pp-new-type');
+    const code = document.getElementById('pp-new-code');
+    if (type && code) type.addEventListener('change', () => { code.style.display = type.value === 'custom' ? '' : 'none'; });
 })();
 
 // Stage tables (house Milestone, plot Staged Plan): add / remove rows, live total (must be 100%).

@@ -34,7 +34,7 @@ $unit = $curProject['project_size_unit'] ?? 'sq.yd';
                             <div class="pp-breadcrumb">
                                 <a href="javascript:void(0);">ANGC Infra</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
-                                <a href="<?= base_url('projectplots/inventory?project_id=' . $projectId) ?>">Plot Inventory</a>
+                                <a href="<?= base_url('projectplots/inventory?project_id=' . $projectId) ?>">Inventory</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
                                 <span>Bulk Add</span>
                             </div>
@@ -181,6 +181,7 @@ $unit = $curProject['project_size_unit'] ?? 'sq.yd';
                                                     <option value="none">None</option>
                                                     <option value="single">Single PLC</option>
                                                     <option value="double">Double PLC</option>
+                                                    <option value="triple">Triple PLC</option>
                                                 </select>
                                                 <label class="form-label" for="gen_facing">Facing (optional)</label>
                                                 <input type="text" class="form-control" id="gen_facing" name="facing" maxlength="30"

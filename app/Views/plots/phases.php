@@ -48,7 +48,7 @@ $unit = $project['project_size_unit'] ?? 'sq.yd';
                             <div class="pp-breadcrumb">
                                 <a href="javascript:void(0);">ANGC Infra</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
-                                <a href="<?= base_url('projectplots') ?>">Plot Inventory</a>
+                                <a href="<?= base_url('projectplots') ?>">Inventory</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
                                 <a href="<?= base_url('projectplots/inventory?project_id=' . $projectId) ?>">Inventory</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>

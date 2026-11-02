@@ -141,6 +141,14 @@ class PropertyController extends BaseController
         // called purchasableProjects(), which takes no user — so every member
         // saw every active project and could buy any of them.
         $projects = $this->projectModel->purchasableProjectsFor((int) $userid);
+        // Projects with shop plots (commercial land) on sale offer a Shop card beside Plot / Housing.
+        $plotModel = new \App\Models\ProjectPlotModel();
+        foreach ($projects as &$pr) {
+            $pr['has_shops'] = in_array($pr['project_type'] ?? '', ['plot', 'both'], true)
+                && $plotModel->sellableQuery((int) $pr['id'])->where('p.plot_kind', 'shop')
+                    ->where('(p.house_type_id IS NULL OR p.house_type_id = 0)', null, false)->countAllResults() > 0;
+        }
+        unset($pr);
         $db = \Config\Database::connect();
         
         foreach($projects as &$project){
@@ -195,6 +203,9 @@ class PropertyController extends BaseController
             // Houses have their own Full Payment / Milestone plans (Settings > Payment Plans > Houses).
             'planRulesHousing'    => (new \App\Services\PlanCatalogueService())
                                         ->rulesForProjects(array_column($projects, 'id'), \App\Models\PaymentPlanModel::KIND_HOUSING),
+            // Commercial Buildings (rental units) have their own plans (Payment Plans > Rental); none = the house plans.
+            'planRulesRental'     => (new \App\Services\PlanCatalogueService())
+                                        ->rulesForProjects(array_column($projects, 'id'), \App\Models\PaymentPlanModel::KIND_RENTAL),
             // Plots' Staged Plan booking amount (Settings > Payment Plans > Plots), keyed by project.
             'plotStagedBooking'   => (new \App\Services\PlanCatalogueService())
                                         ->plotStagedBookings(array_column($projects, 'id')),
@@ -213,6 +224,8 @@ class PropertyController extends BaseController
                 []
             ),
         ];
+
+        (new \App\Models\ProjectPlotModel())->remindBrokerHolds();   // "your plot hold ends soon"
 
         return view('properties/purchase', $data);
     }
@@ -283,6 +296,8 @@ class PropertyController extends BaseController
                 ->select('ROUND(p.size_value) AS size_value, COUNT(*) AS available', false)
                 // a project selling both: a plot the admin made a house is sold as that house, not as a plain plot
                 ->where(($project['project_type'] ?? '') === 'both' ? '(p.house_type_id IS NULL OR p.house_type_id = 0)' : '1=1', null, false)
+                // Shop: commercial land only; Plot: residential plots only (housing lists its house types instead)
+                ->where(self::kindFilter((string) $this->request->getGet('category')), null, false)
                 ->groupBy('ROUND(p.size_value)', false)
                 ->orderBy('ROUND(p.size_value)', 'ASC', false)
                 ->get()->getResultArray();
@@ -352,6 +367,70 @@ class PropertyController extends BaseController
      * AJAX: available plots of a given size for a plot-type project.
      * Returns [{id, plot_no, block, size_value}, ...] with status = 'available'.
      */
+    /** SQL: the plots a purchase category offers — 'shop' commercial land, 'plot' residential, anything else all. */
+    private static function kindFilter(string $category): string
+    {
+        return match ($category) {
+            'shop'  => "p.plot_kind = 'shop' AND (p.house_type_id IS NULL OR p.house_type_id = 0)",
+            'plot'  => "p.plot_kind <> 'shop'",
+            default => '1=1',
+        };
+    }
+
+    private function isBroker(): bool
+    {
+        return (string) session()->get('broker_investor') === 'Broker';
+    }
+
+    /** POST properties/hold — a broker holds an available plot for 48 hours (JSON). */
+    public function holdPlot()
+    {
+        $csrf = ['name' => csrf_token(), 'hash' => csrf_hash()];
+        if (! $this->isBroker()) {
+            return $this->response->setJSON(['ok' => false, 'message' => 'Only brokers can hold a property.', 'csrf' => $csrf])->setStatusCode(403);
+        }
+        $projectId = (int) $this->request->getPost('project_id');
+        if (($denied = $this->memberProjectDenied($projectId)) !== null) {
+            return $denied;
+        }
+        $r = (new \App\Models\ProjectPlotModel())->brokerHold($projectId, (int) $this->request->getPost('plot_id'), (int) session()->get('user_id'));
+
+        return $this->response->setJSON([
+            'ok'         => $r['ok'],
+            'message'    => $r['ok'] ? 'Held for you until ' . date('d M Y, h:i A', strtotime($r['held_until'])) . '.' : $r['error'],
+            'held_until' => $r['held_until'],
+            'csrf'       => $csrf,
+        ]);
+    }
+
+    /** POST properties/hold/release — the broker gives a held plot back. */
+    public function releaseHold()
+    {
+        $plots  = new \App\Models\ProjectPlotModel();
+        $plotId = (int) $this->request->getPost('plot_id');
+        $plot   = $plots->find($plotId);
+        $ok     = $this->isBroker() && $plots->brokerRelease($plotId, (int) session()->get('user_id'));
+        if (! $ok) {
+            return redirect()->to('properties/held')->with('error', 'That hold has already ended.');
+        }
+
+        // released: back to Purchase (same project) to choose again
+        return redirect()->to('properties/purchase?project=' . (int) ($plot['project_id'] ?? 0))
+            ->with('success', 'Hold on plot ' . ($plot['plot_no'] ?? '') . ' released. It is available to everyone again.');
+    }
+
+    /** GET properties/held — the broker's Hold Properties page. */
+    public function heldProperties()
+    {
+        if (! $this->isBroker()) {
+            return redirect()->to('properties/purchase');
+        }
+        $plots = new \App\Models\ProjectPlotModel();
+        $plots->remindBrokerHolds();
+
+        return view('properties/held', ['title' => 'Hold Properties', 'holds' => $plots->brokerHolds((int) session()->get('user_id'))]);
+    }
+
     public function getPlots($projectId = null, $size = null)
     {
         $projectId = (int) $projectId;
@@ -368,9 +447,10 @@ class PropertyController extends BaseController
 
         // $size arrives as whole sq.yd (the billable unit), so match on the
         // rounded area — the same rule the buyer was quoted.
+        $holder = $this->isBroker() ? (int) session()->get('user_id') : 0;   // a broker's own held plots are theirs to buy
         $q = (new \App\Models\ProjectPlotModel())
-            ->sellableQuery($projectId)
-            ->select('p.id, p.plot_no, p.block, p.khasra_no, p.size_value, p.plc_type')
+            ->sellableQuery($projectId, $holder)
+            ->select("p.id, p.plot_no, p.block, p.khasra_no, p.size_value, p.plc_type, p.facing, p.plot_kind, p.held_until, (p.status = 'held') AS held_by_me", false)
             ->where('ROUND(p.size_value) = ' . (int) $size, null, false);
         // Housing: only the houses of the chosen house type.
         $houseType = (int) $this->request->getGet('house_type');
@@ -385,6 +465,9 @@ class PropertyController extends BaseController
         } elseif ((((new \App\Models\ProjectModel())->find($projectId))['project_type'] ?? '') === 'both') {
             // plot category of a project selling both: houses the admin assigned stay out of the plot list
             $q->where('(p.house_type_id IS NULL OR p.house_type_id = 0)', null, false);
+        }
+        if ($houseType <= 0) {
+            $q->where(self::kindFilter((string) $this->request->getGet('category')), null, false);   // Shop vs Plot
         }
         $plots = $q->orderBy('p.plot_no', 'ASC')
             ->limit(300)
@@ -419,7 +502,7 @@ class PropertyController extends BaseController
         $plotModel->reclaimExpiredHolds($projectId);
 
         $sellable = array_flip(array_column(
-            $plotModel->sellableQuery($projectId)->select('p.id')->get()->getResultArray(), 'id'
+            $plotModel->sellableQuery($projectId, $this->isBroker() ? (int) session()->get('user_id') : 0)->select('p.id')->get()->getResultArray(), 'id'   // + a broker's own holds
         ));
         $rows = db_connect()->table('project_plots')
             ->where('project_id', $projectId)
@@ -476,7 +559,7 @@ class PropertyController extends BaseController
 
         // Ids that are sellable right now — one query, then a set lookup.
         $sellable = array_flip(array_column(
-            $plotModel->sellableQuery($projectId)->select('p.id')->get()->getResultArray(), 'id'
+            $plotModel->sellableQuery($projectId, $this->isBroker() ? (int) session()->get('user_id') : 0)->select('p.id')->get()->getResultArray(), 'id'   // + a broker's own holds
         ));
 
         $plots = [];

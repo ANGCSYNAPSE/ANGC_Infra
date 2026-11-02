@@ -1116,36 +1116,9 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                         </div>
                                     </div>
 
-                                    <!-- KYC Numbers -->
-                                    <div class="pf-card">
-                                        <div class="pf-card-head">
-                                            <h4 class="pf-card-title"><span class="ct-icon"><i class="uil uil-postcard"></i></span> KYC Details</h4>
-                                        </div>
-                                        <div class="pf-card-body">
-                                            <div class="row g-3">
-                                                <div class="col-md-6">
-                                                    <label class="fl">Aadhaar Number<?= $require ? ' *' : '' ?></label>
-                                                    <input class="fi" type="text" id="aadhar" name="aadhar" <?= $require ?> <?= $disable ?>
-                                                           <?= (isset($user['aadhar']) && $v != '5') ? 'readonly' : '' ?>
-                                                           placeholder="12-digit Aadhaar" onkeypress="return isNumberKey(event)" maxlength="12"
-                                                           value="<?= esc($user['aadhar'] ?? '') ?>"
-                                                           oninput="validateAadhar(this,'aadharHint')"
-                                                           onblur="validateAadhar(this,'aadharHint')">
-                                                    <div id="aadharHint" class="kyc-hint hint-info"><i class="uil uil-info-circle"></i> Must be exactly 12 digits</div>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <label class="fl">PAN Card Number<?= $require ? ' *' : '' ?></label>
-                                                    <input class="fi" type="text" id="pancard" name="pancard" <?= $require ?> <?= $disable ?>
-                                                           <?= (isset($user['pancard']) && $v != '5') ? 'readonly' : '' ?>
-                                                           placeholder="e.g. ABCDE1234F" maxlength="10" style="text-transform:uppercase;"
-                                                           value="<?= esc($user['pancard'] ?? '') ?>"
-                                                           oninput="validatePan(this,'pancardHint')"
-                                                           onblur="validatePan(this,'pancardHint')">
-                                                    <div id="pancardHint" class="kyc-hint hint-info"><i class="uil uil-info-circle"></i> Format: AAAAA9999A (5 letters · 4 digits · 1 letter)</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <!-- KYC numbers: entered once, in the Online KYC panel below; these carry them into the profile save. -->
+                                    <input type="hidden" id="aadhar" name="aadhar" value="<?= esc($user['aadhar'] ?? '') ?>" <?= $disable ?>>
+                                    <input type="hidden" id="pancard" name="pancard" value="<?= esc($user['pancard'] ?? '') ?>" <?= $disable ?>>
 
                                     <!-- Online KYC Verification (Aadhaar OTP + PAN; bank auto-verifies on add) -->
                                     <!-- id: the withdrawal modal deep-links here (#online-kyc) when a
@@ -2152,9 +2125,13 @@ function pfTab(name, btn) {
     if (btn) pfTab(name, btn);
 })();
 
-/* ── PAN uppercase + live validation ── */
-const _pan = document.getElementById('pancard');
-if (_pan) _pan.addEventListener('input', () => { _pan.value = _pan.value.toUpperCase(); validatePan(_pan, 'pancardHint'); });
+/* ── Aadhaar / PAN: typed once in the Online KYC panel, saved with the profile through the hidden fields ── */
+[['.kyc-aadhaar', 'aadhar'], ['.kyc-pan', 'pancard']].forEach(([src, dst]) => {
+    const from = document.querySelector('#online-kyc ' + src), to = document.getElementById(dst);
+    if (!from || !to) return;
+    if (!from.value && to.value) from.value = to.value;   // show what the profile already has
+    from.addEventListener('input', () => { to.value = dst === 'pancard' ? from.value.trim().toUpperCase() : from.value.trim(); });
+});
 
 /* ── Number only ── */
 function isNumberKey(e) { const c = e.which || e.keyCode; return !(c > 31 && (c < 48 || c > 57)); }
@@ -2246,8 +2223,9 @@ function validatePan(input, hintId) {
 
 /* ── Main profile form submit guard ── */
 function validateProfileForm(e) {
-    const aadharEl  = document.getElementById('aadhar');
-    const pancardEl = document.getElementById('pancard');
+    // the boxes the member types in (Online KYC panel); the hidden fields only carry them
+    const aadharEl  = document.querySelector('#online-kyc .kyc-aadhaar');
+    const pancardEl = document.querySelector('#online-kyc .kyc-pan');
     let valid = true;
 
     // Only validate if the fields are editable (not readonly/disabled)

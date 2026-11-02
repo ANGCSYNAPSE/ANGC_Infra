@@ -166,6 +166,22 @@ class PaymentModel extends Model
             $code  = strtolower(trim((string) ($data['data']['plan'] ?? '')));
             $source = 'post';
 
+            // The admin's own plan: freeze its catalogue terms (PlanTermsService knows only the built-in plans).
+            // shortcut: matched by project + code across Plots / Houses / Rental; a code reused in two tabs of one
+            // project takes the first row, upgrade by passing the plan kind with the payment if that ever happens.
+            if ($code !== '' && $plans->terms($code) === null && ! empty($data['data']['project_id'])) {
+                $row = (new \App\Models\PaymentPlanModel())->where('project_id', (int) $data['data']['project_id'])
+                    ->where('code', $code)->where('superseded_by', null)->orderBy('is_active', 'DESC')->first();
+                $t = $row ? json_decode((string) $row['terms'], true) : null;
+                if (is_array($t)) {
+                    $data['data']['plan_terms'] = json_encode($t + ['code' => $code, 'label' => $row['label'], 'terms_version' => \App\Services\PlanTermsService::TERMS_VERSION,
+                        'source' => 'catalogue', 'backfilled' => false, 'captured_at' => date('c')], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+                    $data['data']['plan_id'] ??= (int) $row['id'];
+
+                    return $data;
+                }
+            }
+
             if ($code === '' || $plans->terms($code) === null) {
                 $guess  = $plans->inferFromText(
                     $data['data']['notes'] ?? null,
@@ -1411,6 +1427,10 @@ class PaymentModel extends Model
             // Built-house milestone plan: the stages after the first payment become a dated schedule
             // the first time the verified sale is read.
             (new \App\Services\MilestonePlanService())->ensureSchedule($userId, (string) $saleId, $firstRow);
+            $customSchedule = (new \App\Models\PaymentScheduleModel())->getForSale($userId, $saleId);
+        } elseif (empty($customSchedule) && \App\Services\CustomPlanSchedule::isCustom($firstRow)) {
+            // The admin's own plan: its instalments become a dated schedule the first time the verified sale is read.
+            (new \App\Services\CustomPlanSchedule())->ensure($userId, (string) $saleId, $firstRow);
             $customSchedule = (new \App\Models\PaymentScheduleModel())->getForSale($userId, $saleId);
         }
         if (!empty($customSchedule)) {

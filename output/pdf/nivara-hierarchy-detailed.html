@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nivara Grand Hierarchy</title>
+<style>
+  :root { --ink:#1f2937; --muted:#64748b; --line:#cbd5e1; --bg:#ffffff;
+          --inv:#2563eb; --brk:#d97706; --adm:#7c3aed; --stf:#0891b2; --all:#475569; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.45 "Segoe UI", Arial, sans-serif; }
+  .page { max-width:1100px; margin:0 auto; padding:24px 16px 32px; }
+  .pb { break-before:page; page-break-before:always; }
+  h1 { font-size:22px; margin:0 0 2px; }
+  .sub { color:var(--muted); margin:0 0 14px; }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; align-items:start; }
+  .panel { border:1.5px solid var(--line); border-radius:12px; padding:12px 14px 14px; }
+  .panel h2 { margin:0 0 10px; font-size:15px; color:#fff; display:inline-block; padding:4px 12px; border-radius:8px; }
+  .all h2 { background:var(--all); } .inv h2 { background:var(--inv); } .brk h2 { background:var(--brk); } .adm h2 { background:var(--adm); } .stf h2 { background:var(--stf); }
+  ul.tree, ul.tree ul { list-style:none; margin:0; padding:0; }
+  ul.tree > li { padding:3px 0 5px; break-inside:avoid; page-break-inside:avoid; }
+  ul.tree ul { margin:2px 0 0 10px; padding-left:14px; border-left:1.5px solid var(--line); }
+  ul.tree ul li { position:relative; padding:1px 0; }
+  ul.tree ul > li::before { content:""; position:absolute; left:-14px; top:10px; width:10px; border-top:1.5px solid var(--line); }
+  ul.tree > li > b { font-size:13.5px; }
+  .d { display:block; color:var(--muted); font-size:11.5px; line-height:1.35; }
+  .t { display:inline-block; font-size:10px; font-weight:600; padding:0 6px; border-radius:8px; background:#fff4d6; color:#8a5a00; border:1px solid #f1d58a; margin-left:4px; white-space:nowrap; }
+  .new { background:#dcfce7; color:#166534; border-color:#86efac; }
+  .key { margin-top:12px; font-size:11.5px; color:var(--muted); }
+  @media print { body { font-size:11px; line-height:1.3; } .d { font-size:9.8px; } ul.tree > li { padding:1px 0 3px; } .panel { padding:8px 12px 10px; } h1 { font-size:19px; } .sub { margin-bottom:8px; }
+    .page { padding:0; max-width:none; } @page { size:A4 landscape; margin:9mm; } body { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>
+</head>
+<body>
+
+<!-- ======================= ENTRY + INVESTOR ======================= -->
+<div class="page">
+  <h1>Nivara Grand — Entry &amp; Investor</h1>
+  <p class="sub">Left-side menu in order. Grey text = what you see on that screen.</p>
+  <div class="cols">
+    <div class="panel all"><h2>Entry</h2>
+      <ul class="tree">
+        <li><b>Website</b><span class="d">Public pages before login</span>
+          <ul><li>Home<span class="d">Projects, banners, "Initiate Conversation" enquiry form</span></li>
+              <li>About · Projects · Contact · FAQ · Policies</li></ul></li>
+        <li><b>Register</b><span class="d">Only through a member's referral link</span>
+          <ul><li>Link ending "br"<span class="d">Creates a Broker account (free)</span></li>
+              <li>Link ending "in"<span class="d">Creates an Investor account</span></li>
+              <li>Verify email<span class="d">Click the link sent by email</span></li></ul></li>
+        <li><b>Member Login</b><span class="d">Email + password → Investor / Broker panel</span></li>
+        <li><b>Admin Login</b><span class="d">Separate page for admin and staff only</span></li>
+        <li><b>Forgot Password</b><span class="d">Reset link by email → set new password</span></li>
+        <li><b>New member steps</b>
+          <ul><li>Fill profile + KYC (Aadhaar, PAN)</li><li>Admin approves profile</li><li>Buy first property → payment verified</li><li>All menus unlocked</li></ul></li>
+      </ul>
+    </div>
+
+    <div class="panel inv"><h2>Investor (1/2)</h2>
+      <ul class="tree">
+        <li><b>Dashboard</b><span class="d">Home screen after login</span>
+          <ul><li>Share links<span class="d">Your Investor link (Broker link only if admin allows)</span></li>
+              <li>Your Due Payments<span class="d">Amount due, schedule, late penalty, Submit Payment Details</span></li>
+              <li>Pay with Income <span class="t">if allowed</span><span class="d">Use earned income to pay a due amount</span></li>
+              <li>Cards<span class="d">Purchased plots, credit notes; income &amp; wallet after 1st member</span></li>
+              <li>Request Withdrawal<span class="d">Pick incomes (min ₹500), pick verified bank</span></li></ul></li>
+        <li><b>Bank Accounts</b><span class="d">Your banks: Verified / Under verification</span>
+          <ul><li>Add New Bank Account<span class="d">Bank, branch, IFSC, account number</span></li>
+              <li>Set As Default / Disable<span class="d">Only admin can enable a disabled bank</span></li></ul></li>
+        <li><b>Property</b>
+          <ul><li>Purchase<span class="d">Project → Plot / Housing / Shop → pick plot → plan → codes → Pay Online</span></li>
+              <li>Purchase History<span class="d">Orders, paid &amp; balance, receipts, invoices, TDS, refund request</span></li></ul></li>
+        <li><b>Registry Process</b><span class="d">Calendar: pick an available date + time slot → Book</span></li>
+        <li><b>My Team</b> <span class="t">after 1st member</span>
+          <ul><li>Direct Team<span class="d">Your direct members: rank, investment, status</span></li>
+              <li>UnPaid Users <span class="t">if allowed</span><span class="d">Members not paid yet + partial-pay switch</span></li>
+              <li>Tree View<span class="d">Your whole team as a tree</span></li></ul></li>
+      </ul>
+    </div>
+
+    <div class="panel inv"><h2>Investor (2/2)</h2>
+      <ul class="tree">
+        <li><b>Income</b> <span class="t">after 1st member</span>
+          <ul><li>Direct Income<span class="d">Earned from your direct members' purchases</span></li>
+              <li>Passive Income<span class="d">Earned from your wider team</span></li>
+              <li>Rank Upgrade<span class="d">Rank list and your upgrade history</span></li></ul></li>
+        <li><b>Withdrawals</b> <span class="t">after 1st member</span>
+          <ul><li>Pending<span class="d">Waiting for admin review</span></li>
+              <li>Approved<span class="d">Approved, TDS worked out, awaiting transfer</span></li>
+              <li>Completed<span class="d">Money sent: transaction ID + receipt</span></li>
+              <li>Rejected<span class="d">With reason; amount returned</span></li>
+              <li>History<span class="d">All requests with invoice / receipt</span></li></ul></li>
+        <li><b>Notifications</b><span class="d">All messages; open one to go to its page</span></li>
+        <li><b>Credit Notes</b> <span class="t">if allowed</span>
+          <ul><li>Create<span class="d">Give a discount note to your team member</span></li>
+              <li>My Credit Notes<span class="d">Notes you issued: used / active / expired</span></li></ul></li>
+        <li><b>Rank Upgrades</b> <span class="t">if allowed</span><span class="d">Raise a team member's rank (up to one below yours)</span></li>
+        <li><b>Profile</b> (top bar)<span class="d">Personal info, Online KYC, documents, GST, add-on members, short links, ledger</span></li>
+        <li><b>Logout</b></li>
+      </ul>
+    </div>
+  </div>
+  <p class="key">Company accounts also see <b>Company Team</b> (owner: add agents) or <b>My Referrals</b> (agent: own link + customers).</p>
+</div>
+
+<!-- ======================= BROKER ======================= -->
+<div class="page pb">
+  <h1>Nivara Grand — Broker</h1>
+  <p class="sub">Same as Investor, with these differences: <span class="t new">Broker only</span> items, team menus always shown, no Registry Process.</p>
+  <div class="cols">
+    <div class="panel brk"><h2>Broker (1/2)</h2>
+      <ul class="tree">
+        <li><b>Dashboard</b>
+          <ul><li>Share links<span class="d">Both Broker and Investor links</span></li>
+              <li>Your Due Payments · Pay with Income<span class="d">Same as Investor</span></li>
+              <li>Cards<span class="d">Team's purchased units, income, wallet, members (always shown)</span></li>
+              <li>Request Withdrawal<span class="d">Same as Investor</span></li></ul></li>
+        <li><b>Bank Accounts</b><span class="d">Same as Investor</span></li>
+        <li><b>Property</b>
+          <ul><li>Purchase<span class="d">Same steps as Investor, plus <b>Hold for 48 hours</b> on a chosen plot</span></li>
+              <li>Hold Properties <span class="t new">Broker only</span><span class="d">Plots you are holding, time left, Release, or continue to payment</span></li>
+              <li>Purchase History<span class="d">Same as Investor; Role shows "Broker"</span></li></ul></li>
+        <li><b>My Team</b><span class="d">Always shown</span>
+          <ul><li>Direct Team</li><li>UnPaid Users <span class="t">if allowed</span></li><li>Tree View</li></ul></li>
+      </ul>
+    </div>
+    <div class="panel brk"><h2>Broker (2/2)</h2>
+      <ul class="tree">
+        <li><b>Income</b><span class="d">Always shown</span>
+          <ul><li>Direct Income</li><li>Passive Income</li><li>Rank Upgrade</li></ul></li>
+        <li><b>Withdrawals</b><span class="d">Always shown</span>
+          <ul><li>Pending · Approved · Completed · Rejected · History</li></ul></li>
+        <li><b>Notifications</b><span class="d">Same as Investor</span></li>
+        <li><b>Credit Notes</b> <span class="t">if allowed</span><span class="d">Create / My Credit Notes</span></li>
+        <li><b>My Credit Notes</b> <span class="t">if assigned</span><span class="d">Notes admin assigned to you: available, redeemed, expired; PDF / CSV</span></li>
+        <li><b>Rank Upgrades</b> <span class="t">if allowed</span><span class="d">Same as Investor</span></li>
+        <li><b>Profile</b> (top bar)<span class="d">Same as Investor</span></li>
+        <li><b>Logout</b></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= ADMIN ======================= -->
+<div class="page pb">
+  <h1>Nivara Grand — Admin</h1>
+  <p class="sub">Admin left-side menu in order.</p>
+  <div class="cols">
+    <div class="panel adm"><h2>Admin (1/3)</h2>
+      <ul class="tree">
+        <li><b>Dashboard</b><span class="d">Plots available / sold, volume, income, withdrawals, registry, upcoming payments</span></li>
+        <li><b>Projects</b>
+          <ul><li>Add Project<span class="d">3 tabs: Project Details · Inventory (plots, houses, shop plots) · Price List</span></li>
+              <li>All Projects<span class="d">Project cards: view, edit, delete, change status</span></li>
+              <li>Inventory<span class="d">Plots per project: available / held / booked / sold, khasra, map, phases</span></li>
+              <li>Payment Plans<span class="d">Turn plans on per project and set their price terms</span></li></ul></li>
+        <li><b>Users</b>
+          <ul><li>Verified Users<span class="d">All approved members (+ Investors / Brokers filters)</span></li>
+              <li>Unverified Users<span class="d">New members: verify, edit, archive</span></li>
+              <li>All Users · Deleted Users</li>
+              <li>Pending Payment<span class="d">Approved but not paid: send reminder</span></li>
+              <li>Incomplete KYC<span class="d">KYC missing: send reminder</span></li>
+              <li>Rejected Users · Company Users</li>
+              <li>Member Lists<span class="d">Named groups of members</span></li>
+              <li>View User page<span class="d">Approve / reject, rank, permissions, Pay with Income, blacklist</span></li></ul></li>
+      </ul>
+    </div>
+    <div class="panel adm"><h2>Admin (2/3)</h2>
+      <ul class="tree">
+        <li><b>Payment</b><span class="d">Every payment is checked twice: Stage A, then Stage B</span>
+          <ul><li>Verify Details (Stage A)<span class="d">Check details: verify, correct amount or reject</span></li>
+              <li>Bank Confirm (Stage B)<span class="d">Confirm money reached the company bank → Approved</span></li>
+              <li>Received History<span class="d">Approved payments, receipts, commissions, TDS</span></li>
+              <li>Rejected / Abandoned<span class="d">With reason; can return to verification</span></li>
+              <li>All Sales<span class="d">Sales ledger; reverse a sale if needed</span></li>
+              <li>Upcoming Payments<span class="d">Overdue / due today / upcoming; send reminder</span></li>
+              <li>Income Adjustments<span class="d">Pay-with-Income requests: approve / reject</span></li></ul></li>
+        <li><b>Sold Property</b>
+          <ul><li>Sold Properties<span class="d">All sales with payments and commission split</span></li>
+              <li>Refunds<span class="d">Refund requests: record payment or reject</span></li></ul></li>
+        <li><b>My Team</b><span class="d">Admin's direct team</span></li>
+        <li><b>Income</b><span class="d">Direct · Passive · Rank Upgrade for all members</span></li>
+      </ul>
+    </div>
+    <div class="panel adm"><h2>Admin (3/3)</h2>
+      <ul class="tree">
+        <li><b>Withdrawals</b>
+          <ul><li>Pending<span class="d">Approve, part-pay or reject requests</span></li>
+              <li>Approved<span class="d">Transfer money, enter UTR → Mark Completed</span></li>
+              <li>Completed · Rejected</li></ul></li>
+        <li><b>Registry Mgmt</b>
+          <ul><li>Slot Booking<span class="d">Set time slots, approve bookings, reschedule</span></li>
+              <li>Approved Slots · Processed Reg<span class="d">Move through stages up to Delivered</span></li>
+              <li>Missed / Overdue<span class="d">Give a new date</span></li></ul></li>
+        <li><b>Ranks Mgmt</b><span class="d">One rank ladder: %, value, reward</span></li>
+        <li><b>Settings</b><span class="d">Application · Email · Integrations · Company Profile · Company Users</span></li>
+        <li><b>Notifications Mgmt</b><span class="d">Send a message to all / a group / one member</span></li>
+        <li><b>Credit Notes</b><span class="d">Create and manage discount notes</span></li>
+        <li><b>RoI Codes</b><span class="d">Discount codes used at Purchase</span></li>
+        <li><b>Banners Mgmt</b><span class="d">Featured project banners</span></li>
+        <li><b>Logout</b></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= STAFF ======================= -->
+<div class="page pb">
+  <h1>Nivara Grand — Staff</h1>
+  <p class="sub">Staff log in from Admin Login. Each sees a small dashboard of their own work, and only this menu.</p>
+  <div class="cols">
+    <div class="panel stf"><h2>Accounts</h2>
+      <ul class="tree">
+        <li><b>Accounts A</b><span class="d">First check of every payment</span>
+          <ul><li>Verify Details (Stage A)</li><li>Approved History</li><li>Rejected / Abandoned</li><li>Upcoming Payments</li></ul></li>
+        <li><b>Accounts B</b><span class="d">Second check: money in the bank</span>
+          <ul><li>Bank Confirm (Stage B)</li><li>Approved History</li><li>Rejected / Abandoned</li><li>Upcoming Payments</li></ul></li>
+      </ul>
+    </div>
+    <div class="panel stf"><h2>Verifiers</h2>
+      <ul class="tree">
+        <li><b>KYC Verifier</b><span class="d">Checks new members' KYC</span>
+          <ul><li>Pending KYC</li><li>Verified Users</li><li>Rejected Users</li></ul></li>
+        <li><b>Withdrawal Verifier</b><span class="d">1st / 2nd check of withdrawals</span>
+          <ul><li>Pending · Approved · Completed · Rejected</li></ul></li>
+      </ul>
+    </div>
+    <div class="panel stf"><h2>Others</h2>
+      <ul class="tree">
+        <li><b>Registry Staff</b><span class="d">Handles registry bookings</span>
+          <ul><li>Slot Booking</li><li>Approved Slots</li><li>Processed Reg</li><li>Missed / Overdue</li></ul></li>
+        <li><b>Company sub-admin</b><span class="d">Menus set by their role</span>
+          <ul><li>Member Lists <span class="t">if role allows</span></li></ul></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

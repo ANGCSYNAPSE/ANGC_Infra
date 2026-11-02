@@ -40,6 +40,99 @@ class ProjectPlotModel extends Model
     public const HOLD_MINUTES = 30;
 
     /**
+     * Broker holds: a broker may keep an available plot for a client for 48 hours (status 'held', sale_id 'BH-<plot id>',
+     * user_id = the broker). Reminded 3 hours before it ends; released by the same expiry sweep as checkout holds.
+     */
+    public const BROKER_HOLD_HOURS  = 48;
+    public const BROKER_HOLD_REMIND = 45;   // hours after holding: "your hold ends soon"
+    public const BROKER_HOLD_MAX    = 2;    // plots one broker may hold at a time
+    public const BROKER_HOLD_PREFIX = 'BH-';
+
+    public static function isBrokerHold(?array $plot): bool
+    {
+        return $plot !== null && ($plot['status'] ?? '') === 'held' && str_starts_with((string) ($plot['sale_id'] ?? ''), self::BROKER_HOLD_PREFIX);
+    }
+
+    /** The broker's current holds (newest first), with the project name. */
+    public function brokerHolds(int $userId): array
+    {
+        $this->reclaimExpiredHolds();
+
+        return $this->db->table($this->table . ' p')
+            ->select('p.id, p.project_id, p.plot_no, p.block, p.size_value, p.facing, p.held_until, p.house_type_id, p.plot_kind, pr.project_name, pr.project_type')
+            ->join('projects pr', 'pr.id = p.project_id', 'left')
+            ->where('p.user_id', $userId)->where('p.status', 'held')
+            ->like('p.sale_id', self::BROKER_HOLD_PREFIX, 'after')
+            ->orderBy('p.held_until', 'ASC')
+            ->get()->getResultArray();
+    }
+
+    /** @return array{ok:bool, error:?string, held_until:?string} */
+    public function brokerHold(int $projectId, int $plotId, int $userId): array
+    {
+        if ($projectId <= 0 || $plotId <= 0 || $userId <= 0) {
+            return ['ok' => false, 'error' => 'Please choose a plot first.', 'held_until' => null];
+        }
+        if (count($this->brokerHolds($userId)) >= self::BROKER_HOLD_MAX) {
+            return ['ok' => false, 'error' => 'You can hold at most ' . self::BROKER_HOLD_MAX . ' properties at a time. Release one under Property › Hold Properties first.', 'held_until' => null];
+        }
+        $gate = $this->sellabilityOf($projectId, $plotId);   // released, confirmed, available, not marked taken on the sheet
+        if (! $gate['ok']) {
+            return ['ok' => false, 'error' => $gate['error'], 'held_until' => null];
+        }
+        $until = date('Y-m-d H:i:s', time() + self::BROKER_HOLD_HOURS * 3600);
+        $this->db->table($this->table)
+            ->where('id', $plotId)->where('project_id', $projectId)->where('status', 'available')   // atomic: still free
+            ->update(['status' => 'held', 'sale_id' => self::BROKER_HOLD_PREFIX . $plotId, 'user_id' => $userId, 'held_until' => $until]);
+        if ($this->db->affectedRows() < 1) {
+            return ['ok' => false, 'error' => 'That plot has just been taken. Please choose another plot.', 'held_until' => null];
+        }
+
+        return ['ok' => true, 'error' => null, 'held_until' => $until];
+    }
+
+    /** The broker gives a hold back: the plot is available again at once. */
+    public function brokerRelease(int $plotId, int $userId): bool
+    {
+        $this->db->table($this->table)
+            ->where('id', $plotId)->where('user_id', $userId)->where('status', 'held')
+            ->like('sale_id', self::BROKER_HOLD_PREFIX, 'after')
+            ->update(['status' => 'available', 'sale_id' => null, 'user_id' => null, 'held_until' => null]);
+
+        return $this->db->affectedRows() > 0;
+    }
+
+    /**
+     * "Your hold ends in 3 hours": one notification per hold, once it is 45 hours old. Run from page loads and the
+     * plots:remind-holds command (hourly cron); the notification's dedup key keeps it to one.
+     */
+    public function remindBrokerHolds(): int
+    {
+        $remindAt = date('Y-m-d H:i:s', time() + (self::BROKER_HOLD_HOURS - self::BROKER_HOLD_REMIND) * 3600);
+        $rows = $this->db->table($this->table . ' p')
+            ->select('p.id, p.project_id, p.plot_no, p.user_id, p.held_until, pr.project_name')
+            ->join('projects pr', 'pr.id = p.project_id', 'left')
+            ->where('p.status', 'held')->like('p.sale_id', self::BROKER_HOLD_PREFIX, 'after')
+            ->where('p.held_until >', date('Y-m-d H:i:s'))->where('p.held_until <=', $remindAt)
+            ->get()->getResultArray();
+        $sent  = 0;
+        $notes = new NotificationModel();
+        foreach ($rows as $r) {
+            $sent += $notes->notifyOnce((int) $r['user_id'], [
+                'project_id' => (int) $r['project_id'],
+                'title'      => 'Your hold on plot ' . $r['plot_no'] . ' ends soon',
+                'body'       => 'Plot ' . $r['plot_no'] . ' (' . ($r['project_name'] ?? 'project') . ') is held for you until '
+                                . date('d M Y, h:i A', strtotime($r['held_until'])) . '. Purchase it before then, or it becomes available to everyone again.',
+                'kind'       => 'plot_hold',
+                'severity'   => 'warning',
+                'link'       => '/properties/held',
+            ], 'bhold-' . $r['id'] . '-' . strtotime($r['held_until'])) ? 1 : 0;
+        }
+
+        return $sent;
+    }
+
+    /**
      * Human-readable summary of what each side abuts, e.g.
      *   ['front' => 'Road · 30 ft', 'rear' => 'Plot 231', 'left' => 'Central Park']
      *
@@ -157,7 +250,8 @@ class ProjectPlotModel extends Model
         // book a plot that was never released or whose area is unconfirmed.
         // A plot this same sale already holds is let through, so a buyer part-way
         // through checkout is not thrown out if a phase is closed behind them.
-        $alreadyOurs = $plot['status'] === 'held' && (string) $plot['sale_id'] === $saleId;
+        $alreadyOurs = $plot['status'] === 'held'
+            && ((string) $plot['sale_id'] === $saleId || (self::isBrokerHold($plot) && (int) $plot['user_id'] === $userId));   // or the buyer's own broker hold
         if (! $alreadyOurs) {
             $gate = $this->sellabilityOf($projectId, $plotId);
             if (! $gate['ok']) {
@@ -204,6 +298,7 @@ class ProjectPlotModel extends Model
                 ->where('status', 'available')
                 ->orGroupStart()->where('status', 'held')->where('sale_id', $saleId)->groupEnd()
                 ->orGroupStart()->where('status', 'held')->where('held_until <', $now)->groupEnd()
+                ->orGroupStart()->where('status', 'held')->where('user_id', $userId)->like('sale_id', self::BROKER_HOLD_PREFIX, 'after')->groupEnd()
             ->groupEnd()
             ->update($claim);
 
@@ -458,6 +553,30 @@ class ProjectPlotModel extends Model
         $calc['house_total']       = $hp['total'];
     }
 
+    /**
+     * A shop plot (commercial land) sells at the project's shop rate per sq. yd when one is set (Project form ›
+     * Shop Plots); 0 keeps the project's BSP. A commercial building (a shop plot with a house type) keeps its
+     * house type's price. Applied wherever a plot is priced: ProjectPricingService::calculate and the gateway.
+     */
+    public static function applyShopPricing(array &$calc, int $plotId): void
+    {
+        if ($plotId <= 0) {
+            return;
+        }
+        $db = \Config\Database::connect();
+        if (! $db->fieldExists('shop_rate_per_sqyd', 'projects')) {
+            return;
+        }
+        $row = $db->table('project_plots p')->select('p.plot_kind, p.house_type_id, pr.shop_rate_per_sqyd')
+            ->join('projects pr', 'pr.id = p.project_id', 'inner')->where('p.id', $plotId)->get()->getRowArray();
+        $rate = (int) round((float) ($row['shop_rate_per_sqyd'] ?? 0));
+        if (! $row || $row['plot_kind'] !== 'shop' || (int) ($row['house_type_id'] ?? 0) > 0 || $rate <= 0) {
+            return;
+        }
+        $calc['current_value_raw'] = $rate;
+        $calc['current_value']     = number_format($rate, 0, '.', '');
+    }
+
     /** Khasra numbers set up for a project (Project form -> Khasra Mapping). */
     public function khasrasForProject(int $projectId): array
     {
@@ -595,13 +714,19 @@ class ProjectPlotModel extends Model
      *
      * @return \CodeIgniter\Database\BaseBuilder aliased `p`, joined to `ph`
      */
-    public function sellableQuery(int $projectId)
+    public function sellableQuery(int $projectId, int $holderId = 0)
     {
         $q = $this->db->table($this->table . ' p')
             ->join('project_release_phases ph', 'ph.id = p.release_phase_id', 'inner')
-            ->where('p.project_id', $projectId)
-            ->where('p.status', 'available')
-            ->where('p.size_is_provisional', 0)
+            ->where('p.project_id', $projectId);
+        if ($holderId > 0) {   // plus the plots this broker holds
+            $q->groupStart()->where('p.status', 'available')
+                ->orGroupStart()->where('p.status', 'held')->where('p.user_id', $holderId)->like('p.sale_id', self::BROKER_HOLD_PREFIX, 'after')->groupEnd()
+              ->groupEnd();
+        } else {
+            $q->where('p.status', 'available');
+        }
+        $q->where('p.size_is_provisional', 0)
             ->where('ph.is_open', 1);
         if ($this->hasRemark()) {
             $q->where("(p.remark IS NULL OR p.remark = '')", null, false);   // a plot the sheet marks taken is not for sale
@@ -738,7 +863,7 @@ class ProjectPlotModel extends Model
             throw new \InvalidArgumentException('Each inventory group must have exactly one size.');
         }
         $size = \App\Services\InventoryGroupService::size((string) $sizes[0]);
-        $plc    = in_array((string) ($run['plc_type'] ?? ''), ['single', 'double'], true) ? (string) $run['plc_type'] : 'none';
+        $plc    = in_array((string) ($run['plc_type'] ?? ''), self::PLC_TYPES, true) ? (string) $run['plc_type'] : 'none';
         $existing = array_flip(array_column($this->select('plot_no')->where('project_id', $projectId)->findAll(), 'plot_no'));
         $phaseId  = $this->defaultPhaseId($projectId);
 
@@ -978,7 +1103,7 @@ class ProjectPlotModel extends Model
                 'remark'           => mb_substr($val('remark'), 0, 255) ?: null,
                 'facing'           => mb_substr($facing, 0, 30) ?: null,
                 'is_corner'        => in_array($corner, ['1', 'y', 'yes', 'true'], true) ? 1 : 0,
-                'plc_type'         => in_array($plc, ['single', 'double'], true) ? $plc : 'none',
+                'plc_type'         => in_array($plc, self::PLC_TYPES, true) ? $plc : 'none',
                 'status'           => 'available',
                 'release_phase_id' => $phaseId,
             ];
@@ -1672,11 +1797,56 @@ class ProjectPlotModel extends Model
      * The single-khasra row is synced too; projects with several khasras are left
      * alone (the split is a manual allocation decision).
      */
+    /** SQL: how many of a plot's four sides are roads. */
+    // null-safe (<=>, COALESCE): an unrecorded side counts as "not a road", never NULL
+    public const ROAD_SIDES_SQL = "((side_front_type <=> 'road') + (side_rear_type <=> 'road') + (side_left_type <=> 'road') + (side_right_type <=> 'road'))";
+
+    /** SQL: the plot is on a road wider than 30 ft (Triple PLC). */
+    public const WIDE_ROAD_SQL = "((side_front_type <=> 'road' AND COALESCE(side_front_width_ft, 0) > 30) OR (side_rear_type <=> 'road' AND COALESCE(side_rear_width_ft, 0) > 30)"
+        . " OR (side_left_type <=> 'road' AND COALESCE(side_left_width_ft, 0) > 30) OR (side_right_type <=> 'road' AND COALESCE(side_right_width_ft, 0) > 30))";
+
+    /** PLC kinds a plot can carry. */
+    public const PLC_TYPES = ['single', 'double', 'triple'];
+
+    /**
+     * SQL: how many of the four PLC conditions a plot meets — corner (roads on 2+ sides), facing a park, on a road
+     * wider than 30 ft, east facing. 1 = Single PLC, 2 = Double, 3 or 4 = Triple.
+     */
+    public const PLC_POINTS_SQL = "((" . self::ROAD_SIDES_SQL . " >= 2)"
+        . " + ((side_front_type <=> 'park') OR (side_rear_type <=> 'park') OR (side_left_type <=> 'park') OR (side_right_type <=> 'park'))"
+        . " + (" . self::WIDE_ROAD_SQL . ")"
+        . " + (LOWER(COALESCE(facing, '')) = 'east'))";
+
+    /** SQL: the plot has its sides or facing recorded (a plot without them keeps the PLC set by hand). */
+    public const PLC_KNOWN_SQL = "(side_front_type IS NOT NULL OR side_rear_type IS NOT NULL OR side_left_type IS NOT NULL OR side_right_type IS NOT NULL OR facing IS NOT NULL AND facing <> '')";
+
+    /**
+     * PLC from the plot's sides and facing: one of the four conditions (corner, park facing, road wider than 30 ft,
+     * east facing) = Single, two = Double, three or four = Triple, none = no PLC. Plots with no sides / facing on
+     * record keep what was set by hand. Runs after every save / import of plots (syncProjectTotals); returns the
+     * plots changed.
+     */
+    public function derivePlc(int $projectId = 0): int
+    {
+        if (! $this->db->fieldExists('side_front_type', $this->table)) {
+            return 0;
+        }
+        $b = $this->db->table($this->table)->where(self::PLC_KNOWN_SQL, null, false)
+            ->set('plc_type', "CASE " . self::PLC_POINTS_SQL . " WHEN 0 THEN 'none' WHEN 1 THEN 'single' WHEN 2 THEN 'double' ELSE 'triple' END", false);
+        if ($projectId > 0) {
+            $b->where('project_id', $projectId);
+        }
+        $b->update();
+
+        return $this->db->affectedRows();
+    }
+
     public function syncProjectTotals(int $projectId): float
     {
         if ($projectId <= 0) {
             return 0.0;
         }
+        $this->derivePlc($projectId);   // two-road plots carry Single PLC
 
         $area = (float) ($this->db->table($this->table)
             ->selectSum('size_value', 'a')

@@ -581,6 +581,17 @@ class PaymentController extends BaseController
                 // Only a plan the page actually named may drive the server's
                 // pay-today correction below; a guessed one must never rewrite
                 // what the member paid.
+                // The admin's own plan, switched on for this project, is kept as named.
+                if (!in_array($planForRow, $knownPlans, true) && !$isRegistrationPayment) {
+                    foreach ([$planForRow, $planName] as $cand) {
+                        if ($cand !== '' && (new \App\Models\PaymentPlanModel())->where('project_id', (int) $project_id)->where('code', $cand)
+                                ->where('superseded_by', null)->where('is_active', 1)->countAllResults() > 0) {
+                            $planForRow = $cand;
+                            $knownPlans[] = $cand;
+                            break;
+                        }
+                    }
+                }
                 $planIsKnown = in_array($planForRow, $knownPlans, true);
                 // 'full' must be listed, or the fallback below silently rewrites
                 // a Full Payment purchase to 'part' — which would give it Part
@@ -971,6 +982,7 @@ class PaymentController extends BaseController
             \App\Services\ProjectPricingService::applySlabs($calc, $db, \App\Services\ProjectPricingService::plotSize($db, $plotId));
             // Housing: the house's own price (plot + building cost), not the project rate.
             \App\Models\ProjectPlotModel::applyHousePricing($calc, $calc, $plotId);
+            \App\Models\ProjectPlotModel::applyShopPricing($calc, $plotId);   // shop plots: the shop rate
         }
 
         return $calc;
@@ -3991,16 +4003,28 @@ class PaymentController extends BaseController
             $gPlotId  = (int) ($post['plot_id'] ?? 0);
             $gProject = $isRegistration ? [] : ((array) ($this->projectModel->find($projectId) ?? []));
             $gPlot    = ($gPlotId > 0 && ! $isRegistration)
-                ? db_connect()->table('project_plots')->select('id, house_type_id')->where('id', $gPlotId)->where('project_id', $projectId)->get()->getRowArray()
+                ? db_connect()->table('project_plots')->select('id, house_type_id, plot_kind')->where('id', $gPlotId)->where('project_id', $projectId)->get()->getRowArray()
                 : null;
             $mKind    = \App\Services\PurchaseGuard::purchaseKind($gProject, $gPlot, (int) ($post['house_type_id'] ?? 0));
+            $pKind    = \App\Services\PurchaseGuard::planKind($mKind, $gPlot, (int) $projectId);   // 'rental' for a building with Rental plans
             $mStages  = ($plan === 'milestone' && ! $isRegistration)
                 ? (new \App\Services\MilestonePlanService())->stagesForProject((int) $projectId, $mKind) : [];
-            $guardErr = \App\Services\PurchaseGuard::planError($plan, (bool) $isRegistration, (int) $soldUnits, $mStages);
-            // A plan the admin switched off (Settings > Payment Plans, "Offered? No") is refused, not just hidden.
+            // A plan the admin switched off (Settings > Payment Plans, "Offered? No") or deleted is refused, not just hidden.
             // No catalogue row at all keeps the old behaviour (an unseeded project still sells).
-            $planRow = $isRegistration ? null : (new \App\Models\PaymentPlanModel())->currentVersion((int) $projectId, $plan, $mKind);
-            if ($guardErr === null && $planRow && (int) $planRow['is_active'] !== 1) {
+            $planModel = new \App\Models\PaymentPlanModel();
+            $planRow   = $isRegistration ? null : $planModel->currentVersion((int) $projectId, $plan, $pKind);
+            // The admin's own plan (not one of the built-in five): sold when switched on, priced from its terms below.
+            $customRow = ($planRow && (int) $planRow['is_active'] === 1 && ! in_array($plan, \App\Services\PurchaseGuard::PURCHASE_PLANS, true)) ? $planRow : null;
+            $guardErr  = \App\Services\PurchaseGuard::planError($plan, (bool) $isRegistration, (int) $soldUnits, $mStages, $customRow !== null);
+            if ($guardErr === null && $customRow) {
+                $el = json_decode((string) $customRow['eligibility'], true) ?: [];
+                if ((int) $soldUnits < (int) ($el['min_qty'] ?? 1) || (isset($el['max_qty']) && (int) $soldUnits > (int) $el['max_qty'])) {
+                    $guardErr = 'This payment plan is not offered for this quantity. Please choose another plan.';
+                }
+            }
+            $planGone  = ! $isRegistration && $planRow === null
+                && $planModel->where('project_id', (int) $projectId)->where('code', $plan)->where('kind', $pKind)->countAllResults() > 0;
+            if ($guardErr === null && ($planGone || ($planRow && (int) $planRow['is_active'] !== 1))) {
                 $guardErr = 'This payment plan is not offered for this purchase. Please choose another plan.';
             }
             if ($guardErr !== null) {
@@ -4019,6 +4043,22 @@ class PaymentController extends BaseController
             // made the real figure ₹41,000, and this method trusted it, so the
             // gateway charged the wrong amount. Computed here from the plan
             // catalogue, the charge cannot drift from the plan again.
+            // Part / 90-day / EMI set to "the member chooses": at least the minimum (less the credit note), at most what is owed.
+            if (!$isRegistration && $soldUnits > 0 && in_array($plan, ['part', '90day', 'emi'], true)
+                && ($choiceMin = (new \App\Services\PlanCatalogueService())->memberChoiceMin((int) $projectId, $plan)) !== null) {
+                $owed  = max(0, $authoritativeGross - $roi_discount_amount - $coupon_amount);
+                $floor = max(0, min($choiceMin, $authoritativeGross - $roi_discount_amount) - $coupon_amount);
+                if ($amount + 0.01 < $floor || $amount > $owed + 0.01) {
+                    $this->_rzpLog('Rejected: member-choice first payment ' . $amount . ' outside ' . $floor . '..' . $owed . ' plan=' . $plan);
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => $amount + 0.01 < $floor
+                            ? 'The earnest payment must be at least ₹' . number_format($floor, 0) . '.'
+                            : 'That is more than the total payable of ₹' . number_format($owed, 0) . '.',
+                        'csrf'    => $this->_pgCsrfData($security),
+                    ]);
+                }
+            }
             if (!$isRegistration && $soldUnits > 0 && in_array($plan, ['part', '90day', 'emi'], true)) {
                 $expectedToday = (new \App\Services\PlanCatalogueService())
                     ->minimumFirstPayment((int) $projectId, $plan, (int) $soldUnits, (float) $coupon_amount);
@@ -4105,10 +4145,25 @@ class PaymentController extends BaseController
             // ── Milestone plan (built houses): the first payment is the plan's first stage,
             // a fixed share of the Net Investment — the server's figure, not the page's.
             if ($plan === 'milestone' && !$isRegistration && $netBilled > 0) {
-                $mFirst = (new \App\Services\MilestonePlanService())->firstPayment((int) $projectId, (float) $netBilled, $mKind);
+                $mFirst = (new \App\Services\MilestonePlanService())->firstPayment((int) $projectId, (float) $netBilled, $mKind, $pKind);
                 if ($mFirst > 0 && $mFirst !== (int) $amount) {
                     $this->_rzpLog('Milestone first payment recomputed — client=' . $amount . ' server=' . $mFirst);
                     $amount = $mFirst;
+                }
+            }
+            // ── The admin's own plan: today's payment is the server's quote from the plan's terms ──
+            if ($customRow && !$isRegistration && $netBilled > 0) {
+                $cq = (new \App\Services\PlanScheduleEngine())->quote((array) json_decode((string) $customRow['terms'], true), [
+                    'gross'           => $authoritativeGross - $brokerCredit,
+                    'qty'             => (int) $soldUnits,
+                    'roi_discount'    => $roi_discount_amount,
+                    'coupon_discount' => $coupon_amount,
+                    'member_amount'   => (float) $amount,   // only read by a plan where the member chooses today's amount
+                ]);
+                $cToday = (int) round(min($cq['payable_today'], $netBilled));
+                if ($cToday !== (int) $amount) {
+                    $this->_rzpLog('Custom-plan first payment recomputed — plan=' . $plan . ' client=' . $amount . ' server=' . $cToday);
+                    $amount = $cToday;
                 }
             }
             $calculated_balance = max(0, $netBilled - $amount);
@@ -4121,7 +4176,7 @@ class PaymentController extends BaseController
             // stops a token payment holding a project's inventory.
             if ($plan === 'full' && $netBilled > 0) {
                 // A house reads the house Full Payment plan's minimum (Settings > Payment Plans > Houses).
-                $fullKind  = $mKind === 'housing' ? \App\Models\PaymentPlanModel::KIND_HOUSING : \App\Models\PaymentPlanModel::KIND_PLOT;
+                $fullKind  = $pKind;   // plot / housing / rental: that set's Full Payment plan
                 // "A fixed amount": the server charges exactly the admin's first payment (never more than the
                 // total); the balance is cleared later from Pay Now.
                 $fullFixed = (new \App\Services\PlanCatalogueService())->fullPlanFixedFirst((int) $projectId, $fullKind);

@@ -58,7 +58,7 @@ $soldPct = $stats['total_plots'] > 0 ? round(($by('sold') + $by('booked')) / $st
         </div>
     </div>
     <div class="d-flex gap-2">
-        <a href="<?= site_url('projectplots/inventory?project_id=' . (int) $project['id']) ?>" class="btn btn-light border rounded-pill px-3"><i class="uil uil-th me-1"></i> Plot Inventory</a>
+        <a href="<?= site_url('projectplots/inventory?project_id=' . (int) $project['id']) ?>" class="btn btn-light border rounded-pill px-3"><i class="uil uil-th me-1"></i> Inventory</a>
         <a href="<?= site_url('projects/update/' . (int) $project['id']) ?>" class="btn btn-warning rounded-pill px-4 fw-bold"><i class="uil uil-edit me-1"></i> Edit Project</a>
         <a href="<?= site_url('projects/list') ?>" class="btn btn-light border rounded-pill px-4">Back</a>
     </div>
@@ -149,8 +149,9 @@ $soldPct = $stats['total_plots'] > 0 ? round(($by('sold') + $by('booked')) / $st
                     </div>
                     <div class="col-md-6">
                         <div class="pv-kv"><span>EDC / sq. yd</span><strong><?= $inr($project['edc_per_sqyd'] ?? 0) ?></strong></div>
-                        <div class="pv-kv"><span>Maintenance</span><strong><?= $inr($project['maintenance_amount'] ?? 0) ?><?= !empty($project['maintenance_label']) ? ' · ' . esc($project['maintenance_label']) . ' yr' : '' ?></strong></div>
-                        <div class="pv-kv"><span>PLC single / double</span><strong><?= $sq($project['plc_single_percent'] ?? 0) ?>% / <?= $sq($project['plc_double_percent'] ?? 0) ?>%</strong></div>
+                        <div class="pv-kv"><span>Maintenance</span><strong><?= $inr($project['maintenance_amount'] ?? 0) ?><?= (float) ($project['maintenance_per_sqyd'] ?? 0) > 0 ? ' + ' . $inr($project['maintenance_per_sqyd']) . ' / sq. yd' : '' ?><?= !empty($project['maintenance_label']) ? ' · ' . esc($project['maintenance_label']) . ' yr' : '' ?></strong></div>
+                        <div class="pv-kv"><span>PLC single / double / triple</span><strong><?= $sq($project['plc_single_percent'] ?? 0) ?>% / <?= $sq($project['plc_double_percent'] ?? 0) ?>% / <?= $sq($project['plc_triple_percent'] ?? 0) ?>%</strong></div>
+
                     </div>
                 </div>
             </div>

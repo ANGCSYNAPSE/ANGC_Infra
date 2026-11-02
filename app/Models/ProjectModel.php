@@ -51,7 +51,8 @@ class ProjectModel extends Model
         'status_changed_at',
         // plot payment sheet: list price, inaugural discount and the charges paid at registry
         'list_unit_price', 'launch_discount_per_unit',
-        'edc_per_sqyd', 'maintenance_amount', 'maintenance_label', 'plc_single_percent', 'plc_double_percent',
+        'edc_per_sqyd', 'maintenance_amount', 'maintenance_per_sqyd', 'maintenance_label', 'plc_single_percent', 'plc_double_percent',
+        'plc_triple_percent', 'east_facing_percent', 'extra_charges', 'shop_rate_per_sqyd', 'charges_for',
     ];
 
     /** Lifecycle states. Only ACTIVE permits a new purchase. */

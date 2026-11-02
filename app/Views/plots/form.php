@@ -41,7 +41,7 @@ $old = static fn($k, $d = '') => old($k, $d);
                             <div class="pp-breadcrumb">
                                 <a href="javascript:void(0);">ANGC Infra</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
-                                <a href="<?= base_url('projectplots/inventory?project_id=' . $projectId) ?>">Plot Inventory</a>
+                                <a href="<?= base_url('projectplots/inventory?project_id=' . $projectId) ?>">Inventory</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
                                 <span><?= $isEdit ? esc($plot['plot_no']) : 'New Plot' ?></span>
                             </div>
@@ -177,6 +177,7 @@ $old = static fn($k, $d = '') => old($k, $d);
                                                     <option value="none" <?= $curPlc === 'none' ? 'selected' : '' ?>>None</option>
                                                     <option value="single" <?= $curPlc === 'single' ? 'selected' : '' ?>>Single PLC</option>
                                                     <option value="double" <?= $curPlc === 'double' ? 'selected' : '' ?>>Double PLC</option>
+                                                    <option value="triple" <?= $curPlc === 'triple' ? 'selected' : '' ?>>Triple PLC</option>
                                                 </select>
                                                 <div class="pp-hint">Charged as a % of the basic cost at registry, per the project's PLC rates.</div>
                                             </div>

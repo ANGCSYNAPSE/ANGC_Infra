@@ -26,6 +26,7 @@ class ProjectPricingService
         self::applySlabs($out, $this->db, $plotSize > 0 ? $plotSize : self::plotSize($this->db, $plotId));
         // Housing: the chosen house's own price (plot + building cost).
         \App\Models\ProjectPlotModel::applyHousePricing($out, $out, $plotId);
+        \App\Models\ProjectPlotModel::applyShopPricing($out, $plotId);   // shop plots: the shop rate
 
         return $out;
     }

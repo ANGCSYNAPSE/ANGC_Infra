@@ -48,14 +48,16 @@ class PlanCatalogueService
      */
     public function rulesForProject(int $projectId, string $kind = PaymentPlanModel::KIND_PLOT): array
     {
-        $housing = $kind === PaymentPlanModel::KIND_HOUSING;
+        $housing = PaymentPlanModel::isHouseKind($kind);
         $rows    = $projectId > 0 ? $this->plans->activeForProject($projectId, $kind) : [];
 
-        if ($projectId > 0 && $rows === []
+        // Rental plans are never made here: a project has them only once the admin opens Payment Plans > Rental,
+        // and until then its buildings keep the house plans.
+        if ($projectId > 0 && $rows === [] && $kind !== PaymentPlanModel::KIND_RENTAL
             && $this->plans->where('project_id', $projectId)->where('kind', $kind)->countAllResults() === 0) {
             // A project must never sit without plans (new project, or the seed
             // SQL never run).
-            $seeded = $housing ? $this->plans->seedHousingDefaultsForProject($projectId)
+            $seeded = $housing ? $this->plans->seedHousingDefaultsForProject($projectId, $kind)
                                : $this->plans->seedDefaultsForProject($projectId);
             if ($seeded > 0) {
                 $rows = $this->plans->activeForProject($projectId, $kind);
@@ -428,6 +430,14 @@ class PlanCatalogueService
         }
 
         return max(0.0, $expected - max(0.0, $couponDiscount));
+    }
+
+    /** The least a member may pay today on a plan set to "the member chooses"; null for any other plan. */
+    public function memberChoiceMin(int $projectId, string $code): ?float
+    {
+        $dp = ($this->rulesForProject($projectId)['plans'][strtolower(trim($code))] ?? [])['down_payment'] ?? null;
+
+        return (is_array($dp) && ($dp['type'] ?? '') === 'member_choice') ? (float) ($dp['min'] ?? 0) : null;
     }
 
     /** JSON for embedding in the page. */
