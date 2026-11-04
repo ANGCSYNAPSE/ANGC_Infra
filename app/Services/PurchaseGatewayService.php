@@ -190,6 +190,15 @@ class PurchaseGatewayService
             }
         }
 
+        // The plan's own % off the total (Payment Plans › "% off"), added to any ROI code, as on the web.
+        if (!$isRegistration) {
+            $planPctOff = (new PlanCatalogueService())->purchasePercentOff(
+                $projectId, $plan, (int) ($in['plot_id'] ?? 0), (int) ($in['house_type_id'] ?? 0)
+            );
+            $roi_percent         += $planPctOff;
+            $roi_discount_amount += round($authoritativeGross * $planPctOff / 100, 2);
+        }
+
         // ── Broker → Investor upgrade credit + gating ────────────────────────
         $isUpgradePurchase = ((string) ($in['upgradeToInvestor'] ?? '0') === '1') && !$isRegistration && $soldUnits > 0;
         $userIsBroker = (($user['broker_investor'] ?? '') === 'Broker');
@@ -209,7 +218,9 @@ class PurchaseGatewayService
         // Part / 90-day / Company Instl. have a fixed or bracketed first payment: charge the server's
         // figure, never the amount the app sent (a token amount would otherwise book inventory).
         if (!$isRegistration && in_array($plan, ['part', '90day', 'emi'], true)) {
-            $expectedToday = (new PlanCatalogueService())->minimumFirstPayment($projectId, $plan, $soldUnits, $coupon_amount);
+            $catalogue     = new PlanCatalogueService();
+            $floorKind     = $catalogue->planKindForPurchase($projectId, (int) ($in['plot_id'] ?? 0), (int) ($in['house_type_id'] ?? 0)) === 'shop' ? 'shop' : 'plot';
+            $expectedToday = $catalogue->minimumFirstPayment($projectId, $plan, $soldUnits, $coupon_amount, $floorKind);   // shop plots: the Shop plans
             if ($expectedToday !== null) {
                 $amount = (int) round($expectedToday);
                 $calculated_balance = max(0, $netBilled - $amount);

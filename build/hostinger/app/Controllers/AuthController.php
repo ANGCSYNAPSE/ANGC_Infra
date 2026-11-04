@@ -544,6 +544,20 @@ class AuthController extends BaseController
                     return redirect()->back()->withInput()->with('error', $msg);
                 }
 
+                // Plain investors (not sub-brokers) cannot add anyone below them.
+                helper('team');
+                if ($sponsorRow && is_plain_investor($sponsorRow)) {
+                    $msg = 'This referral link cannot be used to register. Please ask your broker for a valid referral link.';
+                    if ($this->request->isAJAX()) {
+                        return $this->response->setJSON([
+                            'success' => false,
+                            'errors'  => ['_general' => $msg],
+                            'csrf'    => ['csrf_token_name' => csrf_token(), 'csrf_hash' => csrf_hash()],
+                        ]);
+                    }
+                    return redirect()->back()->withInput()->with('error', $msg);
+                }
+
                 // Company teams: resolve the ?t=<memberId> attribution tag. It is
                 // only honoured when the tagged user is an AGENT belonging to the
                 // sponsoring company; otherwise ignored. The customer is still

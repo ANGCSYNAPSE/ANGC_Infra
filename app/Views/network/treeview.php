@@ -178,7 +178,7 @@
             const hasChildren = node.children && node.children.length > 0;
             const cardId = `node-${node.id}`;
             const isBroker = node.broker_investor === 'Broker';
-            const roleBadgeClass = isBroker ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700';
+            const roleBadgeClass = isBroker ? 'bg-indigo-100 text-indigo-700' : (node.broker_investor === 'Sub-Broker' ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700');
 
             // Archived (soft-deleted) members stay in the tree, on purpose —
             // they still stand in for what their downline used to report up

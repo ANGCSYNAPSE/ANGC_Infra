@@ -163,7 +163,10 @@ window.PlanEngine = (function () {
                 const cumulative = financed * share;
                 const amount     = cumulative - paidSoFar;
                 paidSoFar = cumulative;
-                return { no: ++n, due_date: addDays(start, offset), amount: round2(amount), offset_days: offset };
+                const row = { no: ++n, due_date: addDays(start, offset), amount: round2(amount), offset_days: offset };
+                if (item.label) row.label = String(item.label);               // stage name, as the PHP engine
+                if (item.timeline_label) row.when = String(item.timeline_label);
+                return row;
             });
             return absorbRemainder(out, financed);
         }

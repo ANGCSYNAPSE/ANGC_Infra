@@ -19,7 +19,7 @@ class UserModel extends Model
                                  'total_withdrawal_amount', 'total_withdrawal_done', 'withdrawal_new_request_count', 'withdrawal_request_processed', 'todays_team_volume', 
                                  'total_direct_income', 'total_passup_income', 'total_team_purchase', 'total_team_size',
                                 'todays_powerleg', 'todays_weaklegs', 'powerleg_id','sold_units', 'is_blocked_for_cn',
-                                'active_credit_note', 'is_gst_registered', 'upgraded_from_broker', 'upgraded_from_broker', 'is_partial_pay_allowed', 'set_partial_payment', 'broker_url_enabled', 'can_create_creditnote', 'can_upgrade_rank', 'can_pay_with_income', 'refund_request_enabled', 'online_kyc_enabled', 'commission_lien_balance', 'user_kind', 'entity_type', 'converted_at', 'parent_company_id', 'sourced_by_member', 'deleted_by', 'commission_reassign_to', 'is_ledger_account'];
+                                'active_credit_note', 'is_gst_registered', 'upgraded_from_broker', 'upgraded_from_broker', 'is_partial_pay_allowed', 'set_partial_payment', 'broker_url_enabled', 'can_create_creditnote', 'can_upgrade_rank', 'can_pay_with_income', 'is_sub_broker', 'can_promote_sub_broker', 'refund_request_enabled', 'online_kyc_enabled', 'commission_lien_balance', 'user_kind', 'entity_type', 'converted_at', 'parent_company_id', 'sourced_by_member', 'deleted_by', 'commission_reassign_to', 'is_ledger_account'];
     protected $returnType = 'array';
     protected $useTimestamps = true; // Use created_at and updated_at
     protected $createdField = 'created_at';
@@ -97,7 +97,7 @@ class UserModel extends Model
      */
     public function getUsersWithsponsor($sponsor_id = null)     //Pass Project ID as well to match the percentage for multiple projects
     {
-        return $this->select('users.id, users.ref_code, users.first_name, users.last_name, users.email, users.mobile, users.status, users.total_purchase_value, CAST(users.created_at AS DATE) as created_at, ranks.rank_value as rankvalue, ranks.rank_name as rankname, roles.name as role_name')
+        return $this->select('users.id, users.ref_code, users.first_name, users.last_name, users.email, users.mobile, users.status, users.total_purchase_value, users.broker_investor, users.is_sub_broker, CAST(users.created_at AS DATE) as created_at, ranks.rank_value as rankvalue, ranks.rank_name as rankname, roles.name as role_name')
                     ->join('roles', 'roles.id = users.role_id')
                     ->join('ranks', 'ranks.rank_id = users.rank_id')
                     ->where('users.sponsor_id', $sponsor_id)
@@ -112,7 +112,7 @@ class UserModel extends Model
      */
     public function getUnPaidUsersWithsponsor($sponsor_id = null)     //Pass Project ID as well to match the percentage for multiple projects
     {
-        return $this->select('users.id, users.ref_code, users.first_name, users.last_name, users.email, users.mobile, users.status, users.total_purchase_value, CAST(users.created_at AS DATE) as created_at, ranks.rank_value as rankvalue, ranks.rank_name as rankname, roles.name as role_name')
+        return $this->select('users.id, users.ref_code, users.first_name, users.last_name, users.email, users.mobile, users.status, users.total_purchase_value, users.broker_investor, users.is_sub_broker, CAST(users.created_at AS DATE) as created_at, ranks.rank_value as rankvalue, ranks.rank_name as rankname, roles.name as role_name')
                     ->join('roles', 'roles.id = users.role_id')
                     ->join('ranks', 'ranks.rank_id = users.rank_id')
                     ->where('users.sponsor_id', $sponsor_id)

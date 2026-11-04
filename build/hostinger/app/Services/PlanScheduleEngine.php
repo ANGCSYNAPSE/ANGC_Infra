@@ -249,12 +249,16 @@ class PlanScheduleEngine
                 $paidSoFar  = $cumulative;
                 $n++;
 
-                $out[] = [
+                $row = [
                     'no'          => $n,
                     'due_date'    => $this->addDays($start, $offset),
                     'amount'      => $this->round2($amount),
                     'offset_days' => $offset,
                 ];
+                // a stage's own name and "when" (Payment Plans › In stages), only when the admin gave them
+                if (($item['label'] ?? '') !== '')          { $row['label'] = (string) $item['label']; }
+                if (($item['timeline_label'] ?? '') !== '') { $row['when']  = (string) $item['timeline_label']; }
+                $out[] = $row;
             }
 
             return $this->absorbRemainder($out, $financed);

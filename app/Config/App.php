@@ -17,7 +17,15 @@ class App extends BaseConfig
      * E.g., http://example.com/
      */
     public string $baseURL = 'https://gsiplgroup.com/';
-    // public string $baseURL = 'https://task.test/';
+
+    public function __construct()
+    {
+        if (PHP_SAPI === 'cli-server') {
+            $this->baseURL = 'http://localhost:' . (int) $_SERVER['SERVER_PORT'] . '/';
+        }
+
+        parent::__construct();
+    }
 
     /**
      * Allowed Hostnames in the Site URL other than the hostname in the baseURL.

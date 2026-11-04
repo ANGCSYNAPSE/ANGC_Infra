@@ -55,15 +55,33 @@ if (!function_exists('member_shows_network')) {
      * Income, Withdrawals (sidebar) and the Volume / Income / Wallet cards
      * (dashboard).
      *
-     * BROKERS always see them (their whole business is the network, so the
-     * sections are shown from the start). INVESTORS see them only once they
-     * have someone below them, otherwise they are zero-value clutter.
+     * BROKERS and SUB-BROKERS always see them. Plain INVESTORS never do: they
+     * cannot recruit (see is_plain_investor). Anyone else (NA) once they have a
+     * downline.
      */
     function member_shows_network(): bool
     {
-        if (strtolower((string) session()->get('broker_investor')) === 'broker') {
+        if (strtolower((string) session()->get('broker_investor')) === 'broker' || session()->get('is_sub_broker')) {
             return true;
+        }
+        if (is_plain_investor()) {
+            return false;
         }
         return member_has_downline();
     }
 }
+
+if (!function_exists('is_plain_investor')) {
+    /**
+     * An investor who is not a sub-broker: cannot add anyone below them, and has no
+     * rank, team, income, withdrawals or referral codes. Pass a users row to check
+     * someone else; defaults to the logged-in member (session).
+     */
+    function is_plain_investor(?array $user = null): bool
+    {
+        $type = $user === null ? session()->get('broker_investor') : ($user['broker_investor'] ?? '');
+        $sub  = $user === null ? session()->get('is_sub_broker') : ($user['is_sub_broker'] ?? 0);
+        return strtolower((string) $type) === 'investor' && (int) $sub !== 1;
+    }
+}
+

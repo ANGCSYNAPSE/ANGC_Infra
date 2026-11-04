@@ -129,7 +129,7 @@
                                 </div>
                                 <div class="card-body p-4 flex-grow-1">
                                     <h5 class="fw-bold text-dark mb-1"><?= esc($proj['project_name']) ?></h5>
-                                    <p class="text-muted small mb-3"><i class="uil uil-location-point text-primary me-1"></i> <?= esc($proj['city'] ?? 'Location TBD') ?>, <?= esc($proj['state'] ?? '') ?></p>
+                                    <p class="text-muted small mb-3"><i class="uil uil-location-point text-primary me-1"></i> <?php helper('project'); ?><?= esc(project_address($proj)) ?: 'Location TBD' ?></p>
                                     
                                     <div class="mb-4">
                                         <div class="d-flex justify-content-between mb-1">
@@ -143,6 +143,9 @@
                                         <div class="col-6"><div class="p-2 bg-light rounded-3"><small class="d-block text-muted fw-bold">SIZE</small><span class="fw-bold"><?= $proj['project_size'] ?> <?= $proj['project_size_unit'] ?></span></div></div>
                                         <div class="col-6"><div class="p-2 bg-light rounded-3"><small class="d-block text-muted fw-bold">BASE PRICE</small><span class="fw-bold text-primary">₹<?= number_format($proj['unit_base_price']) ?></span></div></div>
                                     </div>
+                                    <button type="button" class="pv-btn w-100 justify-content-center mt-2" data-project-value="<?= (int) $proj['id'] ?>" data-project-name="<?= esc($proj['project_name'], 'attr') ?>">
+                                        <i class="bi bi-currency-rupee"></i> Approx. project value
+                                    </button>
                                 </div>
                                 <div class="card-footer bg-white border-top p-3">
                                     <div class="d-flex gap-2">
@@ -224,6 +227,7 @@
                     </div>
                 </div>
             </div>
+            <?= view('partials/project_value') ?>
             <?= view('layouts/adminfooter.php') ?>
         </div>
     </div>

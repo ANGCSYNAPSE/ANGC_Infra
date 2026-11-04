@@ -637,7 +637,7 @@ class UserController extends BaseController
         // the shared active-link highlighter (see Routes.php). The old
         // ?type= query form still works for anything else that links here.
         $type = strtolower(trim((string) ($typeSegment ?? $this->request->getGet('type'))));
-        if (!in_array($type, ['investor', 'broker'], true)) {
+        if (!in_array($type, ['investor', 'broker', 'subbroker'], true)) {
             $type = '';
         }
 
@@ -847,7 +847,7 @@ class UserController extends BaseController
                 // Format the status for display
                 // $row[] = ucfirst(esc($record->status));
                 $row[] = esc($record->verified);
-                $row[] = esc($record->broker_investor);
+                $row[] = esc($record->broker_investor === 'Investor' && (int) ($record->is_sub_broker ?? 0) === 1 ? 'Sub-Broker' : $record->broker_investor);
                 $row[] = esc($record->rank_name);
                 $row[] = esc($record->active_credit_note ?? 2);         // index 12
                 $row[] = esc($record->is_partial_pay_allowed ?? 0);     // index 13: team partial pay

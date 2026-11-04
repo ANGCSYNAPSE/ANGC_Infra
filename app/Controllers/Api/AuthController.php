@@ -124,6 +124,10 @@ class AuthController extends BaseApiController
         if (!$sponsor) {
             return $this->validationError(['sponsor' => 'The referral code does not match any member.']);
         }
+        helper('team');
+        if (is_plain_investor($sponsor)) {   // plain investors cannot add anyone below them
+            return $this->validationError(['sponsor' => 'This referral code cannot be used to register. Please ask your broker for a valid referral link.']);
+        }
 
         $defaultRole = $this->roles->where('name', 'User')->first();
         $defaultRank = $this->ranks->where('rank_name', 'User')->first();
@@ -214,6 +218,10 @@ class AuthController extends BaseApiController
         $sponsor = $this->users->where('ref_code', $ref16)->first();
         if (!$sponsor) {
             return $this->fail('This referral code does not match any member.', 422, null, 'referral_invalid');
+        }
+        helper('team');
+        if (is_plain_investor($sponsor)) {
+            return $this->fail('This referral link cannot be used to register. Please ask your broker for a valid referral link.', 422, null, 'referral_invalid');
         }
 
         return $this->ok([

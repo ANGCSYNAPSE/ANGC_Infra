@@ -141,16 +141,18 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .pf-cc {
     position: relative; width: 100%; max-width: 500px;
     border-radius: 16px; padding: 20px 22px 18px; color: #fff;
+    /* same card the member sees on his own profile (angc-member.css), for every member type */
     background:
-        linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%),
-        linear-gradient(135deg, #d94a2b 0%, #222222 55%, #333333 100%);
-    border: 1px solid rgba(255,255,255,.22);
-    box-shadow: 0 14px 36px rgba(0,0,0,.40), inset 0 1px 0 rgba(255,255,255,.18);
+        radial-gradient(circle at 88% -10%, rgba(191, 224, 251, .42), transparent 52%),
+        radial-gradient(circle at -8% 112%, rgba(207, 190, 238, .34), transparent 50%),
+        linear-gradient(135deg, #2c2d32 0%, #1b1c1f 48%, #0e0e10 100%);
+    border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 18px 40px rgba(28, 28, 30, .28);
     overflow: hidden;
 }
-.pf-cc-sheen { position: absolute; top: -60%; left: -25%; width: 55%; height: 220%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent); transform: rotate(18deg); pointer-events: none; }
+.pf-cc-sheen { position: absolute; top: -60%; left: -25%; width: 55%; height: 220%; background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, .12), transparent 60%); transform: rotate(18deg); pointer-events: none; }
 .pf-cc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 16px; position: relative; z-index: 1; }
-.pf-cc-chip { width: 44px; height: 32px; border-radius: 7px; flex-shrink: 0; background: linear-gradient(135deg, #f0dba3, #e2b84d 55%, #8a6414); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); position: relative; }
+.pf-cc-chip { width: 44px; height: 32px; border-radius: 7px; flex-shrink: 0; background: #EAD58A; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); position: relative; }
 .pf-cc-chip::before, .pf-cc-chip::after { content:''; position:absolute; left:6px; right:6px; height:1px; background: rgba(0,0,0,.22); }
 .pf-cc-chip::before { top: 11px; } .pf-cc-chip::after { top: 20px; }
 .pf-cc-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -169,7 +171,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .pf-cc-avatar { width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); object-fit: cover; display: block; background: rgba(255,255,255,.2); box-shadow: 0 4px 14px rgba(0,0,0,.35); flex-shrink: 0; }
 .pf-cc-meta { text-align: right; flex-shrink: 0; }
 .pf-cc-rank { font-size: .82rem; font-weight: 700; line-height: 1.2; }
-.pf-cc-pct { display: inline-block; font-size: .72rem; font-weight: 700; color: #f0dba3; margin-left: 2px; }
+.pf-cc-pct { display: inline-block; font-size: .72rem; font-weight: 700; color: #EAD58A; margin-left: 2px; }
 .pf-cc-contact { position: relative; z-index: 1; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: .76rem; color: rgba(255,255,255,.85); }
 .pf-cc-contact > span { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; }
 .pf-cc-contact > span > .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -508,7 +510,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                 <div class="pf-cc-chip"></div>
                                 <div class="pf-cc-badges">
                                     <?php if (!empty($user['broker_investor']) && $user['broker_investor'] != 'NA'): ?>
-                                        <span class="pf-cc-badge is-type"><?= esc($user['broker_investor']) ?></span>
+                                        <span class="pf-cc-badge is-type"><?= esc($user['broker_investor'] === 'Investor' && (int) ($user['is_sub_broker'] ?? 0) === 1 ? 'Sub-Broker' : $user['broker_investor']) ?></span>
                                     <?php endif; ?>
                                     <span class="pf-cc-badge <?= in_array($v, ['3','4','6','7','8','9','10','11']) ? 'is-verified' : ($v == '5' ? 'is-rejected' : 'is-pending') ?>">
                                         <?= in_array($v, ['3','4','6','7','8','9','10','11']) ? '✓' : ($v == '5' ? '✗' : '⏳') ?> <?= esc($verifiedLabel[0]) ?>
@@ -1226,6 +1228,46 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                 </div>
                             </div>
                             <?php endif; // end: pay with income ?>
+
+                            <!-- Sub-broker: a broker may promote his direct investors (power off by default); an investor can be made / unmade a sub-broker -->
+                            <?php
+                                $sbType  = (string) ($user['broker_investor'] ?? '');
+                                $sbField = $sbType === 'Broker' ? 'can_promote_sub_broker' : ($sbType === 'Investor' ? 'is_sub_broker' : '');
+                            ?>
+                            <?php if ($sbField !== ''):
+                                $sbOn = (int) ($user[$sbField] ?? 0) === 1;
+                                // a sub-broker with members below him cannot go back to investor (enforced in ProfileController::toggleSubBroker)
+                                $sbLocked = $sbField === 'is_sub_broker' && $sbOn && !empty($user['ref_code'])
+                                    && \Config\Database::connect()->table('users')->where('sponsor_id', $user['ref_code'])->countAllResults() > 0;
+                            ?>
+                            <div class="pf-card">
+                                <div class="pf-card-head">
+                                    <h4 class="pf-card-title"><span class="ct-icon"><i class="uil uil-sitemap"></i></span> Sub-Broker</h4>
+                                </div>
+                                <div class="pf-card-body">
+                                    <p style="font-size:.83rem;color:var(--muted);margin-bottom:14px;">
+                                        <?= $sbField === 'can_promote_sub_broker'
+                                            ? 'Allow this broker to turn the investors he invited into <strong>sub-brokers</strong>, who can then add investors below them.'
+                                            : 'A sub-broker gets rank, My Team, Income, Withdrawals and referral codes, so he can add investors below him.' ?>
+                                    </p>
+                                    <div style="padding:10px 12px;background:#f8fafc;border:1px dashed var(--border);border-radius:var(--r-sm);">
+                                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:0;">
+                                            <span class="vu-switch">
+                                                <input type="checkbox" id="vuSubBrokerToggle" <?= $sbOn ? 'checked' : '' ?> <?= $sbLocked ? 'disabled' : '' ?>
+                                                       data-user-id="<?= (int) $user['id'] ?>" data-field="<?= $sbField ?>"
+                                                       onchange="vuToggleSubBroker(this)">
+                                                <span class="vu-switch-track"></span>
+                                                <span class="vu-switch-thumb"></span>
+                                            </span>
+                                            <span style="font-size:.74rem;font-weight:600;color:var(--ink);">
+                                                <?= $sbField === 'can_promote_sub_broker' ? 'Can make <strong>sub-brokers</strong>' : 'This investor is a <strong>sub-broker</strong>' ?>
+                                            </span>
+                                        </label>
+                                        <div id="vuSubBrokerToggleHint" style="font-size:.66rem;color:var(--faint);margin-top:6px;padding-left:52px;line-height:1.5;"><?= $sbLocked ? 'Has members below him, so he stays a sub-broker.' : '' ?></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif; // end: sub-broker ?>
 
 
                             <!-- Verification Actions -->
@@ -2194,7 +2236,6 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 <!-- <script src="<?= base_url('assets/libs/jquery/jquery.min.js') ?>"></script>
 <script src="<?= base_url('assets/libs/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>  -->
 
-<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
 <script src="<?= base_url('assets/js/vendor.min.js') ?>"></script>
 <script src="<?= base_url('assets/js/app.js?v=20261026') ?>"></script>
@@ -2208,6 +2249,21 @@ function pfTab(name, btn) {
     if (panel) panel.classList.add('active');
     if (btn)   btn.classList.add('active');
 }
+
+/* Each tab click adds a history entry (#tab), so browser / phone Back returns to the previous tab. */
+(function () {
+    const tabs = Array.from(document.querySelectorAll('.pf-tab'));
+    const nameOf = b => ((b.getAttribute('onclick') || '').match(/pfTab\('([^']+)'/) || [])[1];
+    tabs.forEach(b => b.addEventListener('click', () => {
+        const n = nameOf(b);
+        if (n && location.hash !== '#' + n) history.pushState(null, '', '#' + n);
+    }));
+    window.addEventListener('popstate', () => {
+        const n = location.hash.slice(1);
+        const b = tabs.find(t => nameOf(t) === n && document.getElementById('panel-' + n)) || tabs[0];
+        if (b) pfTab(nameOf(b), b);
+    });
+})();
 
 /* ── Copy referral URL to clipboard ── */
 function vuCopyRef(text, btn) {
@@ -2399,6 +2455,34 @@ function vuToggleRankUpgrade(el) {
             const msg = (res.payload && res.payload.message) ? res.payload.message : 'Could not save the change.';
             if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = msg; }
         }
+    })
+    .catch(() => {
+        el.disabled = false;
+        el.checked = !el.checked;
+        if (hint) { hint.style.color = '#dd5c7a'; hint.textContent = 'Network error. Please try again.'; }
+    });
+}
+
+/* ── Admin toggle: sub-broker (investor) / power to make sub-brokers (broker) ── */
+function vuToggleSubBroker(el) {
+    const hint = document.getElementById('vuSubBrokerToggleHint');
+    const fd = new FormData();
+    fd.append('selectedId', el.getAttribute('data-user-id'));
+    fd.append('field', el.getAttribute('data-field'));
+    fd.append('enabled', el.checked ? 1 : 0);
+    const csrfInput = document.querySelector('input[name^="csrf_"]');
+    if (csrfInput && csrfInput.name && csrfInput.value) fd.append(csrfInput.name, csrfInput.value);
+    el.disabled = true;
+    fetch('<?= site_url('profile/toggleSubBroker') ?>', { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+    .then(async r => ({ ok: r.ok, payload: await r.json().catch(() => null) }))
+    .then(res => {
+        el.disabled = false;
+        if (res.payload && res.payload.csrf_name && res.payload.csrf_hash) {
+            document.querySelectorAll('input[name^="csrf_"]').forEach(i => { i.name = res.payload.csrf_name; i.value = res.payload.csrf_hash; });
+        }
+        const ok = res.ok && res.payload && res.payload.ok;
+        if (!ok) el.checked = !el.checked;
+        if (hint) { hint.style.color = ok ? '#43a88f' : '#dd5c7a'; hint.textContent = (res.payload && res.payload.message) || 'Could not save the change.'; }
     })
     .catch(() => {
         el.disabled = false;

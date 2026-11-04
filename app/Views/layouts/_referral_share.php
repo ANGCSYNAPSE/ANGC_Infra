@@ -129,11 +129,12 @@ if (! (function_exists('referral_share_enabled') ? referral_share_enabled() : tr
     var ov = document.getElementById('refShareOverlay');
     if (ov) ov.addEventListener('click', function (e) { if (e.target === ov) refShareClose(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') refShareClose(); });
-    ['copyBrButton','copyInButton','copyBr2Button','copyIn2Button'].forEach(function (id) {
-      var b = document.getElementById(id);
+    // one page-wide listener, so code buttons swapped in by the topbar's live refresh still open the sheet
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('#copyBrButton,#copyInButton,#copyBr2Button,#copyIn2Button,#copyBr3Button');
       if (!b) return;
-      b.addEventListener('click', function (e) { e.preventDefault(); e.stopImmediatePropagation(); window.refShareOpen(b.dataset.id); }, true);
-    });
+      e.preventDefault(); e.stopImmediatePropagation(); window.refShareOpen(b.dataset.id);
+    }, true);
   });
 })();
 </script>

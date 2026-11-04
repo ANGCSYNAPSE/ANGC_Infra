@@ -104,6 +104,8 @@
         .pp-btn-action.view:hover { background: var(--pp-warning); color: #fff; }
         .pp-btn-action.tree { background: var(--pp-accent-light); color: var(--pp-accent); border-color: #c8d5fb; }
         .pp-btn-action.tree:hover { background: var(--pp-accent); color: #fff; }
+        .pp-btn-action.promote { background: #e6f4ef; color: #2f8a72; border-color: #bfe6da; }
+        .pp-btn-action.promote:hover { background: #2f8a72; color: #fff; }
 
         /* DataTables overrides */
         .dataTables_wrapper .dataTables_filter input { border: 1.5px solid var(--pp-border) !important; border-radius: var(--pp-radius-xs) !important; padding: 6px 12px 6px 34px !important; font-size: .825rem !important; font-family: 'DM Sans', sans-serif !important; outline: none !important; background: #f7f8fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238fa0b8' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center !important; transition: border-color .2s, box-shadow .2s !important; }
@@ -177,8 +179,21 @@
                                     <div class="pp-card-title-icon"><i class="bi bi-people-fill"></i></div>
                                     View All Verified Users
                                 </div>
+                                <?php
+                                    // Admin: share his broker link to add brokers below him (same link rule as the topbar's Broker Code).
+                                    if (session()->get('isAdmin')):
+                                        $adShort = trim((string) session()->get('tinyurl'));
+                                        $adRef   = trim((string) session()->get('ref'));
+                                        $adBrUrl = preg_match('/^[A-Za-z0-9_-]{1,64}$/', $adShort) ? site_url('a/' . rawurlencode($adShort))
+                                                 : ($adRef !== '' ? site_url('register?ref=' . rawurlencode($adRef . 'br')) : '');
+                                        if ($adBrUrl !== ''):
+                                ?>
+                                    <button type="button" class="topbar-btn topbar-btn-warning ms-auto" id="copyBr3Button" data-id="<?= esc($adBrUrl, 'attr') ?>" title="Share your broker link to add brokers below you">
+                                        <i class="bi bi-briefcase-fill me-1"></i> Broker Code
+                                    </button>
+                                <?php endif; endif; ?>
                             </div>
-                            <div class="pp-card-body">
+                            <div class="pp-card-body" data-live="team-direct">
                                 <?= csrf_field() ?>
                                 <table id="directTeamTable" class="table table-responsive" style="width:100%">
                                     <thead>
@@ -236,6 +251,20 @@
                                             
                                             echo '<td><span class="pp-doc-mono">' . htmlspecialchars($user['created_at']) . '</span></td>';
                                             
+                                            // Sub-broker: badge once promoted; a "make" button for brokers the admin allowed
+                                            $subBrokerHtml = '';
+                                            if (($user['broker_investor'] ?? '') === 'Investor') {
+                                                if ((int) ($user['is_sub_broker'] ?? 0) === 1) {
+                                                    $subBrokerHtml = '<span class="pp-status-badge success" title="Sub-broker">Sub-broker</span>';
+                                                } elseif ((int) session()->get('can_promote_sub_broker') === 1 && session()->get('broker_investor') === 'Broker') {
+                                                    $subBrokerHtml = '<form method="post" action="' . site_url('team/make-sub-broker') . '" style="display:contents"'
+                                                        . ' data-confirm="' . esc($fullName . ' will be able to add investors below him and will get rank, team, income and withdrawals. Only the admin can undo this.', 'attr') . '"'
+                                                        . ' data-confirm-title="Make sub-broker" data-confirm-tone="warning" data-confirm-ok="Make sub-broker">'
+                                                        . csrf_field() . '<input type="hidden" name="user_id" value="' . (int) $user['id'] . '">'
+                                                        . '<button type="submit" class="pp-btn-action promote" data-bs-toggle="tooltip" data-bs-placement="top" title="Make Sub-Broker"><i class="bi bi-person-badge-fill" data-keep-icon></i></button></form>';
+                                                }
+                                            }
+
                                             // Options Actions
                                             echo '<td>
                                                     <div class="pp-actions">
@@ -245,6 +274,7 @@
                                                         <a href="' . $treeUrl . '" class="pp-btn-action tree" data-bs-toggle="tooltip" data-bs-placement="top" title="View Tree">
                                                             <i class="bi bi-diagram-3-fill" data-keep-icon></i>
                                                         </a>
+                                                        ' . $subBrokerHtml . '
                                                     </div>
                                                   </td>';
                                             echo '</tr>';
@@ -265,7 +295,6 @@
 <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="<?= base_url('assets/libs/datatables.net/js/jquery.dataTables.min.js') ?>"></script>
 <script src="<?= base_url('assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') ?>"></script>
 <script src="<?= base_url('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') ?>"></script>
@@ -282,7 +311,9 @@
 
 <script>
     "use strict";
-    $(document).ready(function () {
+    // Also run again when the topbar swaps in a fresh team table (a member was promoted, joined or paid).
+    function initDirectTeam() {
+        if ($.fn.dataTable.isDataTable('#directTeamTable')) return;   // table not swapped this time
         // Initialize tooltips for the action buttons
         $('[data-bs-toggle="tooltip"]').tooltip();
 
@@ -313,7 +344,9 @@
                 zeroRecords: "No matching records found."
             }
         });
-    });
+    }
+    $(document).ready(initDirectTeam);
+    document.addEventListener('gs:live-swapped', initDirectTeam);
 </script>
 
 </body>

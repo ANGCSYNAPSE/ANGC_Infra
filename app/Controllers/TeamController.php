@@ -56,6 +56,28 @@ class TeamController extends BaseController
     }
 
     /**
+     * A broker turns an investor he invited himself into a sub-broker. Only when an
+     * admin has given him that power (can_promote_sub_broker). Undo is admin-only.
+     */
+    public function makeSubBroker()
+    {
+        $me       = $this->userModel->find((int) session()->get('user_id'));
+        $investor = $this->userModel->find((int) $this->request->getPost('user_id'));
+
+        if (!$me || ($me['broker_investor'] ?? '') !== 'Broker' || (int) ($me['can_promote_sub_broker'] ?? 0) !== 1) {
+            return redirect()->to('/team/direct')->with('error', 'You are not allowed to make sub-brokers. Please ask the admin.');
+        }
+        if (!$investor || (string) $investor['sponsor_id'] !== (string) $me['ref_code'] || ($investor['broker_investor'] ?? '') !== 'Investor') {
+            return redirect()->to('/team/direct')->with('error', 'You can only promote investors you invited yourself.');
+        }
+        if ((int) ($investor['is_sub_broker'] ?? 0) !== 1) {
+            $this->userModel->update($investor['id'], ['is_sub_broker' => 1]);
+            (new \App\Models\ActivityLogModel())->logActivity('Made user #' . $investor['id'] . ' a sub-broker', 'team', (int) $investor['id']);
+        }
+        return redirect()->to('/team/direct')->with('success', esc($investor['first_name'] . ' ' . $investor['last_name']) . ' is now a sub-broker.');
+    }
+
+    /**
      * Lists all Direct Team Members.
      */
     public function myUnPaid()

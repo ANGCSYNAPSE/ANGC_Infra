@@ -170,6 +170,8 @@ class MilestonePlanService
     /** The booking amount of the house Milestone / plot Staged plan (Settings > Payment Plans), or null for stage 1's own share. */
     public function bookingFor(int $projectId, string $kind): ?float
     {
+        // a shop plot pays the plots' Staged Plan (the Shop set has no staged plan of its own)
+        $kind = $kind === 'shop' ? 'plot' : $kind;
         return (new PlanCatalogueService())->milestoneBooking($projectId, in_array($kind, ['plot', 'rental'], true) ? $kind : 'housing');
     }
 

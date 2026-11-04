@@ -46,6 +46,20 @@ class ProjectController extends BaseController
     }
 
     /**
+     * AJAX: the project's value — total, available, on hold, booked and sold, and the money received — read
+     * live from the database each time (ProjectPlotModel::valueForProject). The "Total project value" popup
+     * asks for it when opened and again every few seconds while it stays open.
+     */
+    public function value(int $id)
+    {
+        if (! $this->projectModel->find($id)) {
+            return $this->response->setStatusCode(404)->setJSON(['error' => 'Project not found.']);
+        }
+
+        return $this->response->setJSON((new \App\Models\ProjectPlotModel())->valueForProject($id));
+    }
+
+    /**
      * Set a project's lifecycle status (Active / Disabled / Sold Out / Completed).
      *
      * Only an ACTIVE project accepts a NEW purchase. Every other state still lets
@@ -226,6 +240,9 @@ class ProjectController extends BaseController
             $houseRows = [];
             $stageRows = [];
             $plotStageRows = [];
+            // Ready-made house types are off for now (the form no longer posts them): houses are designed by the buyer
+            // (House builder). Saved ones are left as they are.
+            $houseTypesPosted = $this->request->getPost('house_name') !== null;
             if ($isHousing) {
                 // (the plot rate is required for housing too: a house's plot cost is size x this rate unless overridden)
                 $names = (array) ($this->request->getPost('house_name') ?? []);
@@ -292,7 +309,7 @@ class ProjectController extends BaseController
                         'index' => $i,
                     ];
                 }
-                if (!$houseRows) {
+                if ($houseTypesPosted && !$houseRows) {
                     return redirect()->back()->withInput()->with('error', 'Add at least one house type for a housing project.');
                 }
 
@@ -413,6 +430,12 @@ class ProjectController extends BaseController
                 'khasra_number'         => null // Migration cleanup: explicitly set to null
             ];
 
+            // House builder (Price List): what a buyer's house is priced from. A form without it keeps the saved settings.
+            $hbJson = $this->request->getPost('house_builder_json');
+            if ($hbJson !== null && $this->db->fieldExists('house_builder', 'projects')) {
+                $projectData['house_builder'] = json_encode(\App\Services\HouseBuilderService::clean((array) (json_decode((string) $hbJson, true) ?: [])), JSON_UNESCAPED_UNICODE);
+            }
+
             // The form no longer posts units_sold (plots track their own sales);
             // keep whatever is stored on edit rather than resetting it to 0.
             if ($this->request->getPost('units_sold') !== null) {
@@ -517,7 +540,7 @@ class ProjectController extends BaseController
                         return redirect()->back()->withInput()->with('error', $label . "the {$what} must be a number of feet.");
                     }
                 }
-                if ($effType === 'housing' && $house === '') {
+                if ($effType === 'housing' && $house === '' && $houseTypesPosted) {
                     return redirect()->back()->withInput()->with('error', $label . 'choose the house type for this run of houses.');
                 }
                 if ($house !== '' && !in_array($house, array_column($houseRows, 'name'), true)) {
@@ -656,7 +679,7 @@ class ProjectController extends BaseController
                     }
                     $files = $this->request->getFiles();
                     $keepIds = [];
-                    foreach ($houseRows as $hr) {
+                    foreach ($houseTypesPosted ? $houseRows : [] as $hr) {
                         $plan = $hr['existing_plan'] !== '' ? $hr['existing_plan'] : null;
                         $upl  = $files['house_plan'][$hr['index']] ?? null;
                         if ($upl && $upl->getError() === UPLOAD_ERR_OK && $upl->isValid() && !$upl->hasMoved()) {
@@ -680,8 +703,8 @@ class ProjectController extends BaseController
                             $keepIds[] = (int) $this->db->insertID();
                         }
                     }
-                    // Types removed from the form: drop them unless houses already use them.
-                    $drop = $this->db->table('project_house_types')->select('id')->where('project_id', $projectId)->whereNotIn('id', $keepIds)->get()->getResultArray();
+                    // Types removed from the form: drop them unless houses already use them (only when the form has them).
+                    $drop = ! $houseTypesPosted ? [] : $this->db->table('project_house_types')->select('id')->where('project_id', $projectId)->whereNotIn('id', $keepIds)->get()->getResultArray();
                     foreach ($drop as $d) {
                         if ($this->db->table('project_plots')->where('house_type_id', $d['id'])->countAllResults() > 0) {
                             throw new \RuntimeException('A house type that already has houses cannot be removed.');

@@ -482,7 +482,6 @@
 
     
     <!-- jQuery (Ensure this is loaded before your script) -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
     <script>
         // Load available dates data passed from the controller

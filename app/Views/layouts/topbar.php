@@ -331,6 +331,10 @@ if (true): ?>
                                 $br = $showBroker ? $brokerBtn() : null;
                                 $in = $investorBtn();
                             }
+                            helper('team');
+                            if (is_plain_investor()) {   // plain investors cannot recruit: no referral codes
+                                $br = $in = null;
+                            }
                         }
                     }
                 ?>
@@ -363,7 +367,7 @@ if (true): ?>
                                 <i data-feather="menu"></i>
                             </button>
                         </li>
-                        <li class="d-none d-lg-flex ms-2 topbar-code-item">
+                        <li class="d-none d-lg-flex ms-2 topbar-code-item" data-live="tb-broker-code">
                             <?= $br ?>
                         </li>
                     </ul>
@@ -371,10 +375,10 @@ if (true): ?>
 
                 <!-- Right Side Topbar Menu (Investor + Status + Icons + Profile) -->
                 <ul class="topbar-actions">
-                    <li class="d-none d-lg-flex topbar-code-item">
+                    <li class="d-none d-lg-flex topbar-code-item" data-live="tb-investor-code">
                         <?= $in ?>
                     </li>
-                    <li class="d-none d-lg-flex ms-2">
+                    <li class="d-none d-lg-flex ms-2" data-live="tb-status">
                         <?= $pp ?>
                     </li>
                     <!-- <li class="d-none d-sm-flex ms-2">
@@ -711,12 +715,69 @@ if (true): ?>
                         el.style.display = n > 0 ? '' : 'none';
                     });
                 }
+                var accessSeen = null;
+
+                // Fetch this page again in the background and replace only the areas marked data-live
+                // (side menu, code buttons, status badge, and page areas such as the profile card or team
+                // table). A page the member may no longer open sends them where the server redirects; an
+                // area that appeared or disappeared, which cannot be swapped in place, reloads quietly.
+                function liveRefresh() {
+                    fetch(window.location.href, { credentials: 'same-origin' })
+                        .then(function (r) {
+                            if (r.redirected && new URL(r.url).pathname !== window.location.pathname) { window.location.href = r.url; return null; }
+                            return r.ok ? r.text() : null;
+                        })
+                        .then(function (html) {
+                            if (!html) return;
+                            var doc = new DOMParser().parseFromString(html, 'text/html');
+                            var key = function (el) { return el.getAttribute('data-live'); };
+                            var oldKeys = Array.prototype.map.call(document.querySelectorAll('[data-live]'), key).sort().join();
+                            var newKeys = Array.prototype.map.call(doc.querySelectorAll('[data-live]'), key).sort().join();
+                            if (oldKeys !== newKeys) { window.location.reload(); return; }
+                            Array.prototype.forEach.call(doc.querySelectorAll('[data-live]'), function (fresh) {
+                                var old = document.querySelector('[data-live="' + key(fresh) + '"]');
+                                if (!old) return;
+                                // keep what the member had open: expanded menu groups, highlighted links, the active tab panel
+                                Array.prototype.forEach.call(old.querySelectorAll('.collapse.show[id], .pf-panel.active[id]'), function (o) {
+                                    var n = fresh.querySelector('#' + CSS.escape(o.id));
+                                    if (n) n.classList.add(o.classList.contains('pf-panel') ? 'active' : 'show');
+                                });
+                                Array.prototype.forEach.call(old.querySelectorAll('a.active[href]'), function (o) {
+                                    var n = fresh.querySelector('a[href="' + CSS.escape(o.getAttribute('href')) + '"]');
+                                    if (n) { n.classList.add('active'); n.parentElement.classList.add('active'); }
+                                });
+                                if (old.classList.contains('active')) fresh.classList.add('active');
+                                var node = document.importNode(fresh, true);
+                                old.replaceWith(node);
+                                // scripts inside a swapped area run again (e.g. a table's setup)
+                                Array.prototype.forEach.call(node.querySelectorAll('script'), function (s) {
+                                    var run = document.createElement('script');
+                                    run.textContent = s.textContent;
+                                    s.replaceWith(run);
+                                });
+                            });
+                            if (window.jQuery) {   // app.js's "one menu group open at a time", for the new menu
+                                jQuery('.side-menu li .collapse').on('show.bs.collapse', function (event) {
+                                    jQuery('.side-menu .collapse.show').not(event.target).not(jQuery(event.target).parents('.collapse.show')).collapse('hide');
+                                });
+                            }
+                            document.dispatchEvent(new CustomEvent('gs:live-swapped'));
+                        })
+                        .catch(function () {});
+                }
+
                 function refreshNavCounts() {
-                    
+
                     fetch(NAV_URL, {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}})
                         .then(function (r) { return r.ok ? r.json() : null; })
                         .then(function (d) {
                             if (!d || !d.success) return;
+                            // Something that changes this member's screens changed (sub-broker, powers, status,
+                            // their direct team): quietly swap in the affected areas. The first reply only records the state.
+                            if (d.access) {
+                                if (accessSeen === null) accessSeen = d.access;
+                                else if (d.access !== accessSeen) { accessSeen = d.access; liveRefresh(); }
+                            }
                             if ('my_payments' in d) setNavBadgeClass('nav-badge-my-payments', d.my_payments);
                             if ('my_withdrawals' in d) setNavBadgeClass('nav-badge-my-withdrawals', d.my_withdrawals);
                             if ('stage_a' in d) {
@@ -799,9 +860,9 @@ if (true): ?>
                 function pollCycle() {
                     if (document.hidden) return;            // no background traffic from hidden tabs
                     pollForNew();
+                    refreshNavCounts();                     // also carries the access fingerprint, so it runs every cycle
                     if (!useLiveStream) {
                         refreshBadge();
-                        refreshNavCounts();
                         if ($bell.getAttribute('aria-expanded') === 'true') loadFeed();
                     }
                 }

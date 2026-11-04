@@ -9,6 +9,7 @@
 
 // ── Normalise input (tolerate legacy/empty shapes) ──────────────────────────
 $ledger      = is_array($ledger ?? null) ? $ledger : [];
+$purchasesOnly = !empty($purchasesOnly);   // plain investors: no income / withdrawals / balance until they are sub-brokers
 $debit       = $ledger['debit']  ?? [];
 $credit      = $ledger['credit'] ?? [];
 $purchases   = $ledger['purchases'] ?? [];
@@ -130,17 +131,17 @@ $statusClass = function ($s) {
 
     <div class="lg-head-row">
         <h5 class="lg-title"><i class="fas fa-book"></i>Account Ledger</h5>
-        <p class="lg-sub">Click a total to open its ledger. Purchases are shown by default.</p>
+        <p class="lg-sub"><?= $purchasesOnly ? 'Your purchase payments and instalments.' : 'Click a total to open its ledger. Purchases are shown by default.' ?></p>
     </div>
 
     <!-- Total buttons: each opens its own ledger -->
     <div class="lg-summary" role="group" aria-label="Choose a ledger">
-        <?php foreach ([
+        <?php foreach (array_slice([
             ['purchases',   'Purchases',              $purchaseVerified, 'Verified payments',          'is-purchase'],
             ['income',      'Total Income (Dr)',      $debitTotal,       count($debit) . ' entries',   'is-debit'],
             ['withdrawals', 'Total Withdrawals (Cr)', $creditTotal,      count($credit) . ' entries',  'is-credit'],
             ['balance',     'Closing Balance',        $balance,          'Full Dr / Cr ledger',        'is-bal'],
-        ] as [$key, $label, $total, $hint, $color]): ?>
+        ], 0, $purchasesOnly ? 1 : 4) as [$key, $label, $total, $hint, $color]): ?>
             <button type="button" class="lg-sum-card <?= $color ?>" data-ledger-select="<?= $key ?>"
                     aria-controls="lg-panel-<?= $key ?>" aria-pressed="<?= $key === 'purchases' ? 'true' : 'false' ?>">
                 <span class="lbl"><?= $label ?></span>
@@ -205,6 +206,7 @@ $statusClass = function ($s) {
         <p class="lg-sub" style="margin-top:10px;"><i class="fas fa-info-circle me-1"></i>Purchase payments are separate from your income balance.</p>
     </section>
 
+    <?php if (!$purchasesOnly): ?>
     <!-- ── Income (Dr) / Withdrawals (Cr) ─────────────────────────────── -->
     <?php foreach ([
         ['income',      'lg-dr', 'Dr. — Income (Earnings)',     $debit,  $debitTotal,  'fa-coins',          'No income entries yet.'],
@@ -335,6 +337,7 @@ $statusClass = function ($s) {
             </p>
         <?php endif; ?>
     </section>
+    <?php endif; // !$purchasesOnly ?>
 </div>
 
 <script>

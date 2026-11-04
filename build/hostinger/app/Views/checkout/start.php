@@ -63,7 +63,7 @@ input:focus,select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 
         <?php if ($selected): ?>
           <div class="proj">
             <div class="n"><?= esc($selected['project_name']) ?></div>
-            <div class="l"><?= esc(trim(($selected['city'] ?? '') . (!empty($selected['state']) ? ', ' . $selected['state'] : ''))) ?></div>
+            <div class="l"><?php helper('project'); ?><?= esc(project_address($selected)) ?></div>
           </div>
           <input type="hidden" name="project_id" value="<?= (int) $selected['id'] ?>">
         <?php else: ?>

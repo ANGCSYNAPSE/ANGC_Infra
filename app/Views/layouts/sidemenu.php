@@ -238,7 +238,7 @@
                     // badge beside it.
                     $gsBroker = strtolower((string) session()->get('broker_investor')) === 'broker';
                 ?>
-                <div id="sidebar-menu" class="<?= $gsMember ? 'gs-member' : '' ?>">
+                <div id="sidebar-menu" class="<?= $gsMember ? 'gs-member' : '' ?>" data-live="sidebar">
 
                     <?php
                         // Helper function to determine if current URL matches a given URL
@@ -364,6 +364,7 @@
                                         <li <?php echo $isActive('users/vlist') ? 'class="active"' : ''; ?>><a href="/users/vlist" <?php echo $isActive('users/vlist') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Verified Users</a></li>
                                         <li <?php echo $isActive('users/vlist/investor') ? 'class="active"' : ''; ?>><a href="/users/vlist/investor" style="padding-left:2.4rem;" <?php echo $isActive('users/vlist/investor') ? 'style="padding-left:2.4rem; color: #f45d3d; font-weight: 600;"' : ''; ?>>&#8627; Verified Investors</a></li>
                                         <li <?php echo $isActive('users/vlist/broker') ? 'class="active"' : ''; ?>><a href="/users/vlist/broker" style="padding-left:2.4rem;" <?php echo $isActive('users/vlist/broker') ? 'style="padding-left:2.4rem; color: #f45d3d; font-weight: 600;"' : ''; ?>>&#8627; Verified Brokers</a></li>
+                                        <li <?php echo $isActive('users/vlist/subbroker') ? 'class="active"' : ''; ?>><a href="/users/vlist/subbroker" style="padding-left:2.4rem;" <?php echo $isActive('users/vlist/subbroker') ? 'style="padding-left:2.4rem; color: #f45d3d; font-weight: 600;"' : ''; ?>>&#8627; Verified Sub-Brokers</a></li>
                                         <li <?php echo $isActive('users/list') ? 'class="active"' : ''; ?>><a href="/users/list" <?php echo $isActive('users/list') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Unverified Users</a></li>
                                         <li <?php echo $isActive('users/list-all') ? 'class="active"' : ''; ?>><a href="/users/list-all" <?php echo $isActive('users/list-all') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>All Users</a></li>
                                         <li <?php echo $isActive('users/deleted') ? 'class="active"' : ''; ?>><a href="/users/deleted" <?php echo $isActive('users/deleted') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Deleted Users</a></li>

@@ -66,10 +66,10 @@ class NetworkController extends ResourceController
                 total_purchase_value,
                 total_team_purchase,
                 total_income,
-                broker_investor,
+                IF(broker_investor = "Investor" AND is_sub_broker = 1, "Sub-Broker", broker_investor) AS broker_investor,
                 deleted_at,
                 commission_reassign_to
-            ')
+            ', false)   // unescaped: the IF() labels sub-brokers
             // Ledger-only "shadow" accounts (see add_is_ledger_account_users.sql)
             // are a valid commission destination but must never appear as a
             // node in anyone's tree — that's the whole point of them.

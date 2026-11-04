@@ -18,6 +18,7 @@ class ProjectModel extends Model
     // The fields that are allowed to be filled
     // This protects against mass assignment vulnerabilities
     protected $allowedFields = [
+        'house_builder',            // House builder settings (JSON) — HouseBuilderService
         'project_name',
         'khasra_number',
         'project_size_unit',

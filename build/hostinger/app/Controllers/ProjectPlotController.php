@@ -118,7 +118,9 @@ class ProjectPlotController extends BaseController
             'title'    => 'Inventory',
             'projects' => $projects,
             'project'  => $this->projectModel->find($projectId),
-            'plots'    => $this->plotModel->listForAdmin($filters),
+            // every plot of the project: the filters above the table apply in the browser, instantly, as they change
+            // (the page opens with the ones in the address already applied)
+            'plots'    => $this->plotModel->listForAdmin(['project_id' => $projectId]),
             'stats'    => $this->plotModel->statsForProject($projectId),
             'blocks'   => $this->plotModel->blocksForProject($projectId),
             'khasras'  => $this->plotModel->khasrasForProject($projectId),

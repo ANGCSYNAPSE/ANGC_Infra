@@ -120,8 +120,8 @@ $routes->group('dashboard', function($routes) {
 });
 
 // Add this in app/Config/Routes.php
-$routes->get('api/network/tree/(:segment)', 'NetworkController::getTree/$1', ['filter' => ['auth', 'permission:network:view']]);
-$routes->get('network/view/(:segment)', 'NetworkController::viewTree/$1', ['filter' => ['auth', 'permission:network:view']]);
+$routes->get('api/network/tree/(:segment)', 'NetworkController::getTree/$1', ['filter' => ['auth', 'network', 'permission:network:view']]);
+$routes->get('network/view/(:segment)', 'NetworkController::viewTree/$1', ['filter' => ['auth', 'network', 'permission:network:view']]);
 
 // User Management Routes (requires specific permissions for 'users' module)
 $routes->group('users', ['filter' => ['auth', 'permission:users:view']], function($routes) {
@@ -217,6 +217,7 @@ $routes->group('profile', ['filter' => ['auth', 'permission:profile:view']], fun
     $routes->post('toggleBrokerUrl', 'ProfileController::toggleBrokerUrl', ['filter' => 'permission:profile:edit']); // Admin: grant/revoke Broker URL for an Investor (AJAX)
     $routes->post('toggleCreditNotePermission', 'ProfileController::toggleCreditNotePermission', ['filter' => 'permission:profile:edit']); // Admin: grant/revoke credit-note issuance for a verified user (AJAX)
     $routes->post('toggleRankUpgradePermission', 'ProfileController::toggleRankUpgradePermission', ['filter' => 'permission:profile:edit']); // Admin: grant/revoke downline rank-upgrade rights (AJAX)
+    $routes->post('toggleSubBroker', 'ProfileController::toggleSubBroker', ['filter' => 'permission:profile:edit']); // Admin: sub-broker flag (investor) / power to make sub-brokers (broker) (AJAX)
     $routes->post('togglePayWithIncomePermission', 'ProfileController::togglePayWithIncomePermission', ['filter' => 'permission:profile:edit']); // Admin: allow/disallow "Pay with Income" for a user (AJAX)
     $routes->post('saveRefundAdminCharge', 'ProfileController::saveRefundAdminCharge', ['filter' => 'permission:profile:edit']); // Admin: per-member refund admin charge per unit (AJAX)
     $routes->post('toggleRefundRequest', 'ProfileController::toggleRefundRequest', ['filter' => 'permission:profile:edit']); // Admin: allow/disallow refund requests for a user (AJAX)
@@ -353,6 +354,8 @@ $routes->group('settings', ['filter' => ['auth', 'permission:settings:manage']],
 $routes->group('properties', ['filter' => ['auth', 'permission:property-manage:view']], function($routes) {
     $routes->get('getproject/(:num)', 'PropertyController::getProject');
     $routes->get('getplots/(:num)/(:num)', 'PropertyController::getPlots/$1/$2'); // available plots of a size (plot projects)
+    $routes->get('house-quote/(:num)', 'PropertyController::houseQuote/$1');       // House builder: price of the house being designed
+    $routes->post('house-floorplan', 'PropertyController::houseFloorPlan');        // House builder: the buyer's own floor plan
     $routes->get('plotgrid/(:num)', 'PropertyController::getPlotGrid/$1');         // block-by-block layout popup (projects without a map)
     $routes->get('plotmap/(:num)', 'PropertyController::getPlotMap/$1');           // MAP step 2: buyer's layout-map picker
     $routes->get('purchase', 'PropertyController::purchaseProperty'); // Requires Properties:view
@@ -464,18 +467,18 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api', 'filter' => 'cor
     $routes->post('payments/purchase/manual',          'PaymentController::purchaseManual', ['filter' => 'apiauth']);
 
     // ── Withdrawals + bank accounts ──────────────────────────────────
-    $routes->get ('withdrawals/summary',      'WithdrawalController::summary',      ['filter' => 'apiauth']);
+    $routes->get ('withdrawals/summary',      'WithdrawalController::summary',      ['filter' => ['apiauth', 'network']]);
     $routes->get ('withdrawals/banks',        'WithdrawalController::banks',        ['filter' => 'apiauth']);
     $routes->post('withdrawals/banks/default','WithdrawalController::setDefaultBank',['filter' => 'apiauth']);
     $routes->post('withdrawals/banks',        'WithdrawalController::addBank',      ['filter' => 'apiauth']);
-    $routes->post('withdrawals/request',      'WithdrawalController::request',      ['filter' => 'apiauth']);
-    $routes->get ('withdrawals',              'WithdrawalController::index',        ['filter' => 'apiauth']);
+    $routes->post('withdrawals/request',      'WithdrawalController::request',      ['filter' => ['apiauth', 'network']]);
+    $routes->get ('withdrawals',              'WithdrawalController::index',        ['filter' => ['apiauth', 'network']]);
 
     // ── Team / network ───────────────────────────────────────────────
-    $routes->get ('team/direct',              'TeamController::direct',             ['filter' => 'apiauth']);
-    $routes->get ('team/unpaid',              'TeamController::unpaid',             ['filter' => 'apiauth']);
-    $routes->get ('team/downline',            'TeamController::downline',           ['filter' => 'apiauth']);
-    $routes->get ('team/tree',                'TeamController::tree',               ['filter' => 'apiauth']);
+    $routes->get ('team/direct',              'TeamController::direct',             ['filter' => ['apiauth', 'network']]);
+    $routes->get ('team/unpaid',              'TeamController::unpaid',             ['filter' => ['apiauth', 'network']]);
+    $routes->get ('team/downline',            'TeamController::downline',           ['filter' => ['apiauth', 'network']]);
+    $routes->get ('team/tree',                'TeamController::tree',               ['filter' => ['apiauth', 'network']]);
 
     // ── Notifications + device tokens ────────────────────────────────
     $routes->get   ('notifications',                 'NotificationController::feed',         ['filter' => 'apiauth']);
@@ -645,8 +648,9 @@ $routes->get('cron/payments/abandonStale', 'PaymentController::cronAbandonStale'
 // });
 
 // --- Team CRUD Routes ---
-$routes->group('team', ['filter' => ['auth', 'permission:team-manage:view']], function($routes) {
+$routes->group('team', ['filter' => ['auth', 'network', 'permission:team-manage:view']], function($routes) {
     $routes->get('direct', 'TeamController::index'); 
+    $routes->post('make-sub-broker', 'TeamController::makeSubBroker'); // broker (with the admin's permission) promotes a direct investor
     $routes->get('leaderboard', 'TeamController::myLeaderBoard', ['filter' => 'permission:team-manage:view']);
     $routes->get('unpaid', 'TeamController::myUnPaid', ['filter' => 'permission:team-manage:view']);
     // Add this in app/Config/Routes.php
@@ -657,7 +661,7 @@ $routes->group('team', ['filter' => ['auth', 'permission:team-manage:view']], fu
 });
 
 // --- Income CRUD Routes ---
-$routes->group('income', ['filter' => ['auth', 'permission:income-manage:view']], function($routes) {
+$routes->group('income', ['filter' => ['auth', 'network', 'permission:income-manage:view']], function($routes) {
     $routes->get('directincome', 'IncomeController::directIncome'); 
     $routes->get('passupincome', 'IncomeController::passUpIncome', ['filter' => 'permission:income-manage:view']);
     $routes->get('rankupgrade', 'IncomeController::rankIncome', ['filter' => 'permission:income-manage:view']);
@@ -739,13 +743,13 @@ $routes->group('kyc', ['filter' => 'auth'], function($routes) {
 // Broker-delegated Rank Upgrades — a user granted can_upgrade_rank promotes
 // members in their OWN downline, upward and capped at one rank below their own.
 // Capability + downline + cap checks are enforced inside the controller.
-$routes->group('brokerrank', ['filter' => 'auth'], function($routes) {
+$routes->group('brokerrank', ['filter' => ['auth', 'network']], function($routes) {
     $routes->get('/', 'BrokerRankController::index');            // Downline members + allowed target ranks
     $routes->post('upgrade', 'BrokerRankController::upgrade');   // Perform an upgrade
 });
 
 //Withdrawal Routs
-$routes->group('withdrawals', ['filter' => ['auth', 'permission:withdrawal:view']], function($routes) {
+$routes->group('withdrawals', ['filter' => ['auth', 'network', 'permission:withdrawal:view']], function($routes) {
     $routes->get('pending', 'WithdrawalController::index'); // Requires withdrawal:view. Give list of all withdrawals
     // $routes->get('user/(:num)', 'WithdrawalController::viewUserWithdrawals', ['filter' => 'permission:withdrawal:view']);     //calling the VIEW to show user withdrawals
     // $routes->post('newrequest', 'WithdrawalController::newWithdrawalRequest', ['filter' => 'permission:withdrawal:view']);     //Creating a new withdrawal
@@ -793,6 +797,7 @@ $routes->get('csrf-token', static fn () => service('response')->setJSON(['name' 
 $routes->group('projects', ['filter' => ['auth', 'permission:project-manage:view']], function($routes) {
     // 1. List View
     $routes->get('list', 'ProjectController::list');
+    $routes->get('value/(:num)', 'ProjectController::value/$1');   // AJAX: live project value (Total project value popup)
 
     // 2. Create View (Shows the empty form)
     $routes->get('create', 'ProjectController::index', ['filter' => 'permission:project-manage:create']);

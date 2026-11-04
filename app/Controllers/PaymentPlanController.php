@@ -51,17 +51,17 @@ class PaymentPlanController extends BaseController
 
         // A project with no plans of this kind gets the standard set, so the
         // screen is never an empty "run the SQL" state.
-        if ($projectId > 0 && $kind !== PaymentPlanModel::KIND_RENTAL
+        if ($projectId > 0 && ! in_array($kind, [PaymentPlanModel::KIND_RENTAL, PaymentPlanModel::KIND_SHOP], true)   // Rental / Shop start empty: none = the house / plot plans
             && $this->plans->where('project_id', $projectId)->where('kind', $kind)->countAllResults() === 0) {
             PaymentPlanModel::isHouseKind($kind)
                 ? $this->plans->seedHousingDefaultsForProject($projectId, $kind)
                 : $this->plans->seedDefaultsForProject($projectId);
         }
 
-        // Plots: a project whose Staged Plan is switched on (project form) gets its booking-amount card.
-        if ($projectId > 0 && $kind === PaymentPlanModel::KIND_PLOT
-            && (new \App\Services\MilestonePlanService())->stagesForProject($projectId, 'plot') !== []) {
-            $this->plans->seedPlotStagedForProject($projectId);
+        // Plots: the Staged Plan's card is always there (its stages open from it); off until it has stages.
+        if ($projectId > 0 && $kind === PaymentPlanModel::KIND_PLOT) {
+            $this->plans->seedPlotStagedForProject($projectId,
+                (new \App\Services\MilestonePlanService())->stagesForProject($projectId, 'plot') !== []);
         }
 
         $rows = $projectId > 0
@@ -126,10 +126,10 @@ class PaymentPlanController extends BaseController
         return 'settings/paymentplans?project=' . (int) $plan['project_id'] . ($kind !== PaymentPlanModel::KIND_PLOT ? '&kind=' . $kind : '');
     }
 
-    /** The tab asked for: plot (default), housing or rental. */
+    /** The tab asked for: plot (default), housing, rental or shop. */
     private static function kindFrom(string $kind): string
     {
-        return in_array($kind, [PaymentPlanModel::KIND_HOUSING, PaymentPlanModel::KIND_RENTAL], true) ? $kind : PaymentPlanModel::KIND_PLOT;
+        return in_array($kind, [PaymentPlanModel::KIND_HOUSING, PaymentPlanModel::KIND_RENTAL, PaymentPlanModel::KIND_SHOP], true) ? $kind : PaymentPlanModel::KIND_PLOT;
     }
 
     // ── POST settings/paymentplans/stages ────────────────────────────────────
@@ -202,7 +202,7 @@ class PaymentPlanController extends BaseController
         if ($this->plans->countCurrent($projectId, $kind) >= PaymentPlanModel::MAX_PLANS) {
             return redirect()->to($back)->with('error', 'A project can have at most ' . PaymentPlanModel::MAX_PLANS . ' plans here. Delete one first.');
         }
-        if ($kind === PaymentPlanModel::KIND_PLOT) {
+        if (in_array($kind, [PaymentPlanModel::KIND_PLOT, PaymentPlanModel::KIND_SHOP], true)) {
             $this->useGenericPanelsFor($projectId, $code);
         }
 
@@ -376,7 +376,7 @@ class PaymentPlanController extends BaseController
 
         // The original hand-written panels exist only for the four codes this site launched with, so a
         // project offering any other plan has its panels built from the plan terms.
-        if ($kind === PaymentPlanModel::KIND_PLOT) {
+        if (in_array($kind, [PaymentPlanModel::KIND_PLOT, PaymentPlanModel::KIND_SHOP], true)) {
             $this->useGenericPanelsFor($projectId, $code);
         }
 
@@ -415,9 +415,13 @@ class PaymentPlanController extends BaseController
         if (! $plan || ! empty($plan['superseded_by'])) {
             return redirect()->back()->with('error', 'That plan no longer exists.');
         }
-        // The plots' Staged Plan is offered by its stages; deleting its booking row would leave the stages with no plan.
+        // The plots' Staged Plan: its row stays (the card sets it up again); deleting clears its stages and stops offering it.
         if ($plan['code'] === 'milestone' && ($plan['kind'] ?? PaymentPlanModel::KIND_PLOT) === PaymentPlanModel::KIND_PLOT) {
-            return redirect()->to($this->backTo($plan))->with('error', 'Switch the Staged Plan off in its stages instead.');
+            (new \App\Services\MilestonePlanService())->saveStages((int) $plan['project_id'], 'plot', []);
+            $this->plans->update((int) $plan['id'], ['is_active' => 0]);
+
+            return redirect()->to($this->backTo($plan))
+                ->with('success', 'Staged Plan removed: its stages are cleared and it is no longer offered. Use "View detailed plan" to set it up again.');
         }
 
         $this->plans->retire($plan);
@@ -437,6 +441,10 @@ class PaymentPlanController extends BaseController
         }
 
         $now = ((int) $plan['is_active']) === 1 ? 0 : 1;
+        if ($now === 1 && $plan['code'] === 'milestone' && ($plan['kind'] ?? PaymentPlanModel::KIND_PLOT) === PaymentPlanModel::KIND_PLOT
+            && count((new \App\Services\MilestonePlanService())->stagesForProject((int) $plan['project_id'], 'plot')) < 2) {
+            return redirect()->to($this->backTo($plan))->with('error', 'Set at least two stages first: "View detailed plan" on the Staged Plan card.');
+        }
         $this->plans->update($planId, ['is_active' => $now]);
 
         return redirect()->to($this->backTo($plan))
@@ -594,10 +602,38 @@ class PaymentPlanController extends BaseController
         // ── instalments ─────────────────────────────────────────────────
         switch ((string) $get('inst_type')) {
             case 'explicit':
-                $items = [];
-                foreach ((array) $get('inst_offset', []) as $i => $offset) {
-                    $share = (float) ((($get('inst_share', [])[$i]) ?? 0));
-                    $items[] = ['offset_days' => (int) $offset, 'share' => $share];
+                $items  = [];
+                $pcts   = (array) $get('inst_pct', []);
+                $labels = (array) $get('inst_label', []);
+                $whens  = (array) $get('inst_when', []);
+                if ($pcts !== []) {
+                    // The stage editor sends each stage's own share of the balance in %; stored as the running
+                    // (cumulative) share like before, so the schedule engines read it unchanged.
+                    $run = 0.0;
+                    foreach ((array) $get('inst_offset', []) as $i => $offset) {
+                        $pct = (float) ($pcts[$i] ?? 0);
+                        if ($pct <= 0) {
+                            return ['__error' => 'Each stage needs a share above 0%.'];
+                        }
+                        $run  += $pct;
+                        $item  = ['offset_days' => max(0, (int) $offset), 'share' => round($run / 100, 6)];
+                        $label = trim((string) ($labels[$i] ?? ''));
+                        $when  = trim((string) ($whens[$i] ?? ''));
+                        if ($label !== '') { $item['label'] = mb_substr($label, 0, 80); }
+                        if ($when !== '')  { $item['timeline_label'] = mb_substr($when, 0, 60); }
+                        $items[] = $item;
+                    }
+                    if ($items !== [] && abs($run - 100) > 0.01) {
+                        return ['__error' => 'The stages must add up to 100% of the balance (now ' . round($run, 2) . '%).'];
+                    }
+                    if ($items !== []) {
+                        $items[count($items) - 1]['share'] = 1.0;   // exactly the whole balance, whatever the rounding
+                    }
+                } else {
+                    foreach ((array) $get('inst_offset', []) as $i => $offset) {
+                        $share = (float) ((($get('inst_share', [])[$i]) ?? 0));
+                        $items[] = ['offset_days' => (int) $offset, 'share' => $share];
+                    }
                 }
                 if ($items === []) {
                     return ['__error' => 'An explicit schedule needs at least one instalment.'];
@@ -668,6 +704,9 @@ class PaymentPlanController extends BaseController
 
         $roi = $get('roi_multiplier');
         $terms['roi_multiplier'] = ($roi === '' || $roi === null) ? null : (float) $roi;
+
+        // The plan's own % off the total price (e.g. 2% for paying in full); added to any ROI code / credit note.
+        $terms['percent_off'] = round(max(0.0, min(100.0, (float) $get('percent_off'))), 2);
 
         return $terms;
     }

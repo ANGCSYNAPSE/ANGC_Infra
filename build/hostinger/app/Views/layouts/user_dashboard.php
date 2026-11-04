@@ -1418,6 +1418,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                     Welcome Back 🎉
                 </div>
                 <div class="uds-hero-name"><?= esc(session()->get('name')) ?></div>
+                <?php helper('team'); if (member_shows_network()): // no team volume for plain investors ?>
                 <div class="uds-hero-vol">
                     Team Volume &nbsp;<span><?= $totalTeamVolume ?></span>
                 </div>
@@ -1430,6 +1431,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                         Push for growth! 🚀
                     <?php endif; ?>
                 </div>
+                <?php endif; // member_shows_network ?>
             </div>
             <img src="<?= base_url('assets/images/trophy.png') ?>" class="uds-hero-trophy" alt="Trophy">
         </div>
@@ -1445,7 +1447,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
     ?>
     <?php if ($hasDownline): ?>
     <!-- Total Income -->
-    <div class="col-xl-2 col-lg-6 col-md-6 uds-animate uds-d2">
+    <div class="col-xl-2 col-lg-6 col-md-6 uds-animate uds-d2" data-live="dash-network">
         <div class="uds-card h-100" style="border-top:3px solid var(--ds-blue)">
             <div class="uds-kpi">
                 <div class="uds-kpi-icon" style="background:var(--ds-blue-soft)">

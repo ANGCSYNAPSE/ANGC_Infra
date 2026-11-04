@@ -1614,6 +1614,59 @@ class ProfileController extends BaseController
     }
 
     /**
+     * Admin toggle for the sub-broker model: on a BROKER, the power to promote his
+     * direct investors (can_promote_sub_broker, off by default); on an INVESTOR,
+     * whether he is a sub-broker (is_sub_broker; the only way to undo a promotion).
+     */
+    public function toggleSubBroker()
+    {
+        $out = function (int $status, array $body) {
+            $security = service('security');
+            $body['csrf_name'] = $security->getTokenName();
+            $body['csrf_hash'] = $security->getHash();
+            return service('response')->setStatusCode($status)->setJSON($body);
+        };
+
+        // Defence in depth: the route filter gates profile:edit; confirm an admin role too.
+        if (!in_array((string) (session()->get('verified') ?? '0'), ['4', '8', '9', '10'], true)) {
+            return $out(403, ['ok' => false, 'message' => 'You are not authorised to perform this action.']);
+        }
+
+        $targetId = (int) $this->request->getPost('selectedId');
+        $field    = (string) $this->request->getPost('field');
+        $enabled  = (int) $this->request->getPost('enabled') === 1 ? 1 : 0;
+        $target   = $targetId > 0 ? $this->userModel->find($targetId) : null;
+        if (!$target) {
+            return $out(404, ['ok' => false, 'message' => 'User not found.']);
+        }
+        $expected = ['Broker' => 'can_promote_sub_broker', 'Investor' => 'is_sub_broker'][$target['broker_investor'] ?? ''] ?? null;
+        if ($expected === null || $field !== $expected) {
+            return $out(422, ['ok' => false, 'message' => 'This setting does not apply to this user.']);
+        }
+        // A sub-broker who already has members below him stays a sub-broker: his team would be left
+        // under a plain investor, who cannot have one.
+        if ($field === 'is_sub_broker' && $enabled === 0 && (int) ($target['is_sub_broker'] ?? 0) === 1
+            && $this->userModel->where('sponsor_id', $target['ref_code'])->countAllResults() > 0) {
+            return $out(422, ['ok' => false, 'message' => 'This sub-broker has members below him, so he cannot be made an investor again.']);
+        }
+
+        if (!$this->userModel->update($targetId, [$field => $enabled])) {
+            return $out(500, ['ok' => false, 'message' => 'Could not save the change. Please try again.']);
+        }
+        $this->activityLogModel->logActivity(
+            $field . ' ' . ($enabled ? 'enabled' : 'disabled') . ' for user #' . $targetId,
+            'profile',
+            $targetId
+        );
+
+        $messages = [
+            'can_promote_sub_broker' => ['This broker can no longer make sub-brokers.', 'This broker can now make his investors sub-brokers.'],
+            'is_sub_broker'          => ['This user is a plain investor again.', 'This user is now a sub-broker.'],
+        ];
+        return $out(200, ['ok' => true, 'enabled' => $enabled, 'message' => $messages[$field][$enabled]]);
+    }
+
+    /**
      * Admin toggle: allow / disallow this user to settle a pending purchase
      * from their own income ("Pay with Income"). Re-enforced server-side in
      * PaymentController::incomeAdjustAvailable / incomeAdjustRequest.

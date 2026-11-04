@@ -96,7 +96,7 @@ class UserDataTableModel extends Model
      * "no filter", so an unexpected value degrades to the full list rather
      * than to an empty one.
      *
-     * @return string|null 'Broker', 'Investor', or null for everyone
+     * @return string|null 'Broker', 'Investor' (plain), 'SubBroker', or null for everyone
      */
     public function verifiedTypeFilter(): ?string
     {
@@ -105,6 +105,7 @@ class UserDataTableModel extends Model
         return match ($type) {
             'broker', 'brokers'     => 'Broker',
             'investor', 'investors' => 'Investor',
+            'subbroker', 'subbrokers', 'sub-broker' => 'SubBroker',
             default                 => null,
         };
     }
@@ -113,7 +114,12 @@ class UserDataTableModel extends Model
     private function _applyVerifiedType($builder)
     {
         $type = $this->verifiedTypeFilter();
-        if ($type !== null) {
+        // A sub-broker is an Investor row with is_sub_broker = 1; the investor list is plain investors only.
+        if ($type === 'SubBroker') {
+            $builder->where('users.broker_investor', 'Investor')->where('users.is_sub_broker', 1);
+        } elseif ($type === 'Investor') {
+            $builder->where('users.broker_investor', 'Investor')->where('users.is_sub_broker', 0);
+        } elseif ($type !== null) {
             $builder->where('users.broker_investor', $type);
         }
 
@@ -470,7 +476,8 @@ class UserDataTableModel extends Model
 
         return [
             'total'       => $base()->countAllResults(),
-            'investors'   => $base()->where('broker_investor', 'Investor')->countAllResults(),
+            'investors'   => $base()->where('broker_investor', 'Investor')->where('is_sub_broker', 0)->countAllResults(),
+            'sub_brokers' => $base()->where('broker_investor', 'Investor')->where('is_sub_broker', 1)->countAllResults(),
             'brokers'     => $base()->where('broker_investor', 'Broker')->countAllResults(),
             'active_cn'   => $scoped()->where('active_credit_note', 0)->countAllResults(),
             'partial_pay' => $scoped()->where('set_partial_payment', 1)->countAllResults(),

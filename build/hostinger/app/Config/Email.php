@@ -271,7 +271,7 @@ class Email extends BaseConfig
             // deliberately separate from provider API-key mode: ZeptoMail's
             // SMTP username/password pair is not interchangeable with its REST
             // API key. The secret lives only in the untracked .env file.
-            $smtpOverridePass = trim((string) env('mail.zeptoSmtpPassword'));
+            $smtpOverridePass = preg_replace('/^Zoho-enczapikey\s+/i', '', trim((string) env('mail.zeptoSmtpPassword')));   // same label strip as the Settings key above
             if ($smtpOverridePass !== '') {
                 $this->protocol   = 'smtp';
                 $this->SMTPHost   = trim((string) env('mail.zeptoSmtpHost')) ?: 'smtp.zeptomail.com';

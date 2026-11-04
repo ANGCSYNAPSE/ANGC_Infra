@@ -522,7 +522,9 @@ if (is_array($oldPost)) {
             </div>
             </div>
 
-            <!-- HOUSE TYPES (housing projects) -->
+            <?= view('projects/_house_builder', ['project' => $project ?? null]) ?>
+
+            <!-- HOUSE TYPES (housing projects): off for now — houses are designed by the buyer (House builder above) -->
             <div class="card mb-4 border-success-subtle bg-success-subtle bg-opacity-10" id="houseTypesCard" hidden>
                 <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-0 pt-3">
                     <div>
@@ -953,13 +955,19 @@ document.addEventListener('DOMContentLoaded', function() {
         let housing = locked ? (cur === 'housing' || cur === 'both') : !!(cbHousing && cbHousing.checked);
         // No type picked yet (new project): the Price List shows every plot and house section.
         if (!plot && !housing) { plot = true; housing = true; }
+        // Ready-made house types are off for now (never shown or posted); the House builder takes their place.
         ['houseTypesCard', 'houseInvCard'].forEach(id => {
             const card = document.getElementById(id);
             if (card) {
-                card.hidden = !housing;
-                card.querySelectorAll('input, button').forEach(f => { f.disabled = !housing; });
+                card.hidden = true;
+                card.querySelectorAll('input, button, select, textarea').forEach(f => { f.disabled = true; });
             }
         });
+        const hbc = document.getElementById('houseBuilderCard');
+        if (hbc) {
+            hbc.hidden = !housing;
+            hbc.querySelectorAll('input, button').forEach(f => { f.disabled = !housing; });
+        }
         // The offered price is needed by every type (a house's plot cost is size x this rate). Charges and the staged
         // plan belong to plots only.
         const sc = document.getElementById('slabCard');

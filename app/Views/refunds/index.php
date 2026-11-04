@@ -364,7 +364,6 @@
 
     <?= view('layouts/offcanvas'); ?>
     <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="<?= site_url('assets/js/app.js?v=20261026') ?>"></script>
     <script>
         "use strict";

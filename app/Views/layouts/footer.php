@@ -87,6 +87,7 @@
                         setupCopyButton('copyBrButton');   // Topbar Broker
                         setupCopyButton('copyIn2Button');  // Mobile Sidebar Investor
                         setupCopyButton('copyBr2Button');  // Mobile Sidebar Broker
+                        setupCopyButton('copyBr3Button');  // Admin: My Team › Direct Team
                     });
                 </script>
 

@@ -134,9 +134,9 @@
             inst.items.forEach(item => {
                 const slice = Math.round((item.share - prev) * 100);
                 prev = item.share;
-                out.push(slice >= 100
-                    ? 'The balance is due by day ' + item.offset_days + '.'
-                    : slice + '% of the balance is due by day ' + item.offset_days + '.');
+                const due = item.timeline_label ? item.timeline_label.charAt(0).toLowerCase() + item.timeline_label.slice(1) : 'by day ' + item.offset_days;
+                const text = (slice >= 100 ? 'the balance' : slice + '% of the balance') + ' is due ' + due + '.';
+                out.push(item.label ? item.label + ': ' + text : text.charAt(0).toUpperCase() + text.slice(1));
             });
         } else if (inst.type === 'series') {
             const every = inst.every === 'week' ? 'weekly' : inst.every === 'year' ? 'yearly' : 'monthly';
@@ -221,6 +221,7 @@
             tab.onclick = () => selectPlan(plan.code);
             row.appendChild(tab);
         });
+        if (typeof markPlanOffBadges === 'function') markPlanOffBadges();
 
         // The columns follow the number actually shown, as the original row did.
         row.style.gridTemplateColumns = offered.length === 1 ? '1fr'
@@ -279,7 +280,7 @@
         const q = window.PlanEngine.quote(plan, {
             gross:           masterGross,
             qty:             masterSoldUnits,
-            roi_discount:    roiDiscount,
+            roi_discount:    roiDiscount + (typeof planOff === 'function' ? planOff() : 0),   // ROI code + the plan's own % off
             coupon_discount: couponDiscount,
             // Nothing typed yet: the first payment is the minimum (one online payment now, the rest later
             // from Pay Now), the same default as the Full Payment panel — never the whole total.
@@ -320,7 +321,7 @@
 
         // Strip: today, then each instalment, as the 90-day panel used to show.
         const strip = [{ label: 'Pay now', value: q.payable_today }]
-            .concat(q.instalments.map(i => ({ label: 'Day ' + i.offset_days, value: i.amount })));
+            .concat(q.instalments.map(i => ({ label: i.when || i.label || 'Day ' + i.offset_days, value: i.amount })));
         document.getElementById('gp-schedule-strip').innerHTML = strip.slice(0, 4).map(s =>
             '<div class="pi-col"><div class="pi-label">' + escapeHtml(s.label) + '</div>'
             + '<div class="pi-val">' + inr(s.value) + '</div></div>').join('');
@@ -328,7 +329,9 @@
         rowBorder = pal.border;
 
         let html = row('Gross Amount', inr(q.gross));
-        if (q.roi_discount > 0)    html += row('RoI Discount', '− ' + inr(q.roi_discount), { colour: '#43a88f' });
+        const pOff = typeof planOff === 'function' ? planOff() : 0;
+        if (q.roi_discount - pOff > 0.004) html += row('RoI Discount', '− ' + inr(q.roi_discount - pOff), { colour: '#43a88f' });
+        if (pOff > 0)              html += row('Plan Discount (' + planPctOff() + '%)', '− ' + inr(pOff), { colour: '#43a88f' });
         if (q.coupon_discount > 0) html += row('Credit Note', '− ' + inr(q.coupon_discount), { colour: '#43a88f' });
         if (q.roi_discount > 0 || q.coupon_discount > 0) html += row('Net Investment', inr(q.net_investment));
 
@@ -349,8 +352,8 @@
         if (q.instalments.length) {
             wrap.style.display = '';
             document.getElementById('gp-schedule-body').innerHTML = q.instalments.map(i =>
-                '<tr><td style="padding:3px 6px;">' + i.no + '</td>'
-                + '<td style="padding:3px 6px;">' + niceDate(i.due_date) + '</td>'
+                '<tr><td style="padding:3px 6px;">' + i.no + (i.label ? ' · ' + escapeHtml(i.label) : '') + '</td>'
+                + '<td style="padding:3px 6px;">' + niceDate(i.due_date) + (i.when ? ' <span style="color:#8a93a0;">(' + escapeHtml(i.when) + ')</span>' : '') + '</td>'
                 + '<td style="padding:3px 6px;text-align:right;font-weight:600;">' + inr(i.amount) + '</td></tr>'
             ).join('');
         } else {

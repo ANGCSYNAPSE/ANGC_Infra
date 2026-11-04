@@ -26,7 +26,7 @@ class SessionSyncFilter implements FilterInterface
 
         try {
             $u = \Config\Database::connect()->table('users u')
-                ->select('u.verified, u.rank_id, u.broker_investor, u.user_kind, u.profile_upd, u.role_id, u.ref_code, u.sponsor_id, r.name AS role_name')
+                ->select('u.verified, u.rank_id, u.broker_investor, u.user_kind, u.profile_upd, u.role_id, u.ref_code, u.sponsor_id, u.is_sub_broker, u.can_promote_sub_broker, r.name AS role_name')
                 ->join('roles r', 'r.id = u.role_id', 'left')
                 ->where('u.id', $userId)
                 ->get()->getRowArray();
@@ -49,6 +49,8 @@ class SessionSyncFilter implements FilterInterface
             'isAdmin'         => $u['role_name'] === 'Admin',
             'ref'             => $u['ref_code'],
             'sponsor'         => $u['sponsor_id'],
+            'is_sub_broker'          => (int) ($u['is_sub_broker'] ?? 0),
+            'can_promote_sub_broker' => (int) ($u['can_promote_sub_broker'] ?? 0),
         ]);
     }
 

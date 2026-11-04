@@ -425,8 +425,9 @@ class PaymentController extends BaseController
                 // --- ADDED TDS SECURE SERVER-SIDE LOGIC ---
                 // RoI discount (if a valid RoI code was applied on the frontend)
                 $roi_code            = isset($post['roi_code'])            ? trim($post['roi_code'])            : '';
-                $roi_percent         = isset($post['roi_percent'])         ? (float)$post['roi_percent']        : 0.0;
-                $roi_discount_amount = isset($post['roi_discount_amount']) ? (float)$post['roi_discount_amount'] : 0.0;
+                // Never the page's figures: set below only from a valid ROI code and the plan's own % off.
+                $roi_percent         = 0.0;
+                $roi_discount_amount = 0.0;
 
                 // Server-side guard: recalculate the RoI discount from DB if a code was provided.
                 // Per-plan ROI multipliers are honoured: the effective % is
@@ -464,6 +465,17 @@ class PaymentController extends BaseController
                         $roi_percent         = 0.0;
                         $roi_discount_amount = 0.0;
                     }
+                }
+
+                // The plan's own % off the total (Payment Plans › "% off"), added to any ROI code. Kept in the
+                // ROI discount figures, so receipts, the ledger and refunds read it like any other discount.
+                if (!$isRegistrationPayment) {
+                    $planPctOff = (new \App\Services\PlanCatalogueService())->purchasePercentOff(
+                        (int) $project_id, (string) ($post['plan'] ?? '') ?: (string) ($post['plan_name'] ?? ''),
+                        (int) ($post['plot_id'] ?? 0), (int) ($post['house_type_id'] ?? 0)
+                    );
+                    $roi_percent         += $planPctOff;
+                    $roi_discount_amount += round($bamt * $planPctOff / 100, 2);
                 }
 
                 // ─────────────────────────────────────────────────────────────
@@ -700,6 +712,8 @@ class PaymentController extends BaseController
                     'roi_code'                  => $roi_code,
                     'roi_percent'               => $roi_percent,
                     'roi_discount_amount'       => $roi_discount_amount,
+                    // House builder: the designed house and its price, as on the gateway path
+                    'house_config'              => ! empty($projectInfo['house_quote'] ?? null) ? json_encode($projectInfo['house_quote'], JSON_UNESCAPED_UNICODE) : null,
                     // Consumes the one-time token checked at the top of this
                     // method. NULL (not '') when the form did not send one, so
                     // the UNIQUE index ignores it — MySQL allows many NULLs.
@@ -3847,6 +3861,7 @@ class PaymentController extends BaseController
             // amount for the gross value.
             $authoritativeGross    = $amount;   // default to client's value (registration etc.)
             $serverUnitCost        = 0.0;
+            $houseQuote            = null;      // House builder: the house the buyer designed, priced by the server
             $BROKER_REG_MAX_COUPON = 0.0;       // set in the registration block below
 
             // ── Broker registration: server-authoritative gross ───────────────
@@ -3883,6 +3898,15 @@ class PaymentController extends BaseController
 
                 $serverUnitCost     = (float)$projectInfo['current_value_raw'];
                 $authoritativeGross = $serverUnitCost * $soldUnits;
+                if (! empty($projectInfo['house_quote'])) {
+                    $houseQuote         = $projectInfo['house_quote'];
+                    $authoritativeGross = (float) $houseQuote['total'];   // exactly the designed house's price
+                    // the buyer's floor plan only if they uploaded it (properties/house-floorplan), to their own folder
+                    $fp = $houseQuote['selection']['floor_plan'] ?? '';
+                    if ($fp !== '' && ! is_file(WRITEPATH . 'uploads/house_plans/' . (int) $userid . '/' . $fp)) {
+                        $houseQuote['selection']['floor_plan'] = '';
+                    }
+                }
 
                 // ── Validate the per-unit price the client SAW ─────────────
                 // If the client sent a unit_cost field, compare it against the
@@ -3929,6 +3953,19 @@ class PaymentController extends BaseController
                 } else {
                     $roi_code = '';
                     $this->_rzpLog('Step 5: roi code NOT found, cleared');
+                }
+            }
+
+            // The plan's own % off the total (Payment Plans › "% off"), added to any ROI code; kept in the ROI
+            // discount figures so receipts, the ledger and refunds read it like any other discount.
+            if (!$isRegistration) {
+                $planPctOff = (new \App\Services\PlanCatalogueService())->purchasePercentOff(
+                    (int) $projectId, (string) ($post['plan'] ?? ''), (int) ($post['plot_id'] ?? 0), (int) ($post['house_type_id'] ?? 0)
+                );
+                if ($planPctOff > 0) {
+                    $roi_percent         += $planPctOff;
+                    $roi_discount_amount += round($authoritativeGross * $planPctOff / 100, 2);
+                    $this->_rzpLog('Step 5b: plan % off ' . $planPctOff . ' → total discount ' . $roi_discount_amount);
                 }
             }
 
@@ -4045,7 +4082,7 @@ class PaymentController extends BaseController
             // catalogue, the charge cannot drift from the plan again.
             // Part / 90-day / EMI set to "the member chooses": at least the minimum (less the credit note), at most what is owed.
             if (!$isRegistration && $soldUnits > 0 && in_array($plan, ['part', '90day', 'emi'], true)
-                && ($choiceMin = (new \App\Services\PlanCatalogueService())->memberChoiceMin((int) $projectId, $plan)) !== null) {
+                && ($choiceMin = (new \App\Services\PlanCatalogueService())->memberChoiceMin((int) $projectId, $plan, $pKind === 'shop' ? 'shop' : 'plot')) !== null) {
                 $owed  = max(0, $authoritativeGross - $roi_discount_amount - $coupon_amount);
                 $floor = max(0, min($choiceMin, $authoritativeGross - $roi_discount_amount) - $coupon_amount);
                 if ($amount + 0.01 < $floor || $amount > $owed + 0.01) {
@@ -4061,7 +4098,7 @@ class PaymentController extends BaseController
             }
             if (!$isRegistration && $soldUnits > 0 && in_array($plan, ['part', '90day', 'emi'], true)) {
                 $expectedToday = (new \App\Services\PlanCatalogueService())
-                    ->minimumFirstPayment((int) $projectId, $plan, (int) $soldUnits, (float) $coupon_amount);
+                    ->minimumFirstPayment((int) $projectId, $plan, (int) $soldUnits, (float) $coupon_amount, $pKind === 'shop' ? 'shop' : 'plot');   // shop plots: the Shop plans
                 if ($expectedToday !== null) {
                     $expectedToday = (int) round($expectedToday);
                     if ($expectedToday !== (int) $amount) {
@@ -4413,6 +4450,8 @@ class PaymentController extends BaseController
                 'balance'               => $calculated_balance,
                 'payment_method'        => 'Payment Gateway',
                 'plan'                  => $plan,                   // 'part' | '90day' | 'emi'
+                'plan_id'               => $planRow ? (int) $planRow['id'] : null,   // the exact plan (and set) priced here; its terms are frozen on the sale
+                'house_config'          => $houseQuote ? json_encode($houseQuote, JSON_UNESCAPED_UNICODE) : null,
                 'broker_investor'       => $boi,
                 'sponsor_id'            => session()->get('sponsor'),
                 'payment_date'          => date('Y-m-d H:i:s'),

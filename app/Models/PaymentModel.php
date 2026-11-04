@@ -21,6 +21,7 @@ class PaymentModel extends Model
             'plan',                 // 'part' | '90day' | 'emi' (post-migration)
             'plan_id',              // catalogue row, from Phase 2 onwards
             'plan_terms',           // frozen terms — see snapshotPlanTerms()
+            'house_config',         // House builder: the house the buyer designed and its price, line by line
             'payment_pic',
             'balance', 
             'transaction_id', 
@@ -166,16 +167,28 @@ class PaymentModel extends Model
             $code  = strtolower(trim((string) ($data['data']['plan'] ?? '')));
             $source = 'post';
 
-            // The admin's own plan: freeze its catalogue terms (PlanTermsService knows only the built-in plans).
-            // shortcut: matched by project + code across Plots / Houses / Rental; a code reused in two tabs of one
-            // project takes the first row, upgrade by passing the plan kind with the payment if that ever happens.
-            if ($code !== '' && $plans->terms($code) === null && ! empty($data['data']['project_id'])) {
-                $row = (new \App\Models\PaymentPlanModel())->where('project_id', (int) $data['data']['project_id'])
-                    ->where('code', $code)->where('superseded_by', null)->orderBy('is_active', 'DESC')->first();
+            // Freeze the project's OWN plan as the admin set it (name, % off, "rest due within" days, …), built-in
+            // codes included — the built-in defaults only fill fields the row lacks. The plan set (plots / houses /
+            // rental / shops) follows what was bought, as at checkout; a row from another set is the last resort.
+            $pid = (int) ($data['data']['project_id'] ?? 0);
+            if ($code !== '' && $pid > 0) {
+                $db      = \Config\Database::connect();
+                $plot    = ! empty($data['data']['plot_no'])
+                    ? $db->table('project_plots')->select('id, house_type_id, plot_kind')->where('project_id', $pid)->where('plot_no', (string) $data['data']['plot_no'])->get()->getRowArray()
+                    : null;
+                $project = $db->table('projects')->where('id', $pid)->get()->getRowArray() ?? [];
+                $kind    = \App\Services\PurchaseGuard::planKind(\App\Services\PurchaseGuard::purchaseKind($project, $plot ?: null, 0), $plot ?: null, $pid);
+                $planM   = new \App\Models\PaymentPlanModel();
+                $given   = ! empty($data['data']['plan_id']) ? $planM->find((int) $data['data']['plan_id']) : null;   // checkout's own row, when it sent one
+                $row     = ($given && $given['code'] === $code && (int) $given['project_id'] === $pid ? $given : null)
+                    ?? $planM->currentVersion($pid, $code, $kind)
+                    ?? $planM->where('project_id', $pid)->where('code', $code)->where('superseded_by', null)->orderBy('is_active', 'DESC')->first();
                 $t = $row ? json_decode((string) $row['terms'], true) : null;
                 if (is_array($t)) {
-                    $data['data']['plan_terms'] = json_encode($t + ['code' => $code, 'label' => $row['label'], 'terms_version' => \App\Services\PlanTermsService::TERMS_VERSION,
-                        'source' => 'catalogue', 'backfilled' => false, 'captured_at' => date('c')], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+                    $t += $plans->terms($code) ?? [];   // built-in defaults fill only what the row lacks
+                    // the snapshot's own fields first, so the plan's name (e.g. "DPA") wins over the default's
+                    $data['data']['plan_terms'] = json_encode(['code' => $code, 'label' => $row['label'], 'terms_version' => \App\Services\PlanTermsService::TERMS_VERSION,
+                        'source' => 'catalogue', 'backfilled' => false, 'captured_at' => date('c')] + $t, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
                     $data['data']['plan_id'] ??= (int) $row['id'];
 
                     return $data;

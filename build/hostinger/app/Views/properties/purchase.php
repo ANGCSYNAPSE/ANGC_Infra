@@ -220,6 +220,60 @@
             background: #dbeafe;
             transform: translateY(-1px);
         }
+        /* a plan with its own % off: highlighted badge on its tab */
+        /* House builder panel */
+        .hb-panel { margin-top:12px; border:1px solid #dbeafe; border-radius:14px; background:#f8fbff; padding:12px 14px; }
+        .hb-panel h6 { font-size:.82rem; font-weight:800; color:#1e3a8a; margin:0 0 10px; display:flex; align-items:center; gap:6px; }
+        .hb-panel label { font-size:.7rem; font-weight:700; color:#475569; margin:8px 0 3px; display:block; }
+        .hb-panel select, .hb-panel input[type=file] { width:100%; font-size:.82rem; }
+        .hb-xrow { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px dashed #e2e8f0; font-size:.8rem; }
+        .hb-xrow .hb-qty { display:inline-flex; align-items:center; gap:6px; }
+        .hb-xrow .hb-qty button { width:26px; height:26px; border-radius:7px; border:1px solid #cbd5e1; background:#fff; line-height:1; }
+        .hb-bd { margin-top:10px; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; font-size:.78rem; }
+        .hb-bd .r { display:flex; justify-content:space-between; gap:8px; padding:2px 0; }
+        .hb-bd .r.sub { color:#64748b; font-size:.72rem; padding-left:10px; }
+        .hb-bd .r.tot { font-weight:800; font-size:.92rem; border-top:1px solid #e2e8f0; margin-top:4px; padding-top:6px; }
+        .hb-i { display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; border:1.5px solid #334155; border-radius:50%;
+                font:700 .6rem/1 Georgia, serif; color:#334155; cursor:pointer; margin-left:4px; background:none; padding:0; }
+        .hb-tax-detail { display:none; font-size:.7rem; color:#475569; background:#f1f5f9; border-radius:6px; padding:4px 8px; margin:2px 0 2px 10px; }
+        .hb-tax-detail.open { display:block; }
+        dialog.hb-design { padding:0; border:0; border-radius:18px; width:min(780px, 96vw); max-height:92vh; box-shadow:0 24px 60px rgba(0,0,0,.3); color:#0f172a; }
+        dialog.hb-design[open] { display:flex; flex-direction:column; }
+        dialog.hb-design::backdrop { background:rgba(15,23,42,.55); backdrop-filter:blur(3px); }
+        .hb-d-head { display:flex; align-items:center; padding:14px 18px; background:linear-gradient(135deg,#eff6ff,#fff); border-bottom:1px solid #e2e8f0; }
+        .hb-d-head h5 { margin:0; font-size:1.02rem; font-weight:800; color:#1e3a8a; }
+        .hb-d-steps { display:flex; flex-wrap:wrap; gap:6px; padding:10px 18px; border-bottom:1px solid #eef2f7; }
+        .hb-d-steps button { border:0; background:#f1f5f9; color:#475569; border-radius:999px; padding:4px 12px 4px 4px; font-size:.76rem; font-weight:700; display:inline-flex; align-items:center; gap:6px; }
+        .hb-d-steps button span { width:20px; height:20px; border-radius:50%; background:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:.68rem; }
+        .hb-d-steps button.on { background:#1d4ed8; color:#fff; }
+        .hb-d-steps button.on span { color:#1d4ed8; }
+        .hb-d-steps button.done { background:#dbeafe; color:#1e3a8a; }
+        .hb-d-body { padding:14px 18px; overflow:auto; flex:1; min-height:240px; font-size:.84rem; }
+        .hb-d-body > label { font-size:.74rem; font-weight:700; color:#475569; margin:12px 0 4px; display:block; }
+        .hb-d-body > label:first-child { margin-top:0; }
+        .hb-d-lead { font-size:.86rem; color:#334155; margin:0 0 12px; }
+        .hb-d-foot { display:flex; align-items:center; gap:8px; padding:12px 18px; border-top:1px solid #e2e8f0; background:#f8fafc; }
+        .hb-d-total small { display:block; font-size:.66rem; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.3px; }
+        .hb-d-total strong { font-size:1.08rem; color:#1e3a8a; }
+        .hb-plans { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
+        .hb-plan { border:1.5px solid #e2e8f0; background:#fff; border-radius:14px; padding:12px; text-align:left; display:flex; flex-direction:column; gap:2px; }
+        .hb-plan:hover { border-color:#93c5fd; }
+        .hb-plan.on { border-color:#1d4ed8; background:#eff6ff; box-shadow:0 0 0 2px rgba(29,78,216,.15); }
+        .hb-plan strong { font-size:.84rem; }
+        .hb-plan small { color:#64748b; font-size:.72rem; }
+        .hb-plan em { font-style:normal; font-weight:800; color:#1e3a8a; font-size:.86rem; min-height:1.2em; }
+        .hb-plan-art { display:flex; flex-direction:column-reverse; gap:2px; height:54px; justify-content:flex-start; margin-bottom:6px; }
+        .hb-plan-art i { display:block; width:46px; height:11px; border-radius:2px; background:#93c5fd; }
+        .hb-plan.on .hb-plan-art i { background:#1d4ed8; }
+        .hb-room { border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; margin-bottom:10px; }
+        .hb-room h6 { font-size:.8rem; font-weight:800; color:#1e3a8a; margin:0 0 6px; }
+        .plan-tab .plan-off-badge {
+            position: absolute; top: -9px; right: 8px; z-index: 1;
+            background: linear-gradient(135deg, #16a34a, #15803d); color: #fff;
+            font-size: .62rem; font-weight: 800; letter-spacing: .3px; line-height: 1;
+            padding: 4px 8px; border-radius: 99px; box-shadow: 0 2px 6px rgba(21,128,61,.35);
+            white-space: nowrap;
+        }
         .plan-tab.active {
             border-color: #2563eb;
             background: #dbeafe;
@@ -581,6 +635,13 @@
         #payment-mode-col #selected-plan-recap { margin-bottom: 10px !important; padding: 10px 12px; }
         #payment-mode-col .tc-shared-wrap { margin-bottom: 10px !important; }
         #payment-mode-col #tc-scroll { max-height: 120px !important; }
+        /* "scroll to read the terms" bubble, pointing down at the terms box; hidden once they are read to the end */
+        .tc-scroll-hint { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; }
+        .tc-hint-i { flex: 0 0 auto; width: 18px; height: 18px; border: 2px solid #1f2937; border-radius: 50%;
+                     display: inline-flex; align-items: center; justify-content: center;
+                     font: 700 .68rem/1 Georgia, 'Times New Roman', serif; color: #1f2937; }
+        .tc-hint-text { background: #5f6368; color: #fff; font-size: .72rem; font-weight: 500; padding: 4px 10px; border-radius: 4px; }
+        .tc-scroll-hint.is-read { display: none; }
         #payment-mode-col #tc-hint { margin-bottom: 4px !important; }
         #payment-mode-col .form-check.terms-check-wrap { padding-top: 7px; padding-bottom: 7px; margin-bottom: 6px !important; }
         #payment-mode-col .pg-box { display: flex; flex-direction: column; padding: 12px 14px; margin-bottom: 8px; }
@@ -988,7 +1049,8 @@
                             <?php
                                 $prId   = (int) $pr['id'];
                                 $prName = esc($pr['project_name'] ?? ('Project ' . $prId));
-                                $prCity = esc(trim(($pr['city'] ?? '') . (!empty($pr['state']) ? ', ' . $pr['state'] : '')));
+                                helper('project');
+                                $prCity = esc(project_address($pr));   // full address, not just city and state
                                 $prLeft = (int) ($pr['total_units'] ?? 0) - (int) ($pr['units_sold'] ?? 0);
                                 $prSold = $prLeft <= 0;
                                 if (array_key_exists('inventory_groups', $pr)) {
@@ -1199,6 +1261,8 @@
                                     </div>
 
                                     <div class="plot-total" id="plot_total_line"></div>
+                                    <!-- House builder: the buyer designs the house on the chosen plot (floors, options, extras, their floor plan) -->
+                                    <div id="hbPanel" class="hb-panel d-none"></div>
                                 </div>
 
                                 <hr class="my-3" style="border-color:#f0f0f0;">
@@ -1302,6 +1366,7 @@
                             <input type="hidden" name="project_id"            id="f_project_id">
                             <input type="hidden" name="plot_id"               id="f_plot_id">
                             <input type="hidden" name="house_type_id"         id="f_house_type_id">
+                            <input type="hidden" name="house_config"          id="f_house_config">
                             <input type="hidden" name="plot_no"               id="f_plot_no">
                             <input type="hidden" name="sold_units"            id="f_sold_units">
                             <input type="hidden" name="amount_billed"         id="f_amount_billed">
@@ -1393,6 +1458,10 @@
                                     <div class="sum-row d-none" id="s_roi_row">
                                         <span class="sum-label" id="s_roi_label">Discount (<span id="s_roi_pct">0</span>%)</span>
                                         <span class="sum-val" style="color:#6f42c1;" id="s_roi_amt">—</span>
+                                    </div>
+                                    <div class="sum-row d-none" id="s_plan_off_row">
+                                        <span class="sum-label">Plan discount (<span id="s_plan_off_pct">0</span>%)</span>
+                                        <span class="sum-val" style="color:#15803d;" id="s_plan_off_amt">—</span>
                                     </div>
                                     <div class="sum-row d-none" id="s_coupon_row">
                                         <span class="sum-label">Credit Note</span>
@@ -1647,6 +1716,10 @@
                                                         <td style="padding:5px 6px;color:#6c757d;">RoI Discount</td>
                                                         <td style="padding:5px 6px;font-weight:700;text-align:right;color:#6f42c1;" id="full_roi">&mdash;</td>
                                                     </tr>
+                                                    <tr style="border-bottom:1px solid #a5d6a7;display:none;" id="full_plan_off_row">
+                                                        <td style="padding:5px 6px;color:#6c757d;">Plan Discount</td>
+                                                        <td style="padding:5px 6px;font-weight:700;text-align:right;color:#15803d;" id="full_plan_off">&mdash;</td>
+                                                    </tr>
                                                     <tr style="border-bottom:1px solid #a5d6a7;display:none;" id="full_cn_row">
                                                         <td style="padding:5px 6px;color:#6c757d;">Credit Note</td>
                                                         <td style="padding:5px 6px;font-weight:700;text-align:right;color:#6f42c1;" id="full_cn">&mdash;</td>
@@ -1661,11 +1734,11 @@
                                             <ul style="font-size:0.74rem;color:#5a5f6a;margin:10px 0 0;padding-left:18px;">
                                                 <li>Pay the whole amount in one go, or in as many instalments as you like.</li>
                                                 <li>The first payment must be at least <strong id="full_min_first_txt">&#8377;91,000</strong> (or the full amount, if it is lower).</li>
-                                                <li>The balance must be cleared within <strong>7 days</strong> of the first payment.</li>
+                                                <li>The balance must be cleared within <strong><span class="full-days-txt">7</span> days</strong> of the first payment.</li>
                                                 <li>TDS is paid separately by you as a self-assessment &mdash; it is never added to or deducted from these payments.</li>
                                             </ul>
                                         </div>
-                                        <div class="blink-warning mt-2"><i class="fas fa-exclamation-triangle me-1"></i>Beyond 7 days a penalty of 1% per day accrues on the unpaid balance</div>
+                                        <div class="blink-warning mt-2"><i class="fas fa-exclamation-triangle me-1"></i>Beyond <span class="full-days-txt">7</span> days a penalty of 1% per day accrues on the unpaid balance</div>
                                     </div>
 
                                     <!-- 90 DAYS PLAN PANEL -->
@@ -1847,6 +1920,7 @@
                                 <!-- button read this single checkbox.                         -->
                                 <!-- ───────────────────────────────────────────────────────── -->
                                 <div class="tc-shared-wrap mb-3">
+                                    <div class="tc-scroll-hint" id="tc-scroll-hint" role="note"><span class="tc-hint-i" aria-hidden="true">i</span><span class="tc-hint-text">Please scroll down this box to read the Terms &amp; Conditions</span></div>
                                     <div class="mb-2">
                                         <div class="tc-scroll-wrap" id="tc-scroll" style="max-height:170px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#f8fafc;font-size:0.74rem;line-height:1.55;color:#334155;">
                                             <div id="tc-text" style="font-weight:600;color:#0f172a;margin-bottom:6px;">Please read all terms before proceeding. The acceptance checkbox below activates only after you have scrolled to the bottom.</div>
@@ -1868,7 +1942,7 @@
                                         </div>
                                         <a href="#" class="text-primary small fw-semibold mt-1 d-inline-block"
                                            data-bs-toggle="modal" data-bs-target="#termsModal">
-                                            View Full Terms &amp; Conditions
+                                            View Terms &amp; Conditions
                                         </a>
                                     </div>
                                     <div id="tc-hint" class="text-muted small mb-1" style="font-size:0.72rem;">
@@ -2058,6 +2132,9 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <!-- This purchase's terms, copied from the box on the Make Payment card when the popup opens -->
+                <div id="termsModalPurchase" style="font-size:.86rem;line-height:1.6;"></div>
+                <h6 class="fw-bold mt-3 mb-2">General terms</h6>
                 <ul>
                     <li><p>These Terms and Conditions constitute a binding agreement by and between GRAND SAPPHIRE INFRATECH PRIVATE LIMITED and you and relate to your use of our website and Services.</p></li>
                     <li>To access and use the Services, you agree to provide true, accurate and complete information.</li>
@@ -2076,6 +2153,16 @@
     </div>
 </div>
 
+<script>
+// "View Terms & Conditions": the popup shows the whole of this purchase's terms (plan summary + every clause in the
+// box), not just the general list, so nothing has to be read through the small scrolling box.
+document.getElementById('termsModal')?.addEventListener('show.bs.modal', function () {
+    const src  = document.getElementById('tc-scroll');
+    const dest = document.getElementById('termsModalPurchase');
+    if (!src || !dest) return;
+    dest.innerHTML = src.innerHTML.replace(/\s*Please scroll to the bottom of the terms below to enable acceptance\./, '');
+});
+</script>
 <?= view('layouts/offcanvas'); ?>
 <script src="<?=site_url("assets/js/vendor.min.js")?>"></script>
 <script src="<?=site_url("assets/js/app.js?v=20261026")?>"></script>
@@ -2212,6 +2299,23 @@ let paymentType     = 'investor';   // 'investor' | 'registration'
 let selectedPlan    = 'part';       // 'part' (1–3 units) | 'emi' (1–3 units) | '90day' (4+ units)
 let selectedMode    = 'gateway';    // legacy var (kept for code compat) — always 'gateway' now
 let roiDiscount     = 0;
+// The chosen plan's own % off the total (Payment Plans › "% off"), on top of any ROI code / credit note.
+// The server adds the same figure itself (PlanCatalogueService::purchasePercentOff); this only keeps the page in step.
+function planPctOff(code) {
+    const set = typeof planRuleSet === 'function' ? planRuleSet() : null;
+    return Number(((set && set.percent_off) || {})[code || selectedPlan] || 0);
+}
+function planOff() {
+    return paymentType === 'registration' ? 0 : Math.round(masterGross * planPctOff() / 100 * 100) / 100;
+}
+// "2% OFF" on every plan tab whose plan has its own % off (built-in and the admin's own tabs).
+function markPlanOffBadges() {
+    document.querySelectorAll('.plan-tab[id^="plan-tab-"]').forEach(tab => {
+        tab.querySelector('.plan-off-badge')?.remove();
+        const pct = planPctOff(tab.id.slice('plan-tab-'.length));
+        if (pct > 0) tab.insertAdjacentHTML('afterbegin', '<span class="plan-off-badge">' + (+pct.toFixed(2)) + '% OFF</span>');
+    });
+}
 let couponDiscount  = 0;
 
 // Cached ROI code data after a successful applyRoi(). Holds the headline %
@@ -2237,6 +2341,16 @@ window.PLAN_RULES = <?= json_encode($planRules ?? [], JSON_UNESCAPED_SLASHES) ?>
 // Houses: their own Full Payment + Milestone plans (Settings > Payment Plans > Houses), read when a house is bought.
 window.PLAN_RULES_HOUSING = <?= json_encode($planRulesHousing ?? [], JSON_UNESCAPED_SLASHES) ?>;
 window.PLAN_RULES_RENTAL  = <?= json_encode($planRulesRental ?? [], JSON_UNESCAPED_SLASHES) ?>;
+window.PLAN_RULES_SHOP    = <?= json_encode($planRulesShop ?? [], JSON_UNESCAPED_SLASHES) ?>;
+// A shop plot (land) takes the project's Shop plans when it has any, as the server decides (PurchaseGuard::planKind);
+// every other plot the plot plans.
+function plotRuleSet(projectId) {
+    const shop = (window.PLAN_RULES_SHOP || {})[projectId];
+    const opt  = document.getElementById('plot_no_sel')?.selectedOptions?.[0];
+    const isShop = window.SELECTED_CATEGORY === 'shop' || (opt && opt.getAttribute('data-kind') === 'shop');
+    if (isShop && shop && shop.plans && Object.keys(shop.plans).length) return shop;
+    return (window.PLAN_RULES || {})[projectId];
+}
 // A house sold as a Commercial Building (plot kind 'shop') takes the project's Rental plans when it has any,
 // as the server decides (PurchaseGuard::planKind); every other house the House plans.
 function houseRuleSet(projectId) {
@@ -2249,7 +2363,7 @@ function houseRuleSet(projectId) {
 const BUILTIN_PLANS = ['full', 'part', 'emi', '90day', 'milestone'];
 function planRuleSet() {
     const pid = window.SELECTED_PROJECT_ID;
-    return window.IS_HOUSING ? houseRuleSet(pid) : (window.PLAN_RULES || {})[pid];
+    return window.IS_HOUSING ? houseRuleSet(pid) : plotRuleSet(pid);
 }
 function customPlanRule(code) {
     code = code || (typeof selectedPlan !== 'undefined' ? selectedPlan : '');
@@ -2263,7 +2377,7 @@ window.customPlanRule = customPlanRule;
 function customPlanQuote(rule) {
     const dp = rule.down_payment || {};
     return window.PlanEngine.quote(rule, {
-        gross: masterGross, qty: masterSoldUnits, roi_discount: roiDiscount, coupon_discount: couponDiscount,
+        gross: masterGross, qty: masterSoldUnits, roi_discount: roiDiscount + planOff(), coupon_discount: couponDiscount,
         member_amount: (typeof fullAmount !== 'undefined' && fullAmount > 0) ? fullAmount : (dp.type === 'member_choice' ? (dp.min || 0) : 0),
         tds_exempt: true
     });
@@ -2321,7 +2435,7 @@ const partInitialPayment = (qty) => bracketAmount(partBrackets, qty);
 // Part Payment set to "the member chooses": at least PART_MIN, as much more as they like (up to the total).
 let PART_MIN = 0;   // 0 = the fixed amount / quantity bands above
 const partChoice  = () => PART_MIN > 0;
-const partCap     = () => Math.max(0, Math.round(masterGross - roiDiscount));   // the credit note comes off today separately
+const partCap     = () => Math.max(0, Math.round(masterGross - roiDiscount - planOff()));   // the credit note comes off today separately
 const partInitial = () => partChoice()
     ? Math.min(Math.max(fullAmount > 0 ? fullAmount : PART_MIN, Math.min(PART_MIN, partCap())), partCap(), RZP_MAX_TXN)
     : partInitialPayment(masterSoldUnits);
@@ -2332,7 +2446,7 @@ function applyPlanRules(projectId) {
     // A house reads the house plans; everything else the plot plans. Called again once the category is known.
     const houseSet = houseRuleSet(projectId);
     const useHouse = !!window.IS_HOUSING && houseSet && houseSet.plans && Object.keys(houseSet.plans).length;
-    const set = useHouse ? houseSet : (window.PLAN_RULES || {})[projectId];
+    const set = useHouse ? houseSet : plotRuleSet(projectId);
     const msDp = useHouse && houseSet.plans.milestone ? houseSet.plans.milestone.down_payment : null;
     window.MS_BOOKING = useHouse
         ? ((msDp && msDp.type === 'fixed' && Number(msDp.amount) > 0) ? Number(msDp.amount) : null)
@@ -2384,7 +2498,15 @@ function applyPlanRules(projectId) {
         FULL_FIXED_FIRST = Number(p.full.down_payment.amount);
         FULL_MIN_FIRST   = FULL_FIXED_FIRST;
     }
-    // FULL_DAYS stays 7: PenaltyService enforces Full Payment's 7-day window whatever the catalogue says.
+    // The admin's "Rest due within (days)" for the plan; penalties use the same figure, saved with the sale
+    // (PenaltyService::windowDaysForSale), so what the member is told and what is charged agree.
+    if (p.full && Number(p.full.overdue_window_days) > 0) FULL_DAYS = Number(p.full.overdue_window_days);
+
+    // The plans' own names and captions on the built-in tabs (e.g. "DPA" instead of "Full Payment").
+    Object.keys(p).forEach(function (code) {
+        const title = document.querySelector('#plan-tab-' + code + ' .plan-tab-title');
+        if (title && p[code].label) title.textContent = p[code].label;
+    });
 
     // Every plan the project offers, not a fixed four. This loop named the
     // four codes the site launched with, so a plan added since had no entry in
@@ -2415,6 +2537,13 @@ function refreshPlanStaticText() {
 
     const fullTabSub = document.getElementById('plan-tab-full-sub');
     if (fullTabSub) fullTabSub.textContent = money(FULL_MIN_FIRST) + (FULL_FIXED_FIRST ? ' today' : ' min') + ' · rest in ' + FULL_DAYS + ' days';
+    document.querySelectorAll('.full-days-txt').forEach(el => { el.textContent = FULL_DAYS; });
+    // a caption the admin set wins over the derived one
+    const rs = typeof planRuleSet === 'function' ? planRuleSet() : null;
+    Object.entries((rs && rs.plans) || {}).forEach(function ([code, pl]) {
+        const subEl = document.querySelector('#plan-tab-' + code + ' .plan-tab-sub');
+        if (subEl && pl.subtitle) subEl.textContent = pl.subtitle;
+    });
 
     const msTabSub = document.getElementById('plan-tab-milestone-sub');
     if (msTabSub) msTabSub.textContent = (window.MS_BOOKING > 0) ? money(window.MS_BOOKING) + ' booking · rest in stages' : 'Pay in stages';
@@ -2465,7 +2594,7 @@ window.planEligible = planEligible;
 // FULL_MIN_FIRST is declared with the other catalogue-driven values above.
 let   fullAmount     = 0;        // what the member has typed; 0 = not yet set
 
-const fullTotalPayable = () => Math.max(0, Math.round(masterGross - roiDiscount - couponDiscount));
+const fullTotalPayable = () => Math.max(0, Math.round(masterGross - roiDiscount - planOff() - couponDiscount));
 const fullMinFirst     = () => Math.min(FULL_MIN_FIRST, fullTotalPayable());
 // Most the member may pay online today: the admin's fixed amount, or (member's choice) the total —
 // never above the gateway's per-transaction limit; the rest is cleared later from Pay Now (NEFT / UPI).
@@ -2509,7 +2638,7 @@ const emiAdminFee = (qty, netInvestment) => {
     return 0;
 };
 
-const emiNetGross   = () => Math.max(0, masterGross - roiDiscount - couponDiscount);
+const emiNetGross   = () => Math.max(0, masterGross - roiDiscount - planOff() - couponDiscount);
 const emiDP         = () => emiDownPayment(masterSoldUnits);
 const emiAdmin      = () => emiAdminFee(masterSoldUnits, emiNetGross());
 // Financed balance = Net Investment − amount actually paid today. Because the
@@ -2717,6 +2846,7 @@ function changeProject() {
     if (typeof syncActionButtonsToTcState === 'function') syncActionButtonsToTcState();
 
     document.getElementById('projectHeader')?.classList.add('d-none');
+    document.getElementById('projectDetailPanel')?.classList.add('d-none');   // the project's location card belongs to the open project only
     document.getElementById('purchaseUnitsCard')?.classList.add('d-none');
     document.getElementById('SoldOut')?.classList.add('d-none');
     window.SELECTED_CATEGORY = '';
@@ -2754,6 +2884,9 @@ function initProjectSelection() {
 function renderPlotMode(res) {
     window.IS_PLOT_PROJECT = true;
     window.IS_HOUSING  = window.SELECTED_CATEGORY ? (window.SELECTED_CATEGORY === 'housing') : (res.project_type === 'housing');
+    // House builder: the buyer picks a plot like any plot, then designs the house on it (hbPanel)
+    window.HB = (window.IS_HOUSING && res.house_builder && res.house_builder.enabled) ? res.house_builder : null;
+    hbReset();
     // Now that plot vs house is known: the matching plan set and panels.
     applyPlanRules(window.SELECTED_PROJECT_ID);
     applyPlanRenderMode(window.SELECTED_PROJECT_ID);
@@ -2774,19 +2907,19 @@ function renderPlotMode(res) {
     window.PLOT_EFFECTIVE = eff; window.PLOT_LIST = list;
 
     const title = document.getElementById('unitsCardTitle');
-    if (title) title.innerHTML = window.IS_HOUSING
+    if (title) title.innerHTML = window.HB ? '<i class="fas fa-house me-2"></i>Choose a Plot for Your House' : window.IS_HOUSING
         ? '<i class="fas fa-house me-2"></i>Select Your House'
         : (window.SELECTED_CATEGORY === 'shop' ? '<svg class="ic-store me-2" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9h18v1.2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 12.5V20h14v-7.5"/><path d="M10 20v-5h4v5"/></svg>Select Your Shop' : '<i class="fas fa-map-location-dot me-2"></i>Select Your Plot');
     document.querySelectorAll('#plotListPicker label').forEach(function (l, i) {
-        l.textContent = window.IS_HOUSING ? (i === 0 ? 'Choose a House Plan' : 'House Number') : (i === 0 ? 'Plot Size' : 'Plot Number');
+        l.textContent = HT() ? (i === 0 ? 'Choose a House Plan' : 'House Number') : (i === 0 ? 'Plot Size' : 'Plot Number');
         if (i === 1) l.classList.add('d-none');      // the plot / house is picked in a popup
     });
     document.getElementById('plot_no_sel')?.classList.add('d-none');
     document.getElementById('housePicker')?.classList.remove('d-none');
     const hpl = document.getElementById('housePickerLabel');
-    if (hpl) hpl.textContent = window.IS_HOUSING ? 'View floor plan & choose your house' : 'Choose your plot on the layout';
+    if (hpl) hpl.textContent = HT() ? 'View floor plan & choose your house' : 'Choose your plot on the layout';
     document.getElementById('housePickedCard')?.classList.add('d-none');
-    document.querySelector('#plotModeBlock > .unit-price-display')?.classList.toggle('d-none', !!window.IS_HOUSING);
+    document.querySelector('#plotModeBlock > .unit-price-display')?.classList.toggle('d-none', HT());
     document.getElementById('unitModeBlock')?.classList.add('d-none');
     document.getElementById('plotModeBlock')?.classList.remove('d-none');
 
@@ -2799,14 +2932,14 @@ function renderPlotMode(res) {
     // unit_cost drives calculateTotal + masterGross (qty × unit_cost).
     document.getElementById('unit_cost').value = eff;
 
-    const sizes = window.IS_HOUSING ? window.HOUSE_TYPES : (Array.isArray(res.plot_sizes) ? res.plot_sizes : []);
+    const sizes = HT() ? window.HOUSE_TYPES : (Array.isArray(res.plot_sizes) ? res.plot_sizes : []);
     const sizeSel = document.getElementById('plot_size_sel');
     if (!sizes.length) {
         const so = document.getElementById('SoldOut');
         if (so) {
             const h = so.querySelector('h5'); const t = so.querySelector('p');
-            if (h) h.textContent = 'No plots available';
-            if (t) t.textContent = 'There are no plots on sale in this project right now. Please check back soon.';
+            if (h) h.textContent = HT() ? 'Houses are not open yet' : 'No plots available';
+            if (t) t.textContent = HT() ? 'This project is not offering houses right now. Please check back soon.' : 'There are no plots on sale in this project right now. Please check back soon.';
         }
         document.getElementById('SoldOut')?.classList.remove('d-none');
         document.getElementById('purchaseUnitsCard')?.classList.add('d-none');
@@ -2818,8 +2951,8 @@ function renderPlotMode(res) {
     document.getElementById('purchaseUnitsCard')?.classList.remove('d-none');
 
     // nothing chosen until the buyer picks: a prompt first (Choose your Plot / House / Shop)
-    const choosePrompt = 'Choose your ' + (window.IS_HOUSING ? 'House' : (window.SELECTED_CATEGORY === 'shop' ? 'Shop' : 'Plot'));
-    sizeSel.innerHTML = `<option value="" selected>${choosePrompt}</option>` + (window.IS_HOUSING
+    const choosePrompt = 'Choose your ' + (HT() ? 'House' : (window.SELECTED_CATEGORY === 'shop' ? 'Shop' : 'Plot'));
+    sizeSel.innerHTML = `<option value="" selected>${choosePrompt}</option>` + (HT()
         ? sizes.map(h => `<option value="${h.id}" data-size="${h.size}" data-rate="${h.rate}" data-total="${safeNum(h.total)}">${h.name} · ${h.size} sq. yd · ₹${safeNum(h.total).toLocaleString('en-IN')}</option>`).join('')
         : sizes.map(s => {
             const sz = Math.round(safeNum(s.size_value));
@@ -2840,7 +2973,7 @@ function renderPlotMode(res) {
     // Offer the layout map only when this project actually has one loaded.
     const mapWrap = document.getElementById('plotMapPrimary');
     const listWrap = document.getElementById('plotListPicker');
-    if (window.IS_HOUSING) {   // houses are shown by floor plan, never on a layout map
+    if (HT()) {   // ready-made houses are shown by floor plan, never on a layout map
         if (mapWrap) mapWrap.classList.add('d-none');
         if (listWrap) listWrap.classList.remove('d-none');
     } else if (mapWrap) {
@@ -2864,7 +2997,7 @@ function renderPlotMode(res) {
 function billableUnits(area) { return Math.round(safeNum(area)); }
 
 function openPlotPopup() {
-    if (window.IS_HOUSING) { openHouseModal(); return; }
+    if (HT()) { openHouseModal(); return; }
     const size = parseInt(document.getElementById('plot_size_sel')?.value) || 0;
     window.__pmSize = size;                                  // the map highlights plots of this size
     if (window.PLOT_MAP && document.getElementById('openPlotMapBtn')) { document.getElementById('openPlotMapBtn').click(); return; }
@@ -3271,7 +3404,7 @@ function buildSizePicker() {
             onPlotSizeChange({ isTrusted: true });   // a real choice: opens the plot / house popup as before
         });
     }
-    const house = !!window.IS_HOUSING;
+    const house = HT();
     const panel = document.querySelector('.sz-panel');
     panel.classList.toggle('is-house', house);
     panel.querySelector('.sz-head').textContent = house ? 'Choose a house plan' : 'Choose a plot size (sq. yd)';
@@ -3300,7 +3433,7 @@ function onPlotSizeChange(ev) {
     const sizeSelEl = document.getElementById('plot_size_sel');
     let size = parseInt(sizeSelEl.value) || 0;
     let typeQs = '';
-    if (window.IS_HOUSING) {
+    if (HT()) {
         const opt = sizeSelEl.options[sizeSelEl.selectedIndex];
         const h = (window.HOUSE_TYPES || []).find(x => String(x.id) === String(sizeSelEl.value));
         size = opt ? (parseInt(opt.getAttribute('data-size')) || 0) : 0;
@@ -3314,13 +3447,13 @@ function onPlotSizeChange(ev) {
     const noSel = document.getElementById('plot_no_sel');
     if (!pid || !size) { noSel.innerHTML = ''; onPlotChange(); return; }   // nothing chosen yet (the prompt)
     noSel.innerHTML = '<option>Loading…</option>';
-    if (!window.IS_HOUSING && window.SELECTED_CATEGORY) typeQs = '?category=' + encodeURIComponent(window.SELECTED_CATEGORY);   // Shop vs Plot
+    if (!HT() && window.SELECTED_CATEGORY) typeQs = '?category=' + encodeURIComponent(window.SELECTED_CATEGORY);   // Shop vs Plot (a designed house: residential plots)
     jQuery.ajax({
         url: '<?= site_url("properties/getplots/") ?>' + pid + '/' + size + typeQs,
         type: 'GET', dataType: 'json',
         success(r) {
             const plots = (r && r.plots) ? r.plots : [];
-            if (!window.IS_HOUSING && r && r.rate > 0 && !(window.SELECTED_CATEGORY === 'shop' && window.SHOP_RATE > 0)) {   // rate for this size (price steps by area sold); shops keep the shop rate
+            if (!HT() && r && r.rate > 0 && !(window.SELECTED_CATEGORY === 'shop' && window.SHOP_RATE > 0)) {   // rate for this size (price steps by area sold); shops keep the shop rate
                 window.PLOT_EFFECTIVE = safeNum(r.rate);
                 const uc = document.getElementById('unit_cost'); if (uc) uc.value = window.PLOT_EFFECTIVE;
             }
@@ -3354,11 +3487,11 @@ function onPlotSizeChange(ev) {
 function syncProceedLock(plotId) {
     const btn = document.querySelector('#proceed-btn-wrap button');
     if (!btn) return;
-    const locked = !!window.IS_PLOT_PROJECT && !plotId;
+    const locked = !!window.IS_PLOT_PROJECT && (!plotId || (!!window.HB && !(window.HB_QUOTE && window.HB_DONE)));
     btn.disabled = locked;
     btn.style.opacity = locked ? '.5' : '';
     btn.style.cursor = locked ? 'not-allowed' : '';
-    btn.title = locked ? (window.IS_HOUSING ? 'Choose your house first' : 'Choose your plot first') : '';
+    btn.title = locked ? (window.HB && plotId ? 'Finish designing your house first' : (window.IS_HOUSING ? 'Choose your house first' : 'Choose your plot first')) : '';
 }
 
 // The selection preview (beside the picker): the plot's 3D scene, or the house's floor plan and facts.
@@ -3371,11 +3504,16 @@ async function renderSelectionPreview() {
     const ppc   = document.getElementById('payment-panel-col');
     const seq   = ++selPreviewSeq;
     const hide  = () => { if (seq === selPreviewSeq) col.style.display = 'none'; };
-    if (!id || (ppc && ppc.style.display === 'block') || window.innerWidth < 1200) return hide();
+    const wide  = id && !(ppc && ppc.style.display === 'block') && window.innerWidth >= 1200;
     const body = document.getElementById('selPreviewBody');
+    // The house design needs room: it takes this column on wide screens and sits under the picker otherwise.
+    const hbPanel = document.getElementById('hbPanel');
+    if (hbPanel && !(window.HB && wide)) document.getElementById('plot_total_line')?.after(hbPanel);
+    if (!wide) return hide();
+    if (window.HB) { body.replaceChildren(hbPanel); col.style.display = 'block'; return; }
     const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
     const f = n => '₹' + safeNum(n).toLocaleString('en-IN');
-    if (window.IS_HOUSING) {
+    if (HT()) {
         const h = currentHouseType(), opt = noSel.selectedOptions[0];
         if (!h || !opt) return hide();
         const blk = opt.getAttribute('data-block');
@@ -3457,8 +3595,8 @@ function onPlotChange() {
     setV('f_plot_no', plotNo);
     if (window.IS_HOUSING && window.SELECTED_PROJECT_ID) applyPlanRules(window.SELECTED_PROJECT_ID);   // a building may take the Rental plans
     syncProceedLock(plotId);
-    setV('f_house_type_id', (window.IS_HOUSING && plotId) ? (document.getElementById('plot_size_sel')?.value || '') : '');
-    if (window.IS_HOUSING) renderHousePicked(opt && plotId ? opt : null); else renderPlotPicked(opt && plotId ? opt : null);
+    setV('f_house_type_id', (HT() && plotId) ? (document.getElementById('plot_size_sel')?.value || '') : '');
+    if (HT()) renderHousePicked(opt && plotId ? opt : null); else renderPlotPicked(opt && plotId ? opt : null);
 
     // Feed the existing engine: proj_units = plot size (unit_cost = effective).
     const projUnits = document.getElementById('proj_units');
@@ -3468,7 +3606,7 @@ function onPlotChange() {
     // a shop plot sells at the project's shop rate (as the server prices it: ProjectPlotModel::applyShopPricing)
     const isShop = !window.IS_HOUSING && opt && plotId && opt.getAttribute('data-kind') === 'shop' && safeNum(window.SHOP_RATE) > 0;
     const eff   = isShop ? Math.round(safeNum(window.SHOP_RATE)) : window.PLOT_EFFECTIVE;
-    if (!window.IS_HOUSING) { const uc = document.getElementById('unit_cost'); if (uc) uc.value = eff; }
+    if (!HT()) { const uc = document.getElementById('unit_cost'); if (uc) uc.value = eff; }
     const total = size * eff;
 
     // Plot areas are fractional; billing is per whole sq.yd. Say so plainly
@@ -3500,6 +3638,7 @@ function onPlotChange() {
     refreshLockedPlot();
     renderSelectionPreview();
     syncBrokerHold();
+    if (window.HB) hbShow(plotId);   // design the house on this plot (its price replaces the plot total)
 }
 
 // The review/payment panel is already open and the buyer picked a different plot size or
@@ -3621,7 +3760,7 @@ function loadProject(id) {
 
 function renderProjectDetails(res) {
     const panel = document.getElementById('projectDetailPanel');
-    if (!panel) return;
+    if (!panel || !window.SELECTED_PROJECT_ID) return;   // the buyer went back before this project finished loading
     const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value || '—'; };
     // Project descriptions are entered through the admin rich-text editor.
     // This compact purchase card is plain text, so remove editor markup
@@ -4371,10 +4510,296 @@ function msQuote(net) {
         return Object.assign({}, s, { amount: amt, share: net > 0 ? Math.round(amt / net * 10000) / 100 : 0 });
     });
 }
-function msNet()   { return Math.max(0, masterGross - roiDiscount - couponDiscount); }
+function msNet()   { return Math.max(0, masterGross - roiDiscount - planOff() - couponDiscount); }
 function msFirst() { const q = msQuote(msNet()); return q.length ? Math.round(q[0].amount) : 0; }
 
 // What a house is sold on: configuration, built-up area, plot size and the rental return.
+// ── House builder ─────────────────────────────────────────────────────────────
+// Ready-made house types (the old house flow) vs a house the buyer designs (window.HB, from the project's settings).
+function HT() { return !!window.IS_HOUSING && !window.HB; }
+const hbEmptySel = () => ({ floors: 0, options: {}, extras: {}, rooms: {}, floor_plan: '' });
+window.HB_SEL = hbEmptySel();
+window.HB_QUOTE = null;
+window.HB_DONE = false;   // the buyer pressed "Use this design"; checkout waits for it
+let hbTimer = null, hbSeq = 0, hbStep = 0, hbPlot = '', hbPlanName = '';
+const HB_FLOOR_NAMES = ['Ground', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
+const hbEsc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const hbInr = n => '₹' + Math.round(safeNum(n)).toLocaleString('en-IN');
+const hbPlanLabel = n => n === 0 ? 'Ground floor only' : 'Ground + ' + n + ' floor' + (n > 1 ? 's' : '');
+const hbRoomSets = () => (window.HB?.rooms || []);
+
+function hbReset() {
+    window.HB_SEL = hbEmptySel();
+    window.HB_QUOTE = null;
+    window.HB_DONE = false;
+    hbPlot = ''; hbPlanName = ''; hbStep = 0;
+    const p = document.getElementById('hbPanel'); if (p) { p.classList.add('d-none'); p.innerHTML = ''; }
+    const d = document.getElementById('hbDesignDialog'); if (d && d.open) d.close();
+    setV('f_house_config', '');
+}
+
+// A plot was chosen: the design popup opens for it. The same plot again only re-prices (the plot code resets unit_cost).
+function hbShow(plotId) {
+    const p = document.getElementById('hbPanel');
+    if (!p || !window.HB) return;
+    if (!plotId) {
+        p.classList.add('d-none');
+        window.HB_QUOTE = null; window.HB_DONE = false; hbPlot = '';
+        syncProceedLock('');
+        return;
+    }
+    p.classList.remove('d-none');
+    if (hbPlot === plotId) { hbRenderPanel(); hbQuote(); return; }
+    hbPlot = plotId;
+    hbStep = 0;
+    hbQueue();
+    hbRenderPanel();
+    setTimeout(() => { if (hbPlot === plotId) hbOpen(); }, 300);   // lets the plot map popup finish closing
+}
+function hbQueue() {
+    clearTimeout(hbTimer);
+    window.HB_QUOTE = null; window.HB_DONE = false;
+    syncProceedLock(document.getElementById('f_plot_id')?.value || '');
+    hbRenderTotals();
+    hbTimer = setTimeout(hbQuote, 250);
+}
+
+// ── The design popup: building plan → add-ons → fittings → the price ──
+function hbSteps() {
+    const s = [['plan', 'Building plan'], ['addons', 'Add-ons']];
+    if (hbRoomSets().some(r => (r.goods || []).length)) s.push(['fittings', 'Fittings']);
+    s.push(['price', 'Your price']);
+    return s;
+}
+function hbOpen() {
+    let d = document.getElementById('hbDesignDialog');
+    if (!d) {
+        d = document.createElement('dialog');
+        d.id = 'hbDesignDialog';
+        d.className = 'hb-design';
+        d.innerHTML = '<div class="hb-d-head"><h5><i class="fas fa-house me-2"></i>Build your house</h5><button type="button" class="btn-close ms-auto" data-hb-x aria-label="Close"></button></div>'
+            + '<div class="hb-d-steps" id="hbDSteps"></div><div class="hb-d-body" id="hbDBody"></div>'
+            + '<div class="hb-d-foot"><div class="hb-d-total"><small>Plot + build</small><strong id="hbDTotal"></strong></div>'
+            + '<button type="button" class="btn btn-sm btn-light ms-auto" id="hbDBack"><i class="fas fa-arrow-left me-1"></i> Back</button><button type="button" class="btn btn-sm btn-primary" id="hbDNext"></button></div>';
+        document.body.appendChild(d);
+        d.addEventListener('click', hbDialogClick);
+        d.addEventListener('change', hbDialogChange);
+        d.addEventListener('close', hbRenderPanel);
+    }
+    if (!d.open) d.showModal();
+    hbRender();
+}
+function hbRender() {
+    const steps = hbSteps();
+    hbStep = Math.min(hbStep, steps.length - 1);
+    document.getElementById('hbDSteps').innerHTML = steps.map((s, i) => '<button type="button" data-hb-go="' + i + '" class="' + (i === hbStep ? 'on' : (i < hbStep ? 'done' : '')) + '"><span>' + (i + 1) + '</span>' + s[1] + '</button>').join('');
+    const body = document.getElementById('hbDBody');
+    const kind = steps[hbStep][0];
+    body.innerHTML = kind === 'plan' ? hbPlanHtml() : kind === 'addons' ? hbAddonsHtml() : kind === 'fittings' ? hbFittingsHtml()
+        : '<div class="hb-bd hb-bd-live mt-0"></div>';
+    body.scrollTop = 0;
+    document.getElementById('hbDBack').style.visibility = hbStep ? '' : 'hidden';
+    hbRenderTotals();
+}
+function hbPlanHtml() {
+    const plans = window.HB_QUOTE?.plans || [], max = window.HB.max_upper_floors || 0;
+    let h = '<p class="hb-d-lead">How many floors do you want to build on this plot?</p><div class="hb-plans">';
+    for (let n = 0; n <= max; n++) {
+        const p = plans[n];
+        h += '<button type="button" class="hb-plan' + (n === window.HB_SEL.floors ? ' on' : '') + '" data-hb-plan="' + n + '">'
+            + '<span class="hb-plan-art">' + '<i></i>'.repeat(n + 1) + '</span><strong>' + hbPlanLabel(n) + '</strong>'
+            + '<small>' + (p ? p.built_up_sqft.toLocaleString('en-IN') + ' sq. ft built' : '&nbsp;') + '</small>'
+            + '<em>' + (p ? hbInr(p.amount) : '') + '</em></button>';
+    }
+    return h + '</div><div class="small text-muted mt-2">Building cost before add-ons and GST.</div>';
+}
+function hbQtyHtml(attrs, q) {
+    return '<span class="hb-qty" ' + attrs + '><button type="button" data-d="-1" aria-label="Less">−</button><strong>' + q + '</strong><button type="button" data-d="1" aria-label="More">+</button></span>';
+}
+// This floor's rooms of a set, one list of chosen goods per room; never fewer than the included number.
+function hbRoomList(r, f) {
+    const all = window.HB_SEL.rooms[r.id] = window.HB_SEL.rooms[r.id] || {};
+    const list = all[f] = all[f] || [];
+    while (list.length < (r.included || 0)) list.push([]);
+    return list;
+}
+function hbAddonsHtml() {
+    const hb = window.HB, sel = window.HB_SEL;
+    let h = '';
+    (hb.groups || []).forEach(g => {
+        h += '<label>' + hbEsc(g.name) + '</label><select class="form-select form-select-sm" data-hb-group="' + hbEsc(g.id) + '"><option value="">Not needed</option>'
+            + (g.options || []).map(o => '<option value="' + hbEsc(o.id) + '"' + (sel.options[g.id] === o.id ? ' selected' : '') + '>' + hbEsc(o.label) + (safeNum(o.price) > 0 ? ' · +' + hbInr(o.price) : '') + '</option>').join('') + '</select>';
+    });
+    if ((hb.extras || []).length) {
+        h += '<label>Additional add-ons</label>' + hb.extras.map(e => '<div class="hb-xrow"><span>' + hbEsc(e.name) + ' <small class="text-muted">' + hbInr(e.price) + ' each</small></span>'
+            + hbQtyHtml('data-e="' + hbEsc(e.id) + '" data-max="' + (e.max_qty || 1) + '"', sel.extras[e.id] || 0) + '</div>').join('');
+    }
+    hbRoomSets().forEach(r => {
+        h += '<label>' + hbEsc(r.name) + ' on each floor <small class="fw-normal text-muted">(' + r.included + ' included' + (r.max > r.included ? ', ' + hbInr(r.extra_price) + ' each additional' : '') + ')</small></label>';
+        for (let f = 0; f <= sel.floors; f++) {
+            h += '<div class="hb-xrow"><span>' + HB_FLOOR_NAMES[f] + ' floor</span>' + hbQtyHtml('data-room="' + hbEsc(r.id) + '" data-floor="' + f + '" data-min="' + r.included + '" data-max="' + r.max + '"', hbRoomList(r, f).length) + '</div>';
+        }
+    });
+    h += '<label>Your own floor plan <small class="fw-normal text-muted">(optional · PDF or image, up to 10 MB)</small></label>'
+        + '<input type="file" class="form-control form-control-sm" id="hbPlanFile" accept=".pdf,.jpg,.jpeg,.png,.webp"><div class="small text-muted mt-1" id="hbPlanState">' + (hbPlanName ? '✓ ' + hbEsc(hbPlanName) + ' attached' : '') + '</div>';
+    return h;
+}
+function hbFittingsHtml() {
+    const sel = window.HB_SEL;
+    let h = '<p class="hb-d-lead">Choose the goods you want in each room. Leave a room empty if you do not need any.</p>';
+    hbRoomSets().filter(r => (r.goods || []).length).forEach(r => {
+        for (let f = 0; f <= sel.floors; f++) {
+            hbRoomList(r, f).forEach((chosen, n) => {
+                h += '<div class="hb-room"><h6>' + HB_FLOOR_NAMES[f] + ' floor · ' + hbEsc(r.name) + ' ' + (n + 1) + '</h6><div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th style="width:32px"></th><th>Goods name</th><th class="text-end">Price</th><th>Remarks</th></tr></thead><tbody>'
+                    + r.goods.map(g => '<tr><td><input type="checkbox" class="form-check-input" aria-label="' + hbEsc(g.name) + '" data-fit="' + hbEsc(r.id) + '" data-floor="' + f + '" data-no="' + n + '" value="' + hbEsc(g.id) + '"' + (chosen.includes(g.id) ? ' checked' : '') + '></td>'
+                        + '<td>' + hbEsc(g.name) + '</td><td class="text-end text-nowrap">' + hbInr(g.price) + '</td><td class="small text-muted">' + hbEsc(g.remarks) + '</td></tr>').join('')
+                    + '</tbody></table></div></div>';
+            });
+        }
+    });
+    return h;
+}
+function hbDialogClick(e) {
+    const d = e.currentTarget, sel = window.HB_SEL;
+    if (e.target === d || e.target.closest('[data-hb-x]')) return d.close();
+    const info = e.target.closest('.hb-i');
+    if (info) { info.closest('.hb-bd')?.querySelector('.hb-tax-detail')?.classList.toggle('open'); return; }
+    const go = e.target.closest('[data-hb-go]');
+    if (go) { hbStep = +go.dataset.hbGo; return hbRender(); }
+    if (e.target.closest('#hbDBack')) { hbStep = Math.max(0, hbStep - 1); return hbRender(); }
+    if (e.target.closest('#hbDNext')) {
+        if (hbStep < hbSteps().length - 1) { hbStep++; return hbRender(); }
+        if (!window.HB_QUOTE) return;
+        window.HB_DONE = true;
+        syncProceedLock(document.getElementById('f_plot_id')?.value || '');
+        return d.close();
+    }
+    const plan = e.target.closest('[data-hb-plan]');
+    if (plan) {
+        sel.floors = +plan.dataset.hbPlan;
+        d.querySelectorAll('.hb-plan').forEach(b => b.classList.toggle('on', b === plan));
+        return hbQueue();
+    }
+    const b = e.target.closest('.hb-qty button');
+    if (!b) return;
+    const box = b.closest('.hb-qty'), delta = parseInt(b.dataset.d), max = parseInt(box.dataset.max) || 0;
+    let q;
+    if (box.dataset.room) {
+        const list = hbRoomList(hbRoomSets().find(r => r.id === box.dataset.room), box.dataset.floor);
+        q = Math.min(max, Math.max(parseInt(box.dataset.min) || 0, list.length + delta));
+        while (list.length < q) list.push([]);
+        list.length = q;
+    } else {
+        q = Math.min(max, Math.max(0, (sel.extras[box.dataset.e] || 0) + delta));
+        if (q > 0) sel.extras[box.dataset.e] = q; else delete sel.extras[box.dataset.e];
+    }
+    box.querySelector('strong').textContent = q;
+    hbQueue();
+}
+function hbDialogChange(e) {
+    const t = e.target, sel = window.HB_SEL;
+    if (t.id === 'hbPlanFile') return hbUploadPlan(t);
+    if (t.dataset.hbGroup) { if (t.value) sel.options[t.dataset.hbGroup] = t.value; else delete sel.options[t.dataset.hbGroup]; hbQueue(); }
+    if (t.dataset.fit) {
+        const chosen = sel.rooms[t.dataset.fit][t.dataset.floor][+t.dataset.no];
+        const at = chosen.indexOf(t.value);
+        if (t.checked && at < 0) chosen.push(t.value);
+        if (!t.checked && at >= 0) chosen.splice(at, 1);
+        hbQueue();
+    }
+}
+
+// ── The price: from the server, the figure checkout charges ──
+function hbBreakdownHtml(q) {
+    const r = (a, b, c) => '<div class="r' + (c ? ' ' + c : '') + '"><span>' + a + '</span><span>' + b + '</span></div>';
+    let h = r('Plot · ' + q.units + ' sq. yd × ' + hbInr(q.plot_rate), hbInr(q.plot_cost));
+    h += r('Build · ' + q.built_up_sqft.toLocaleString('en-IN') + ' sq. ft × ' + hbInr(q.build_rate), hbInr(q.construction));
+    q.floors.forEach(f => { h += r(hbEsc(f.name) + (f.adds || []).map(a => ' + ' + hbEsc(a)).join(''), f.sqft.toLocaleString('en-IN') + ' sq. ft', 'sub'); });
+    (q.charges || []).forEach(c => { h += r(hbEsc(c.name), hbInr(c.amount)); });
+    q.options.forEach(o => { h += r(hbEsc(o.group) + ': ' + hbEsc(o.label), hbInr(o.price)); });
+    q.extras.forEach(x => { h += r(hbEsc(x.name) + ' × ' + x.qty, hbInr(x.total)); });
+    (q.rooms || []).forEach(l => {
+        if (l.added > 0) h += r(hbEsc(l.floor) + ': additional ' + hbEsc(l.room) + ' × ' + l.added, hbInr(l.added_total));
+        l.chosen.forEach(g => { h += r(hbEsc(l.floor) + ' · ' + hbEsc(l.room) + ' ' + g.room_no + ': ' + hbEsc(g.name), hbInr(g.price)); });
+    });
+    if (q.taxes.length) {
+        h += r('GST on construction <button type="button" class="hb-i" aria-label="GST details" title="GST details">i</button>', hbInr(q.tax_total));
+        h += '<div class="hb-tax-detail">' + q.taxes.map(t => hbEsc(t.name) + ' ' + t.percent + '% of ' + hbInr(q.construction_total) + ' = ' + hbInr(t.amount)).join('<br>')
+           + '<br>Applied to the construction total (building, add-ons and fittings), not the plot.</div>';
+    }
+    return h + r('Plot + build total', hbInr(q.total), 'tot');
+}
+function hbRenderTotals() {
+    const q = window.HB_QUOTE, wait = '<span class="text-muted">Working out the price…</span>';
+    document.querySelectorAll('.hb-bd-live').forEach(b => { if (q) b.innerHTML = hbBreakdownHtml(q); else if (!b.innerHTML.trim()) b.innerHTML = wait; });
+    const t = document.getElementById('hbDTotal'); if (t) t.textContent = q ? hbInr(q.total) : '…';
+    const n = document.getElementById('hbDNext');
+    if (n) {
+        const last = hbStep >= hbSteps().length - 1;
+        n.innerHTML = last ? '<i class="fas fa-check me-1"></i> Use this design' : 'Next <i class="fas fa-arrow-right ms-1"></i>';
+        n.disabled = last && !q;
+    }
+    const plans = document.querySelector('#hbDBody .hb-plans');
+    if (plans && q && !plans.querySelector('.hb-plan em')?.textContent) document.getElementById('hbDBody').innerHTML = hbPlanHtml();
+}
+// The panel beside the picker: the finished design, or the way back into the popup.
+function hbRenderPanel() {
+    const p = document.getElementById('hbPanel');
+    if (!p || !window.HB || !hbPlot) return;
+    const done = window.HB_DONE;
+    p.innerHTML = '<h6><i class="fas fa-house"></i> ' + (done ? hbPlanLabel(window.HB_SEL.floors) : 'Design your house')
+        + '<button type="button" class="btn btn-sm btn-outline-primary ms-auto" id="hbOpenDesign">' + (done ? 'Change design' : 'Continue') + '</button></h6>'
+        + (done ? '' : '<div class="small text-muted mb-2">Finish the design and press <strong>Use this design</strong> to continue to payment.</div>')
+        + '<div class="hb-bd hb-bd-live"></div>';
+    p.querySelector('#hbOpenDesign').addEventListener('click', hbOpen);
+    p.querySelector('.hb-bd').addEventListener('click', e => { if (e.target.closest('.hb-i')) p.querySelector('.hb-tax-detail')?.classList.toggle('open'); });
+    hbRenderTotals();
+}
+function hbQuote() {
+    const plotId = document.getElementById('f_plot_id')?.value || '';
+    if (!window.HB || !plotId) return;
+    const seq = ++hbSeq, cfg = JSON.stringify(window.HB_SEL);
+    fetch('<?= site_url('properties/house-quote/') ?>' + window.SELECTED_PROJECT_ID + '?plot_id=' + encodeURIComponent(plotId) + '&house_config=' + encodeURIComponent(cfg),
+          { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(r => r.json().then(d => ({ ok: r.ok, d })))
+        .then(({ ok, d }) => {
+            if (seq !== hbSeq) return;   // a newer change is on its way
+            if (!ok || !d.quote) { document.querySelectorAll('.hb-bd-live').forEach(b => { b.innerHTML = '<span class="text-danger">' + hbEsc(d.error || 'This house could not be priced.') + '</span>'; }); return; }
+            const q = d.quote;
+            window.HB_QUOTE = q;
+            setV('f_house_config', cfg);
+            const uc = document.getElementById('unit_cost'); if (uc) uc.value = d.unit_cost;   // total ÷ sq. yd: the engine's units × rate = this total
+            hbRenderTotals();
+            const tl = document.getElementById('plot_total_line');
+            if (tl) tl.innerHTML = 'Plot + build total: ₹' + Math.round(q.total).toLocaleString('en-IN') + '<small>' + q.units + ' sq. yd plot · ' + q.built_up_sqft.toLocaleString('en-IN') + ' sq. ft built</small>';
+            calculateTotal();
+            refreshLockedPlot();
+            syncProceedLock(plotId);
+        })
+        .catch(() => { document.querySelectorAll('.hb-bd-live').forEach(b => { b.innerHTML = '<span class="text-danger">Could not reach the server. Please try again.</span>'; }); });
+}
+
+// The buyer's own floor plan: uploaded privately; the design carries its token.
+function hbUploadPlan(input) {
+    const st = document.getElementById('hbPlanState'), file = input.files && input.files[0];
+    if (!file) { window.HB_SEL.floor_plan = ''; hbPlanName = ''; if (st) st.textContent = ''; return hbQueue(); }
+    const fd = new FormData(), csrf = document.querySelector('input[name^="csrf_"]');
+    fd.append('floor_plan', file);
+    if (csrf) fd.append(csrf.name, csrf.value);
+    if (st) st.textContent = 'Uploading…';
+    fetch('<?= site_url('properties/house-floorplan') ?>', { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(r => r.json().then(d => ({ ok: r.ok, d })))
+        .then(({ ok, d }) => {
+            if (d.csrf && csrf) document.querySelectorAll('input[name="' + csrf.name + '"]').forEach(i => i.value = d.csrf);
+            if (!ok || !d.token) { input.value = ''; if (st) st.textContent = d.error || 'Upload failed.'; return; }
+            window.HB_SEL.floor_plan = d.token;
+            hbPlanName = d.name || 'Floor plan';
+            if (st) st.textContent = '✓ ' + (d.name || 'Floor plan') + ' attached';
+            hbQueue();
+        })
+        .catch(() => { if (st) st.textContent = 'Upload failed. Please try again.'; });
+}
+
 function houseFacts(h) {
     if (!h) return '';
     const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -4564,7 +4989,7 @@ function discountCoversToday() {
     if (selectedPlan === 'full') {
         // net is already post-credit-note, so "the note covers it" means the
         // remaining payable has been reduced to nothing.
-        return net <= 0 && fullTotalPayable() <= 0 && (roiDiscount + couponDiscount) > 0;
+        return net <= 0 && fullTotalPayable() <= 0 && (roiDiscount + planOff() + couponDiscount) > 0;
     }
     return couponDiscount >= net && net > 0;
 }
@@ -4694,6 +5119,7 @@ function renderRegistrationSummary() {
 }
 
 function refreshSummary() {
+    markPlanOffBadges();
     const isReg = paymentType === 'registration';
     const { gross, tds, net } = calcNet();
 
@@ -4709,7 +5135,7 @@ function refreshSummary() {
     // tax authority and notifies us via the dashboard. Same rule across
     // Part Pay, 90-Day Plan, and Company Instl.
     // Hidden for broker registration (no TDS applies there).
-    const totalDiscForTds = roiDiscount + couponDiscount;
+    const totalDiscForTds = roiDiscount + planOff() + couponDiscount;
     const netInvestmentForTds = Math.max(0, masterGross - totalDiscForTds);
     const summaryTds = (isReg || IS_FIRST_TIME_BROKER) ? 0 : Math.round(netInvestmentForTds * TDS_RATE);
     (document.getElementById('s_tds')||{}).textContent = fmt(summaryTds);
@@ -4744,6 +5170,13 @@ function refreshSummary() {
         (document.getElementById('s_roi_amt')||{}).textContent = '− ' + fmt(roiDiscount);
     } else { hideEl('s_roi_row'); }
 
+    // Plan discount row (the plan's own % off)
+    if (planOff() > 0) {
+        showEl('s_plan_off_row');
+        (document.getElementById('s_plan_off_pct')||{}).textContent = planPctOff();
+        (document.getElementById('s_plan_off_amt')||{}).textContent = '− ' + fmt(planOff());
+    } else { hideEl('s_plan_off_row'); }
+
     // Credit Note row
     if (couponDiscount > 0) {
         showEl('s_coupon_row');
@@ -4755,7 +5188,7 @@ function refreshSummary() {
     if (procFeeRow) procFeeRow.classList.add('d-none');
 
     // Total discount applied (ROI + Credit Note)
-    const totalDisc       = roiDiscount + couponDiscount;
+    const totalDisc       = roiDiscount + planOff() + couponDiscount;
     const discountedTotal = Math.max(0, masterGross - totalDisc);   // Net Investment (Gross − RoI − CN)
     // Amount charged today (down payment less the CREDIT NOTE only). The balance
     // is Net Investment − this, exactly as the backend stores it — so the credit
@@ -4794,6 +5227,9 @@ function refreshSummary() {
             if (roiRow) roiRow.style.display = '';
             (document.getElementById('full_roi')||{}).textContent = '− ' + fmt(roiDiscount);
         } else if (roiRow) { roiRow.style.display = 'none'; }
+        const planOffRow = document.getElementById('full_plan_off_row');
+        if (planOffRow) planOffRow.style.display = planOff() > 0 ? '' : 'none';
+        (document.getElementById('full_plan_off')||{}).textContent = '− ' + fmt(planOff());
 
         const cnRow = document.getElementById('full_cn_row');
         if (couponDiscount > 0) {
@@ -5053,7 +5489,7 @@ async function downloadEmiSchedule() {
         const qty       = masterSoldUnits;
         const unitCost  = safeNum(document.getElementById('unit_cost').value);
         const gross     = masterGross;
-        const discount  = roiDiscount + couponDiscount;
+        const discount  = roiDiscount + planOff() + couponDiscount;
         const dp        = emiDP();
         const balance   = emiBalance();
         const roi       = emiInterest();
@@ -5293,6 +5729,8 @@ function wireScrollGatedTcBox(boxId, checkboxId, hintId) {
 
     cb.disabled = true;
     if (hint) hint.style.display = '';
+    const bubble = document.getElementById('tc-scroll-hint');   // "Please scroll down this box…" above the terms
+    if (bubble) bubble.classList.remove('is-read');
 
     const update = () => {
         // ~5px tolerance for sub-pixel scrolling
@@ -5302,6 +5740,7 @@ function wireScrollGatedTcBox(boxId, checkboxId, hintId) {
         if (reachedBottom) {
             cb.disabled = false;
             if (hint) hint.style.display = 'none';
+            if (bubble) bubble.classList.add('is-read');
             box.removeEventListener('scroll', update);
         }
     };
@@ -5387,10 +5826,10 @@ function updatePaymentRecap() {
     }
 
     const planLabels = { emi: 'Company Instl.', '90day': '90 Days Plan', part: 'Part Payment', full: 'Full Payment' };
-    const totalSavings = roiDiscount + couponDiscount;
+    const totalSavings = roiDiscount + planOff() + couponDiscount;
     const payToday     = payableToday();   // down payment less any applied discount
 
-    (document.getElementById('recap-plan-name')||{}).textContent = planLabels[selectedPlan] || planStepName() || '—';   // Staged / Milestone / own plans: the tab's name
+    (document.getElementById('recap-plan-name')||{}).textContent = planStepName() || planLabels[selectedPlan] || '—';   // the tab's name, as the admin set it (Staged / Milestone / own plans too)
     (document.getElementById('recap-units')    ||{}).textContent = masterSoldUnits + ' Sq. Yd';
     (document.getElementById('recap-gross')    ||{}).textContent = fmt(masterGross);
     (document.getElementById('recap-pay-today')||{}).textContent = fmt(payToday);
@@ -5532,7 +5971,7 @@ function proceedToPayment() {
     // to print the bare plan initial, e.g. ₹91,000, while ₹41,000 was charged).
     const inr      = n => '₹' + Math.round(Math.max(0, n || 0)).toLocaleString('en-IN');
     const payNow   = payableToday();
-    const netInv   = Math.max(0, masterGross - roiDiscount - couponDiscount);
+    const netInv   = Math.max(0, masterGross - roiDiscount - planOff() - couponDiscount);
     const balLeft  = Math.max(0, netInv - payNow);
     const tdsTotal = IS_FIRST_TIME_BROKER ? 0 : Math.round(netInv * TDS_RATE);
     const planInit = calcNet().net;
@@ -5547,7 +5986,7 @@ function proceedToPayment() {
         emi:     `You are paying ${inr(payNow)} today${cnText} as the Company Instl. down payment. The remaining ${inr(emiTotalBal())} (balance + ${Math.round(EMI_RATE_FLAT * 100)}% p.a. interest + admin fee) is paid in ${EMI_TENURE} monthly instalments of about ${inr(emiMonthly())}, starting next month. TDS of ${inr(emiTds())} (1% of the total you pay) is paid separately by you. Default = forfeiture of paid amount.` + scrollTxt,
         '90day': `You are paying ${inr(payNow)} today${cnText} as the 90 Days Plan initial. The balance of ${inr(balLeft)} is due in two parts: ${inr(balLeft / 2)} on Day ${PLAN90_DAYS_45} and ${inr(balLeft / 2)} on Day ${PLAN90_DAYS_90}. Missed instalments attract a penalty.` + tdsText + scrollTxt,
         part:    `You are paying ${inr(payNow)} today${cnText} as the Part Payment initial. The balance of ${inr(balLeft)} must be paid within ${PART_DAYS} days. Non-payment forfeits the initial amount.` + tdsText + scrollTxt,
-        full:    `You are paying ${inr(payNow)} today${cnText} towards your Full Payment of ${inr(fullTotalPayable())}.` + (balLeft > 0 ? ` The remaining ${inr(balLeft)} must be cleared within 7 days.` : ' This settles the purchase in full.') + tdsText + scrollTxt,
+        full:    `You are paying ${inr(payNow)} today${cnText} towards your Full Payment of ${inr(fullTotalPayable())}.` + (balLeft > 0 ? ` The remaining ${inr(balLeft)} must be cleared within ${FULL_DAYS} days.` : ' This settles the purchase in full.') + tdsText + scrollTxt,
     };
     const tcTextEl = document.getElementById('tc-text');
     if (tcTextEl) tcTextEl.textContent = tcMap[selectedPlan] || 'Please scroll to the bottom of the terms below to enable acceptance.';
@@ -6068,6 +6507,7 @@ async function initiateGatewayPaymentBody() {
     fd.append('project_id',        (paymentType === 'registration') ? '0' : (window.SELECTED_PROJECT_ID ? String(window.SELECTED_PROJECT_ID) : ''));
     fd.append('plot_id',           document.getElementById('f_plot_id')?.value || '');
     fd.append('house_type_id',     document.getElementById('f_house_type_id')?.value || '');
+    if (window.HB) fd.append('house_config', JSON.stringify(window.HB_SEL));   // House builder: the server prices it again
     fd.append('plot_no',           document.getElementById('f_plot_no')?.value || '');
     fd.append('is_registration',   paymentType === 'registration' ? '1' : '0');
     fd.append('roi_code',          document.getElementById('f_roi_code').value);
@@ -6455,7 +6895,7 @@ function recomputeRoiForPlan() {
     if (pctEl) pctEl.textContent = pctLabel;
 
     if (feedbackEl) {
-        const planName = { part: 'Part Payment', '90day': '90-Day Plan', emi: 'Company Instl.', full: 'Full Payment' }[selectedPlan] || selectedPlan;
+        const planName = planStepName() || ({ part: 'Part Payment', '90day': '90-Day Plan', emi: 'Company Instl.', full: 'Full Payment' }[selectedPlan]) || selectedPlan;
         // If the headline differs from the effective, make that visible.
         const headline = roiCodeData.headlinePercent;
         let msg = `✓ Applied! ${pctLabel}% on ${planName} = ${fmt(roiDiscount)}`;
@@ -7112,6 +7552,74 @@ function makeCouponFile(code) {
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot);
     } else { boot(); }
+})();
+</script>
+
+<script>
+/* ── Browser / phone Back steps through this page's sections ─────────────────
+   Projects → category → plot / house picker → plan steps 1-3 → payment all live on
+   one URL, so Back used to leave the page. Each change of section now adds a history
+   entry, and Back reopens the previous section with the page's own back functions.
+   Before the buyer's first click, entries are only replaced, so a deep link (e.g. from
+   Hold Properties) still goes back to where it came from. */
+(function () {
+    const vis = id => { const e = document.getElementById(id); return !!e && !e.classList.contains('d-none') && e.style.display !== 'none'; };
+    function screen() {
+        if (vis('projectChooser')) return { s: 'projects' };
+        if (vis('typeChooser'))    return { s: 'category', id: window.PENDING_PROJECT_ID || 0 };
+        const id = window.SELECTED_PROJECT_ID || 0, cat = window.SELECTED_CATEGORY || '';
+        if (!id) return { s: 'projects' };
+        if (document.getElementById('payment-mode-col')?.style.display === 'block')  return { s: 'pay', id, cat };
+        if (document.getElementById('payment-panel-col')?.style.display === 'block') return { s: 'plan', n: +(document.getElementById('planStepsBody')?.dataset.step || 1), id, cat };
+        return { s: 'pick', id, cat };
+    }
+    const key = st => JSON.stringify(st || {});
+
+    let acted = false, restoring = false, queued = false;
+    ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { acted = true; }, true));
+
+    // Record the section after the current call chain settles (nested calls add one entry, not several).
+    function sync() {
+        if (queued) return;
+        queued = true;
+        setTimeout(() => {
+            queued = false;
+            const st = screen(), wasRestoring = restoring;
+            restoring = false;
+            if (key(history.state && history.state.mp) === key(st)) return;
+            if (acted && !wasRestoring) history.pushState({ mp: st }, '');
+            else history.replaceState({ mp: st }, '');
+        }, 0);
+    }
+    ['selectProject', 'selectCategory', 'openProject', 'changeProject', 'changeCategory', 'planStep', 'setPurchaseStep', 'backToPick', 'backToPlans']
+        .forEach(name => {
+            const fn = window[name];
+            if (typeof fn !== 'function') return;
+            window[name] = function () { const r = fn.apply(this, arguments); sync(); return r; };
+        });
+
+    window.addEventListener('popstate', e => {
+        const to = e.state && e.state.mp;
+        if (!to) return;
+        const now = screen();
+        restoring = true;
+        if (to.s === 'projects') {
+            changeProject();
+        } else if (to.s === 'category') {
+            changeProject();
+            selectProject(to.id);
+        } else if (to.s === 'pick') {
+            if (now.id === to.id && now.cat === to.cat && (now.s === 'plan' || now.s === 'pay')) backToPick();
+            else if (now.id !== to.id || now.cat !== to.cat || now.s !== 'pick') { changeProject(); openProject(to.id, to.cat); }
+        } else if (to.s === 'plan' && (now.s === 'plan' || now.s === 'pay')) {
+            if (now.s === 'pay') backToPlans();
+            planStep(to.n);
+        }
+        // A step that cannot be reopened going Forward (e.g. payment) leaves the page where it is; sync() records that.
+        sync();
+    });
+
+    sync();
 })();
 </script>
 

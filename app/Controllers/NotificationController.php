@@ -354,6 +354,21 @@ class NotificationController extends BaseController
             'my_payments'    => $this->notificationModel->unreadCountByKind($uid, 'payment'),
             'my_withdrawals' => $this->notificationModel->unreadCountByKind($uid, 'withdrawal'),
         ];
+        // Fingerprint of everything an admin can switch for this member (type, sub-broker,
+        // powers, status). When it changes the topbar swaps in the affected areas of the open page.
+        $me = $db->table('users')->where('id', $uid)->get()->getRowArray() ?? [];
+        $mine = array_intersect_key($me, array_flip([
+            'role_id', 'status', 'verified', 'rank_id', 'broker_investor', 'user_kind', 'is_sub_broker',
+            'can_promote_sub_broker', 'can_pay_with_income', 'can_upgrade_rank', 'broker_url_enabled',
+            'can_create_creditnote', 'active_credit_note', 'is_partial_pay_allowed', 'set_partial_payment',
+            'refund_request_enabled', 'online_kyc_enabled',
+        ]));
+        // their direct team (joins, payments, sub-broker changes), so a broker's team screens follow too
+        $team = empty($me['ref_code']) ? [] : $db->query(
+            'SELECT COUNT(*) n, COALESCE(SUM(CRC32(CONCAT_WS(":", id, verified, status, is_sub_broker, broker_investor, total_purchase_value, rank_id))), 0) c
+               FROM users WHERE sponsor_id = ?', [$me['ref_code']]
+        )->getRowArray();
+        $out['access'] = md5(json_encode([$mine, $team]));
         if ($isAdmin) {
             $out['stage_a'] = (int) $db->table('payments')->where('status', 'New')->countAllResults();
             $out['stage_b'] = (int) $db->table('payments')->where('status', 'AVerified')->countAllResults();

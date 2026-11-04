@@ -204,6 +204,9 @@ class PropertyController extends BaseController
             'planRulesHousing'    => (new \App\Services\PlanCatalogueService())
                                         ->rulesForProjects(array_column($projects, 'id'), \App\Models\PaymentPlanModel::KIND_HOUSING),
             // Commercial Buildings (rental units) have their own plans (Payment Plans > Rental); none = the house plans.
+            // Shop plots have their own plans (Payment Plans > Shops); none = the plot plans.
+            'planRulesShop'       => (new \App\Services\PlanCatalogueService())
+                                        ->rulesForProjects(array_column($projects, 'id'), \App\Models\PaymentPlanModel::KIND_SHOP),
             'planRulesRental'     => (new \App\Services\PlanCatalogueService())
                                         ->rulesForProjects(array_column($projects, 'id'), \App\Models\PaymentPlanModel::KIND_RENTAL),
             // Plots' Staged Plan booking amount (Settings > Payment Plans > Plots), keyed by project.
@@ -303,8 +306,11 @@ class PropertyController extends BaseController
                 ->get()->getResultArray();
         }
 
-        // The staged plot plan (when the admin offers one): shares of the basic cost.
-        $project['plot_stages'] = (new \App\Services\MilestonePlanService())->stagesForProject((int) $id, 'plot');
+        // The staged plot plan (when the admin offers one): shares of the basic cost. A Staged Plan the admin
+        // disabled (Payment Plans › its card) keeps its stages but is not offered, as the server refuses it too.
+        $stagedRow = (new \App\Models\PaymentPlanModel())->currentVersion((int) $id, 'milestone', \App\Models\PaymentPlanModel::KIND_PLOT);
+        $project['plot_stages'] = ($stagedRow && (int) $stagedRow['is_active'] === 1)
+            ? (new \App\Services\MilestonePlanService())->stagesForProject((int) $id, 'plot') : [];
 
         // Housing projects: the house types on offer (price = plot + building cost).
         if (in_array($project['project_type'] ?? '', ['housing', 'both'], true)) {
@@ -356,7 +362,10 @@ class PropertyController extends BaseController
                     'construction_gst_percent' => isset($t['construction_gst_percent']) ? (float) $t['construction_gst_percent'] : null,
                 ];
             }
-            $project['house_types'] = $types;
+            // Ready-made house types are off for now: a buyer designs the house on a plot (House builder) instead.
+            $project['house_types'] = [];
+            $hb = \App\Services\HouseBuilderService::settings($project);
+            $project['house_builder'] = \App\Services\HouseBuilderService::enabled($project) ? $hb : null;
             $project['milestones'] = (new \App\Services\MilestonePlanService())->stagesForProject((int) $id);
         }
 
@@ -368,11 +377,55 @@ class PropertyController extends BaseController
      * Returns [{id, plot_no, block, size_value}, ...] with status = 'available'.
      */
     /** SQL: the plots a purchase category offers — 'shop' commercial land, 'plot' residential, anything else all. */
+    /**
+     * AJAX (purchase page, House builder): the price of the house the buyer is designing on a plot, line by line —
+     * the same figure checkout charges (ProjectPlotModel::applyHousePricing, via ProjectPricingService::calculate).
+     * GET ?plot_id=&house_config={floors, options, extras, floor_plan}
+     */
+    public function houseQuote($projectId = null)
+    {
+        $projectId = (int) $projectId;
+        $plotId    = (int) $this->request->getGet('plot_id');
+        if (($denied = $this->memberProjectDenied($projectId)) !== null) {
+            return $denied;
+        }
+        $project = (new \App\Models\ProjectModel())->find($projectId);
+        $plot    = $plotId > 0 ? \Config\Database::connect()->table('project_plots')->select('id')->where('id', $plotId)->where('project_id', $projectId)->get()->getRowArray() : null;
+        if (! $project || ! $plot || ! \App\Services\HouseBuilderService::enabled($project)) {
+            return $this->response->setStatusCode(422)->setJSON(['error' => 'Choose a plot of this project first.']);
+        }
+        $calc = (new \App\Services\ProjectPricingService())->calculate($project, $plotId);
+        if (empty($calc['house_quote'])) {
+            return $this->response->setStatusCode(422)->setJSON(['error' => 'This house could not be priced.']);
+        }
+
+        return $this->response->setJSON(['quote' => $calc['house_quote'], 'unit_cost' => (float) $calc['current_value_raw']]);
+    }
+
+    /**
+     * AJAX (purchase page, House builder): the buyer's own floor plan (PDF or image, up to 10 MB), kept privately under
+     * writable/ and returned as a token the design carries; checkout keeps it only if it is in this buyer's folder.
+     */
+    public function houseFloorPlan()
+    {
+        $file = $this->request->getFile('floor_plan');
+        $out  = ['csrf' => csrf_hash()];
+        $ext  = $file ? strtolower((string) $file->guessExtension()) : '';
+        if (! $file || ! $file->isValid() || $file->getSize() > 10 * 1024 * 1024
+            || ! in_array($ext, ['pdf', 'jpg', 'jpeg', 'png', 'webp'], true)) {
+            return $this->response->setStatusCode(422)->setJSON($out + ['error' => 'Upload the floor plan as a PDF, JPG, PNG or WebP file up to 10 MB.']);
+        }
+        $name = bin2hex(random_bytes(16)) . '.' . $ext;
+        $file->move(WRITEPATH . 'uploads/house_plans/' . (int) session()->get('user_id'), $name);
+
+        return $this->response->setJSON($out + ['token' => $name, 'name' => $file->getClientName()]);
+    }
+
     private static function kindFilter(string $category): string
     {
         return match ($category) {
             'shop'  => "p.plot_kind = 'shop' AND (p.house_type_id IS NULL OR p.house_type_id = 0)",
-            'plot'  => "p.plot_kind <> 'shop'",
+            'plot', 'housing' => "p.plot_kind <> 'shop'",   // a house is built on a residential plot
             default => '1=1',
         };
     }

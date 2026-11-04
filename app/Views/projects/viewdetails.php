@@ -52,7 +52,7 @@ $soldPct = $stats['total_plots'] > 0 ? round(($by('sold') + $by('booked')) / $st
     <div>
         <h3 class="fw-bold text-dark mb-1"><?= esc($project['project_name']) ?></h3>
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <span class="text-muted small"><i class="uil uil-location-pin-alt text-primary"></i> <?= esc(trim(($project['city'] ?? '') . ', ' . ($project['state'] ?? ''), ', ')) ?: 'Location not set' ?></span>
+            <span class="text-muted small"><i class="uil uil-location-pin-alt text-primary"></i> <?php helper('project'); ?><?= esc(project_address($project)) ?: 'Location not set' ?></span>
             <span class="pv-chip <?= $status === 'active' ? 'ok' : 'off' ?>"><?= esc(explode(' — ', \App\Models\ProjectModel::STATUSES[$status] ?? ucfirst($status))[0]) ?></span>
             <?php foreach ($types as $t): ?><span class="pv-chip"><?= esc(\App\Models\ProjectModel::PROPERTY_TYPES[$t] ?? $t) ?></span><?php endforeach; ?>
         </div>
@@ -67,7 +67,7 @@ $soldPct = $stats['total_plots'] > 0 ? round(($by('sold') + $by('booked')) / $st
 <!-- Key numbers -->
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3"><div class="pv-card pv-stat">
-        <div class="lbl">Offered price</div>
+        <div class="lbl">BSP (Offered Price)</div>
         <div class="val"><?= $inr($offered) ?><small class="fs-6 text-muted fw-normal"> / sq. yd</small></div>
         <div class="sub"><?= $bsp > 0 ? 'BSP <s>' . $inr($bsp) . '</s> · Inaugural discount ' . $inr($disc) : 'Base price per sq. yd' ?></div>
     </div></div>
@@ -145,7 +145,7 @@ $soldPct = $stats['total_plots'] > 0 ? round(($by('sold') + $by('booked')) / $st
                     <div class="col-md-6">
                         <div class="pv-kv"><span>Basic selling price (BSP)</span><strong><?= $bsp > 0 ? $inr($bsp) : '—' ?></strong></div>
                         <div class="pv-kv"><span>Inaugural discount</span><strong><?= $disc > 0 ? '− ' . $inr($disc) : '—' ?></strong></div>
-                        <div class="pv-kv border-top mt-1 pt-2"><span>Offered price / sq. yd</span><strong><?= $inr($offered) ?></strong></div>
+                        <div class="pv-kv border-top mt-1 pt-2"><span>BSP (Offered Price) / sq. yd</span><strong><?= $inr($offered) ?></strong></div>
                     </div>
                     <div class="col-md-6">
                         <div class="pv-kv"><span>EDC / sq. yd</span><strong><?= $inr($project['edc_per_sqyd'] ?? 0) ?></strong></div>

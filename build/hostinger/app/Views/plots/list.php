@@ -115,6 +115,9 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                     <span class="pp-sub">
                                         Checkout holds end after <?= \App\Models\ProjectPlotModel::HOLD_MINUTES ?> minutes, broker holds after <?= \App\Models\ProjectPlotModel::BROKER_HOLD_HOURS ?> hours.
                                     </span>
+                                    <button type="button" class="pv-btn" data-project-value="<?= (int) $projectId ?>" data-project-name="<?= esc($project['project_name'] ?? '', 'attr') ?>">
+                                        <i class="bi bi-currency-rupee"></i> Approx. project value
+                                    </button>
                                     <button type="button" class="pp-btn pp-btn-ghost" id="printInventory" title="Print the inventory sheet (every plot matching the filters)">
                                         <i class="bi bi-printer"></i> Print
                                     </button>
@@ -125,7 +128,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                             <form method="get" action="<?= base_url('projectplots/inventory') ?>" class="pp-filters">
                                 <div class="f">
                                     <label for="project_id">Project</label>
-                                    <select name="project_id" id="project_id" onchange="this.form.submit()">
+                                    <select name="project_id" id="project_id" onchange="location.href = '<?= base_url('projectplots/inventory') ?>?project_id=' + this.value">
                                         <?php foreach ($projects as $p): ?>
                                             <option value="<?= (int) $p['id'] ?>" <?= $projectId === (int) $p['id'] ? 'selected' : '' ?>>
                                                 <?= esc($p['project_name']) ?>
@@ -176,14 +179,12 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                     <input type="text" name="q" id="q" value="<?= esc($filters['q'] ?? '', 'attr') ?>"
                                            placeholder="Plot no, sale ID, buyer name or ref" style="width:100%;">
                                 </div>
-                                <div class="f">
-                                    <button type="submit" class="pp-btn pp-btn-primary"><i class="bi bi-funnel"></i> Filter</button>
+                                <div class="f" id="ppFilterClear" style="display:none;">
+                                    <button type="button" class="pp-btn pp-btn-ghost"><i class="bi bi-x-lg"></i> Clear</button>
                                 </div>
-                                <?php if (array_filter([$filters['status'] ?? '', $filters['block'] ?? '', $filters['khasra'] ?? '', $filters['size'] ?? '', $filters['q'] ?? ''], static fn($v) => $v !== '')): ?>
-                                    <div class="f">
-                                        <a href="<?= base_url('projectplots/inventory?project_id=' . $projectId) ?>" class="pp-btn pp-btn-ghost">Clear</a>
-                                    </div>
-                                <?php endif; ?>
+                                <div class="f" style="align-self:center;">
+                                    <span class="pp-sub" id="ppFilterCount"></span>
+                                </div>
                             </form>
 
                             <?php if (!empty($khasras)): ?>
@@ -266,7 +267,12 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                             $expired   = $status === 'held' && $heldTs > 0 && $heldTs < $now;
                                             $sides     = \App\Models\ProjectPlotModel::sheetSides($p);
                                         ?>
-                                            <tr>
+                                            <?php
+                                                $shown = ($status === 'available' ? \App\Models\ProjectPlotModel::remarkStatus($p['remark'] ?? null) : null) ?? $status;   // the status the badge shows
+                                                $find  = mb_strtolower(implode(' ', [$p['plot_no'], $p['sale_id'] ?? '', $p['holder_name'] ?? '', $p['holder_ref'] ?? '']));
+                                            ?>
+                                            <tr data-status="<?= esc($shown, 'attr') ?>" data-block="<?= esc((string) $p['block'], 'attr') ?>" data-khasra="<?= esc((string) ($p['khasra_no'] ?? ''), 'attr') ?>"
+                                                data-size="<?= esc((string) (float) $p['size_value'], 'attr') ?>" data-find="<?= esc($find, 'attr') ?>">
                                                 <td data-order="<?= $sr ?>"><span class="pp-sub"><?= $sr + 1 ?></span></td>
                                                 <td><span class="pp-mobile-mono"><?= esc($p['block'] ?: '—') ?></span></td>
                                                 <td data-order="<?= $sr ?>">
@@ -316,13 +322,13 @@ $qs = static function (array $over) use ($filters, $projectId) {
 
                 </div>
             </div>
+            <?= view('partials/project_value') ?>
             <?= view('layouts/footer.php') ?>
         </div>
     </div>
     <?= view('layouts/offcanvas.php') ?>
 
     <script src="<?= site_url('assets/js/vendor.min.js') ?>"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="<?= base_url('assets/libs/datatables.net/js/jquery.dataTables.min.js') ?>"></script>
     <script src="<?= base_url('assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') ?>"></script>
     <script src="<?= base_url('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') ?>"></script>
@@ -344,6 +350,51 @@ $qs = static function (array $over) use ($filters, $projectId) {
                 autoWidth: false,
                 language: { emptyTable: "No plots found.", zeroRecords: "No matching plots found." }
             });
+
+            // Filters apply instantly, together, without reloading: a dropdown as soon as it changes, the search as
+            // you type (and on Enter). Each row carries what the filters compare (data-status is the status its badge
+            // shows, so plots the sheet marks taken count as sold / booked). The address keeps the filters, so a
+            // refresh or a shared link opens the same view.
+            (function () {
+                const form  = document.querySelector('.pp-filters');
+                const dt    = $('#plotTable').DataTable();
+                const field = name => form.querySelector('[name="' + name + '"]');
+                const NAMES = ['status', 'block', 'khasra', 'size', 'q'];
+                const val   = name => (field(name)?.value || '').trim();
+
+                $.fn.dataTable.ext.search.push(function (settings, data, idx) {
+                    if (settings.nTable.id !== 'plotTable') return true;
+                    const tr = settings.aoData[idx].nTr;
+                    const s = val('status'), b = val('block'), k = val('khasra'), z = val('size'), q = val('q').toLowerCase();
+                    if (s && tr.dataset.status !== s) return false;
+                    if (b && tr.dataset.block !== b) return false;
+                    if (k && tr.dataset.khasra !== k) return false;
+                    if (z && Math.abs(parseFloat(tr.dataset.size) - parseFloat(z)) > 0.001) return false;
+                    if (q && !q.split(/\s+/).every(w => tr.dataset.find.includes(w))) return false;
+                    return true;
+                });
+
+                function apply() {
+                    dt.draw();
+                    const on = NAMES.some(n => val(n) !== '');
+                    document.getElementById('ppFilterClear').style.display = on ? '' : 'none';
+                    const shown = dt.rows({ search: 'applied' }).count(), all = dt.rows().count();
+                    document.getElementById('ppFilterCount').textContent = on ? shown + ' of ' + all + ' plots' : '';
+                    const url = new URL(window.location.href);
+                    NAMES.forEach(n => { if (val(n)) url.searchParams.set(n, val(n)); else url.searchParams.delete(n); });
+                    history.replaceState(history.state, '', url);
+                }
+
+                NAMES.filter(n => n !== 'q').forEach(n => field(n)?.addEventListener('change', apply));
+                let typing = null;
+                field('q')?.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(apply, 200); });
+                form.addEventListener('submit', e => { e.preventDefault(); clearTimeout(typing); apply(); });   // Enter: apply, no reload
+                document.querySelector('#ppFilterClear button').addEventListener('click', () => {
+                    NAMES.forEach(n => { if (field(n)) field(n).value = ''; });
+                    apply();
+                });
+                apply();   // the filters in the address when the page opened
+            })();
 
             // Print the whole sheet: every plot the filters matched, not only the page on screen.
             $('#printInventory').on('click', function () {

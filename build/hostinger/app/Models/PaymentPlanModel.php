@@ -20,6 +20,8 @@ class PaymentPlanModel extends Model
     public const KIND_HOUSING = 'housing';
     /** Rental units: plots / houses sold as Commercial Buildings (plot_kind 'shop'); same plan shapes as houses. */
     public const KIND_RENTAL  = 'rental';
+    /** Shop plots (plot_kind 'shop', land without a building): the project's Shop plans when it has any, else the plot plans. */
+    public const KIND_SHOP    = 'shop';
 
     /** Kinds that work like houses (Full Payment + Milestone over the construction stages). */
     public static function isHouseKind(string $kind): bool
@@ -149,7 +151,7 @@ class PaymentPlanModel extends Model
      * Give a plot project's Staged Plan its booking-amount row (0 = stage 1's own share, as before), so the
      * admin can set what is paid online at checkout. Only for projects whose plot stages are switched on.
      */
-    public function seedPlotStagedForProject(int $projectId): bool
+    public function seedPlotStagedForProject(int $projectId, bool $active = true): bool
     {
         if ($projectId <= 0 || $this->where('project_id', $projectId)->where('code', 'milestone')->where('kind', self::KIND_PLOT)->countAllResults() > 0) {
             return false;
@@ -168,7 +170,7 @@ class PaymentPlanModel extends Model
             'terms'         => json_encode($terms),
             'eligibility'   => json_encode(['min_qty' => 1, 'max_qty' => null]),
             'display_order' => 99,
-            'is_active'     => 1,
+            'is_active'     => $active ? 1 : 0,
             'superseded_by' => null,
             'created_by'    => null,
         ]);
@@ -179,6 +181,7 @@ class PaymentPlanModel extends Model
         self::KIND_PLOT    => ['full', 'part', 'emi', '90day'],
         self::KIND_HOUSING => ['full', 'milestone'],
         self::KIND_RENTAL  => ['full', 'milestone'],
+        self::KIND_SHOP    => ['full', 'part', 'emi', '90day'],
     ];
 
     /**

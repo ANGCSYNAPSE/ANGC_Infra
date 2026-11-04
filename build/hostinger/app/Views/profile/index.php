@@ -3,6 +3,11 @@
 // rather than relying on BaseController::$helpers: a view that calls a
 // helper must not depend on which controller happened to render it.
 helper('upload');
+// Plain investors cannot recruit: no rank, no referral / short URLs (blank $ref hides that tab).
+helper('team');
+$plainInvestor = is_plain_investor($user);
+if ($plainInvestor) { $ref = ''; }
+$typeTag = (int) ($user['is_sub_broker'] ?? 0) === 1 && ($user['broker_investor'] ?? '') === 'Investor' ? 'Sub-Broker' : ($user['broker_investor'] ?? '');
 /* ─────────────────────────────────────────────────────────
    State Setup — preserved exactly from original
 ───────────────────────────────────────────────────────── */
@@ -164,23 +169,25 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     border-radius: 16px;
     padding: 20px 22px 18px;
     color: #fff;
+    /* same card as the member theme (angc-member.css), so admin and staff profiles match */
     background:
-        linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%),
-        linear-gradient(135deg, #d94a2b 0%, #222222 55%, #333333 100%);
-    border: 1px solid rgba(255,255,255,.22);
-    box-shadow: 0 14px 36px rgba(0,0,0,.40), inset 0 1px 0 rgba(255,255,255,.18);
+        radial-gradient(circle at 88% -10%, rgba(191, 224, 251, .42), transparent 52%),
+        radial-gradient(circle at -8% 112%, rgba(207, 190, 238, .34), transparent 50%),
+        linear-gradient(135deg, #2c2d32 0%, #1b1c1f 48%, #0e0e10 100%);
+    border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 18px 40px rgba(28, 28, 30, .28);
     overflow: hidden;
 }
 .pf-cc-sheen {
     position: absolute; top: -60%; left: -25%;
     width: 55%; height: 220%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent);
+    background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, .12), transparent 60%);
     transform: rotate(18deg); pointer-events: none;
 }
 .pf-cc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 16px; position: relative; z-index: 1; }
 .pf-cc-chip {
     width: 44px; height: 32px; border-radius: 7px; flex-shrink: 0;
-    background: linear-gradient(135deg, #f0dba3, #e2b84d 55%, #8a6414);
+    background: #EAD58A;
     box-shadow: inset 0 0 0 1px rgba(0,0,0,.15);
     position: relative;
 }
@@ -233,7 +240,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 
 .pf-cc-meta { text-align: right; flex-shrink: 0; }
 .pf-cc-rank { font-size: .82rem; font-weight: 700; line-height: 1.2; }
-.pf-cc-pct { display: inline-block; font-size: .72rem; font-weight: 700; color: #f0dba3; margin-left: 2px; }
+.pf-cc-pct { display: inline-block; font-size: .72rem; font-weight: 700; color: #EAD58A; margin-left: 2px; }
 
 /* Contact — full-width, each item kept to a single line */
 .pf-cc-contact { position: relative; z-index: 1; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: .76rem; color: rgba(255,255,255,.85); }
@@ -763,7 +770,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
             <div class="pf-hero">
                 <div class="pf-hero-inner">
                     <!-- User info — Credit Card format -->
-                    <div class="pf-identity">
+                    <div class="pf-identity" data-live="pf-card">
                         <div class="pf-cc">
                             <div class="pf-cc-sheen"></div>
 
@@ -772,7 +779,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                 <div class="pf-cc-chip"></div>
                                 <div class="pf-cc-badges">
                                     <?php if (!empty($user['broker_investor']) && $user['broker_investor'] != 'NA'): ?>
-                                        <span class="pf-cc-badge is-type"><?= esc($user['broker_investor']) ?></span>
+                                        <span class="pf-cc-badge is-type"><?= esc($typeTag) ?></span>
                                     <?php endif; ?>
                                     <?php if ($isVerified): ?>
                                         <span class="pf-cc-badge is-verified"><i class="uil uil-check-circle"></i> Verified</span>
@@ -821,6 +828,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                         <div class="pf-cc-name"><?= esc($user['first_name']) ?> <?= esc($user['last_name']) ?></div>
                                     </div>
                                 </div>
+                                <?php if (!$plainInvestor): ?>
                                 <div class="pf-cc-meta">
                                     <div class="pf-cc-cap">Rank</div>
                                     <div class="pf-cc-rank">
@@ -830,6 +838,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                         <?php endif; ?>
                                     </div>
                                 </div>
+                                <?php endif; ?>
                             </div>
 
                             <!-- Contact — each on its own single row -->
@@ -857,7 +866,8 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
             </div>
 
             <!-- ════════════════════════ STATS STRIP ════════════════════════ -->
-            <div class="pf-stats">
+            <div class="pf-stats" data-live="pf-stats">
+                <?php if (!$plainInvestor): ?>
                 <div class="pf-stat">
                     <div class="pf-stat-icon"><i class="uil uil-rupee-sign"></i></div>
                     <div>
@@ -872,6 +882,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                         <div class="pf-stat-lbl">Team Members</div>
                     </div>
                 </div>
+                <?php endif; ?>
                 <div class="pf-stat">
                     <div class="pf-stat-icon"><i class="uil uil-home-alt"></i></div>
                     <div>
@@ -947,7 +958,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                         <i class="uil uil-book-open"></i> Account Ledger
                         <?php
                             // Optional count badge — total of payments + withdrawals
-                            $ledgerCount = count($ledger['debit'] ?? []) + count($ledger['credit'] ?? []) + count($ledger['purchases'] ?? []);
+                            $ledgerCount = ($plainInvestor ? 0 : count($ledger['debit'] ?? []) + count($ledger['credit'] ?? [])) + count($ledger['purchases'] ?? []);
                             if ($ledgerCount > 0): ?>
                             <span style="background:var(--blue);color:#fff;font-size:.62rem;font-weight:800;padding:2px 7px;border-radius:20px;min-width:18px;text-align:center;"><?= $ledgerCount ?></span>
                         <?php endif; ?>
@@ -1064,10 +1075,12 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                         <div class="info-icon"><i class="uil uil-phone"></i></div>
                                         <div><div class="info-lbl">Mobile</div><div class="info-val"><?= esc($user['mobile']) ?></div></div>
                                     </div>
+                                    <?php if (!$plainInvestor): ?>
                                     <div class="info-row">
                                         <div class="info-icon"><i class="uil uil-award"></i></div>
                                         <div><div class="info-lbl">Rank</div><div class="info-val"><?= esc($rankname ?? 'User') ?><?php if (!is_null($rank_value ?? null)): ?> <span style="color:var(--faint);font-size:.8em;"><?= number_format((float)$rank_value, 2) ?>%</span><?php endif; ?></div></div>
                                     </div>
+                                    <?php endif; ?>
                                     <div class="info-row">
                                         <div class="info-icon"><i class="uil uil-map-pin-alt"></i></div>
                                         <div><div class="info-lbl">Location</div><div class="info-val"><?= esc($user['city'] ?? '—') ?><?= !empty($user['state']) ? ', '.esc($user['state']) : '' ?></div></div>
@@ -1692,7 +1705,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                 $cusLongBroker   = site_url('register?ref=' . $ref . 'br');
                 $cusLongInvestor = site_url('register?ref=' . $ref . 'in');
             ?>
-            <div id="panel-shorturl" class="pf-panel">
+            <div id="panel-shorturl" class="pf-panel" data-live="pf-shorturl">
                 <div class="pf-body">
 
                     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
@@ -1858,9 +1871,9 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
             <!-- ════════════════════════════════════════════════════════
                  PANEL — PAYMENT & WITHDRAWAL LEDGER
             ════════════════════════════════════════════════════════ -->
-            <div id="panel-ledger" class="pf-panel">
+            <div id="panel-ledger" class="pf-panel" data-live="pf-ledger">
                 <div class="pf-body">
-                    <?= view('profile/_ledger_tab', ['ledger' => $ledger ?? []]) ?>
+                    <?= view('profile/_ledger_tab', ['ledger' => $ledger ?? [], 'purchasesOnly' => $plainInvestor]) ?>
                 </div>
             </div><!-- /panel-ledger -->
 
@@ -2065,6 +2078,21 @@ function pfTab(name, btn) {
     btn.classList.add('active');
     btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });   // a half-hidden tab slides fully into view
 }
+
+/* Each tab click adds a history entry (#tab), so browser / phone Back returns to the previous tab. */
+(function () {
+    const tabs = Array.from(document.querySelectorAll('.pf-tab'));
+    const nameOf = b => ((b.getAttribute('onclick') || '').match(/pfTab\('([^']+)'/) || [])[1];
+    tabs.forEach(b => b.addEventListener('click', () => {
+        const n = nameOf(b);
+        if (n && location.hash !== '#' + n) history.pushState(null, '', '#' + n);
+    }));
+    window.addEventListener('popstate', () => {
+        const n = location.hash.slice(1);
+        const b = tabs.find(t => nameOf(t) === n && document.getElementById('panel-' + n)) || tabs[0];
+        if (b) pfTab(nameOf(b), b);
+    });
+})();
 
 /* The tab strip has no visible scrollbar, so a mouse moves it with the wheel or by dragging (touch already swipes). */
 (function () {

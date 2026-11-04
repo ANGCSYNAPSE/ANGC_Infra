@@ -46,10 +46,16 @@ class PurchaseGuard
 
     /**
      * The plan set a purchase uses: a house sold as a Commercial Building (plot_kind 'shop') takes the project's
-     * Rental plans when it offers any; otherwise the purchase kind's own ('housing' / 'plot').
+     * Rental plans when it offers any, a shop plot (land) the project's Shop plans when it offers any; otherwise the
+     * purchase kind's own ('housing' / 'plot').
      */
     public static function planKind(string $purchaseKind, ?array $plot, int $projectId): string
     {
+        // A shop plot (land, no building) takes the project's Shop plans when it offers any; otherwise the plot plans.
+        if ($purchaseKind === 'plot' && ($plot['plot_kind'] ?? '') === 'shop' && $projectId > 0) {
+            return (new \App\Models\PaymentPlanModel())->activeForProject($projectId, \App\Models\PaymentPlanModel::KIND_SHOP) !== []
+                ? \App\Models\PaymentPlanModel::KIND_SHOP : $purchaseKind;
+        }
         if ($purchaseKind !== 'housing' || ($plot['plot_kind'] ?? '') !== 'shop' || $projectId <= 0) {
             return $purchaseKind;
         }
@@ -77,7 +83,10 @@ class PurchaseGuard
         if ($type === 'housing') {
             return 'housing';
         }
-        if ($type === 'both' && $postedHouseTypeId > 0) {
+        // a project selling both: a house when the buyer picked a house type, or designed one (House builder)
+        $req = \Config\Services::request();
+        $designed = method_exists($req, 'getPost') && trim((string) ($req->getPost('house_config') ?? '')) !== '';
+        if ($type === 'both' && ($postedHouseTypeId > 0 || $designed)) {
             return 'housing';
         }
 

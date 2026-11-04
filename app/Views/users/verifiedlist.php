@@ -3,8 +3,8 @@
 // page serves all three, and the DataTable posts $listType back with every
 // request so the server filters accordingly.
 $listType  = $listType ?? '';
-$listTitle = ['investor' => 'Verified Investors', 'broker' => 'Verified Brokers'][$listType] ?? 'All Verified Users';
-$listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'][$listType] ?? 'bi-patch-check-fill';
+$listTitle = ['investor' => 'Verified Investors', 'broker' => 'Verified Brokers', 'subbroker' => 'Verified Sub-Brokers'][$listType] ?? 'All Verified Users';
+$listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill', 'subbroker' => 'bi-person-badge-fill'][$listType] ?? 'bi-patch-check-fill';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -118,6 +118,7 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
         .pp-verified-badge { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 600; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
         .pp-verified-badge.broker   { background: #fbf3dd; color: #8a6414; }
         .pp-verified-badge.investor { background: var(--pp-info-bg); color: var(--pp-info); }
+        .pp-verified-badge.subbroker { background: #e6f4ef; color: #2f8a72; }
         .pp-verified-badge.other    { background: var(--pp-success-bg); color: var(--pp-success); }
 
         /* CN Status badges */
@@ -248,7 +249,7 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
                             <?php else: ?>
                                 <a href="<?= site_url('users/vlist') ?>">Verified Users</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
-                                <span><?= esc($listType === 'investor' ? 'Investors' : 'Brokers') ?></span>
+                                <span><?= esc(['investor' => 'Investors', 'broker' => 'Brokers', 'subbroker' => 'Sub-Brokers'][$listType]) ?></span>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -271,7 +272,7 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
                     </a>
                     <?php endif; ?>
 
-                    <?php if ($listType !== 'broker'): ?>
+                    <?php if ($listType === '' || $listType === 'investor'): ?>
                     <a href="<?= site_url('users/vlist/investor') ?>" class="pp-stat-card pp-stat-link <?= $listType === 'investor' ? 'is-active' : '' ?>" title="Show verified investors only">
                         <div class="pp-stat-icon info"><i class="bi bi-graph-up-arrow"></i></div>
                         <div>
@@ -281,7 +282,17 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
                     </a>
                     <?php endif; ?>
 
-                    <?php if ($listType !== 'investor'): ?>
+                    <?php if ($listType === '' || $listType === 'subbroker'): ?>
+                    <a href="<?= site_url('users/vlist/subbroker') ?>" class="pp-stat-card pp-stat-link <?= $listType === 'subbroker' ? 'is-active' : '' ?>" title="Show verified sub-brokers only">
+                        <div class="pp-stat-icon info"><i class="bi bi-person-badge-fill"></i></div>
+                        <div>
+                            <div class="pp-stat-value" id="stat-sub-brokers">—</div>
+                            <div class="pp-stat-label">Sub-Brokers</div>
+                        </div>
+                    </a>
+                    <?php endif; ?>
+
+                    <?php if ($listType === '' || $listType === 'broker'): ?>
                     <a href="<?= site_url('users/vlist/broker') ?>" class="pp-stat-card pp-stat-link <?= $listType === 'broker' ? 'is-active' : '' ?>" title="Show verified brokers only">
                         <div class="pp-stat-icon amber"><i class="bi bi-briefcase-fill"></i></div>
                         <div>
@@ -349,7 +360,6 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
 <!-- Vendor JS -->
 <script src="<?= base_url('assets/js/vendor.min.js')?>"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="<?= base_url('assets/libs/datatables.net/js/jquery.dataTables.min.js') ?>"></script>
 <script src="<?= base_url('assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') ?>"></script>
 <script src="<?= base_url('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') ?>"></script>
@@ -421,6 +431,7 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
                     put('stat-total',       s.total);
                     put('stat-investors',   s.investors);
                     put('stat-brokers',     s.brokers);
+                    put('stat-sub-brokers', s.sub_brokers);
                     put('stat-active-cn',   s.active_cn);
                     put('stat-partial-pay', s.partial_pay);
                     return rows;
@@ -516,6 +527,7 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
                         if (verified != "3") return '';
                         if (bi === 'Broker')   return `<span class="pp-verified-badge broker"><i class="bi bi-briefcase-fill"></i> Broker</span>`;
                         if (bi === 'Investor') return `<span class="pp-verified-badge investor"><i class="bi bi-graph-up-arrow"></i> Investor</span>`;
+                        if (bi === 'Sub-Broker') return `<span class="pp-verified-badge subbroker"><i class="bi bi-person-badge-fill"></i> Sub-Broker</span>`;
                         return `<span class="pp-verified-badge other"><i class="bi bi-patch-check-fill"></i> Verified</span>`;
                     }
                 },

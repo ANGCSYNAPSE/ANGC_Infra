@@ -364,7 +364,7 @@
             
             // Bootstrap 5 classes mappings
             const isBroker = node.broker_investor === 'Broker';
-            const roleBadgeClass = isBroker ? 'bg-primary' : 'bg-success';
+            const roleBadgeClass = isBroker ? 'bg-primary' : (node.broker_investor === 'Sub-Broker' ? 'bg-info' : 'bg-success');
             const statusBadgeClass = node.status === 'active' ? 'bg-success text-white' : 'bg-danger text-white';
 
             const cardHtml = `

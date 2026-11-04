@@ -51,9 +51,10 @@ class PlanCatalogueService
         $housing = PaymentPlanModel::isHouseKind($kind);
         $rows    = $projectId > 0 ? $this->plans->activeForProject($projectId, $kind) : [];
 
-        // Rental plans are never made here: a project has them only once the admin opens Payment Plans > Rental,
-        // and until then its buildings keep the house plans.
-        if ($projectId > 0 && $rows === [] && $kind !== PaymentPlanModel::KIND_RENTAL
+        // Rental and Shop plans are never made here: a project has them only once the admin adds them (Payment Plans >
+        // Rental / Shops), and until then its buildings keep the house plans and its shop plots the plot plans.
+        $ownSetOnly = in_array($kind, [PaymentPlanModel::KIND_RENTAL, PaymentPlanModel::KIND_SHOP], true);
+        if ($projectId > 0 && $rows === [] && ! $ownSetOnly
             && $this->plans->where('project_id', $projectId)->where('kind', $kind)->countAllResults() === 0) {
             // A project must never sit without plans (new project, or the seed
             // SQL never run).
@@ -67,12 +68,18 @@ class PlanCatalogueService
         if ($rows === []) {
             // Houses have no hand-written fallback panels beyond Full Payment + Milestone; an empty set
             // simply means the admin switched both off.
-            return $housing ? ['source' => 'catalogue', 'plans' => []] : $this->fallbackRules();
+            return ($housing || $ownSetOnly) ? ['source' => 'catalogue', 'plans' => []] : $this->fallbackRules();
         }
 
         $out = ['source' => 'catalogue', 'plans' => []];
 
         foreach ($rows as $row) {
+            // Each plan's own % off the total price, by code (the plot Staged Plan included), for the plan tabs' badge
+            // and the totals. The server takes the same figure from purchasePercentOff(), never from the page.
+            $pctOff = (float) ($this->plans->termsOf($row)['percent_off'] ?? 0);
+            if ($pctOff > 0) {
+                $out['percent_off'][$row['code']] = min(100.0, $pctOff);
+            }
             // Plots' Staged Plan row only carries its booking amount (milestoneBooking()); its stages come from
             // the project form and its tab from the page, so it is not one of the plot plans listed here.
             if (! $housing && $row['code'] === 'milestone') {
@@ -352,6 +359,43 @@ class PlanCatalogueService
     }
 
     /**
+     * The plan set a purchase uses — plot, housing, rental or shop — from what is being bought, as the purchase
+     * page picks it (PurchaseGuard::purchaseKind + planKind).
+     */
+    public function planKindForPurchase(int $projectId, int $plotId = 0, int $houseTypeId = 0): string
+    {
+        $db      = db_connect();
+        $project = $db->table('projects')->where('id', $projectId)->get()->getRowArray() ?? [];
+        $plot    = $plotId > 0
+            ? $db->table('project_plots')->select('id, house_type_id, plot_kind')->where('id', $plotId)->where('project_id', $projectId)->get()->getRowArray()
+            : null;
+
+        return PurchaseGuard::planKind(PurchaseGuard::purchaseKind($project, $plot ?: null, $houseTypeId), $plot ?: null, $projectId);
+    }
+
+    /**
+     * The chosen plan's own % off the total price (Payment Plans › "% off"), 0 when it has none.
+     *
+     * Worked out from what is being bought, the same way the purchase page picks its plan set (plot, house
+     * or rental plans), so the server never takes the discount from the page.
+     */
+    public function purchasePercentOff(int $projectId, string $code, int $plotId = 0, int $houseTypeId = 0): float
+    {
+        $code = strtolower(trim($code));
+        if ($projectId <= 0 || $code === '') {
+            return 0.0;
+        }
+        $kind = $this->planKindForPurchase($projectId, $plotId, $houseTypeId);
+
+        foreach ($this->plans->activeForProject($projectId, $kind) as $row) {
+            if ($row['code'] === $code) {
+                return max(0.0, min(100.0, (float) ($this->plans->termsOf($row)['percent_off'] ?? 0)));
+            }
+        }
+        return 0.0;
+    }
+
+    /**
      * A plan's own ROI multiplier, used where roi_codes has no column for it.
      *
      * Returns null when the plan does not take an ROI discount at all, which
@@ -397,9 +441,9 @@ class PlanCatalogueService
      *
      * @param float $couponDiscount credit note applied to today's payment
      */
-    public function minimumFirstPayment(int $projectId, string $code, int $qty, float $couponDiscount = 0.0): ?float
+    public function minimumFirstPayment(int $projectId, string $code, int $qty, float $couponDiscount = 0.0, string $kind = PaymentPlanModel::KIND_PLOT): ?float
     {
-        $rules = $this->rulesForProject($projectId);
+        $rules = $this->rulesForProject($projectId, $kind);
         $plan  = $rules['plans'][strtolower(trim($code))] ?? null;
 
         if ($plan === null) {
@@ -433,9 +477,9 @@ class PlanCatalogueService
     }
 
     /** The least a member may pay today on a plan set to "the member chooses"; null for any other plan. */
-    public function memberChoiceMin(int $projectId, string $code): ?float
+    public function memberChoiceMin(int $projectId, string $code, string $kind = PaymentPlanModel::KIND_PLOT): ?float
     {
-        $dp = ($this->rulesForProject($projectId)['plans'][strtolower(trim($code))] ?? [])['down_payment'] ?? null;
+        $dp = ($this->rulesForProject($projectId, $kind)['plans'][strtolower(trim($code))] ?? [])['down_payment'] ?? null;
 
         return (is_array($dp) && ($dp['type'] ?? '') === 'member_choice') ? (float) ($dp['min'] ?? 0) : null;
     }

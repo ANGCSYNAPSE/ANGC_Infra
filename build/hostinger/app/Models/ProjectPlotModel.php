@@ -378,19 +378,20 @@ class ProjectPlotModel extends Model
     public const SHEET_COLUMNS = [
         'sr_no'       => ['Block SR. No.', [], 'auto'],
         'block_range' => ['Block SR. NO.', [], 'text'],
-        'plot_no'     => ['Plot No.', ['plot no', 'plot_no', 'plot number'], 'text'],
+        'plot_no'     => ['Plot No.', ['plot no', 'plot_no', 'plot number', 'plot', 'plot #', 'plot num', 'unit no', 'unit number'], 'text'],
         'remark'      => ['Remark New', ['remark', 'remarks'], 'text'],
         'plot_count'  => ['NO. OF PLOT', [], 'auto'],
-        'block'       => ['Block', [], 'text'],
-        'width'       => ['WIDTH', ['width (ft)'], 'num'],
-        'length'      => ['LENTH', ['length', 'length (ft)'], 'num'],
-        'area_sqm'    => ['AREA (SQM)', [], 'auto'],
-        'size_value'  => ['AREA (SQYDS)', ['size_value', 'area (sq yds)', 'area (sq. yds)'], 'num'],
-        'facing'      => ['Facing', [], 'facing'],
-        'front'       => ['Front', [], 'text'],
+        'block'       => ['Block', ['block no', 'block number', 'block name'], 'text'],
+        'width'       => ['WIDTH', ['width (ft)', 'breadth', 'width ft'], 'num'],
+        'length'      => ['LENTH', ['length', 'length (ft)', 'length ft', 'len'], 'num'],
+        'area_sqm'    => ['AREA (SQM)', ['area sq m', 'area (sq. m)', 'sqm', 'sq m', 'area in sqm', 'area sq mtr', 'area (sq mtr)'], 'auto'],
+        'size_value'  => ['AREA (SQYDS)', ['size_value', 'area (sq yds)', 'area (sq. yds)', 'area sq yd', 'area (sq yd)', 'sq yds', 'sq yd', 'sqyd', 'sqyds',
+                                           'area in sq yds', 'area in sq yd', 'area (gaj)', 'gaj', 'size (sq yds)', 'size', 'plot size', 'area'], 'num'],
+        'facing'      => ['Facing', ['face', 'direction', 'facing direction'], 'facing'],
+        'front'       => ['Front', ['front side'], 'text'],
         'north'       => ['Noth Side', ['north side', 'north'], 'text'],
         'south'       => ['South Side', ['south'], 'text'],
-        'back'        => ['Back Side', ['back', 'rear'], 'text'],
+        'back'        => ['Back Side', ['back', 'rear', 'rear side'], 'text'],
     ];
 
     /** What a side can abut. Keys match the ENUM in the database. */
@@ -436,6 +437,78 @@ class ProjectPlotModel extends Model
             $out['by_status'][$r['status']] = ['plots' => (int) $r['plots'], 'area' => (float) $r['area']];
             $out['total_plots'] += (int) $r['plots'];
             $out['total_area']  += (float) $r['area'];
+        }
+
+        return $out;
+    }
+
+    /**
+     * What the project's inventory is worth, per status (the same statuses as statsForProject: a plot the sheet
+     * marks taken counts as sold / booked), read live from the database.
+     *
+     * - Available / on hold: billable sq. yd × today's rate (the shop rate for shop plots, the house price for a
+     *   house), as the purchase page prices them.
+     * - Booked / sold: what the sale was billed (its net investment) when the plot carries a live sale; a plot
+     *   only the sheet marks taken has none, so it is valued at today's rate and counted in `estimated`.
+     * - received: payments approved so far on this project.
+     *
+     * @return array<string,mixed>
+     */
+    public function valueForProject(int $projectId): array
+    {
+        $db      = $this->db;
+        $project = $db->table('projects')->where('id', $projectId)->get()->getRowArray();
+        $out     = ['project_id' => $projectId, 'rate' => 0, 'received' => 0.0, 'updated_at' => date('c'), 'total' => ['plots' => 0, 'area' => 0.0, 'value' => 0.0]];
+        foreach (['available', 'held', 'booked', 'sold'] as $s) {
+            $out[$s] = ['plots' => 0, 'area' => 0.0, 'value' => 0.0, 'estimated' => 0];
+        }
+        if (! $project) {
+            return $out;
+        }
+
+        $base     = (new \App\Services\ProjectPricingService($db))->calculate($project);
+        $rate     = (float) ($base['current_value_raw'] ?? 0);
+        $shopRate = $db->fieldExists('shop_rate_per_sqyd', 'projects') ? (float) ($project['shop_rate_per_sqyd'] ?? 0) : 0.0;
+        $out['rate'] = $rate;
+
+        // net billed per live sale (rejected and abandoned checkouts are not sales)
+        $saleValue = array_column($db->table('payments')->select('sale_id, MAX(amount_billed) AS billed', false)
+            ->where('project_id', $projectId)->whereNotIn('status', ['Rejected', 'Abandoned'])
+            ->where('sale_id IS NOT NULL', null, false)->groupBy('sale_id')->get()->getResultArray(), 'billed', 'sale_id');
+        $out['received'] = (float) ($db->table('payments')->selectSum('amount_paid', 's')->where('project_id', $projectId)
+            ->whereIn('status', ['Approved', 'Part'])->get()->getRow()->s ?? 0);
+
+        $hasRemark = $this->hasRemark();
+        $plots = $db->table($this->table)->select('id, status, size_value, plot_kind, house_type_id, sale_id' . ($hasRemark ? ', remark' : ''))
+            ->where('project_id', $projectId)->get()->getResultArray();
+        foreach ($plots as $p) {
+            $status = $p['status'];
+            if ($hasRemark && $status === 'available' && trim((string) ($p['remark'] ?? '')) !== '') {
+                $status = stripos(trim((string) $p['remark']), 'regist') === 0 ? 'sold' : 'booked';
+            }
+            if (! isset($out[$status])) {
+                continue;
+            }
+            $units = self::billableUnits((float) $p['size_value']);
+            $today = $units * (($p['plot_kind'] ?? '') === 'shop' && (int) $p['house_type_id'] === 0 && $shopRate > 0 ? $shopRate : $rate);
+            if ((int) $p['house_type_id'] > 0 && ($hp = $this->housePricing((int) $p['id'])) !== null) {
+                $today = (float) $hp['total'];
+            }
+            $value = $today;
+            if (in_array($status, ['booked', 'sold'], true)) {
+                $sid = (string) ($p['sale_id'] ?? '');
+                if ($sid !== '' && isset($saleValue[$sid])) {
+                    $value = (float) $saleValue[$sid];
+                } else {
+                    $out[$status]['estimated']++;
+                }
+            }
+            $out[$status]['plots']++;
+            $out[$status]['area']  += (float) $p['size_value'];
+            $out[$status]['value'] += $value;
+            $out['total']['plots']++;
+            $out['total']['area']  += (float) $p['size_value'];
+            $out['total']['value'] += $value;
         }
 
         return $out;
@@ -537,6 +610,28 @@ class ProjectPlotModel extends Model
     {
         if (!in_array($project['project_type'] ?? '', ['housing', 'both'], true) || $plotId <= 0) {
             return;
+        }
+        // A house the buyer designed (House builder): plot sq. yd × this plot's rate + the construction they chose.
+        // The rate per sq. yd becomes total ÷ sq. yd, so the existing checks (units × rate) charge exactly that total.
+        $req = \Config\Services::request();
+        $cfg = method_exists($req, 'getPost') ? ($req->getPost('house_config') ?? $req->getGet('house_config')) : null;
+        if (is_string($cfg) && trim($cfg) !== '') {
+            $db   = \Config\Database::connect();
+            $plot = $db->table('project_plots')->select('project_id, size_value')->where('id', $plotId)->get()->getRowArray();
+            $proj = $plot ? $db->table('projects')->where('id', (int) $plot['project_id'])->get()->getRowArray() : null;
+            if ($proj && \App\Services\HouseBuilderService::enabled($proj)) {
+                $units = self::billableUnits((float) $plot['size_value']);
+                $q = \App\Services\HouseBuilderService::quote(\App\Services\HouseBuilderService::settings($proj),
+                    (float) ($calc['current_value_raw'] ?? 0), $units, \App\Services\HouseBuilderService::selection($cfg));
+                if ($units > 0 && $q['total'] > 0) {
+                    $rate = round($q['total'] / $units, 4);
+                    $calc['current_value_raw'] = $rate;
+                    $calc['current_value']     = number_format($rate, 2, '.', '');
+                    $calc['house_total']       = $q['total'];
+                    $calc['house_quote']       = $q;
+                }
+                return;
+            }
         }
         $typeId = 0;
         if (($project['project_type'] ?? '') === 'both') {
@@ -956,30 +1051,50 @@ class ProjectPlotModel extends Model
         if (is_string($lines)) {
             return $lines;
         }
-        $header = array_shift($lines);
-        if ($header === null) {
+        if ($lines === []) {
             return 'That file is empty.';
         }
-        $norm = static fn ($h): string => strtolower(preg_replace('/\s+/', ' ', trim((string) $h)));
+        // Headings are matched by name, never by position, and loosely: case, spaces and punctuation are ignored, so
+        // "Plot No.", "plot_no" and "PLOT-NO" are the same column.
+        $norm = static fn ($h): string => preg_replace('/[^a-z0-9]+/', '', strtolower(trim((string) $h)));
         $known = [];
         foreach (self::SHEET_COLUMNS as $k => [$heading, $also]) {
             $known[$k] = array_map($norm, array_merge([$heading], $also));
         }
-        $known += ['khasra_no' => ['khasra_no', 'khasra no'], 'is_corner' => ['is_corner'], 'plc_type' => ['plc_type']];
+        $known += ['khasra_no' => array_map($norm, ['khasra_no', 'khasra no', 'khasra', 'khasra number']),
+                   'is_corner' => array_map($norm, ['is_corner', 'corner']), 'plc_type' => array_map($norm, ['plc_type', 'plc'])];
         // Each heading goes to the first column key it names that is still free (the sheet repeats
         // "AREA (SQYDS)" and has two "Block SR. No." columns).
-        $cols = [];
-        foreach ($header as $i => $h) {
-            foreach ($known as $k => $names) {
-                if (!isset($cols[$k]) && in_array($norm($h), $names, true)) {
-                    $cols[$k] = $i;
-                    break;
+        $mapRow = static function (array $header) use ($known, $norm): array {
+            $cols = [];
+            foreach ($header as $i => $h) {
+                $n = $norm($h);
+                if ($n === '') {
+                    continue;
+                }
+                foreach ($known as $k => $names) {
+                    if (!isset($cols[$k]) && in_array($n, $names, true)) {
+                        $cols[$k] = $i;
+                        break;
+                    }
                 }
             }
+            return $cols;
+        };
+        // The heading row need not be the first: a title, a date or blank rows above it are skipped. It is the row
+        // (of the first 20) that names the most known columns, among those with a plot number and an area column.
+        $cols = [];
+        $headerAt = null;
+        foreach (array_slice($lines, 0, 20, true) as $at => $row) {
+            $c = $mapRow((array) $row);
+            if (isset($c['plot_no'], $c['size_value']) && count($c) > count($cols)) {
+                [$cols, $headerAt] = [$c, $at];
+            }
         }
-        if (!isset($cols['plot_no'], $cols['size_value'])) {
+        if ($headerAt === null) {
             return 'The file needs a plot number column (Plot No.) and an area column (AREA (SQYDS)).';
         }
+        $lines = array_slice($lines, $headerAt + 1);
         // The area sheet (it has the side columns) writes the block once, on the first plot of each block.
         $isSheet = isset($cols['front']) || isset($cols['back']);
         $table = [];

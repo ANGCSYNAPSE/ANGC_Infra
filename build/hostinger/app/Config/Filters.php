@@ -43,6 +43,7 @@ class Filters extends BaseFilters
         'once'          => \App\Filters\DuplicateSubmitFilter::class, // refuses a double-clicked / double-submitted request
         'sessionsync'   => \App\Filters\SessionSyncFilter::class,     // refreshes status / rank / role in the session from the DB
         'postlimit'     => \App\Filters\PostLimitFilter::class,       // a form too large for PHP is refused with the reason (before csrf)
+        'network'       => \App\Filters\NetworkFilter::class,         // plain investors (not sub-brokers): no team / income / withdrawals / rank pages
     ];
 
     /**
