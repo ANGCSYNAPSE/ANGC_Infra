@@ -237,6 +237,9 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
     cursor: pointer; color: #fff; font-size: 10px; transition: transform .2s, background .2s;
 }
 .pf-cc-avatar-cam:hover { background: #e2b84d; transform: scale(1.12); }
+.pf-cc-avatar-cam::after { content: ''; position: absolute; inset: -10px; } /* a bigger area to tap than the 22px dot */
+/* iPhones turn long numbers into blue phone links; on this card they stay the card's own colour */
+.pf-cc-number a, .pf-cc-contact a, .pf-cc a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
 
 .pf-cc-meta { text-align: right; flex-shrink: 0; }
 .pf-cc-rank { font-size: .82rem; font-weight: 700; line-height: 1.2; }
@@ -1898,12 +1901,40 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
             <div class="modal-body text-center py-5">
                 <form name="form_pic_upload" action="<?= site_url('profile/picupload') ?>" enctype="multipart/form-data" method="post">
                     <?= csrf_field() ?>
-                    <input type="file" name="picfile" id="picfile" class="input_hidden" onchange="form_pic_upload.submit()" accept="image/*">
+                    <input type="file" name="picfile" id="picfile" class="input_hidden" onchange="ngUploadPhoto(this)" accept="image/*">
                     <div class="upload-circle" onclick="document.getElementById('picfile').click()">
                         <i class="uil uil-image-upload"></i>
                     </div>
-                    <p class="text-muted" style="font-size:.84rem;margin:0;">Click to select a photo</p>
+                    <p class="text-muted" id="picUploadHint" style="font-size:.84rem;margin:0;">Click to select a photo</p>
                 </form>
+                <script>
+                // A phone photo is several MB and the server takes 512 KB: shrink it here first, so any photo just works.
+                function ngUploadPhoto(input) {
+                    const file = input.files[0];
+                    if (!file) return;
+                    document.getElementById('picUploadHint').textContent = 'Uploading your photo…';
+                    const send = () => input.form.submit();
+                    if (file.size <= 500 * 1024) return send();
+                    const img = new Image();
+                    img.onerror = send;   // not readable here (a PDF, say): the server says what is wrong with it
+                    img.onload = () => {
+                        const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        canvas.toBlob(blob => {
+                            try {
+                                const picked = new DataTransfer();
+                                picked.items.add(new File([blob], 'photo.jpg', { type: 'image/jpeg' }));
+                                input.files = picked.files;
+                            } catch (e) { /* older phone: send the original, the server explains if it is too big */ }
+                            send();
+                        }, 'image/jpeg', 0.85);
+                    };
+                    img.src = URL.createObjectURL(file);
+                }
+                </script>
             </div>
         </div>
     </div>

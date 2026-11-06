@@ -72,17 +72,20 @@
         #directTeamTable tbody tr td { padding: 13px 16px !important; border: none !important; border-bottom: 1px solid var(--pp-border) !important; color: var(--pp-text-primary); vertical-align: middle; }
         #directTeamTable tbody tr:last-child td { border-bottom: none !important; }
 
-        /* FIX for Responsive DataTables "+" Button overlap */
-        #directTeamTable.collapsed tbody tr td.dtr-control {
-            padding-left: 46px !important; 
-            position: relative;
+        /* Keep the disclosure control, avatar and name aligned at every responsive breakpoint. */
+        html body #directTeamTable.dataTable:not(#ng-x) > tbody > tr:not(.child) > td:nth-child(3) { padding-left:16px !important; }
+        html body #directTeamTable.dataTable:not(#ng-x) > thead > tr > th:nth-child(3) { padding-left:60px !important; }
+        html body #directTeamTable.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr > td.dtr-control { position:relative; padding-left:48px !important; }
+        html body #directTeamTable.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr > td.dtr-control::before {
+            left:16px !important; top:50% !important; transform:translateY(-50%) !important; margin:0 !important;
+            width:18px !important; height:18px !important;
+            background:linear-gradient(#fff,#fff) center / 8px 2px no-repeat, linear-gradient(#fff,#fff) center / 2px 8px no-repeat, #141416 !important;
         }
-        #directTeamTable.collapsed tbody tr td.dtr-control::before {
-            left: 16px !important;
-            top: 50% !important;
-            transform: translateY(-50%) !important;
-            margin-top: 0 !important;
+        html body #directTeamTable.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr.parent > td.dtr-control::before {
+            background:linear-gradient(#fff,#fff) center / 8px 2px no-repeat, #8e8e93 !important;
         }
+        html body #directTeamTable.dataTable:not(#ng-x).collapsed:has(> tbody > tr > td:nth-child(3).dtr-control) > thead > tr > th:nth-child(3) { padding-left:92px !important; }
+        html body #directTeamTable.dataTable:not(#ng-x).collapsed:has(> tbody > tr > td:first-child.dtr-control) > thead > tr > th:first-child { padding-left:48px !important; }
 
         .pp-user-cell { display: flex; align-items: center; gap: 10px; }
         .pp-avatar { width: 34px; height: 34px; border-radius: 50%; color: #fff; font-size: .72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }

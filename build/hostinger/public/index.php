@@ -56,4 +56,10 @@ $paths = new Paths();
 // LOAD THE FRAMEWORK BOOTSTRAP FILE
 require $paths->systemDirectory . '/Boot.php';
 
+// shortcut: this PC refuses to create a file named .env, so its settings live in .env.local; remove once .env can exist.
+if (! is_file(FCPATH . '../.env') && is_file(FCPATH . '../.env.local')) {
+    require_once $paths->systemDirectory . '/Config/DotEnv.php';
+    (new \CodeIgniter\Config\DotEnv(FCPATH . '../', '.env.local'))->load();
+}
+
 exit(Boot::bootWeb($paths));

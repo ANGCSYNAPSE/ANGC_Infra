@@ -71,7 +71,7 @@ class TeamController extends BaseController
             return redirect()->to('/team/direct')->with('error', 'You can only promote investors you invited yourself.');
         }
         if ((int) ($investor['is_sub_broker'] ?? 0) !== 1) {
-            $this->userModel->update($investor['id'], ['is_sub_broker' => 1]);
+            $this->userModel->startSubBroker($investor);
             (new \App\Models\ActivityLogModel())->logActivity('Made user #' . $investor['id'] . ' a sub-broker', 'team', (int) $investor['id']);
         }
         return redirect()->to('/team/direct')->with('success', esc($investor['first_name'] . ' ' . $investor['last_name']) . ' is now a sub-broker.');

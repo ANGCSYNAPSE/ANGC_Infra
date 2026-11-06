@@ -148,5 +148,19 @@
         #pp-dt-footer .dataTables_info, #pp-dt-footer .dataTables_paginate { margin: 0; }
         .dataTables_wrapper > .row { display: none !important; }
         #pp-dt-toolbar, #pp-dt-footer { display: flex !important; }
+
+        /* Phones: the note on its own line with both buttons under it; filters in two even columns */
+        @media (max-width: 767.98px) {
+            .pp-head-actions { width: 100%; flex-wrap: wrap; gap: 8px !important; }
+            .pp-head-actions .pp-sub { flex: 0 0 100%; line-height: 1.45; }
+            .pp-head-actions .pv-btn { flex: 1 1 0; min-width: 0; justify-content: center; white-space: nowrap; min-height: 40px; padding-inline: 8px; gap: 4px; }
+            .pp-head-actions .pp-btn { flex: 0 0 auto; justify-content: center; min-height: 40px; padding-inline: 12px !important; }
+            .pp-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 14px; width: 100%; }
+            .pp-filters .f { min-width: 0 !important; }
+            .pp-filters .f-wide { grid-column: 1 / -1; }
+            .pp-filters .f:has(> #ppFilterCount:empty) { display: none; }
+            .pp-filters select, .pp-filters input { min-width: 0; width: 100% !important; }
+            .pp-filters .pp-btn { width: 100%; justify-content: center; }
+        }
     </style>
 </head>

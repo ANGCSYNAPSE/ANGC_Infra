@@ -117,6 +117,12 @@
         /* Commission distribution modal tables */
         .pp-comm-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
         @media (max-width: 600px){ .pp-comm-summary { grid-template-columns: 1fr; } }
+        /* The popup uses nearly the whole width on tablets (Bootstrap would make it only 500-800px wide) */
+        #commissionModal .modal-dialog { max-width: min(1140px, 96vw); margin-left: auto; margin-right: auto; }
+        .pp-comm-scroll { margin-bottom: 18px; border-radius: var(--pp-radius-sm); }
+        .pp-comm-scroll .pp-comm-table { margin-bottom: 0; }
+        @media (min-width: 992px) { .pp-comm-table :is(th, td) { white-space: nowrap; } }
+        @media (min-width: 768px) and (max-width: 991.98px) { .pp-comm-table :is(thead th, tbody td, tfoot td) { padding: 8px; font-size: .76rem; } #commissionModal .pp-comm-table td:not(.pp-comm-money), #commissionModal .pp-comm-table td:not(.pp-comm-money) * { white-space: normal; } #commissionModal .pp-comm-money { white-space: nowrap; } }
         .pp-comm-stat { background: var(--pp-surface); border: 1px solid var(--pp-border); border-radius: var(--pp-radius-sm); padding: 12px 16px; box-shadow: var(--pp-shadow-sm); }
         .pp-comm-stat .lbl { font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--pp-text-muted); margin-bottom: 4px; }
         .pp-comm-stat .val { font-size: 1.15rem; font-weight: 700; color: var(--pp-text-primary); font-variant-numeric: tabular-nums; }
@@ -634,7 +640,7 @@
                                             </div>
 
                                             <div class="pp-comm-section-title"><i class="bi bi-receipt"></i> Payments for this Sale</div>
-                                            <table class="pp-comm-table">
+                                            <div class="table-responsive pp-comm-scroll"><table class="pp-comm-table">
                                                 <thead>
                                                     <tr>
                                                         <th>Payment&nbsp;#</th>
@@ -647,10 +653,10 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody id="comm_payments_body"></tbody>
-                                            </table>
+                                            </table></div>
 
                                             <div class="pp-comm-section-title"><i class="bi bi-people"></i> Commission Distributed</div>
-                                            <table class="pp-comm-table">
+                                            <div class="table-responsive pp-comm-scroll"><table class="pp-comm-table">
                                                 <thead>
                                                     <tr>
                                                         <th>#</th>
@@ -669,7 +675,7 @@
                                                         <td style="text-align:right;" class="pp-comm-money">&#8377;<span id="comm_total_foot">0.00</span></td>
                                                     </tr>
                                                 </tfoot>
-                                            </table>
+                                            </table></div>
                                         </div>
                                     </div>
                                 </div>

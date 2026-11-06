@@ -35,7 +35,7 @@ if (is_array($oldPost)) {
                 <li class="nav-item" role="presentation"><button class="nav-link active" id="pt-details-tab" data-bs-toggle="tab" data-bs-target="#pt-details" type="button" role="tab" aria-controls="pt-details" aria-selected="true"><i class="fas fa-info-circle me-1"></i>Project Details</button></li>
                 <li class="nav-item" role="presentation"><button class="nav-link" id="pt-inventory-tab" data-bs-toggle="tab" data-bs-target="#pt-inventory" type="button" role="tab" aria-controls="pt-inventory" aria-selected="false"><i class="fas fa-layer-group me-1"></i>Inventory</button></li>
                 <li class="nav-item" role="presentation"><button class="nav-link" id="pt-price-tab" data-bs-toggle="tab" data-bs-target="#pt-price" type="button" role="tab" aria-controls="pt-price" aria-selected="false"><i class="fas fa-tag me-1"></i>Price List</button></li>
-                <?php /* Commission tab hidden for now (Save is on Price List); its fields still post their saved values.
+                <?php /* Commission tab hidden; its fields still submit saved values.
                 <li class="nav-item" role="presentation"><button class="nav-link" id="pt-commission-tab" data-bs-toggle="tab" data-bs-target="#pt-commission" type="button" role="tab" aria-controls="pt-commission" aria-selected="false"><i class="fas fa-coins me-1"></i>Commission</button></li>
                 */ ?>
             </ul>

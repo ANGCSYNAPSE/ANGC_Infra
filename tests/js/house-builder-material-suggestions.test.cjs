@@ -1,0 +1,52 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const source = fs.readFileSync('app/Views/projects/_house_builder.php', 'utf8');
+const fields = { hbDlgName: { value: 'Wiring' }, hbMaterialNames: {}, hbMaterialOptions: {} };
+const context = {
+    $id: id => fields[id],
+    esc: value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;'),
+    state: { groups: [{ name: 'Wiring', options: [{ label: 'My custom brand' }] }, { name: 'Custom material', options: [{ label: 'Custom option' }] }] },
+};
+vm.createContext(context);
+const start = source.indexOf('    const materialSuggestions =');
+vm.runInContext(source.slice(start, source.indexOf("    $id('hbMaterialSelect').addEventListener('change'", start)), context);
+assert(context.materialOptions().includes('Polycab'));
+assert(context.materialOptions().includes('My custom brand'));
+assert(context.materialNames().includes('Custom material'));
+fields.hbDlgName.value = ' Wireing ';
+assert(context.materialOptions().includes('Havells'));
+fields.hbDlgName.value = 'Flooring';
+assert(context.materialOptions().includes('Marble'));
+assert(!context.materialOptions().includes('Polycab'));
+fields.hbDlgName.value = 'Custom material';
+assert(context.materialOptions().includes('Custom option'));
+fields.hbDlgName.value = 'Something new';
+assert.equal(context.materialOptions().length, 0);
+const standard = context.dropdownOptions(['Havells', 'Polycab'], 'Havells', 'Select brand');
+assert(standard.includes('value="Havells" selected'));
+const custom = context.dropdownOptions(['Havells'], 'My brand', 'Select brand');
+assert(custom.includes('value="__custom__" selected'));
+assert(context.dropdownOptions(['<brand>'], '', 'Select').includes('&lt;brand>'));
+assert(source.includes('<select class="form-select form-select-sm hb-o-select"'));
+assert(!source.includes('<datalist'));
+console.log('Material dropdowns, custom names and dependent options passed');
+const floorSummary = { textContent: '' };
+const allFloors = { checked: false };
+let checkedFloors = [];
+fields.floorTest = { querySelector: selector => selector === 'summary' ? floorSummary : allFloors, querySelectorAll: () => checkedFloors };
+vm.runInContext(source.slice(source.indexOf('    function updateFloorSummary('), source.indexOf('    function renderFloorPicker(')), context);
+context.updateFloorSummary('floorTest');
+assert.equal(floorSummary.textContent, 'Select floors');
+checkedFloors = [{ parentElement: { textContent: ' Ground floor ' } }];
+context.updateFloorSummary('floorTest');
+assert.equal(floorSummary.textContent, 'Ground floor');
+checkedFloors.push({ parentElement: { textContent: ' First floor ' } });
+context.updateFloorSummary('floorTest');
+assert.equal(floorSummary.textContent, 'Ground floor, First floor');
+allFloors.checked = true;
+context.updateFloorSummary('floorTest');
+assert.equal(floorSummary.textContent, 'All floors');
+assert(source.includes("{ name: '', floors: [], options:"));
+assert(source.includes("{ name: '', floors: [], included:"));
+console.log('Floor selection labels and unselected defaults passed');

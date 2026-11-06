@@ -1860,6 +1860,12 @@ class PaymentController extends BaseController
             return 0.0;
         }
 
+        // A plain investor cannot recruit and earns no commission (sub-brokers and brokers do).
+        helper('team');
+        if (is_plain_investor($user)) {
+            return 0.0;
+        }
+
         // ── P1-5: broker REGISTRATION is project-independent (project_id = 0), so
         // its commission resolves against the default (first) project's ladder.
         if (empty($project_id)) {
@@ -2164,7 +2170,9 @@ class PaymentController extends BaseController
                     if ($user === null) {
                         log_message('warning', "Payment {$id}: sponsor code '{$pay['sponsor_id']}' matches no user — direct commission booked to the company share.");
                     }
-                    $isCompanySponsor = ($user === null) || ((int) $user['id'] === $companyUserId);
+                    // A plain investor earns nothing either: no direct income, and pass-up pays the upline in full.
+                    helper('team');
+                    $isCompanySponsor = ($user === null) || ((int) $user['id'] === $companyUserId) || is_plain_investor($user);
                     //Update Income Table with DIRECT INCOME for Sponsor
                     $incomedata = [
                         'id_user' => $user['id'] ?? 0,
@@ -4051,7 +4059,7 @@ class PaymentController extends BaseController
             $planModel = new \App\Models\PaymentPlanModel();
             $planRow   = $isRegistration ? null : $planModel->currentVersion((int) $projectId, $plan, $pKind);
             // The admin's own plan (not one of the built-in five): sold when switched on, priced from its terms below.
-            $customRow = ($planRow && (int) $planRow['is_active'] === 1 && ! in_array($plan, \App\Services\PurchaseGuard::PURCHASE_PLANS, true)) ? $planRow : null;
+            $customRow = ($planRow && \App\Models\PaymentPlanModel::offeredInSection($planRow, $pKind) && ! in_array($plan, \App\Services\PurchaseGuard::PURCHASE_PLANS, true)) ? $planRow : null;
             $guardErr  = \App\Services\PurchaseGuard::planError($plan, (bool) $isRegistration, (int) $soldUnits, $mStages, $customRow !== null);
             if ($guardErr === null && $customRow) {
                 $el = json_decode((string) $customRow['eligibility'], true) ?: [];
@@ -4060,8 +4068,8 @@ class PaymentController extends BaseController
                 }
             }
             $planGone  = ! $isRegistration && $planRow === null
-                && $planModel->where('project_id', (int) $projectId)->where('code', $plan)->where('kind', $pKind)->countAllResults() > 0;
-            if ($guardErr === null && ($planGone || ($planRow && (int) $planRow['is_active'] !== 1))) {
+                && $planModel->where('project_id', (int) $projectId)->where('code', $plan)->countAllResults() > 0;
+            if ($guardErr === null && ($planGone || ($planRow && !\App\Models\PaymentPlanModel::offeredInSection($planRow, $pKind)))) {
                 $guardErr = 'This payment plan is not offered for this purchase. Please choose another plan.';
             }
             if ($guardErr !== null) {
@@ -4082,7 +4090,7 @@ class PaymentController extends BaseController
             // catalogue, the charge cannot drift from the plan again.
             // Part / 90-day / EMI set to "the member chooses": at least the minimum (less the credit note), at most what is owed.
             if (!$isRegistration && $soldUnits > 0 && in_array($plan, ['part', '90day', 'emi'], true)
-                && ($choiceMin = (new \App\Services\PlanCatalogueService())->memberChoiceMin((int) $projectId, $plan, $pKind === 'shop' ? 'shop' : 'plot')) !== null) {
+                && ($choiceMin = (new \App\Services\PlanCatalogueService())->memberChoiceMin((int) $projectId, $plan, $pKind)) !== null) {
                 $owed  = max(0, $authoritativeGross - $roi_discount_amount - $coupon_amount);
                 $floor = max(0, min($choiceMin, $authoritativeGross - $roi_discount_amount) - $coupon_amount);
                 if ($amount + 0.01 < $floor || $amount > $owed + 0.01) {
@@ -4098,7 +4106,7 @@ class PaymentController extends BaseController
             }
             if (!$isRegistration && $soldUnits > 0 && in_array($plan, ['part', '90day', 'emi'], true)) {
                 $expectedToday = (new \App\Services\PlanCatalogueService())
-                    ->minimumFirstPayment((int) $projectId, $plan, (int) $soldUnits, (float) $coupon_amount, $pKind === 'shop' ? 'shop' : 'plot');   // shop plots: the Shop plans
+                    ->minimumFirstPayment((int) $projectId, $plan, (int) $soldUnits, (float) $coupon_amount, $pKind);   // shop plots: the Shop plans
                 if ($expectedToday !== null) {
                     $expectedToday = (int) round($expectedToday);
                     if ($expectedToday !== (int) $amount) {
@@ -7742,7 +7750,8 @@ class PaymentController extends BaseController
 
         $sponsor = $this->userModel->where('ref_code', $sponsor_id)->first();
         $companyUserId    = (int) ((new \App\Models\SettingModel())->getSetting('company_account_user_id') ?? '1');
-        $isCompanySponsor = ((int) ($sponsor['id'] ?? 0) === $companyUserId);
+        helper('team');
+        $isCompanySponsor = ((int) ($sponsor['id'] ?? 0) === $companyUserId) || ($sponsor && is_plain_investor($sponsor));
 
         if ($sponsor && !$isCompanySponsor) {
             $this->incomeModel->save([

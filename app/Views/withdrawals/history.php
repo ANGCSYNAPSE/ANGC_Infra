@@ -270,12 +270,21 @@
 <script>
 $(document).ready(function(){
     <?php if ($totalCount > 0): ?>
-    $('#withdrawaltable').DataTable({
+    const withdrawalMobile = window.matchMedia('(max-width: 767.98px)');
+    const withdrawalTable = $('#withdrawaltable').DataTable({
         autoWidth: false,
-        lengthMenu:[[10,25,50,100,-1],[10,25,50,100,"All"]],
-        pageLength:25, processing:true, responsive:false,
+        lengthMenu:[[5,10,25,50,100,-1],[5,10,25,50,100,"All"]],
+        pageLength:withdrawalMobile.matches ? 5 : 10,
+        drawCallback:function(){
+            const api = this.api();
+            const pagination = api.table().container().querySelector('.dataTables_paginate');
+            if (pagination) pagination.classList.toggle('wd-pagination-hidden', api.page.info().pages <= 1);
+        }, processing:true, responsive:false,
         language:{search:'', searchPlaceholder:'Search history…', info:'Showing _START_–_END_ of _TOTAL_'},
         order:[[<?= $isStaff ? 2 : 1 ?>,'desc']],
+    });
+    withdrawalMobile.addEventListener('change', event => {
+        withdrawalTable.page.len(event.matches ? 5 : 10).draw();
     });
     <?php endif; ?>
 });

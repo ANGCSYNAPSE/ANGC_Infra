@@ -1,0 +1,14 @@
+const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
+const handlers={}, windowHandlers={}, timers=[];
+const canvas={scrollLeft:200,scrollTop:100,classList:{add(){},remove(){}},addEventListener(n,fn){handlers[n]=fn;},setPointerCapture(){this.captured=true;},hasPointerCapture(){return !!this.captured;},releasePointerCapture(){this.captured=false;},scrollBy(x,y){this.scrollLeft+=x;this.scrollTop+=y;}};
+vm.runInNewContext(fs.readFileSync('public/assets/js/team-tree-pan.js','utf8'),{document:{getElementById:()=>canvas},window:{addEventListener(n,fn){windowHandlers[n]=fn;}},setTimeout:fn=>timers.push(fn)});
+const event=(x,y,overrides={})=>({pointerId:1,pointerType:'mouse',button:0,clientX:x,clientY:y,target:{closest:()=>null},preventDefault(){},...overrides});
+handlers.pointerdown(event(100,100));handlers.pointermove(event(60,80));
+assert.equal(canvas.scrollLeft,240);assert.equal(canvas.scrollTop,120);
+windowHandlers.pointerup(event(60,80));
+let blocked=false;handlers.click({preventDefault(){blocked=true;},stopImmediatePropagation(){}});assert(blocked);
+timers.splice(0).forEach(fn=>fn());
+blocked=false;handlers.pointerdown(event(100,100));windowHandlers.pointerup(event(100,100));handlers.click({preventDefault(){blocked=true;},stopImmediatePropagation(){}});assert(!blocked);
+handlers.pointerdown(event(100,100,{pointerType:'touch'}));handlers.pointermove(event(40,100,{pointerType:'touch'}));assert.equal(canvas.scrollLeft,240);
+handlers.keydown({target:canvas,key:'ArrowRight',preventDefault(){}});assert.equal(canvas.scrollLeft,320);
+console.log('Tree drag, click preservation, touch scrolling and keyboard panning checks passed');

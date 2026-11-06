@@ -1138,6 +1138,12 @@ class PaymentModel extends Model
             return 0.00; // Return 0 if user not found.
         }
 
+        // A plain investor earns no commission and never raises the pass-up baseline.
+        helper('team');
+        if (is_plain_investor((array) $user)) {
+            return 0.00;
+        }
+
         return (new \App\Models\RankModel())->valueForProject((int) $user->rank_id, $projectId);
     }
 

@@ -88,7 +88,8 @@ class CommissionBackfill extends BaseCommand
         $buyer   = $users->find((int) $payment->id_user);
         $sponsor = $buyer ? $users->where('ref_code', $payment->sponsor_id)->first() : null;
         $companyUserId = (int) ((new SettingModel())->getSetting('company_account_user_id') ?? '1');
-        $isCompanySponsor = $sponsor === null || (int) $sponsor['id'] === $companyUserId;
+        helper('team');
+        $isCompanySponsor = $sponsor === null || (int) $sponsor['id'] === $companyUserId || is_plain_investor($sponsor);
 
         CLI::write(($apply ? 'APPLY' : 'PREVIEW (nothing is written)') . " — payment #{$paymentId}", 'yellow');
         CLI::write(sprintf('  sale %s, project %d, method %s, amount paid ₹%s, status %s',

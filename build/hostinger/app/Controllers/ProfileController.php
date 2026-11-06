@@ -1650,7 +1650,9 @@ class ProfileController extends BaseController
             return $out(422, ['ok' => false, 'message' => 'This sub-broker has members below him, so he cannot be made an investor again.']);
         }
 
-        if (!$this->userModel->update($targetId, [$field => $enabled])) {
+        // Making someone a sub-broker starts his rank; every other change is just the flag.
+        $promoting = $field === 'is_sub_broker' && $enabled === 1 && (int) ($target['is_sub_broker'] ?? 0) !== 1;
+        if (!($promoting ? $this->userModel->startSubBroker($target) : $this->userModel->update($targetId, [$field => $enabled]))) {
             return $out(500, ['ok' => false, 'message' => 'Could not save the change. Please try again.']);
         }
         $this->activityLogModel->logActivity(

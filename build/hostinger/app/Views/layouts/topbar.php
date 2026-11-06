@@ -439,7 +439,7 @@ if (true): ?>
                             <span class="d-none d-sm-inline">
                                 <?= esc(session()->get('name')) ?> <i class="uil uil-angle-down ms-1"></i>
                             </span>
-                            <img src="<?= site_url(esc(session()->get('picture'))) ?>" alt="user">
+                            <img src="<?= site_url(esc(session()->get('picture'))) ?>" alt="user" onerror="this.onerror=null;this.src='<?= base_url('assets/images/dummy-image-grey.jpg') ?>'">
                         </a>
                         <div class="dropdown-menu dropdown-menu-end profile-dropdown border-0 shadow-lg rounded-4 mt-2">
                             <div class="dropdown-header noti-title bg-light rounded-top-4 py-2">

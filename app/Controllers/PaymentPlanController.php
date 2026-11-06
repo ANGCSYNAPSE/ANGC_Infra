@@ -65,17 +65,16 @@ class PaymentPlanController extends BaseController
         }
 
         $rows = $projectId > 0
-            ? $this->plans->where('project_id', $projectId)->where('kind', $kind)->orderBy('display_order', 'ASC')->orderBy('version', 'ASC')->findAll()
+            ? $this->plans->where('project_id', $projectId)->orderBy('display_order', 'ASC')->orderBy('version', 'ASC')->findAll()
             : [];
 
         // Current versions drive the screen; superseded rows are shown as
         // history beneath the plan they were replaced by.
-        $current = [];
+        $current = $projectId > 0 ? $this->plans->currentForSection($projectId, $kind) : [];
+        $owners = array_column($current, 'kind', 'code');
         $history = [];
         foreach ($rows as $row) {
-            if (empty($row['superseded_by'])) {
-                $current[] = $row;
-            } else {
+            if (!empty($row['superseded_by']) && ($owners[$row['code']] ?? null) === $row['kind']) {
                 $history[$row['code']][] = $row;
             }
         }
@@ -121,7 +120,7 @@ class PaymentPlanController extends BaseController
     /** Where to go back to after a change: the same project and the same Plots / Houses / Rental tab. */
     private function backTo(array $plan): string
     {
-        $kind = $plan['kind'] ?? PaymentPlanModel::KIND_PLOT;
+        $kind = self::kindFrom((string) ($this->request->getPost('view_kind') ?: ($plan['kind'] ?? PaymentPlanModel::KIND_PLOT)));
 
         return 'settings/paymentplans?project=' . (int) $plan['project_id'] . ($kind !== PaymentPlanModel::KIND_PLOT ? '&kind=' . $kind : '');
     }
@@ -129,7 +128,23 @@ class PaymentPlanController extends BaseController
     /** The tab asked for: plot (default), housing, rental or shop. */
     private static function kindFrom(string $kind): string
     {
-        return in_array($kind, [PaymentPlanModel::KIND_HOUSING, PaymentPlanModel::KIND_RENTAL, PaymentPlanModel::KIND_SHOP], true) ? $kind : PaymentPlanModel::KIND_PLOT;
+        return in_array($kind, [PaymentPlanModel::KIND_HOUSING, PaymentPlanModel::KIND_SHOP], true) ? $kind : PaymentPlanModel::KIND_PLOT;
+    }
+
+    private function sectionProblem(int $projectId, string $code, array $terms, int $ignoreId = 0): ?string
+    {
+        foreach ($terms['sections'] ?? [] as $section) {
+            foreach ($this->plans->currentForSection($projectId, $section) as $row) {
+                if ((int) $row['id'] === $ignoreId || $row['code'] !== $code) continue;
+                $otherTerms = $this->plans->termsOf($row) ?: [];
+                if (isset($otherTerms['sections'])) return 'Another plan with this code already applies to ' . PaymentPlanModel::SECTIONS[$section] . '. Change its sections first.';
+            }
+            $current = $this->plans->currentForSection($projectId, $section);
+            if (!in_array($code, array_column($current, 'code'), true) && count($current) >= PaymentPlanModel::MAX_PLANS) {
+                return PaymentPlanModel::SECTIONS[$section] . ' already has the maximum number of plans.';
+            }
+        }
+        return null;
     }
 
     // ── POST settings/paymentplans/stages ────────────────────────────────────
@@ -229,6 +244,10 @@ class PaymentPlanController extends BaseController
         if (isset($terms['__error'])) {
             return redirect()->back()->withInput()->with('error', $terms['__error']);
         }
+        $scopeProblem = $this->sectionProblem((int) $plan['project_id'], $plan['code'], $terms, $planId);
+        if ($scopeProblem) return redirect()->back()->withInput()->with('error', $scopeProblem);
+        if (array_intersect($terms['sections'] ?? [], ['plot', 'shop'])) $this->useGenericPanelsFor((int) $plan['project_id'], $plan['code']);
+
 
         if ($plan['code'] === 'milestone') {
             // The house Milestone plan: a booking amount today, the rest over the construction stages
@@ -271,11 +290,14 @@ class PaymentPlanController extends BaseController
                 : max(0, (int) $this->request->getPost('max_qty')),
         ];
 
+        $section = self::kindFrom((string) ($this->request->getPost('view_kind') ?: $plan['kind']));
+        $terms = PaymentPlanModel::withSectionAvailability($plan, $terms, $section, (bool) $this->request->getPost('is_active'));
+
         $presentation = [
             'label'         => trim((string) $this->request->getPost('label')) ?: $plan['label'],
             'subtitle'      => trim((string) $this->request->getPost('subtitle')) ?: null,
             'display_order' => (int) $this->request->getPost('display_order'),
-            'is_active'     => $this->request->getPost('is_active') ? 1 : 0,
+            'is_active'     => 1,
         ];
 
         $newTerms       = json_encode($terms, JSON_UNESCAPED_SLASHES);
@@ -366,6 +388,10 @@ class PaymentPlanController extends BaseController
         if (isset($terms['__error'])) {
             return redirect()->back()->withInput()->with('error', $terms['__error']);
         }
+        $scopeProblem = $this->sectionProblem($projectId, $code, $terms);
+        if ($scopeProblem) return redirect()->back()->withInput()->with('error', $scopeProblem);
+        if (array_intersect($terms['sections'] ?? [], ['plot', 'shop'])) $this->useGenericPanelsFor($projectId, $code);
+
         $terms['code']  = $code;
         $terms['label'] = $label;
 
@@ -440,15 +466,18 @@ class PaymentPlanController extends BaseController
             return redirect()->back()->with('error', 'That plan no longer exists.');
         }
 
-        $now = ((int) $plan['is_active']) === 1 ? 0 : 1;
-        if ($now === 1 && $plan['code'] === 'milestone' && ($plan['kind'] ?? PaymentPlanModel::KIND_PLOT) === PaymentPlanModel::KIND_PLOT
-            && count((new \App\Services\MilestonePlanService())->stagesForProject((int) $plan['project_id'], 'plot')) < 2) {
+        $section = self::kindFrom((string) ($this->request->getPost('view_kind') ?: $plan['kind']));
+        if (!empty($plan['superseded_by']) || !in_array($section, PaymentPlanModel::sectionsOf($plan), true)) {
+            return redirect()->back()->with('error', 'That plan is not available in this section.');
+        }
+        $now = !PaymentPlanModel::offeredInSection($plan, $section);
+        if ($now && $plan['code'] === 'milestone'
+            && count((new \App\Services\MilestonePlanService())->stagesForProject((int) $plan['project_id'], $section === 'plot' || $section === 'shop' ? 'plot' : 'housing')) < 2) {
             return redirect()->to($this->backTo($plan))->with('error', 'Set at least two stages first: "View detailed plan" on the Staged Plan card.');
         }
-        $this->plans->update($planId, ['is_active' => $now]);
-
-        return redirect()->to($this->backTo($plan))
-            ->with('success', $plan['label'] . ($now ? ' is now offered.' : ' is no longer offered.'));
+        $terms = PaymentPlanModel::withSectionAvailability($plan, $this->plans->termsOf($plan) ?: [], $section, $now);
+        $this->plans->update($planId, ['is_active' => 1, 'terms' => json_encode($terms, JSON_UNESCAPED_SLASHES)]);
+        return redirect()->to($this->backTo($plan))->with('success', $plan['label'] . ($now ? ' enabled in ' : ' disabled in ') . PaymentPlanModel::SECTIONS[$section] . '.');
     }
 
     /**
@@ -558,6 +587,17 @@ class PaymentPlanController extends BaseController
         $terms = $base;
         $terms['code']  = $code;
         $terms['label'] = trim((string) $get('label')) ?: ($base['label'] ?? $code);
+
+        if (isset($in['share_all_present'])) {
+            $section = self::kindFrom((string) ($in['view_kind'] ?? $existing['kind'] ?? 'plot'));
+            $terms['sections'] = !empty($in['share_all']) ? array_keys(PaymentPlanModel::SECTIONS) : [$section];
+        }
+
+        if (isset($in['sections_present'])) {
+            $sections = array_values(array_intersect(array_keys(PaymentPlanModel::SECTIONS), array_filter((array) ($in['sections'] ?? []), 'is_string')));
+            if ($sections === []) return ['__error' => 'Select at least one section for this payment plan.'];
+            $terms['sections'] = $sections;
+        }
 
         // ── down payment ────────────────────────────────────────────────
         switch ((string) $get('dp_type')) {

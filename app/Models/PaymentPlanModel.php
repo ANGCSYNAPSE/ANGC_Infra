@@ -23,6 +23,54 @@ class PaymentPlanModel extends Model
     /** Shop plots (plot_kind 'shop', land without a building): the project's Shop plans when it has any, else the plot plans. */
     public const KIND_SHOP    = 'shop';
 
+    public const SECTIONS = ['plot' => 'Plots', 'housing' => 'Houses', 'shop' => 'Shops'];
+
+    public static function sectionsOf(array $row): array
+    {
+        $terms = json_decode((string) ($row['terms'] ?? ''), true) ?: [];
+        return isset($terms['sections']) && is_array($terms['sections'])
+            ? array_values(array_intersect(array_keys(self::SECTIONS), $terms['sections']))
+            : [$row['kind'] ?? self::KIND_PLOT];
+    }
+
+    public static function offeredInSection(array $row, string $section): bool
+    {
+        $terms = json_decode((string) ($row['terms'] ?? ''), true) ?: [];
+        return (int) ($row['is_active'] ?? 0) === 1
+            && in_array($section, self::sectionsOf($row), true)
+            && !in_array($section, $terms['disabled_sections'] ?? [], true);
+    }
+
+    public static function withSectionAvailability(array $row, array $terms, string $section, bool $offered): array
+    {
+        $disabled = (int) ($row['is_active'] ?? 1) === 0
+            ? self::sectionsOf($row) : ($terms['disabled_sections'] ?? []);
+        $disabled = array_values(array_diff($disabled, [$section]));
+        if (!$offered) $disabled[] = $section;
+        $terms['disabled_sections'] = array_values(array_unique($disabled));
+        return $terms;
+    }
+
+    /** Explicitly shared plans take precedence over the section's original default with the same code. */
+    public static function forSection(array $rows, string $kind): array
+    {
+        $selected = [];
+        foreach ($rows as $row) {
+            if (!in_array($kind, self::sectionsOf($row), true)) continue;
+            $old = $selected[$row['code']] ?? null;
+            $explicit = array_key_exists('sections', json_decode((string) $row['terms'], true) ?: []);
+            $oldExplicit = $old && array_key_exists('sections', json_decode((string) $old['terms'], true) ?: []);
+            if (!$old || ($explicit && !$oldExplicit)) $selected[$row['code']] = $row;
+        }
+        return array_values($selected);
+    }
+
+    public function currentForSection(int $projectId, string $kind): array
+    {
+        return self::forSection($this->where('project_id', $projectId)->where('superseded_by', null)
+            ->orderBy('display_order', 'ASC')->orderBy('id', 'ASC')->findAll(), $kind);
+    }
+
     /** Kinds that work like houses (Full Payment + Milestone over the construction stages). */
     public static function isHouseKind(string $kind): bool
     {
@@ -222,7 +270,7 @@ class PaymentPlanModel extends Model
     /** How many plans (current versions, offered or not) a project has for one kind. */
     public function countCurrent(int $projectId, string $kind): int
     {
-        return $this->where('project_id', $projectId)->where('kind', $kind)->where('superseded_by', null)->countAllResults();
+        return count($this->currentForSection($projectId, $kind));
     }
 
     public static function standardTerms(string $kind, string $code): ?array
@@ -274,9 +322,12 @@ class PaymentPlanModel extends Model
             return false;
         }
 
+        $terms = $this->termsOf($tpl) ?: [];
+        unset($terms['sections']); // Reusing a template starts in the destination section only.
+
         return (bool) $this->insert([
             'project_id' => $projectId, 'code' => $code, 'kind' => $kind, 'version' => $this->nextVersion($projectId, $kind, $code),
-            'label' => $tpl['label'], 'subtitle' => $tpl['subtitle'], 'terms' => $tpl['terms'], 'eligibility' => $tpl['eligibility'],
+            'label' => $tpl['label'], 'subtitle' => $tpl['subtitle'], 'terms' => json_encode($terms), 'eligibility' => $tpl['eligibility'],
             'display_order' => $tpl['display_order'], 'is_active' => 1, 'superseded_by' => null, 'created_by' => session()->get('user_id') ?: null,
         ]);
     }
@@ -289,13 +340,7 @@ class PaymentPlanModel extends Model
      */
     public function activeForProject(int $projectId, string $kind = self::KIND_PLOT): array
     {
-        return $this->where('project_id', $projectId)
-            ->where('kind', $kind)
-            ->where('is_active', 1)
-            ->where('superseded_by', null)
-            ->orderBy('display_order', 'ASC')
-            ->orderBy('id', 'ASC')
-            ->findAll();
+        return array_values(array_filter($this->currentForSection($projectId, $kind), static fn ($row) => self::offeredInSection($row, $kind)));
     }
 
     /**
@@ -306,11 +351,10 @@ class PaymentPlanModel extends Model
      */
     public function currentVersion(int $projectId, string $code, string $kind = self::KIND_PLOT): ?array
     {
-        return $this->where('project_id', $projectId)
-            ->where('code', $code)
-            ->where('kind', $kind)
-            ->where('superseded_by', null)
-            ->first();
+        foreach ($this->currentForSection($projectId, $kind) as $row) {
+            if ($row['code'] === $code) return $row;
+        }
+        return null;
     }
 
     /**

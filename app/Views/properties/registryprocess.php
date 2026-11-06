@@ -84,10 +84,42 @@
         .slot-btn.booked:hover {
             background-color: #f8d7da;
         }
+
+        html body.registry-process-page .registry-month-nav a.btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:100px; min-height:42px; padding:9px 12px !important; border:1px solid #bfdbfe !important; border-radius:10px !important; background:#eff6ff !important; color:#1d4ed8 !important; font-size:13px !important; font-weight:600; line-height:1.2; white-space:nowrap; text-decoration:none; box-shadow:none !important; }
+        html body.registry-process-page .registry-month-nav a.btn:hover { background:#dbeafe !important; border-color:#93c5fd !important; }
+        html body.registry-process-page .registry-month-nav a.btn:focus-visible { outline:2px solid #2563eb; outline-offset:3px; }
+        html body.registry-process-page .registry-month-nav a.btn.disabled { background:#f8fafc !important; border-color:#e2e8f0 !important; color:#94a3b8 !important; opacity:1 !important; pointer-events:none; }
+        html body.registry-process-page .registry-month-nav a.btn i { font-size:12px; line-height:1; flex-shrink:0; }
+        @media (max-width:767.98px) {
+            html body.registry-process-page .page-title-box { padding:16px 0 !important; }
+            html body.registry-process-page .page-title { font-size:24px !important; line-height:1.25; }
+            html body.registry-process-page #registryBookingCard { border-radius:16px; }
+            html body.registry-process-page #registryBookingCard > .card-header { padding:14px 14px 0 !important; }
+            html body.registry-process-page #registryBookingCard .card-title { font-size:18px !important; margin-bottom:0; }
+            html body.registry-process-page #registryBookingCard > .card-body { padding:16px 14px !important; }
+            html body.registry-process-page .registry-month-nav { display:grid !important; grid-template-columns:80px minmax(0,1fr) 80px; gap:8px; padding-bottom:14px !important; margin-bottom:16px !important; }
+            html body.registry-process-page .registry-month-nav a.btn { width:80px; min-width:0; min-height:42px; gap:5px; padding:8px 5px !important; font-size:12px !important; }
+            html body.registry-process-page .registry-month-nav h2 { text-align:center; font-size:16px !important; line-height:1.3; }
+            html body.registry-process-page .registry-date-grid { min-height:0; gap:10px !important; margin:16px 0 !important; }
+            html body.registry-process-page .registry-empty { padding:24px 6px !important; }
+            html body.registry-process-page .registry-empty > i { font-size:26px !important; margin-bottom:12px !important; }
+            html body.registry-process-page .registry-empty h5 { font-size:14px; line-height:1.5; margin-bottom:6px; }
+            html body.registry-process-page .registry-empty p { font-size:12px; line-height:1.5; margin-bottom:0; }
+            html body.registry-process-page #bookingForm { margin-top:16px !important; }
+            html body.registry-process-page .registry-confirm { margin-top:20px !important; }
+            html body.registry-process-page #submitBtn { padding:10px 12px !important; min-height:44px; font-size:14px !important; line-height:1.4; border-radius:10px !important; }
+            html body.registry-process-page .calendar-cell { width:76px; height:84px; border-radius:12px; }
+            html body.registry-process-page .calendar-cell .fs-2 { font-size:24px !important; }
+            html body.registry-process-page .calendar-cell .fs-6 { font-size:12px !important; }
+            html body.registry-process-page #slotsSelectionContainer { padding:14px !important; margin-top:16px !important; }
+            html body.registry-process-page #slotsSelectionContainer h5 { font-size:15px; line-height:1.5; }
+            html body.registry-process-page #slotsSelectionContainer .gap-4 { flex-wrap:wrap; gap:10px !important; }
+            html body.registry-process-page .slot-btn { padding:8px 10px; font-size:13px; }
+        }
     </style>
 </head>
 
-<body>
+<body class="registry-process-page">
 
     <!-- Begin page -->
     <div id="wrapper">
@@ -160,7 +192,7 @@
                                     </div>
                                 <?php endif; ?>
                                 
-                                <div class="card shadow-sm">
+                                <div class="card shadow-sm" id="registryBookingCard">
                                     <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
                                         <h4 class="card-title fs-4 text-primary">Book Registry Slot</h4>
                                     </div>
@@ -183,8 +215,8 @@
                                             $nextYear = date('Y', strtotime('+1 month', strtotime($year . '-' . $month . '-01')));
                                         ?>
                                         
-                                        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
-                                            <a href="/properties/registryprocess/<?= $prevYear ?>/<?= $prevMonth ?>" class="btn btn-outline-secondary<?= $isCurrentOrPastMonth ? ' disabled' : '' ?>">
+                                        <div class="registry-month-nav d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                                            <a href="/properties/registryprocess/<?= $prevYear ?>/<?= $prevMonth ?>" class="btn btn-outline-secondary<?= $isCurrentOrPastMonth ? ' disabled' : '' ?>" <?= $isCurrentOrPastMonth ? 'aria-disabled="true" tabindex="-1"' : '' ?>>
                                                 <i class="bi bi-chevron-left"></i> Previous
                                             </a>
                                             <h2 class="h4 fw-bold text-dark mb-0"><?= $monthName ?> <?= $year ?></h2>
@@ -194,7 +226,7 @@
                                         </div>
 
                                         <!-- Render ONLY available dates -->
-                                        <div class="d-flex flex-wrap gap-3 justify-content-center my-4">
+                                        <div class="registry-date-grid d-flex flex-wrap gap-3 justify-content-center my-4">
                                             <?php
                                             $hasAvailableDates = false;
                                             
@@ -226,7 +258,7 @@
 
                                             // Fallback if there are absolutely no slots available to click in this month
                                             if (!$hasAvailableDates) {
-                                                echo '<div class="w-100 text-center text-muted py-5">';
+                                                echo '<div class="registry-empty w-100 text-center text-muted py-5">';
                                                 echo '<i class="bi bi-calendar-x fs-1 d-block mb-3 text-secondary"></i>';
                                                 echo '<h5 class="fw-normal">No available registry slots for ' . $monthName . ' ' . $year . '.</h5>';
                                                 echo '<p class="small">Please check the next month for availability.</p>';
@@ -260,7 +292,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="text-center mt-5">
+                                            <div class="registry-confirm text-center mt-5">
                                                 <p id="message" class="text-danger small mb-3" style="display:none;">Please select both an available date and a time slot.</p>
                                                 <button 
                                                     type="submit" 

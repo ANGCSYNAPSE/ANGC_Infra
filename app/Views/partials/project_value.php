@@ -11,8 +11,8 @@ define('PROJECT_VALUE_DIALOG', true);
 ?>
 <style>
 .pv-btn { display:inline-flex; align-items:center; gap:6px; border:1px solid #f6c3b5; background:linear-gradient(135deg,#fff4ef,#fff);
-          color:#c2410c; font-weight:700; font-size:.8rem; border-radius:10px; padding:7px 12px; cursor:pointer; transition:all .15s; }
-.pv-btn:hover { background:#f45d3d; border-color:#f45d3d; color:#fff; }
+          color:#c2410c; font-weight:700; font-size:.8rem; border-radius:10px; padding:7px 12px; cursor:pointer; }
+@media (hover:hover) { .pv-btn:hover { background:#f45d3d; border-color:#f45d3d; color:#fff; } }
 dialog.pv-dialog { padding:0; border:0; border-radius:18px; width:min(520px, 94vw); box-shadow:0 24px 60px rgba(0,0,0,.25); }
 dialog.pv-dialog::backdrop { background:rgba(17,24,39,.5); backdrop-filter:blur(3px); }
 .pv-head { padding:18px 20px 14px; background:linear-gradient(135deg,#1f2937,#111827); color:#fff; position:relative; }

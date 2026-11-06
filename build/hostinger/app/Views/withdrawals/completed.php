@@ -71,6 +71,21 @@
         .btn-pdf{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:6px 14px;border-radius:7px;border:1.5px solid #f6c3cf;background:var(--wd-red-soft);color:#b23a57;cursor:pointer;transition:all .18s;white-space:nowrap;text-decoration:none;}
         .btn-pdf:hover{background:var(--wd-red);color:#fff;border-color:var(--wd-red);}
         @media(max-width:768px){.wd-hero{padding:24px 16px 72px;}.wd-stats-row{padding:0 16px;}.wd-body{padding:24px 16px 40px;}}
+
+        html body #withdrawaltable_wrapper .wd-table-toolbar { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; }
+        html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_length,
+        html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_filter { float:none !important; padding:0 !important; margin:0 !important; }
+        html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_length { flex:0 0 auto; }
+        html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_filter { flex:0 1 220px; min-width:0; }
+        html body #withdrawaltable_wrapper .wd-table-toolbar label { display:flex !important; align-items:center; gap:6px; margin:0; white-space:nowrap; }
+        html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_filter label { width:100%; }
+        html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_filter input { width:100% !important; min-width:0; max-width:none !important; margin:0 !important; box-sizing:border-box; }
+        @media(max-width:480px) {
+            html body #withdrawaltable_wrapper .wd-table-toolbar { gap:8px; padding:12px 8px; }
+            html body #withdrawaltable_wrapper .wd-table-toolbar label { font-size:11px; gap:4px; }
+            html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_length select { width:48px !important; min-width:48px; padding:6px 4px !important; margin:0; }
+            html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_filter input { padding:7px 8px; font-size:11px; }
+        }
     </style>
 </head>
 <body>
@@ -218,12 +233,22 @@
 <script src="<?= base_url('assets/js/app.js?v=20261026') ?>"></script>
 <script>
 $(document).ready(function(){
-    $('#withdrawaltable').DataTable({
+    const withdrawalMobile = window.matchMedia('(max-width: 767.98px)');
+    const withdrawalTable = $('#withdrawaltable').DataTable({
+        dom:'<"wd-table-toolbar"lf>rt<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
         autoWidth: false,
-        lengthMenu:[[10,25,50,100,-1],[10,25,50,100,"All"]],
-        pageLength:25,processing:true,responsive:false,
+        lengthMenu:[[5,10,25,50,100,-1],[5,10,25,50,100,"All"]],
+        pageLength:withdrawalMobile.matches ? 5 : 10,
+        drawCallback:function(){
+            const api = this.api();
+            const pagination = api.table().container().querySelector('.dataTables_paginate');
+            if (pagination) pagination.classList.toggle('wd-pagination-hidden', api.page.info().pages <= 1);
+        },processing:true,responsive:false,
         language:{search:'',searchPlaceholder:'Search completed…',info:'Showing _START_–_END_ of _TOTAL_'},
         order:[[2,'desc']],
+    });
+    withdrawalMobile.addEventListener('change', event => {
+        withdrawalTable.page.len(event.matches ? 5 : 10).draw();
     });
 });
 </script>

@@ -111,7 +111,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                     <div class="pp-card-title-icon"><i class="bi bi-grid-3x3-gap-fill"></i></div>
                                     <?= esc($project['project_name'] ?? 'Plots') ?>
                                 </div>
-                                <div class="d-flex align-items-center gap-3">
+                                <div class="d-flex align-items-center gap-3 pp-head-actions">
                                     <span class="pp-sub">
                                         Checkout holds end after <?= \App\Models\ProjectPlotModel::HOLD_MINUTES ?> minutes, broker holds after <?= \App\Models\ProjectPlotModel::BROKER_HOLD_HOURS ?> hours.
                                     </span>
@@ -154,6 +154,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
+                                <?php if (!empty($khasras)): ?>
                                 <div class="f">
                                     <label for="khasra">Khasra</label>
                                     <select name="khasra" id="khasra">
@@ -163,7 +164,8 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
-                                <div class="f">
+                                <?php endif; ?>
+                                <div class="f<?= empty($khasras) ? '' : ' f-wide' ?>">
                                     <label for="size">Size</label>
                                     <select name="size" id="size">
                                         <option value="">All</option>
@@ -174,15 +176,15 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
-                                <div class="f" style="flex:1; min-width:180px;">
+                                <div class="f f-wide" style="flex:1; min-width:180px;">
                                     <label for="q">Search</label>
                                     <input type="text" name="q" id="q" value="<?= esc($filters['q'] ?? '', 'attr') ?>"
                                            placeholder="Plot no, sale ID, buyer name or ref" style="width:100%;">
                                 </div>
-                                <div class="f" id="ppFilterClear" style="display:none;">
+                                <div class="f f-wide" id="ppFilterClear" style="display:none;">
                                     <button type="button" class="pp-btn pp-btn-ghost"><i class="bi bi-x-lg"></i> Clear</button>
                                 </div>
-                                <div class="f" style="align-self:center;">
+                                <div class="f f-wide" style="align-self:center;">
                                     <span class="pp-sub" id="ppFilterCount"></span>
                                 </div>
                             </form>
@@ -205,14 +207,14 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                             </select></div>
                                         <div class="f"><label>From plot no</label><input type="text" name="from_no" placeholder="A-001" style="width:110px;"></div>
                                         <div class="f"><label>To plot no</label><input type="text" name="to_no" placeholder="A-040" style="width:110px;"></div>
-                                        <div class="f"><button type="submit" class="pp-btn pp-btn-primary">Assign range</button></div>
+                                        <div class="f f-wide"><button type="submit" class="pp-btn pp-btn-primary">Assign range</button></div>
                                     </form>
                                     <form method="post" action="<?= base_url('projectplots/assignkhasra') ?>" class="pp-filters" style="padding:0; border:0; margin:0;"
                                           onsubmit="return confirm('Fill every plot that has no khasra into the khasras in order, up to each khasra\'s area?');">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="project_id" value="<?= (int) $projectId ?>">
                                         <input type="hidden" name="mode" value="auto">
-                                        <div class="f"><button type="submit" class="pp-btn pp-btn-ghost"><i class="bi bi-magic"></i> Auto-fill untagged plots</button></div>
+                                        <div class="f f-wide"><button type="submit" class="pp-btn pp-btn-ghost"><i class="bi bi-magic"></i> Auto-fill untagged plots</button></div>
                                     </form>
                                 </div>
                                 <div class="pp-sub" style="margin-top:8px;">Auto-fill goes in plot order, filling the first khasra up to its mapped area before the next.</div>

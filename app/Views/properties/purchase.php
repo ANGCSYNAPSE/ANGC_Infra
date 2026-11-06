@@ -226,9 +226,8 @@
         .hb-panel h6 { font-size:.82rem; font-weight:800; color:#1e3a8a; margin:0 0 10px; display:flex; align-items:center; gap:6px; }
         .hb-panel label { font-size:.7rem; font-weight:700; color:#475569; margin:8px 0 3px; display:block; }
         .hb-panel select, .hb-panel input[type=file] { width:100%; font-size:.82rem; }
-        .hb-xrow { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px dashed #e2e8f0; font-size:.8rem; }
-        .hb-xrow .hb-qty { display:inline-flex; align-items:center; gap:6px; }
-        .hb-xrow .hb-qty button { width:26px; height:26px; border-radius:7px; border:1px solid #cbd5e1; background:#fff; line-height:1; }
+        .hb-qty { display:inline-flex; align-items:center; gap:6px; flex:none; }
+        .hb-qty button { width:26px; height:26px; border-radius:7px; border:1px solid #cbd5e1; background:#fff; line-height:1; }
         .hb-bd { margin-top:10px; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; font-size:.78rem; }
         .hb-bd .r { display:flex; justify-content:space-between; gap:8px; padding:2px 0; }
         .hb-bd .r.sub { color:#64748b; font-size:.72rem; padding-left:10px; }
@@ -237,6 +236,9 @@
                 font:700 .6rem/1 Georgia, serif; color:#334155; cursor:pointer; margin-left:4px; background:none; padding:0; }
         .hb-tax-detail { display:none; font-size:.7rem; color:#475569; background:#f1f5f9; border-radius:6px; padding:4px 8px; margin:2px 0 2px 10px; }
         .hb-tax-detail.open { display:block; }
+        .hb-gst-line { border:1px solid #bfdbfe; background:#f5f9ff; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:.8rem; }
+        .hb-gst-line .r { display:flex; justify-content:space-between; gap:8px; font-weight:700; color:#1e3a8a; }
+        .hb-gst-line small { display:block; color:#64748b; font-size:.7rem; margin-top:2px; }
         dialog.hb-design { padding:0; border:0; border-radius:18px; width:min(780px, 96vw); max-height:92vh; box-shadow:0 24px 60px rgba(0,0,0,.3); color:#0f172a; }
         dialog.hb-design[open] { display:flex; flex-direction:column; }
         dialog.hb-design::backdrop { background:rgba(15,23,42,.55); backdrop-filter:blur(3px); }
@@ -251,10 +253,18 @@
         .hb-d-body { padding:14px 18px; overflow:auto; flex:1; min-height:240px; font-size:.84rem; }
         .hb-d-body > label { font-size:.74rem; font-weight:700; color:#475569; margin:12px 0 4px; display:block; }
         .hb-d-body > label:first-child { margin-top:0; }
+        dialog.hb-design select { -webkit-appearance:auto !important; appearance:auto !important; background-image:none !important; padding-right:6px; }
         .hb-d-lead { font-size:.86rem; color:#334155; margin:0 0 12px; }
         .hb-d-foot { display:flex; align-items:center; gap:8px; padding:12px 18px; border-top:1px solid #e2e8f0; background:#f8fafc; }
         .hb-d-total small { display:block; font-size:.66rem; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.3px; }
         .hb-d-total strong { font-size:1.08rem; color:#1e3a8a; }
+        /* Phones: total on its own row, buttons below it, so the price and the labels never squeeze each other */
+        @media (max-width:575.98px) {
+            .hb-d-foot { flex-wrap:wrap; padding:10px 14px; }
+            .hb-d-total { flex:0 0 100%; display:flex; align-items:center; justify-content:space-between; }
+            .hb-d-foot .btn { flex:1 1 0; margin:0 !important; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; }
+            .hb-d-foot #hbDNext { flex-grow:2; }
+        }
         .hb-plans { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
         .hb-plan { border:1.5px solid #e2e8f0; background:#fff; border-radius:14px; padding:12px; text-align:left; display:flex; flex-direction:column; gap:2px; }
         .hb-plan:hover { border-color:#93c5fd; }
@@ -262,12 +272,73 @@
         .hb-plan strong { font-size:.84rem; }
         .hb-plan small { color:#64748b; font-size:.72rem; }
         .hb-plan em { font-style:normal; font-weight:800; color:#1e3a8a; font-size:.86rem; min-height:1.2em; }
+        .hb-plus-gst { font-size:.7rem; font-weight:500; color:#94a3b8; }
         .hb-plan-art { display:flex; flex-direction:column-reverse; gap:2px; height:54px; justify-content:flex-start; margin-bottom:6px; }
         .hb-plan-art i { display:block; width:46px; height:11px; border-radius:2px; background:#93c5fd; }
         .hb-plan.on .hb-plan-art i { background:#1d4ed8; }
         .hb-room { border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; margin-bottom:10px; }
         .hb-room h6 { font-size:.8rem; font-weight:800; color:#1e3a8a; margin:0 0 6px; }
-        .plan-tab .plan-off-badge {
+        .hb-sec { font-size:.78rem; font-weight:800; color:#1e3a8a; margin:14px 0 8px; }
+        .hb-sec:first-child { margin-top:0; }
+        .hb-sec small, .hb-room h6 small { font-weight:500; color:#64748b; font-size:.72rem; margin-left:4px; }
+        .hb-cards { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+        @media (max-width:640px) { .hb-cards { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+        @media (max-width:420px) { .hb-cards { grid-template-columns:minmax(0, 1fr); } }
+        .hb-good { display:block; width:100%; text-align:left; border:1.5px solid #e2e8f0; border-radius:10px; background:#fff; padding:8px 10px; min-width:0; transition:border-color .12s, background .12s; }
+        .hb-good:hover, .hb-good.on { border-color:#1d4ed8; background:#eff6ff; }
+        .hb-good strong { display:block; font-size:.78rem; font-weight:700; overflow-wrap:anywhere; }
+        .hb-good em { display:block; font-style:normal; font-size:.76rem; font-weight:700; color:#1e3a8a; }
+        .hb-good small { display:block; font-size:.68rem; color:#64748b; overflow-wrap:anywhere; }
+        .hb-card { display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid #e2e8f0; border-radius:12px; background:#fff; padding:10px 12px; min-height:58px; }
+        dialog.hb-floor-add-dialog { width:min(520px,94vw); }
+        .hb-floor-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:16px; }
+        .hb-floor-tab { display:flex; align-items:center; justify-content:center; gap:8px; padding:13px 8px; border:1px solid #dbe5f3; border-radius:12px; color:#475569; background:#fff; font-size:.82rem; font-weight:700; cursor:pointer; }
+        .hb-floor-tab.on { color:#1d4ed8; border-color:#2563eb; background:#eff6ff; box-shadow:0 2px 6px #1d4ed814; }
+        .hb-floor-details { margin-top:12px; padding:14px; border:1px solid #dbe5f3; border-radius:14px; background:#f8fbff; }
+        .hb-floor-details > h6 { display:flex; align-items:center; gap:10px; margin:0 0 12px; color:#1e40af; font-size:.88rem; }
+        .hb-materials { min-width:0; }
+        .hb-materials > .hb-sec { margin:0 0 8px; }
+        .hb-materials select { width:100%; min-width:0; min-height:38px; border:1px solid #cbd5e1; border-radius:9px; background-color:#fff; font-size:.8rem; }
+        .hb-materials .hb-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+        .hb-materials .hb-card { min-width:0; padding:10px; gap:8px; }
+        .hb-floor-rooms { display:grid; gap:8px; margin-top:12px; }
+        .hb-floor-rooms:empty { display:none; }
+        @media (min-width:992px) { .hb-floor-rooms { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+        .hb-card-col { flex-direction:column; align-items:stretch; gap:4px; }
+        .hb-card-col label { font-size:.8rem; font-weight:700; color:#0f172a; margin:0; }
+        .hb-card-text { min-width:0; }
+        .hb-card-text strong { display:block; font-size:.82rem; font-weight:700; }
+        .hb-card-text small { display:block; font-size:.72rem; color:#64748b; }
+        .hb-brand-card { display:flex; align-items:center; gap:8px; padding-right:12px; border:1.5px solid #e2e8f0; border-radius:12px; background:#fff; min-width:0; overflow:hidden; transition:border-color .12s, background .12s; }
+        .hb-brand-card:hover, .hb-brand-card.on { border-color:#1d4ed8; background:#eff6ff; }
+        .hb-bc-main { flex:1; min-width:0; align-self:stretch; border:0; background:none; text-align:left; padding:12px 0 12px 14px; display:flex; flex-direction:column; justify-content:center; gap:2px; }
+        .hb-bc-main strong { font-size:.88rem; overflow-wrap:anywhere; }
+        .hb-bc-main small { font-size:.72rem; color:#64748b; }
+        .hb-brand-card.on .hb-bc-main small { color:#1d4ed8; font-weight:700; }
+        .hb-bc-view { flex:none; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; padding:0; border:1px solid #e2e8f0; border-radius:50%; background:#fff; color:#1d4ed8; transition:background .12s, border-color .12s; }
+        .hb-bc-view:hover, .hb-bc-view:focus-visible { background:#dbeafe; border-color:#1d4ed8; }
+        .hb-d-body > label.hb-drop { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; border:2px dashed #93c5fd; border-radius:14px; background:#f8fbff; padding:30px 16px; margin:0; cursor:pointer; text-align:center; transition:border-color .15s, background .15s; }
+        .hb-drop:hover { border-color:#1d4ed8; background:#eff6ff; }
+        .hb-drop input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+        .hb-drop i { font-size:1.6rem; color:#1d4ed8; }
+        .hb-drop strong { font-size:.9rem; }
+        .hb-drop small { font-size:.72rem; color:#64748b; }
+        .hb-plan-note { margin-top:10px; font-size:.76rem; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:6px 10px; }
+        .hb-scan { position:relative; max-width:300px; min-height:120px; margin:0 auto; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#f8fafc; }
+        .hb-scan img { display:block; width:100%; max-height:300px; object-fit:contain; }
+        .hb-scan-bar { position:absolute; left:0; right:0; top:0; height:40px; background:linear-gradient(to bottom, rgba(29,78,216,0), rgba(29,78,216,.35)); border-bottom:2px solid #1d4ed8; animation:hbScan 1.8s ease-in-out infinite alternate; }
+        @keyframes hbScan { from { top:-40px; } to { top:100%; } }
+        .hb-found { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); gap:16px; align-items:start; }
+        @media (max-width:640px) { .hb-found { grid-template-columns:minmax(0, 1fr); } }
+        .hb-cards-2 { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; }
+        .hb-found-scene { align-self:center; width:100%; }
+        .hb3d { height:300px; display:flex; align-items:center; justify-content:center; padding:14px; border-radius:14px; background:linear-gradient(to bottom, #eff6ff, #f8fafc 70%, #e2e8f0); overflow:hidden; }
+        .hb3d svg { width:100%; height:100%; }
+        .hb3d.build .hb-rise { animation:hbRise .55s cubic-bezier(.2,.8,.3,1) both; animation-delay:calc(var(--f) * .3s); }
+        @keyframes hbRise { from { opacity:0; transform:translateY(-40px); } to { opacity:1; transform:translateY(0); } }
+        @media (prefers-reduced-motion: reduce) { .hb-scan-bar, .hb3d.build .hb-rise { animation:none; } }
+        dialog.hb-goods { width:min(720px, 94vw); }
+                .plan-tab .plan-off-badge {
             position: absolute; top: -9px; right: 8px; z-index: 1;
             background: linear-gradient(135deg, #16a34a, #15803d); color: #fff;
             font-size: .62rem; font-weight: 800; letter-spacing: .3px; line-height: 1;
@@ -438,7 +509,7 @@
         .plan-steps[data-step="3"] .discount-wrap { margin-top: 0; }
         /* Details on wide screens: the plan column widens into one box of two parts — the plan's figures on the left;
            its terms, the penalty note and the additional charges on the right — so nothing needs scrolling */
-        @media (min-width: 1200px) {
+        @media (min-width: 1400px) {
             #payment-panel-col.ps-wide { flex: 0 0 66.666%; max-width: 66.666%; }
             .plan-steps.ps-wide[data-step="2"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row dense; column-gap: 20px; align-items: start; }
             .plan-steps.ps-wide[data-step="2"] > * { grid-column: 1 / -1; }
@@ -652,6 +723,18 @@
         #payment-mode-col .pg-box .pg-secure-note { order: 4; margin-top: 6px; }
         #payment-mode-col .pg-box .pg-methods { order: 5; margin: 10px 0 0; }
         #payment-mode-col .pg-box .blink-warning { order: 6; margin: 8px 0 0; }
+        /* Phones: every line of the card stays on one line; the type scales with the screen width to fit */
+        @media (max-width: 575.98px) {
+            #payment-mode-col .pg-box { padding: 12px 10px; }
+            #payment-mode-col .pg-box .pg-subtitle,
+            #payment-mode-col .pg-box .pg-secure-note,
+            #payment-mode-col .pg-box .blink-warning { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: min(2.7vw, .75rem); }
+            #payment-mode-col .pg-box .blink-warning { flex-wrap: nowrap; padding-left: 6px; padding-right: 6px; font-size: min(3.2vw, .75rem); }
+            #payment-mode-col .pg-box .btn-pay-gateway { white-space: nowrap; padding: 12px 10px; }
+            #payment-mode-col .pg-box .pg-methods { flex-wrap: nowrap; gap: 4px; }
+            #payment-mode-col .pg-box .pg-method-badge { flex: 1 1 auto; min-width: 0; white-space: nowrap; padding: 4px; font-size: min(2.8vw, .7rem); }
+            #payment-mode-col .pg-box .pg-method-badge i { margin-right: 3px !important; }
+        }
 
         /* Form elements inside txn */
         .txn-section .form-label { font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; }
@@ -879,10 +962,10 @@
     <style>
         .mp-step-back { border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 99px; padding: 4px 12px; font-size: .78rem; font-weight: 600; }
         .terms-check-wrap .form-check-label { font-size: .72rem !important; line-height: 1.35; }
-        @media (min-width: 1200px) { .mp-step-back { display: none; } }
-        /* Up to 1199px (phones, tablets, iPad landscape with the sidebar) the three columns are too narrow side by side:
+        @media (min-width: 1400px) { .mp-step-back { display: none; } .mp-step-pick { flex: 0 0 max(320px, 25%); max-width: max(320px, 25%); } }
+        /* Up to 1399px (phones, tablets, iPad landscape, small laptops: the sidebar takes 260px) the three columns are too narrow side by side:
            each step takes the full width and only the current one shows. */
-        @media (max-width: 1199.98px) {
+        @media (max-width: 1399.98px) {
             .mp-step-pick, #payment-panel-col, #payment-mode-col { flex: 0 0 100%; max-width: 100%; }
             body.mp-step-plan .mp-step-pick, body.mp-step-pay .mp-step-pick, body.mp-step-plan #projectDetailPanel, body.mp-step-pay #projectDetailPanel, body.mp-step-pay #payment-panel-col { display: none !important; }
         }
@@ -1062,7 +1145,7 @@
                                 $prMap   = trim((string) ($pr['location'] ?? ''));   // the Google Maps link from the project form
                                 if (! preg_match('~^https?://~i', $prMap)) { $prMap = ''; }
                             ?>
-                            <div class="col-md-6 col-xl-4">
+                            <div class="col-lg-6 col-xxl-4">
                                 <div class="mp-proj-card <?= $prSold ? 'is-soldout' : '' ?>"
                                      data-types="<?= esc(implode(',', $prTypes)) ?>"
                                      data-project-id="<?= $prId ?>" data-project-name="<?= $prName ?>"
@@ -1109,7 +1192,7 @@
                     <div class="row g-3 mt-1">
                         <?php $catImg = ['plot' => 'nivara-aerial-drone.webp', 'housing' => 'construction-workers.webp', 'shop' => 'shop-fronts.svg']; ?>
                         <?php foreach ($catMeta as $catKey => [$catName, $catText, $catIcon]): ?>
-                            <div class="col-md-6 col-xl-4">
+                            <div class="col-lg-6 col-xxl-4">
                                 <div class="cat-card cat-<?= $catKey ?>" data-cat="<?= $catKey ?>" role="button" tabindex="0"
                                      onclick="selectCategory(this.dataset.cat)" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectCategory(this.dataset.cat); }">
                                     <div class="cat-img"><img src="<?= base_url('assets/images/' . $catImg[$catKey]) ?>" alt="" loading="lazy"></div>
@@ -1213,7 +1296,7 @@
                                     <div class="unit-price-display">
                                         <div class="label">BSP <span class="bsp-full">(Basic Selling Price)</span> per sq. yd</div>
                                         <div class="value">
-                                            <span id="plot_list_price" class="plot-list"></span><sup>₹</sup><span id="plot_eff_price">—</span>
+                                            <span id="plot_list_price" class="plot-list"></span><span class="text-nowrap"><sup>₹</sup><span id="plot_eff_price">—</span></span>
                                         </div>
                                         <div class="plot-off" id="plot_off_line"></div>
                                     </div>
@@ -1488,6 +1571,9 @@
                                         <span class="val" id="s_net">—</span>
                                     </div>
                                     <div class="text-muted text-center" style="font-size:0.7rem;margin-top:6px;" id="s_net_sub"></div>
+
+                                    <!-- House builder: the GST inside the price, for every plan -->
+                                    <div id="hbGstLine" class="hb-gst-line" style="display:none;"></div>
 
                                     <!-- ═══════════════════════════════════
                                          Plan Detail Panels
@@ -1970,7 +2056,7 @@
                                         </div>
                                         <div class="pg-title">Secure Online Payment</div>
                                         <div class="pg-subtitle">Pay instantly using Cards, UPI, Net Banking &amp; Wallets</div>
-                                        <div class="blink-warning mt-2"><i class="fas fa-exclamation-triangle me-1"></i>Credit Card EMI also available on Payment Gateway</div>
+                                        <div class="blink-warning mt-2"><i class="fas fa-exclamation-triangle me-1"></i><span>Credit Card EMI also available<span class="d-none d-sm-inline"> on Payment Gateway</span></span></div>
                                         <div class="pg-methods">
                                             <span class="pg-method-badge"><i class="fas fa-credit-card me-1"></i>Cards</span>
                                             <span class="pg-method-badge"><i class="fas fa-mobile-alt me-1"></i>UPI</span>
@@ -2348,7 +2434,7 @@ function plotRuleSet(projectId) {
     const shop = (window.PLAN_RULES_SHOP || {})[projectId];
     const opt  = document.getElementById('plot_no_sel')?.selectedOptions?.[0];
     const isShop = window.SELECTED_CATEGORY === 'shop' || (opt && opt.getAttribute('data-kind') === 'shop');
-    if (isShop && shop && shop.plans && Object.keys(shop.plans).length) return shop;
+    if (isShop && shop && shop.plans && (shop.configured || Object.keys(shop.plans).length)) return shop;
     return (window.PLAN_RULES || {})[projectId];
 }
 // A house sold as a Commercial Building (plot kind 'shop') takes the project's Rental plans when it has any,
@@ -2356,7 +2442,7 @@ function plotRuleSet(projectId) {
 function houseRuleSet(projectId) {
     const opt = document.getElementById('plot_no_sel')?.selectedOptions?.[0];
     const rental = (window.PLAN_RULES_RENTAL || {})[projectId];
-    if (opt && opt.getAttribute('data-kind') === 'shop' && rental && rental.plans && (rental.plans.full || rental.plans.milestone)) return rental;   // as PurchaseGuard::planKind
+    if (opt && opt.getAttribute('data-kind') === 'shop' && rental && rental.plans && (rental.configured || Object.keys(rental.plans).length)) return rental;   // as PurchaseGuard::planKind
     return (window.PLAN_RULES_HOUSING || {})[projectId];
 }
 // The plan set this purchase uses (plots, houses or rental), and the admin's own plans in it (not the built-in five).
@@ -3504,7 +3590,7 @@ async function renderSelectionPreview() {
     const ppc   = document.getElementById('payment-panel-col');
     const seq   = ++selPreviewSeq;
     const hide  = () => { if (seq === selPreviewSeq) col.style.display = 'none'; };
-    const wide  = id && !(ppc && ppc.style.display === 'block') && window.innerWidth >= 1200;
+    const wide  = id && !(ppc && ppc.style.display === 'block') && window.innerWidth >= 1400;
     const body = document.getElementById('selPreviewBody');
     // The house design needs room: it takes this column on wide screens and sits under the picker otherwise.
     const hbPanel = document.getElementById('hbPanel');
@@ -4141,7 +4227,7 @@ function syncPlanStep() {
 function syncPlanWide() {
     const body = document.getElementById('planStepsBody'), col = document.getElementById('payment-panel-col');
     if (!body || !col) return;
-    const wide = window.innerWidth >= 1200 && body.dataset.step === '2' && document.getElementById('payment-mode-col')?.style.display !== 'block';
+    const wide = window.innerWidth >= 1400 && body.dataset.step === '2' && document.getElementById('payment-mode-col')?.style.display !== 'block';
     body.classList.toggle('ps-wide', wide);
     col.classList.toggle('ps-wide', wide);
 }
@@ -4163,12 +4249,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click', e => { if (e.target.closest('.plan-tab')) setTimeout(syncPlanStep, 0); });
 });
 
-// Below 1200px one step shows at a time (pick -> plan -> pay); wide desktops keep the three columns side by side.
+// Below 1400px one step shows at a time (pick -> plan -> pay); wide desktops keep the three columns side by side.
 function setPurchaseStep(step) {
     document.body.classList.toggle('mp-step-plan', step === 'plan');
     document.body.classList.toggle('mp-step-pay',  step === 'pay');
     // each step opens at the top of the page (after the callers' scrollIntoView, which would tuck the card under the top bar)
-    if (window.innerWidth < 1200) setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
+    if (window.innerWidth < 1400) setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
 }
 
 // Back from the plan step to the house / plot picker; the chosen project, category and plot stay selected.
@@ -4193,13 +4279,13 @@ function setupPlanTabs() {
     //   - Registration flow (broker reg): no plans — flat ₹5,100 fee
     // Built houses are bought on the milestone plan (or paid in full); the plot plans are for plots.
     const isHouse  = !!window.IS_HOUSING;
-    const showPart = !isReg && !isHouse && planEligible('part',  qty);
-    const showEmi  = !isReg && !isHouse && planEligible('emi',   qty) && !IS_FIRST_TIME_BROKER;
-    const show90   = !isReg && !isHouse && planEligible('90day', qty);
+    const showPart = !isReg && planEligible('part',  qty);
+    const showEmi  = !isReg && planEligible('emi',   qty) && !IS_FIRST_TIME_BROKER;
+    const show90   = !isReg && planEligible('90day', qty);
     // Houses offer what Settings > Payment Plans > Houses switches on (no house catalogue yet: both, as before).
     const houseSet    = isHouse ? ((houseRuleSet(window.SELECTED_PROJECT_ID) || {}).plans || null) : null;
     const houseOffers = code => !houseSet || !!houseSet[code];
-    const showMs   = !isReg && (window.MILESTONES || []).length > 1 && (!isHouse || houseOffers('milestone'));   // houses: unless switched off; plots when the admin offers the staged plan
+    const showMs   = !isReg && (window.MILESTONES || []).length > 1 && (isHouse ? houseOffers('milestone') : plotRuleSet(window.SELECTED_PROJECT_ID)?.milestone_offered !== false);   // houses: unless switched off; plots when the admin offers the staged plan
     const showFull = isHouse ? houseOffers('full') : (isReg || planEligible('full', qty));   // plots: unless disabled
     const tabMs    = document.getElementById('plan-tab-milestone');
     if (tabMs) { tabMs.classList.toggle('disabled', !showMs); tabMs.style.display = showMs ? '' : 'none'; }
@@ -4245,7 +4331,7 @@ function setupPlanTabs() {
     const eligibleNow = { full: showFull, part: showPart, emi: showEmi, '90day': show90, milestone: showMs };
     customs.forEach(p => { eligibleNow[p.code] = true; });
     if (!eligibleNow[selectedPlan]) {
-        const firstAvail = (isHouse ? ['milestone', 'full'].concat(customs.map(p => p.code)) : ['part', 'emi', '90day', 'milestone', 'full']).find(p => eligibleNow[p]);
+        const firstAvail = (isHouse ? ['milestone', 'full', 'part', 'emi', '90day'].concat(customs.map(p => p.code)) : ['part', 'emi', '90day', 'milestone', 'full']).find(p => eligibleNow[p]);
         if (firstAvail) {
             selectedPlan = firstAvail;
             activatePlanTabUI(firstAvail);
@@ -4451,9 +4537,10 @@ function registryCharges() {
     const plc = opt.getAttribute('data-plc') || 'none';
     const price = masterGross > 0 ? masterGross : Math.round(size * safeNum(document.getElementById('unit_cost')?.value));
     const house = window.IS_HOUSING ? currentHouseType() : null;
-    const basic = house ? safeNum(house.plot_cost) : price;   // what PLC is worked out on
+    const hbq = window.HB ? window.HB_QUOTE : null;
+    const basic = house ? safeNum(house.plot_cost) : (hbq ? safeNum(hbq.plot_cost) : price);   // what PLC is worked out on
     const pct = safeNum({ single: c.plcS, double: c.plcD, triple: c.plcT }[plc]);
-    const of = house ? 'the plot land cost ' + money2(basic) : 'the basic cost';
+    const of = house || hbq ? 'the plot land cost ' + money2(basic) : 'the basic cost';
     const r2 = n => Math.round(n * 100) / 100;
     const rows = [];
     if (safeNum(c.edc) > 0)   rows.push({ label: 'EDC (External Development Charges)', basis: money2(c.edc) + ' × ' + size + ' sq.yd', amount: r2(size * safeNum(c.edc)) });
@@ -4469,7 +4556,7 @@ function registryCharges() {
     });
     if (!rows.length) return null;
     const total = r2(rows.reduce((s, r) => s + r.amount, 0));
-    return { rows, total, basic, price, grand: r2(price + total), isHouse: !!house };
+    return { rows, total, basic, price, grand: r2(price + total), isHouse: !!house || !!window.HB };
 }
 
 function renderRegistryCharges() {
@@ -4517,24 +4604,38 @@ function msFirst() { const q = msQuote(msNet()); return q.length ? Math.round(q[
 // ── House builder ─────────────────────────────────────────────────────────────
 // Ready-made house types (the old house flow) vs a house the buyer designs (window.HB, from the project's settings).
 function HT() { return !!window.IS_HOUSING && !window.HB; }
-const hbEmptySel = () => ({ floors: 0, options: {}, extras: {}, rooms: {}, floor_plan: '' });
+// Each option group starts on its Standard option (any spelling starting "stand"), and is priced like any other choice.
+function hbEmptySel() {
+    const options = {};
+    (window.HB?.groups || []).forEach(g => {
+        const std = (g.options || []).find(o => /^\s*stand/i.test(o.label));
+        if (std) options[g.id] = std.id;
+    });
+    return { floors: 0, options, extras: {}, rooms: {}, floor_plan: '' };
+}
 window.HB_SEL = hbEmptySel();
 window.HB_QUOTE = null;
 window.HB_DONE = false;   // the buyer pressed "Use this design"; checkout waits for it
-let hbTimer = null, hbSeq = 0, hbStep = 0, hbPlot = '', hbPlanName = '';
+let hbTimer = null, hbSeq = 0, hbStep = 0, hbPlot = '', hbPlanName = '', hbPlanNote = '', hbPlanUrl = '', hbPlanRead = false, hbReading = false, hbReadSeq = 0;
 const HB_FLOOR_NAMES = ['Ground', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 const hbEsc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const hbInr = n => '₹' + Math.round(safeNum(n)).toLocaleString('en-IN');
 const hbPlanLabel = n => n === 0 ? 'Ground floor only' : 'Ground + ' + n + ' floor' + (n > 1 ? 's' : '');
 const hbRoomSets = () => (window.HB?.rooms || []);
+const hbRoomBrands = r => (r.brands || []).filter(b => (b.goods || []).length);
+let hbPickedBrand = {};   // room kind id → the brand picked for it
+const hbNewRoomGoods = r => (hbRoomBrands(r).find(b => b.id === hbPickedBrand[r.id])?.goods || []).map(g => g.id);
 
 function hbReset() {
+    hbActiveFloor = -1;
     window.HB_SEL = hbEmptySel();
     window.HB_QUOTE = null;
     window.HB_DONE = false;
-    hbPlot = ''; hbPlanName = ''; hbStep = 0;
+    hbPlot = ''; hbPlanName = ''; hbPlanNote = ''; hbPlanRead = false; hbReading = false; hbReadSeq++; hbStep = 0; hbPickedBrand = {};
     const p = document.getElementById('hbPanel'); if (p) { p.classList.add('d-none'); p.innerHTML = ''; }
+    const gd = document.getElementById('hbGoodsDialog'); if (gd && gd.open) gd.close();
     const d = document.getElementById('hbDesignDialog'); if (d && d.open) d.close();
+    hbRenderGst();
     setV('f_house_config', '');
 }
 
@@ -4566,8 +4667,9 @@ function hbQueue() {
 
 // ── The design popup: building plan → add-ons → fittings → the price ──
 function hbSteps() {
-    const s = [['plan', 'Building plan'], ['addons', 'Add-ons']];
-    if (hbRoomSets().some(r => (r.goods || []).length)) s.push(['fittings', 'Fittings']);
+    const s = [['upload', 'Floor plan']];
+    if (!hbPlanRead) s.push(['plan', 'Building plan'], ['addons', 'Add-ons']);
+    if (hbRoomSets().some(r => hbRoomBrands(r).length && hbRoomInstances(r).length)) s.push(['fittings', 'Fittings']);
     s.push(['price', 'Your price']);
     return s;
 }
@@ -4589,13 +4691,17 @@ function hbOpen() {
     if (!d.open) d.showModal();
     hbRender();
 }
-function hbRender() {
+function hbRenderSteps() {
     const steps = hbSteps();
     hbStep = Math.min(hbStep, steps.length - 1);
     document.getElementById('hbDSteps').innerHTML = steps.map((s, i) => '<button type="button" data-hb-go="' + i + '" class="' + (i === hbStep ? 'on' : (i < hbStep ? 'done' : '')) + '"><span>' + (i + 1) + '</span>' + s[1] + '</button>').join('');
+    return steps;
+}
+function hbRender() {
+    const steps = hbRenderSteps();
     const body = document.getElementById('hbDBody');
     const kind = steps[hbStep][0];
-    body.innerHTML = kind === 'plan' ? hbPlanHtml() : kind === 'addons' ? hbAddonsHtml() : kind === 'fittings' ? hbFittingsHtml()
+    body.innerHTML = kind === 'upload' ? hbUploadHtml() : kind === 'plan' ? hbPlanHtml() : kind === 'addons' ? hbAddonsHtml() : kind === 'fittings' ? hbFittingsHtml()
         : '<div class="hb-bd hb-bd-live mt-0"></div>';
     body.scrollTop = 0;
     document.getElementById('hbDBack').style.visibility = hbStep ? '' : 'hidden';
@@ -4603,64 +4709,186 @@ function hbRender() {
 }
 function hbPlanHtml() {
     const plans = window.HB_QUOTE?.plans || [], max = window.HB.max_upper_floors || 0;
+    const plusGst = (window.HB.taxes || []).some(t => safeNum(t.rate) > 0) ? ' <span class="hb-plus-gst">+ GST</span>' : '';
     let h = '<p class="hb-d-lead">How many floors do you want to build on this plot?</p><div class="hb-plans">';
     for (let n = 0; n <= max; n++) {
         const p = plans[n];
         h += '<button type="button" class="hb-plan' + (n === window.HB_SEL.floors ? ' on' : '') + '" data-hb-plan="' + n + '">'
             + '<span class="hb-plan-art">' + '<i></i>'.repeat(n + 1) + '</span><strong>' + hbPlanLabel(n) + '</strong>'
             + '<small>' + (p ? p.built_up_sqft.toLocaleString('en-IN') + ' sq. ft built' : '&nbsp;') + '</small>'
-            + '<em>' + (p ? hbInr(p.amount) : '') + '</em></button>';
+            + '<em>' + (p ? hbInr(p.amount) + plusGst : '') + '</em></button>';
     }
     return h + '</div><div class="small text-muted mt-2">Building cost before add-ons and GST.</div>';
 }
 function hbQtyHtml(attrs, q) {
     return '<span class="hb-qty" ' + attrs + '><button type="button" data-d="-1" aria-label="Less">−</button><strong>' + q + '</strong><button type="button" data-d="1" aria-label="More">+</button></span>';
 }
-// This floor's rooms of a set, one list of chosen goods per room; never fewer than the included number.
+// This floor's rooms of a set, one list of chosen goods per room. Starts at the included number; the buyer can go down to none.
+function hbAvailableOnFloor(item, floor, matchRoom = false) {
+    if ((window.HB_SEL.floor_additions?.[floor] || []).includes(item.name.trim().toLowerCase())) return true;
+    if (Array.isArray(item.floors) && !item.floors.includes(floor)) return false;
+    return !matchRoom || hbRoomSets().filter(r => r.name.trim().toLowerCase() === item.name.trim().toLowerCase()).every(r => hbAvailableOnFloor(r, floor));
+}
 function hbRoomList(r, f) {
+    if (!hbAvailableOnFloor(r, Number(f))) return [];
     const all = window.HB_SEL.rooms[r.id] = window.HB_SEL.rooms[r.id] || {};
-    const list = all[f] = all[f] || [];
-    while (list.length < (r.included || 0)) list.push([]);
-    return list;
+    if (!all[f]) {
+        all[f] = [];
+        while (all[f].length < (r.included || 0)) all[f].push(hbNewRoomGoods(r));
+    }
+    return all[f];
+}
+function hbHiddenFloorItems(floor) {
+    const hidden = new Map();
+    const add = (item, matchRoom) => {
+        if (!hbAvailableOnFloor(item, floor, matchRoom)) hidden.set(item.name.trim().toLowerCase(), item.name.trim());
+    };
+    hbRoomSets().forEach(r => add(r, false));
+    (window.HB.groups || []).forEach(g => add(g, true));
+    return Array.from(hidden, ([key, name]) => ({key, name}));
+}
+function hbAddHiddenFloorItem(floor, key) {
+    if (!hbHiddenFloorItems(floor).some(item => item.key === key)) return;
+    const sel = window.HB_SEL;
+    sel.floor_additions = sel.floor_additions || {};
+    sel.floor_additions[floor] = [...new Set([...(sel.floor_additions[floor] || []), key])];
+    hbRoomSets().filter(r => r.name.trim().toLowerCase() === key).forEach(r => {
+        const list = hbRoomList(r, floor);
+        if (!list.length) {
+            while (list.length < Math.min(r.max, Math.max(1, r.included || 0))) list.push(hbNewRoomGoods(r));
+        }
+    });
+}
+function hbOpenFloorAdditions() {
+    const floor = hbActiveFloor;
+    if (floor < 0) return;
+    let dialog = document.getElementById('hbFloorAddDialog');
+    if (!dialog) {
+        dialog = document.createElement('dialog');
+        dialog.id = 'hbFloorAddDialog';
+        dialog.className = 'hb-design hb-floor-add-dialog';
+        document.body.appendChild(dialog);
+        dialog.addEventListener('click', e => {
+            if (e.target === dialog || e.target.closest('[data-add-close]')) return dialog.close();
+            const button = e.target.closest('[data-add-hidden]');
+            if (!button) return;
+            hbAddHiddenFloorItem(Number(dialog.dataset.floor), button.dataset.addHidden);
+            dialog.close();
+            document.getElementById('hbFloorEditor').outerHTML = hbFloorDetailsHtml();
+            hbRenderSteps();
+            hbQueue();
+            document.querySelector('[data-hb-add-hidden]')?.focus();
+        });
+    }
+    dialog.dataset.floor = floor;
+    dialog.innerHTML = '<div class="hb-d-head"><h5>Add to ' + HB_FLOOR_NAMES[floor] + ' floor</h5><button type="button" class="btn-close ms-auto" data-add-close aria-label="Close"></button></div><div class="hb-d-body"><p class="hb-d-lead">Add a room or material to this floor. Matching room and material controls are added together.</p><div class="hb-floor-rooms">'
+        + hbHiddenFloorItems(floor).map(item => '<div class="hb-card"><div class="hb-card-text"><strong>' + hbEsc(item.name) + '</strong></div><button type="button" class="btn btn-sm btn-outline-primary" data-add-hidden="' + hbEsc(item.key) + '">+ Add</button></div>').join('') + '</div></div>';
+    dialog.showModal();
+}
+let hbActiveFloor = -1;
+function hbFloorOptions() {
+    const sel = window.HB_SEL;
+    sel.floor_options = sel.floor_options || {};
+    for (let f = 0; f <= sel.floors; f++) {
+        if (!sel.floor_options[f]) sel.floor_options[f] = { ...sel.options };
+    }
+    return sel.floor_options;
+}
+function hbFloorDetailsHtml() {
+    if (hbActiveFloor > window.HB_SEL.floors) hbActiveFloor = -1;
+    hbFloorOptions();
+    let h = '<div class="hb-floor-tabs" role="tablist" aria-label="Choose a floor">';
+    for (let f = 0; f <= window.HB_SEL.floors; f++) {
+        h += '<button type="button" role="tab" id="hbFloorTab' + f + '" aria-controls="hbFloorDetails" aria-selected="' + (f === hbActiveFloor) + '" data-hb-floor="' + f + '" class="hb-floor-tab' + (f === hbActiveFloor ? ' on' : '') + '"><i class="fas fa-layer-group" aria-hidden="true"></i>' + HB_FLOOR_NAMES[f] + ' floor</button>';
+    }
+    if (hbActiveFloor < 0) return '<div id="hbFloorEditor">' + h + '</div><section id="hbFloorDetails" hidden></section></div>';
+    h += '</div><section id="hbFloorDetails" class="hb-floor-details" role="tabpanel" aria-labelledby="hbFloorTab' + hbActiveFloor + '"><h6>' + HB_FLOOR_NAMES[hbActiveFloor] + ' floor <button type="button" class="btn btn-sm btn-outline-primary ms-auto" data-hb-add-hidden' + (hbHiddenFloorItems(hbActiveFloor).length ? '' : ' disabled') + '>+ Add</button></h6>' + hbMaterialsHtml(hbActiveFloor);
+    h += '<div class="hb-floor-rooms">' + hbRoomSets().filter(r => hbAvailableOnFloor(r, hbActiveFloor)).map(r => '<div class="hb-card"><div class="hb-card-text"><strong>' + hbEsc(r.name) + '</strong><small>' + r.included + ' included' + (r.max > r.included ? ' · ' + hbInr(r.extra_price) + ' each additional' : '') + '</small></div>'
+        + hbQtyHtml('data-room="' + hbEsc(r.id) + '" data-floor="' + hbActiveFloor + '" data-min="0" data-max="' + r.max + '"', hbRoomList(r, hbActiveFloor).length) + '</div>').join('') + '</div></section>';
+    return '<div id="hbFloorEditor">' + h + '</div>';
+}
+function hbMaterialsHtml(floor) {
+    const hb = window.HB, choices = hbFloorOptions()[floor];
+    const groups = (hb.groups || []).filter(g => hbAvailableOnFloor(g, floor, true));
+    if (!groups.length) return '';
+    return '<section class="hb-materials"><div class="hb-sec">Choose Material</div><div class="hb-cards">' + groups.map(g => '<div class="hb-card hb-card-col"><label for="hbGrp' + hbEsc(g.id) + '">' + hbEsc(g.name) + '</label>'
+        + '<select class="form-select form-select-sm" id="hbGrp' + hbEsc(g.id) + '" data-hb-group="' + hbEsc(g.id) + '" data-material-floor="' + floor + '"><option value="">Not needed</option>'
+        + (g.options || []).map(o => '<option value="' + hbEsc(o.id) + '"' + (choices[g.id] === o.id ? ' selected' : '') + '>' + hbEsc(o.label) + (safeNum(o.price) > 0 ? ' · +' + hbInr(o.price) : '') + '</option>').join('')
+        + '</select></div>').join('') + '</div></section>';
 }
 function hbAddonsHtml() {
     const hb = window.HB, sel = window.HB_SEL;
+    const card = (title, sub, control) => '<div class="hb-card"><div class="hb-card-text"><strong>' + title + '</strong>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + control + '</div>';
     let h = '';
-    (hb.groups || []).forEach(g => {
-        h += '<label>' + hbEsc(g.name) + '</label><select class="form-select form-select-sm" data-hb-group="' + hbEsc(g.id) + '"><option value="">Not needed</option>'
-            + (g.options || []).map(o => '<option value="' + hbEsc(o.id) + '"' + (sel.options[g.id] === o.id ? ' selected' : '') + '>' + hbEsc(o.label) + (safeNum(o.price) > 0 ? ' · +' + hbInr(o.price) : '') + '</option>').join('') + '</select>';
-    });
-    if ((hb.extras || []).length) {
-        h += '<label>Additional add-ons</label>' + hb.extras.map(e => '<div class="hb-xrow"><span>' + hbEsc(e.name) + ' <small class="text-muted">' + hbInr(e.price) + ' each</small></span>'
-            + hbQtyHtml('data-e="' + hbEsc(e.id) + '" data-max="' + (e.max_qty || 1) + '"', sel.extras[e.id] || 0) + '</div>').join('');
-    }
-    hbRoomSets().forEach(r => {
-        h += '<label>' + hbEsc(r.name) + ' on each floor <small class="fw-normal text-muted">(' + r.included + ' included' + (r.max > r.included ? ', ' + hbInr(r.extra_price) + ' each additional' : '') + ')</small></label>';
-        for (let f = 0; f <= sel.floors; f++) {
-            h += '<div class="hb-xrow"><span>' + HB_FLOOR_NAMES[f] + ' floor</span>' + hbQtyHtml('data-room="' + hbEsc(r.id) + '" data-floor="' + f + '" data-min="' + r.included + '" data-max="' + r.max + '"', hbRoomList(r, f).length) + '</div>';
-        }
-    });
-    h += '<label>Your own floor plan <small class="fw-normal text-muted">(optional · PDF or image, up to 10 MB)</small></label>'
-        + '<input type="file" class="form-control form-control-sm" id="hbPlanFile" accept=".pdf,.jpg,.jpeg,.png,.webp"><div class="small text-muted mt-1" id="hbPlanState">' + (hbPlanName ? '✓ ' + hbEsc(hbPlanName) + ' attached' : '') + '</div>';
+    h += hbFloorDetailsHtml();
     return h;
 }
+// Every room of this kind on the chosen floors: {floor, no, chosen goods}.
+function hbRoomInstances(r) {
+    const out = [];
+    for (let f = 0; f <= window.HB_SEL.floors; f++) hbRoomList(r, f).forEach((chosen, no) => out.push({ f, no, chosen }));
+    return out;
+}
 function hbFittingsHtml() {
-    const sel = window.HB_SEL;
-    let h = '<p class="hb-d-lead">Choose the goods you want in each room. Leave a room empty if you do not need any.</p>';
-    hbRoomSets().filter(r => (r.goods || []).length).forEach(r => {
-        for (let f = 0; f <= sel.floors; f++) {
-            hbRoomList(r, f).forEach((chosen, n) => {
-                h += '<div class="hb-room"><h6>' + HB_FLOOR_NAMES[f] + ' floor · ' + hbEsc(r.name) + ' ' + (n + 1) + '</h6><div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th style="width:32px"></th><th>Goods name</th><th class="text-end">Price</th><th>Remarks</th></tr></thead><tbody>'
-                    + r.goods.map(g => '<tr><td><input type="checkbox" class="form-check-input" aria-label="' + hbEsc(g.name) + '" data-fit="' + hbEsc(r.id) + '" data-floor="' + f + '" data-no="' + n + '" value="' + hbEsc(g.id) + '"' + (chosen.includes(g.id) ? ' checked' : '') + '></td>'
-                        + '<td>' + hbEsc(g.name) + '</td><td class="text-end text-nowrap">' + hbInr(g.price) + '</td><td class="small text-muted">' + hbEsc(g.remarks) + '</td></tr>').join('')
-                    + '</tbody></table></div></div>';
-            });
-        }
+    let h = '<p class="hb-d-lead">Choose a brand you want to use. Leave a room empty if you do not need any.</p>';
+    hbRoomSets().filter(r => hbRoomBrands(r).length && hbRoomInstances(r).length).forEach(r => {
+        const rooms = hbRoomInstances(r);
+        h += '<div class="hb-room"><h6>' + hbEsc(r.name) + (rooms.length > 1 ? ' <small>' + rooms.length + ' rooms</small>' : '') + '</h6><div class="hb-cards">';
+        h += hbRoomBrands(r).map(b => {
+            const amount = rooms.reduce((sum, x) => sum + b.goods.filter(g => x.chosen.includes(g.id)).reduce((a, g) => a + safeNum(g.price), 0), 0);
+            const picked = rooms.some(x => b.goods.some(g => x.chosen.includes(g.id)));
+            return '<div class="hb-brand-card' + (picked ? ' on' : '') + '"><button type="button" class="hb-bc-main" aria-pressed="' + picked + '" data-hb-pick="' + hbEsc(b.id) + '" data-hb-room="' + hbEsc(r.id) + '"><strong>' + hbEsc(b.name) + '</strong>'
+                + '<small>' + (picked ? 'Selected · ' + hbInr(amount) : b.goods.length + (b.goods.length === 1 ? ' item' : ' items')) + '</small></button>'
+                + '<button type="button" class="hb-bc-view" data-hb-view="' + hbEsc(b.id) + '" data-hb-room="' + hbEsc(r.id) + '" title="View items" aria-label="View ' + hbEsc(b.name) + ' items"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>';
+        }).join('');
+        h += '</div></div>';
     });
     return h;
+}
+function hbOpenGoods(roomId, brandId) {
+    const r = hbRoomSets().find(x => x.id === roomId), b = r && hbRoomBrands(r).find(x => x.id === brandId);
+    if (!b) return;
+    let d = document.getElementById('hbGoodsDialog');
+    if (!d) {
+        d = document.createElement('dialog');
+        d.id = 'hbGoodsDialog';
+        d.className = 'hb-design hb-goods';
+        d.innerHTML = '<div class="hb-d-head"><h5 id="hbGTitle"></h5><button type="button" class="btn-close ms-auto" data-hb-x aria-label="Close"></button></div>'
+            + '<div class="hb-d-body" id="hbGBody"></div>'
+            + '<div class="hb-d-foot"><div class="hb-d-total"><small>Plot + build</small><strong id="hbGTotal"></strong></div><button type="button" class="btn btn-sm btn-primary ms-auto" data-hb-x>Done</button></div>';
+        document.body.appendChild(d);
+        d.addEventListener('click', e => {
+            if (e.target === d || e.target.closest('[data-hb-x]')) return d.close();
+            const good = e.target.closest('.hb-good');
+            if (!good) return;
+            const chosen = window.HB_SEL.rooms[good.dataset.fit][good.dataset.floor][+good.dataset.no], at = chosen.indexOf(good.dataset.g);
+            if (at < 0) chosen.push(good.dataset.g); else chosen.splice(at, 1);
+            good.classList.toggle('on', at < 0);
+            good.setAttribute('aria-pressed', at < 0);
+            hbQueue();
+        });
+        // back on the brand cards: their counts follow what was ticked
+        d.addEventListener('close', () => { const body = document.getElementById('hbDBody'); if (body && hbSteps()[hbStep][0] === 'fittings') { const top = body.scrollTop; body.innerHTML = hbFittingsHtml(); body.scrollTop = top; } });
+    }
+    document.getElementById('hbGTitle').textContent = r.name + ' · ' + b.name;
+    document.getElementById('hbGBody').innerHTML = hbRoomInstances(r).map(x => '<div class="hb-room"><h6>' + HB_FLOOR_NAMES[x.f] + ' floor · ' + hbEsc(r.name) + ' ' + (x.no + 1) + '</h6>'
+        + '<div class="hb-cards">' + b.goods.map(g => '<button type="button" class="hb-good' + (x.chosen.includes(g.id) ? ' on' : '') + '" aria-pressed="' + x.chosen.includes(g.id) + '" data-fit="' + hbEsc(r.id) + '" data-floor="' + x.f + '" data-no="' + x.no + '" data-g="' + hbEsc(g.id) + '">'
+            + '<strong>' + hbEsc(g.name) + '</strong><em>' + hbInr(g.price) + '</em>' + (g.remarks ? '<small>' + hbEsc(g.remarks) + '</small>' : '') + '</button>').join('')
+        + '</div></div>').join('');
+    hbRenderTotals();
+    d.showModal();
 }
 function hbDialogClick(e) {
     const d = e.currentTarget, sel = window.HB_SEL;
+    if (e.target.closest('[data-hb-add-hidden]')) return hbOpenFloorAdditions();
+    const floorTab = e.target.closest('[data-hb-floor]');
+    if (floorTab) {
+        hbActiveFloor = +floorTab.dataset.hbFloor;
+        document.getElementById('hbFloorEditor').outerHTML = hbFloorDetailsHtml();
+        document.getElementById('hbFloorTab' + hbActiveFloor).focus();
+        return;
+    }
+
     if (e.target === d || e.target.closest('[data-hb-x]')) return d.close();
     const info = e.target.closest('.hb-i');
     if (info) { info.closest('.hb-bd')?.querySelector('.hb-tax-detail')?.classList.toggle('open'); return; }
@@ -4668,15 +4896,34 @@ function hbDialogClick(e) {
     if (go) { hbStep = +go.dataset.hbGo; return hbRender(); }
     if (e.target.closest('#hbDBack')) { hbStep = Math.max(0, hbStep - 1); return hbRender(); }
     if (e.target.closest('#hbDNext')) {
+        if (hbReading) return;
         if (hbStep < hbSteps().length - 1) { hbStep++; return hbRender(); }
         if (!window.HB_QUOTE) return;
         window.HB_DONE = true;
         syncProceedLock(document.getElementById('f_plot_id')?.value || '');
         return d.close();
     }
+    if (e.target.closest('#hbSkipPlan')) { hbStep = 1; return hbRender(); }
+    if (e.target.closest('#hbPlanRedo')) { hbPlanReset(); hbRender(); return hbQueue(); }
+    if (e.target.closest('#hbPlanManual')) { hbPlanRead = false; hbPlanNote = ''; hbManualRooms(); hbStep = 1; hbRender(); return hbQueue(); }
+    const view = e.target.closest('[data-hb-view]');
+    if (view) return hbOpenGoods(view.dataset.hbRoom, view.dataset.hbView);
+    const pick = e.target.closest('[data-hb-pick]');
+    if (pick) {
+        // One brand per kind of room: picking it selects all its goods in every room; picking it again clears them.
+        const r = hbRoomSets().find(x => x.id === pick.dataset.hbRoom), brand = hbRoomBrands(r).find(b => b.id === pick.dataset.hbPick);
+        const rooms = hbRoomInstances(r), wasOn = rooms.some(x => brand.goods.some(g => x.chosen.includes(g.id)));
+        hbPickedBrand[r.id] = wasOn ? '' : brand.id;
+        rooms.forEach(x => { x.chosen.length = 0; if (!wasOn) x.chosen.push(...brand.goods.map(g => g.id)); });
+        const body = document.getElementById('hbDBody'), top = body.scrollTop;
+        body.innerHTML = hbFittingsHtml();
+        body.scrollTop = top;
+        return hbQueue();
+    }
     const plan = e.target.closest('[data-hb-plan]');
     if (plan) {
         sel.floors = +plan.dataset.hbPlan;
+        hbRoomSets().forEach(hbRoomInstances);   // new floors' rooms are priced straight away
         d.querySelectorAll('.hb-plan').forEach(b => b.classList.toggle('on', b === plan));
         return hbQueue();
     }
@@ -4684,27 +4931,32 @@ function hbDialogClick(e) {
     if (!b) return;
     const box = b.closest('.hb-qty'), delta = parseInt(b.dataset.d), max = parseInt(box.dataset.max) || 0;
     let q;
+    if (box.dataset.floors) {
+        sel.floors = Math.min(max, Math.max(0, sel.floors + delta));
+        hbRoomSets().forEach(hbRoomInstances);
+        document.getElementById('hbDBody').innerHTML = hbFoundHtml(false);
+        return hbQueue();
+    }
     if (box.dataset.room) {
         const list = hbRoomList(hbRoomSets().find(r => r.id === box.dataset.room), box.dataset.floor);
         q = Math.min(max, Math.max(parseInt(box.dataset.min) || 0, list.length + delta));
-        while (list.length < q) list.push([]);
+        while (list.length < q) list.push(hbNewRoomGoods(hbRoomSets().find(r => r.id === box.dataset.room)));
         list.length = q;
     } else {
         q = Math.min(max, Math.max(0, (sel.extras[box.dataset.e] || 0) + delta));
         if (q > 0) sel.extras[box.dataset.e] = q; else delete sel.extras[box.dataset.e];
     }
     box.querySelector('strong').textContent = q;
+    hbRenderSteps();   // Fittings goes away when no room is left to fit
+    const scene = document.getElementById('hbScene'); if (scene) scene.innerHTML = hbSceneHtml(false);
     hbQueue();
 }
 function hbDialogChange(e) {
     const t = e.target, sel = window.HB_SEL;
-    if (t.id === 'hbPlanFile') return hbUploadPlan(t);
-    if (t.dataset.hbGroup) { if (t.value) sel.options[t.dataset.hbGroup] = t.value; else delete sel.options[t.dataset.hbGroup]; hbQueue(); }
-    if (t.dataset.fit) {
-        const chosen = sel.rooms[t.dataset.fit][t.dataset.floor][+t.dataset.no];
-        const at = chosen.indexOf(t.value);
-        if (t.checked && at < 0) chosen.push(t.value);
-        if (!t.checked && at >= 0) chosen.splice(at, 1);
+    if (t.id === 'hbPlanFile') return hbPlanChosen(t.files && t.files[0]);
+    if (t.dataset.hbGroup) {
+        sel.options[t.dataset.hbGroup] = t.value;
+        Object.values(hbFloorOptions()).forEach(choices => { choices[t.dataset.hbGroup] = t.value; });
         hbQueue();
     }
 }
@@ -4716,12 +4968,17 @@ function hbBreakdownHtml(q) {
     h += r('Build · ' + q.built_up_sqft.toLocaleString('en-IN') + ' sq. ft × ' + hbInr(q.build_rate), hbInr(q.construction));
     q.floors.forEach(f => { h += r(hbEsc(f.name) + (f.adds || []).map(a => ' + ' + hbEsc(a)).join(''), f.sqft.toLocaleString('en-IN') + ' sq. ft', 'sub'); });
     (q.charges || []).forEach(c => { h += r(hbEsc(c.name), hbInr(c.amount)); });
-    q.options.forEach(o => { h += r(hbEsc(o.group) + ': ' + hbEsc(o.label), hbInr(o.price)); });
-    q.extras.forEach(x => { h += r(hbEsc(x.name) + ' × ' + x.qty, hbInr(x.total)); });
+    const lines = new Map();
+    const addLine = (key, label, price, qty = 1) => {
+        const line = lines.get(key) || {label, total:0, qty:0};
+        line.total += price; line.qty += qty; lines.set(key, line);
+    };
+    q.options.forEach(o => addLine(JSON.stringify(['material', o.group_id, o.option_id, o.price]), o.group + ': ' + o.label, o.price));
     (q.rooms || []).forEach(l => {
-        if (l.added > 0) h += r(hbEsc(l.floor) + ': additional ' + hbEsc(l.room) + ' × ' + l.added, hbInr(l.added_total));
-        l.chosen.forEach(g => { h += r(hbEsc(l.floor) + ' · ' + hbEsc(l.room) + ' ' + g.room_no + ': ' + hbEsc(g.name), hbInr(g.price)); });
+        if (l.added > 0) addLine('room:' + l.room_id, 'Additional ' + l.room, l.added_total, l.added);
+        l.chosen.forEach(g => addLine(JSON.stringify(['goods', l.room_id, g.brand, g.name, g.price]), l.room + ': ' + g.brand + ' ' + g.name, g.price));
     });
+    lines.forEach(line => { h += r(hbEsc(line.label) + (line.qty > 1 ? ' <small>(+' + (line.qty - 1) + ')</small>' : ''), hbInr(line.total)); });
     if (q.taxes.length) {
         h += r('GST on construction <button type="button" class="hb-i" aria-label="GST details" title="GST details">i</button>', hbInr(q.tax_total));
         h += '<div class="hb-tax-detail">' + q.taxes.map(t => hbEsc(t.name) + ' ' + t.percent + '% of ' + hbInr(q.construction_total) + ' = ' + hbInr(t.amount)).join('<br>')
@@ -4732,12 +4989,12 @@ function hbBreakdownHtml(q) {
 function hbRenderTotals() {
     const q = window.HB_QUOTE, wait = '<span class="text-muted">Working out the price…</span>';
     document.querySelectorAll('.hb-bd-live').forEach(b => { if (q) b.innerHTML = hbBreakdownHtml(q); else if (!b.innerHTML.trim()) b.innerHTML = wait; });
-    const t = document.getElementById('hbDTotal'); if (t) t.textContent = q ? hbInr(q.total) : '…';
+    ['hbDTotal', 'hbGTotal'].forEach(id => { const t = document.getElementById(id); if (t) t.textContent = q ? hbInr(q.total) : '…'; });
     const n = document.getElementById('hbDNext');
     if (n) {
         const last = hbStep >= hbSteps().length - 1;
         n.innerHTML = last ? '<i class="fas fa-check me-1"></i> Use this design' : 'Next <i class="fas fa-arrow-right ms-1"></i>';
-        n.disabled = last && !q;
+        n.disabled = hbReading || (last && !q);
     }
     const plans = document.querySelector('#hbDBody .hb-plans');
     if (plans && q && !plans.querySelector('.hb-plan em')?.textContent) document.getElementById('hbDBody').innerHTML = hbPlanHtml();
@@ -4755,9 +5012,18 @@ function hbRenderPanel() {
     p.querySelector('.hb-bd').addEventListener('click', e => { if (e.target.closest('.hb-i')) p.querySelector('.hb-tax-detail')?.classList.toggle('open'); });
     hbRenderTotals();
 }
+function hbRenderGst() {
+    const box = document.getElementById('hbGstLine'), q = window.HB ? window.HB_QUOTE : null;
+    if (!box) return;
+    if (!q || !q.taxes.length) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    box.innerHTML = '<div class="r"><span>GST on construction (included in the price)</span><span class="text-nowrap">' + money2(q.tax_total) + '</span></div>'
+        + '<small>' + q.taxes.map(t => hbEsc(t.name) + ' ' + t.percent + '% of ' + money2(q.construction_total) + ' = ' + money2(t.amount)).join(' · ') + '</small>';
+}
 function hbQuote() {
     const plotId = document.getElementById('f_plot_id')?.value || '';
     if (!window.HB || !plotId) return;
+    hbFloorOptions();
     const seq = ++hbSeq, cfg = JSON.stringify(window.HB_SEL);
     fetch('<?= site_url('properties/house-quote/') ?>' + window.SELECTED_PROJECT_ID + '?plot_id=' + encodeURIComponent(plotId) + '&house_config=' + encodeURIComponent(cfg),
           { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
@@ -4770,6 +5036,7 @@ function hbQuote() {
             setV('f_house_config', cfg);
             const uc = document.getElementById('unit_cost'); if (uc) uc.value = d.unit_cost;   // total ÷ sq. yd: the engine's units × rate = this total
             hbRenderTotals();
+            hbRenderGst();
             const tl = document.getElementById('plot_total_line');
             if (tl) tl.innerHTML = 'Plot + build total: ₹' + Math.round(q.total).toLocaleString('en-IN') + '<small>' + q.units + ' sq. yd plot · ' + q.built_up_sqft.toLocaleString('en-IN') + ' sq. ft built</small>';
             calculateTotal();
@@ -4779,25 +5046,211 @@ function hbQuote() {
         .catch(() => { document.querySelectorAll('.hb-bd-live').forEach(b => { b.innerHTML = '<span class="text-danger">Could not reach the server. Please try again.</span>'; }); });
 }
 
-// The buyer's own floor plan: uploaded privately; the design carries its token.
-function hbUploadPlan(input) {
-    const st = document.getElementById('hbPlanState'), file = input.files && input.files[0];
-    if (!file) { window.HB_SEL.floor_plan = ''; hbPlanName = ''; if (st) st.textContent = ''; return hbQueue(); }
+// ── First step: the buyer's own floor plan. An image is read in the browser for its floors and rooms; the buyer checks
+// what was found and goes straight to Fittings. No plan, a PDF or an unreadable plan goes through the manual steps. ──
+function hbUploadHtml() {
+    if (hbReading) {
+        return '<div class="hb-scan">' + (hbPlanUrl ? '<img src="' + hbPlanUrl + '" alt="Your floor plan"><i class="hb-scan-bar"></i>' : '') + '</div>'
+            + '<p class="hb-d-lead text-center mt-2 mb-0">Reading your floor plan… <strong id="hbReadPct"></strong></p>';
+    }
+    if (hbPlanRead) return hbFoundHtml(true);
+    return '<p class="hb-d-lead">Have a floor plan? Upload it and we will set up your floors and rooms from it.</p>'
+        + '<label class="hb-drop"><input type="file" id="hbPlanFile" aria-label="Upload your floor plan" accept=".pdf,.jpg,.jpeg,.png,.webp"><i class="fas fa-cloud-upload-alt"></i><strong>Upload your floor plan</strong><small>Image or PDF, up to 10 MB</small></label>'
+        + (hbPlanNote ? '<div class="hb-plan-note">' + hbEsc(hbPlanNote) + '</div>' : '')
+        + (hbPlanName && window.HB_SEL.floor_plan ? '<div class="small text-muted mt-2">✓ ' + hbEsc(hbPlanName) + ' attached</div>' : '')
+        + '<button type="button" class="btn btn-sm btn-light w-100 mt-3" id="hbSkipPlan">I don\'t have a plan, choose my floors</button>';
+}
+function hbFoundHtml(animate) {
+    const sel = window.HB_SEL, max = window.HB.max_upper_floors || 0;
+    let h = '<div class="hb-found"><div class="hb-found-scene" id="hbScene">' + hbSceneHtml(animate) + '</div><div class="hb-found-list">'
+        + '<div class="hb-sec">We found this in ' + hbEsc(hbPlanName) + ' <small>change anything that is wrong</small></div>'
+        + '<div class="hb-card"><div class="hb-card-text"><strong>' + hbPlanLabel(sel.floors) + '</strong></div>' + hbQtyHtml('data-floors="1" data-max="' + max + '"', sel.floors) + '</div>';
+    h += hbFloorDetailsHtml();
+    return h + (hbPlanNote ? '<div class="hb-plan-note">' + hbEsc(hbPlanNote) + '</div>' : '')
+        + '<div class="d-flex gap-2 mt-3"><button type="button" class="btn btn-sm btn-light flex-fill" id="hbPlanRedo">Upload another plan</button>'
+        + '<button type="button" class="btn btn-sm btn-light flex-fill" id="hbPlanManual">Set it up manually</button></div></div></div>';
+}
+// The house, floor on floor, drawn at an angle: it builds itself up when a plan has just been read.
+function hbSceneHtml(animate) {
+    const sel = window.HB_SEL, W = 136, D = 90, H = 34;
+    const pt = (x, y, z) => ((x - y) * .866).toFixed(1) + ',' + ((x + y) * .5 - z).toFixed(1);
+    const poly = (fill, pts) => '<polygon fill="' + fill + '" stroke="#1d4ed8" stroke-width=".8" points="' + pts.join(' ') + '"/>';
+    // a window on the right-hand wall, at a spot along it
+    const win = (z, a) => poly('#eff6ff', [pt(W, D * a, z + 10), pt(W, D * (a + .16), z + 10), pt(W, D * (a + .16), z + 24), pt(W, D * a, z + 24)]);
+    let h = '';
+    for (let f = 0; f <= sel.floors; f++) {
+        const z = f * H;
+        h += '<g class="hb-rise" style="--f:' + f + '">'
+            + poly('#93c5fd', [pt(0, D, z), pt(W, D, z), pt(W, D, z + H), pt(0, D, z + H)])
+            + poly('#60a5fa', [pt(W, 0, z), pt(W, D, z), pt(W, D, z + H), pt(W, 0, z + H)])
+            + win(z, .14) + win(z, .68)
+            + (f === sel.floors ? poly('#dbeafe', [pt(0, 0, z + H), pt(W, 0, z + H), pt(W, D, z + H), pt(0, D, z + H)]) : '')
+            + '<text x="' + ((W * .5 - D) * .866).toFixed(1) + '" y="' + ((W * .5 + D) * .5 - z - 13).toFixed(1) + '" text-anchor="middle" font-size="8" font-weight="700" fill="#1e3a8a" transform="skewY(30)" style="transform-box:fill-box;transform-origin:center">'
+            + HB_FLOOR_NAMES[f] + ' floor</text>'
+            + (f > 0 ? '<g data-balcony>'
+                + poly('#dbeafe', [pt(W, 0, z + 3), pt(W + 16, 0, z + 3), pt(W + 16, D, z + 3), pt(W, D, z + 3)])
+                + poly('#60a5fa', [pt(W + 16, 0, z), pt(W + 16, D, z), pt(W + 16, D, z + 3), pt(W + 16, 0, z + 3)])
+                + poly('#bfdbfe', [pt(W + 16, 0, z + 3), pt(W + 16, D, z + 3), pt(W + 16, D, z + 14), pt(W + 16, 0, z + 14)])
+                + poly('#93c5fd', [pt(W, D, z), pt(W + 16, D, z), pt(W + 16, D, z + 14), pt(W, D, z + 14)]) + '</g>' : '') + '</g>';
+    }
+    const roof = (sel.floors + 1) * H;
+    h += '<g data-mumty>'
+        + poly('#93c5fd', [pt(18, 42, roof), pt(52, 42, roof), pt(52, 42, roof + 25), pt(18, 42, roof + 25)])
+        + poly('#60a5fa', [pt(52, 12, roof), pt(52, 42, roof), pt(52, 42, roof + 25), pt(52, 12, roof + 25)])
+        + poly('#dbeafe', [pt(18, 12, roof + 25), pt(52, 12, roof + 25), pt(52, 42, roof + 25), pt(18, 42, roof + 25)]) + '</g>';
+    const top = -roof - 18, bottom = (W + D) * .5 + 8, left = -D * .866 - 8, width = (W + D + (sel.floors > 0 ? 16 : 0)) * .866 + 16;
+    return '<div class="hb3d' + (animate ? ' build' : '') + '" aria-hidden="true"><svg preserveAspectRatio="xMidYMid meet" viewBox="' + left.toFixed(1) + ' ' + top.toFixed(1) + ' ' + width.toFixed(1) + ' ' + (bottom - top).toFixed(1) + '">' + h + '</svg></div>';
+}
+
+let hbOcrReady = null;
+function hbLoadOcr() {
+    hbOcrReady = hbOcrReady || new Promise((ok, no) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+        sc.onload = ok;
+        sc.onerror = () => { hbOcrReady = null; no(new Error('reader')); };
+        document.head.appendChild(sc);
+    });
+    return hbOcrReady;
+}
+// The words a room goes by on a plan; a room the admin named differently is matched on its own name.
+function hbRoomPattern(name) {
+    const n = String(name).toLowerCase();
+    const known = [[/wash|bath|toilet/, 'bath\\s?room|bath|wash\\s?room|toilet|w\\.?c\\.?|lavatory|powder\\s?room'], [/kitchen/, 'kitchen|kit\\.'], [/bed/, 'bed\\s?room|master\\s?bed|m\\.?b\\.?r\\.?'],
+                   [/living|drawing|lounge/, 'living|lounge|drawing'], [/dining/, 'dining|dinner'], [/pooja|puja/, 'pooja|puja|mandir|prayer'], [/balcony/, 'balcony|sit\\s?out'], [/stair/, 'stair\\w*']];
+    const hit = known.find(k => k[0].test(n));
+    return new RegExp('\\b(' + (hit ? hit[1] : n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) + ')(?![a-z])', 'gi');
+}
+const HB_FLOOR_WORDS = [/\bground\s*(floor|flr)\b/i, /\b(first|1st)\s*(floor|flr)\b/i, /\b(second|2nd)\s*(floor|flr)\b/i, /\b(third|3rd)\s*(floor|flr)\b/i, /\b(fourth|4th)\s*(floor|flr)\b/i, /\b(fifth|5th)\s*(floor|flr)\b/i];
+// One reading of the plan: floor headings and room labels with where they sit (in the upright image's coordinates).
+function hbParseLines(lines, map) {
+    const heads = [], labels = [];
+    let gPlus = -1;
+    lines.forEach(l => {
+        const t = l.text || '', b = l.bbox || {}, at = map((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2);
+        const gp = t.match(/\bg\s*\+\s*(\d)\b/i);
+        if (gp) gPlus = Math.max(gPlus, +gp[1]);
+        HB_FLOOR_WORDS.forEach((re, f) => { if (re.test(t)) heads.push({ f, x: at.x, y: at.y }); });
+        hbRoomSets().forEach(r => { (t.match(hbRoomPattern(r.name)) || []).forEach(() => labels.push({ id: r.id, x: at.x, y: at.y })); });
+    });
+    return { heads, labels, gPlus };
+}
+// Floors and rooms from the readings: each label belongs to the nearest floor heading; a reading can only add what another missed.
+function hbFoundFrom(reads) {
+    const heads = reads.flatMap(r => r.heads);
+    const floors = Math.max(0, ...reads.map(r => r.gPlus), ...heads.map(h => h.f));
+    const rooms = {};
+    reads.forEach(read => {
+        const counts = {};
+        read.labels.forEach(l => {
+            const near = heads.length ? heads.reduce((a, h) => Math.hypot(h.x - l.x, h.y - l.y) < Math.hypot(a.x - l.x, a.y - l.y) ? h : a).f : 0;
+            const key = l.id + '|' + near;
+            counts[key] = (counts[key] || 0) + 1;
+        });
+        Object.keys(counts).forEach(k => { rooms[k] = Math.max(rooms[k] || 0, counts[k]); });
+    });
+    return { floors, rooms, any: floors > 0 || Object.keys(rooms).length > 0 };
+}
+async function hbReadPlan(file) {
+    await hbLoadOcr();
+    const bmp = await createImageBitmap(file), W = bmp.width, H = bmp.height, big = Math.max(W, H);
+    // Plans are mostly drawing with a few words, and labels are often sideways: no one reading finds them all,
+    // so read sparse text at more than one size and turned both ways. hbFoundFrom keeps the most any reading found.
+    const readings = [[0, 1], [0, 3], [270, 3], [90, 3]].map(([rot, size]) => [rot, Math.min(size, 3000 / big)]);
+    let done = 0;
+    const worker = await Tesseract.createWorker('eng', 1, { logger: m => {
+        const el = document.getElementById('hbReadPct');
+        if (el && m.status === 'recognizing text') el.textContent = Math.round((done + m.progress) / readings.length * 100) + '%';
+    } });
+    try {
+        await worker.setParameters({ tessedit_pageseg_mode: '11' });
+        const reads = [];
+        for (const [rot, sc] of readings) {
+            const w = W * sc, h = H * sc, c = document.createElement('canvas');
+            c.width = rot % 180 ? h : w;
+            c.height = rot % 180 ? w : h;
+            const x = c.getContext('2d');
+            x.fillStyle = '#fff';
+            x.fillRect(0, 0, c.width, c.height);
+            x.translate(c.width / 2, c.height / 2);
+            x.rotate(rot * Math.PI / 180);
+            x.drawImage(bmp, -w / 2, -h / 2, w, h);
+            const r = await worker.recognize(c);
+            // back to where the words sit on the upright plan, so they can be matched to floor headings
+            const map = rot === 90 ? (a, b) => ({ x: b / sc, y: H - a / sc }) : rot === 270 ? (a, b) => ({ x: W - b / sc, y: a / sc }) : (a, b) => ({ x: a / sc, y: b / sc });
+            reads.push(hbParseLines(r.data.lines || [], map));
+            done++;
+        }
+        return hbFoundFrom(reads);
+    } finally {
+        worker.terminate();
+    }
+}
+function hbApplyFound(found) {
+    const sel = window.HB_SEL, max = window.HB.max_upper_floors || 0;
+    sel.floors = Math.min(found.floors, max);
+    sel.rooms = {};
+    hbPickedBrand = {};
+    hbRoomSets().forEach(r => {
+        sel.rooms[r.id] = {};
+        for (let f = 0; f <= sel.floors; f++) sel.rooms[r.id][f] = Array.from({ length: Math.min(r.max, found.rooms[r.id + '|' + f] || 0) }, () => []);
+    });
+    hbPlanRead = true;
+    hbPlanNote = found.floors > max ? 'This plan shows more floors than this project allows, so it is set to ' + hbPlanLabel(max) + '.' : '';
+}
+// The file is kept privately for this design; an image is then read. Whatever cannot be read carries on by hand.
+async function hbPlanChosen(file) {
+    if (!file) return;
+    hbPlanName = file.name; hbPlanNote = ''; hbPlanRead = false;
+    const isImage = /^image\//.test(file.type);
+    if (hbPlanUrl) URL.revokeObjectURL(hbPlanUrl);
+    hbPlanUrl = isImage ? URL.createObjectURL(file) : '';
+    hbReading = true;
+    hbRender();
+    const seq = ++hbReadSeq;
+    const [saved, found] = await Promise.all([hbUploadPlan(file), isImage ? hbReadPlan(file).catch(() => null) : Promise.resolve(null)]);
+    if (seq !== hbReadSeq) return;
+    hbReading = false;
+    if (!saved) {
+        hbPlanName = '';
+    } else if (found && found.any) {
+        hbApplyFound(found);
+    } else {
+        hbPlanNote = isImage ? 'We could not read this plan automatically. It is attached; please choose your floors and rooms.'
+                             : 'A PDF cannot be read automatically. It is attached; please choose your floors and rooms.';
+    }
+    hbRender();
+    hbQueue();
+}
+function hbPlanReset() {
+    hbActiveFloor = -1;
+    hbReadSeq++;
+    hbReading = false; hbPlanRead = false; hbPlanName = ''; hbPlanNote = '';
+    window.HB_SEL.floor_plan = '';
+    hbManualRooms();
+}
+// Back to the numbers a buyer starts from by hand.
+function hbManualRooms() {
+    window.HB_SEL.floors = 0;
+    window.HB_SEL.rooms = {};
+    hbPickedBrand = {};
+}
+
+// The buyer's own floor plan: uploaded privately; the design carries its token. Resolves to whether it was saved.
+function hbUploadPlan(file) {
     const fd = new FormData(), csrf = document.querySelector('input[name^="csrf_"]');
     fd.append('floor_plan', file);
     if (csrf) fd.append(csrf.name, csrf.value);
-    if (st) st.textContent = 'Uploading…';
-    fetch('<?= site_url('properties/house-floorplan') ?>', { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    return fetch('<?= site_url('properties/house-floorplan') ?>', { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
         .then(r => r.json().then(d => ({ ok: r.ok, d })))
         .then(({ ok, d }) => {
             if (d.csrf && csrf) document.querySelectorAll('input[name="' + csrf.name + '"]').forEach(i => i.value = d.csrf);
-            if (!ok || !d.token) { input.value = ''; if (st) st.textContent = d.error || 'Upload failed.'; return; }
+            if (!ok || !d.token) { hbPlanNote = d.error || 'Upload failed. Please try again.'; return false; }
             window.HB_SEL.floor_plan = d.token;
-            hbPlanName = d.name || 'Floor plan';
-            if (st) st.textContent = '✓ ' + (d.name || 'Floor plan') + ' attached';
-            hbQueue();
+            hbPlanName = d.name || hbPlanName;
+            return true;
         })
-        .catch(() => { if (st) st.textContent = 'Upload failed. Please try again.'; });
+        .catch(() => { hbPlanNote = 'Upload failed. Please try again.'; return false; });
 }
 
 function houseFacts(h) {
@@ -4858,6 +5311,13 @@ function renderMilestonePanel(net) {
             '<td style="padding:5px 6px;text-align:right;">' + (window.MS_BOOKING > 0 ? s.share : safeNum(s.percent)) + '%</td>' +
             '<td style="padding:5px 6px;text-align:right;font-weight:700;">' + f(s.amount) + '</td></tr>';
     }).join('');
+    const hbq = window.HB ? window.HB_QUOTE : null;
+    if (hbq && hbq.taxes.length) {
+        tb.innerHTML += '<tr style="border-top:1px solid #dbeafe;color:#475569;"><td style="padding:5px 6px;white-space:nowrap;">Included above</td>' +
+            '<td style="padding:5px 6px;">GST on construction (' + esc(hbq.taxes.map(t => t.name + ' ' + t.percent + '%').join(' + ')) + ')</td>' +
+            '<td style="padding:5px 6px;text-align:right;">&mdash;</td>' +
+            '<td style="padding:5px 6px;text-align:right;font-weight:700;">' + f(hbq.tax_total) + '</td></tr>';
+    }
     const rc = registryCharges();
     if (rc) {
         tb.innerHTML +=

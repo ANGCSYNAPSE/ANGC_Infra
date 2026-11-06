@@ -4,8 +4,9 @@
 
 <head>
     <meta charset="utf-8" />
-    <title>Nivara Grand | Your Path to Wealth Begins Here!</title>
+    <title>ANGC Infra | Your Path to Wealth Begins Here!</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="format-detection" content="telephone=no">
     <meta content="Turn Land into Legacy - Invest, Rent, and Reap the Rewards of Tomorrow, Your Path to Wealth Begins Here!" name="description" />
     <meta content="Nivara Grand" name="author" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />

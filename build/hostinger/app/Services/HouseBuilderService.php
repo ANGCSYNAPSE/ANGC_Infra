@@ -11,13 +11,13 @@ namespace App\Services;
  * plot sq. yd × sq. ft per sq. yd (9 → a 100 sq. yd plot gives 900 sq. ft a floor).
  * Construction items (balcony, mumty and whatever else the admin adds) either add area to the floors they apply to or
  * carry their own charge. Rooms with fittings (e.g. Washroom): a number per floor, each room with the goods the buyer
- * picks. Construction total = built-up sq. ft × build rate + item charges + options + extras + rooms; the one GST the
- * admin chose applies to that total. Plot cost = sq. yd × the plot rate.
+ * picks. Construction total = built-up sq. ft × build rate + item charges + options + extras + rooms; each GST the
+ * admin added applies to that total. Plot cost = sq. yd × the plot rate.
  */
 class HouseBuilderService
 {
-    /** The GST a project charges: one choice; a pair splits the rate equally. */
-    public const TAX_TYPES = ['igst' => ['IGST'], 'cgst_sgst' => ['CGST', 'SGST'], 'cgst_ugst' => ['CGST', 'UGST']];
+    /** The GST types an admin can add to a project, each with its own rate. */
+    public const TAX_TYPES = ['igst' => 'IGST', 'cgst' => 'CGST', 'sgst' => 'SGST', 'ugst' => 'UGST'];
 
     /** How a construction item is charged (the unit shown beside its value). */
     public const CHARGES = [
@@ -30,6 +30,66 @@ class HouseBuilderService
     public const ITEM_FLOORS = ['all' => 'Every floor', 'ground' => 'Ground floor only', 'upper' => 'Each upper floor', 'top' => 'Top floor only'];
 
     public const CATEGORIES = ['Structure', 'Finishing', 'Electrical & plumbing', 'Site work', 'Approvals & fees', 'Other'];
+
+    /** The Add room dropdowns: room → brand → goods. Starter lists; the admin can pick "Other" and type anything else. */
+    public const ROOM_CATALOGUE = [
+        'Washroom' => [
+            'Jaquar'            => ['Basin tap', 'Shower set', 'Health faucet', 'Wall-hung WC', 'Wash basin', 'Geyser'],
+            'Hindware'          => ['Wall-hung WC', 'Floor-mounted WC', 'Wash basin', 'Basin tap', 'Shower set'],
+            'Cera'              => ['Wall-hung WC', 'Floor-mounted WC', 'Wash basin', 'Basin tap', 'Shower set'],
+            'Parryware'         => ['Wall-hung WC', 'Floor-mounted WC', 'Wash basin', 'Basin tap', 'Shower set'],
+            'Kohler'            => ['Wall-hung WC', 'Wash basin', 'Basin tap', 'Shower set', 'Bathtub'],
+            'Grohe'             => ['Basin tap', 'Shower set', 'Health faucet', 'Concealed cistern'],
+            'Roca'              => ['Wall-hung WC', 'Floor-mounted WC', 'Wash basin', 'Bathtub'],
+        ],
+        'Kitchen' => [
+            'Hafele'            => ['Sink', 'Hob', 'Chimney', 'Soft-close hinges', 'Pull-out basket'],
+            'Hettich'           => ['Soft-close hinges', 'Drawer system', 'Pull-out basket'],
+            'Franke'            => ['Sink', 'Kitchen tap', 'Hob', 'Chimney'],
+            'Carysil'           => ['Sink', 'Kitchen tap'],
+            'Faber'             => ['Chimney', 'Hob', 'Built-in oven'],
+            'Elica'             => ['Chimney', 'Hob'],
+            'Kajaria'           => ['Floor tiles', 'Wall tiles'],
+        ],
+        'Bedroom' => [
+            'Godrej Interio'    => ['Wardrobe', 'Bed', 'Side table', 'Dressing table'],
+            'Hettich'           => ['Wardrobe fittings', 'Soft-close hinges'],
+            'Greenply'          => ['Plywood', 'Laminate'],
+            'Century Ply'       => ['Plywood', 'Laminate'],
+            'Havells'           => ['Ceiling fan', 'Light fittings', 'Switches'],
+            'Asian Paints'      => ['Interior paint', 'Wall texture'],
+        ],
+        'Living room' => [
+            'Kajaria'           => ['Floor tiles', 'Wall tiles'],
+            'Somany'            => ['Floor tiles', 'Wall tiles'],
+            'Havells'           => ['Ceiling fan', 'Light fittings', 'Switches'],
+            'Legrand'           => ['Switches', 'Sockets'],
+            'Asian Paints'      => ['Interior paint', 'Wall texture'],
+            'Berger'            => ['Interior paint', 'Wall texture'],
+        ],
+        'Dining room' => [
+            'Godrej Interio'    => ['Dining table', 'Crockery unit'],
+            'Kajaria'           => ['Floor tiles', 'Wall tiles'],
+            'Havells'           => ['Ceiling fan', 'Light fittings', 'Switches'],
+            'Asian Paints'      => ['Interior paint', 'Wall texture'],
+        ],
+        'Balcony' => [
+            'Kajaria'           => ['Floor tiles', 'Wall tiles'],
+            'Somany'            => ['Floor tiles', 'Wall tiles'],
+            'Jaquar'            => ['Water tap'],
+            'Havells'           => ['Light fittings'],
+        ],
+        'Pooja room' => [
+            'Kajaria'           => ['Floor tiles', 'Wall tiles'],
+            'Havells'           => ['Light fittings', 'Switches'],
+            'Greenply'          => ['Plywood', 'Laminate'],
+        ],
+        'Staircase' => [
+            'Kajaria'           => ['Floor tiles'],
+            'Somany'            => ['Floor tiles'],
+            'Havells'           => ['Light fittings', 'Switches'],
+        ],
+    ];
 
     private const FLOOR_NAMES = ['Ground', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 
@@ -51,7 +111,7 @@ class HouseBuilderService
 
     /**
      * Settings as saved: numbers kept in range, blank names dropped, everything given a stable id (the buyer's choice is
-     * stored by id, so renaming keeps past choices readable). Settings saved before items / a single GST are carried over.
+     * stored by id, so renaming keeps past choices readable). Settings saved before items / GST rows are carried over.
      */
     public static function clean(array $in): array
     {
@@ -59,24 +119,29 @@ class HouseBuilderService
         $id  = static fn ($v, string $p): string => preg_match('/^[a-z0-9_-]{1,40}$/i', (string) $v) ? (string) $v : $p . bin2hex(random_bytes(4));
         $txt = static fn ($v, int $len): string => mb_substr(trim(strip_tags((string) $v)), 0, $len);
 
+        $floorScope = static fn ($floors) => is_array($floors) ? array_values(array_unique(array_map('intval', array_filter($floors, static fn ($f) => is_numeric($f) && $f >= 0 && $f <= 10)))) : null;
         $items = $in['items'] ?? [
             ['id' => 'ibalcony', 'name' => 'Balcony', 'category' => 'Structure', 'charge' => 'area', 'value' => $in['balcony_sqft'] ?? 80, 'floors' => 'upper', 'note' => 'e.g. 20 × 4 = 80'],
             ['id' => 'imumty', 'name' => 'Mumty', 'category' => 'Structure', 'charge' => 'area', 'value' => $in['mumty_sqft'] ?? 0, 'floors' => 'top', 'note' => ''],
         ];
-        [$taxType, $taxRate] = self::taxChoice($in);
 
         $out = [
             'enabled'          => ! empty($in['enabled']),
             'sqft_per_sqyd'    => $num($in['sqft_per_sqyd'] ?? 9, 0, 100) ?: 9.0,
             'build_rate'       => $num($in['build_rate'] ?? 0),
             'max_upper_floors' => (int) $num($in['max_upper_floors'] ?? 3, 0, 10),
-            'tax_type'         => $taxType,
-            'tax_rate'         => $num($taxRate, 0, 100),
+            'taxes'            => [],   // [{type, rate}] — one row per GST type
             'items'            => [],
             'groups'           => [],   // [{id, name, options: [{id, label, price}]}] — the buyer picks one option per group
             'extras'           => [],   // [{id, name, price, max_qty}] — the buyer picks how many
-            'rooms'            => [],   // [{id, name, included, max, extra_price, goods: [{id, name, price, remarks}]}]
+            'rooms'            => [],   // [{id, name, included, max, extra_price, brands: [{id, name, goods: [{id, name, price, remarks}]}]}]
         ];
+        foreach (self::taxRows($in) as $t) {
+            $type = (string) ($t['type'] ?? '');
+            if (isset(self::TAX_TYPES[$type]) && ! in_array($type, array_column($out['taxes'], 'type'), true)) {
+                $out['taxes'][] = ['type' => $type, 'rate' => $num($t['rate'] ?? 0, 0, 100)];
+            }
+        }
         foreach ((array) $items as $i) {
             $name = $txt($i['name'] ?? '', 80);
             if ($name !== '') {
@@ -99,53 +164,75 @@ class HouseBuilderService
                     $opts[] = ['id' => $id($o['id'] ?? '', 'o'), 'label' => $label, 'price' => $num($o['price'] ?? 0)];
                 }
             }
-            $out['groups'][] = ['id' => $id($g['id'] ?? '', 'g'), 'name' => $name, 'options' => $opts];
-        }
-        foreach ((array) ($in['extras'] ?? []) as $e) {
-            $name = $txt($e['name'] ?? '', 100);
-            if ($name !== '') {
-                $out['extras'][] = ['id' => $id($e['id'] ?? '', 'e'), 'name' => $name, 'price' => $num($e['price'] ?? 0),
-                                    'max_qty' => (int) $num($e['max_qty'] ?? 1, 1, 50)];
-            }
+            $out['groups'][] = ['id' => $id($g['id'] ?? '', 'g'), 'name' => $name, 'floors' => $floorScope($g['floors'] ?? null), 'options' => $opts];
         }
         foreach ((array) ($in['rooms'] ?? []) as $r) {
             $name = $txt($r['name'] ?? '', 80);
             if ($name === '') {
                 continue;
             }
-            $goods = [];
-            foreach ((array) ($r['goods'] ?? []) as $g) {
-                $gn = $txt($g['name'] ?? '', 120);
-                if ($gn !== '') {
-                    $goods[] = ['id' => $id($g['id'] ?? '', 'f'), 'name' => $gn, 'price' => $num($g['price'] ?? 0), 'remarks' => $txt($g['remarks'] ?? '', 200)];
+            // Goods saved before brands existed sit under one "Other" brand, keeping their ids.
+            $rawBrands = $r['brands'] ?? (empty($r['goods']) ? [] : [['id' => 'bother', 'name' => 'Other', 'goods' => $r['goods']]]);
+            $brands    = [];
+            foreach ((array) $rawBrands as $b) {
+                $bn = $txt($b['name'] ?? '', 80);
+                if ($bn === '') {
+                    continue;
                 }
+                $goods = [];
+                foreach ((array) ($b['goods'] ?? []) as $g) {
+                    $gn = $txt($g['name'] ?? '', 120);
+                    if ($gn !== '') {
+                        $goods[] = ['id' => $id($g['id'] ?? '', 'f'), 'name' => $gn, 'price' => $num($g['price'] ?? 0), 'remarks' => $txt($g['remarks'] ?? '', 200)];
+                    }
+                }
+                $brands[] = ['id' => $id($b['id'] ?? '', 'b'), 'name' => $bn, 'goods' => $goods];
             }
             $included = (int) $num($r['included'] ?? 1, 0, 20);
-            $out['rooms'][] = ['id' => $id($r['id'] ?? '', 'r'), 'name' => $name, 'included' => $included,
-                               'max' => max($included, (int) $num($r['max'] ?? 3, 0, 20)), 'extra_price' => $num($r['extra_price'] ?? 0), 'goods' => $goods];
+            $out['rooms'][] = ['id' => $id($r['id'] ?? '', 'r'), 'name' => $name, 'floors' => $floorScope($r['floors'] ?? null), 'included' => $included,
+                               'max' => max($included, (int) $num($r['max'] ?? 3, 0, 20)), 'extra_price' => $num($r['extra_price'] ?? 0), 'brands' => $brands];
         }
 
         return $out;
     }
 
-    /** The saved GST choice; settings from when each tax had its own box become the matching type at their combined rate. */
-    private static function taxChoice(array $in): array
+    public static function availableOnFloor(array $item, int $floor, array $rooms = [], array $additions = []): bool
     {
-        if (isset($in['tax_type'])) {
-            return [isset(self::TAX_TYPES[$in['tax_type']]) ? $in['tax_type'] : 'igst', $in['tax_rate'] ?? 0];
+        if (in_array(mb_strtolower(trim($item['name'])), $additions, true)) return true;
+        if (is_array($item['floors'] ?? null) && !in_array($floor, $item['floors'], true)) {
+            return false;
         }
-        $t = array_map('floatval', (array) ($in['taxes'] ?? []));
-        if (($t['igst'] ?? 0) > 0) {
-            return ['igst', $t['igst']];
+        foreach ($rooms as $room) {
+            if (strcasecmp(trim($room['name']), trim($item['name'])) === 0
+                && !self::availableOnFloor($room, $floor, [], $additions)) {
+                return false;
+            }
         }
-        if (($t['ugst'] ?? 0) > 0) {
-            return ['cgst_ugst', ($t['cgst'] ?? 0) + $t['ugst']];
+        return true;
+    }
+
+    /** The saved GST rows; the earlier shapes (a box per tax, or one type with a split rate) become rows. New settings start with IGST. */
+    private static function taxRows(array $in): array
+    {
+        $saved = $in['taxes'] ?? null;
+        if (is_array($saved) && array_is_list($saved)) {
+            return $saved;
         }
-        if (($t['cgst'] ?? 0) + ($t['sgst'] ?? 0) > 0) {
-            return ['cgst_sgst', ($t['cgst'] ?? 0) + ($t['sgst'] ?? 0)];
+        $rows = [];
+        if (is_array($saved)) {
+            foreach ($saved as $type => $rate) {
+                if ((float) $rate > 0) {
+                    $rows[] = ['type' => $type, 'rate' => $rate];
+                }
+            }
+        } elseif (isset($in['tax_type'])) {
+            $types = array_values(array_filter(explode('_', (string) $in['tax_type'])));
+            foreach ($types as $type) {
+                $rows[] = ['type' => $type, 'rate' => (float) ($in['tax_rate'] ?? 0) / count($types)];
+            }
         }
 
-        return ['igst', 0];
+        return $rows ?: [['type' => 'igst', 'rate' => 0]];
     }
 
     /**
@@ -160,14 +247,32 @@ class HouseBuilderService
         $rooms = [];
         foreach ((array) ($s['rooms'] ?? []) as $rid => $floors) {
             foreach ((array) $floors as $f => $list) {
+                $rooms[(string) $rid][(int) $f] = [];   // an empty floor means the buyer wants none there
                 foreach (array_values((array) $list) as $goods) {
                     $rooms[(string) $rid][(int) $f][] = array_values(array_map('strval', array_filter((array) $goods, 'is_scalar')));
                 }
             }
         }
 
+        $floorOptions = [];
+        foreach ((array) ($s['floor_options'] ?? []) as $floor => $choices) {
+            if (is_numeric($floor) && (int) $floor >= 0 && (int) $floor <= 10 && is_array($choices)) {
+                $floorOptions[(int) $floor] = array_map('strval', array_filter($choices, 'is_scalar'));
+            }
+        }
+
+        $floorAdditions = [];
+        foreach ((array) ($s['floor_additions'] ?? []) as $floor => $names) {
+            if (is_numeric($floor) && $floor >= 0 && $floor <= 10 && is_array($names)) {
+                $floorAdditions[(int) $floor] = array_values(array_unique(array_map(
+                    static fn ($name) => mb_strtolower(trim(mb_substr((string) $name, 0, 80))), array_filter($names, 'is_scalar'))));
+            }
+        }
+
         return [
             'floors'     => max(0, (int) ($s['floors'] ?? 0)),
+            'floor_options' => $floorOptions,
+            'floor_additions' => $floorAdditions,
             'options'    => array_map('strval', array_filter((array) ($s['options'] ?? []), 'is_scalar')),
             'extras'     => array_map('intval', array_filter((array) ($s['extras'] ?? []), 'is_numeric')),
             'rooms'      => $rooms,
@@ -240,11 +345,20 @@ class HouseBuilderService
         }
 
         $options = [];
-        foreach ($s['groups'] as $g) {
-            $pick = $sel['options'][$g['id']] ?? '';
-            foreach ($g['options'] as $o) {
-                if ($o['id'] === $pick) {
-                    $options[] = ['group_id' => $g['id'], 'group' => $g['name'], 'option_id' => $o['id'], 'label' => $o['label'], 'price' => $o['price']];
+        // Legacy selections keep their single material charge; new designs choose materials per floor.
+        $choicesByFloor = $sel['floor_options'] === [] ? [-1 => $sel['options']] : $sel['floor_options'];
+        foreach ($choicesByFloor as $floor => $choices) {
+            if ($floor > $upper) {
+                continue;
+            }
+            foreach ($s['groups'] as $g) {
+                if (!self::availableOnFloor($g, max(0, $floor), $s['rooms'], $sel['floor_additions'][max(0, $floor)] ?? [])) continue;
+                $pick = $choices[$g['id']] ?? '';
+                foreach ($g['options'] as $o) {
+                    if ($o['id'] === $pick) {
+                        $options[] = ['group_id' => $g['id'], 'group' => $g['name'], 'option_id' => $o['id'], 'label' => $o['label'], 'price' => $o['price'],
+                            'floor' => $floor >= 0 ? (self::FLOOR_NAMES[$floor] ?? ('Floor ' . $floor)) . ' floor' : ''];
+                    }
                 }
             }
         }
@@ -256,13 +370,20 @@ class HouseBuilderService
             }
         }
 
-        // Rooms: each floor has the included number at least; goods are charged per room they are chosen for.
+        // Rooms: a floor the buyer has not set has the included number, and they can go down to none; goods are charged per room they are chosen for.
         $rooms = [];
         foreach ($s['rooms'] as $r) {
-            $goods = array_column($r['goods'], null, 'id');
+            $goods = [];
+            foreach ($r['brands'] as $brand) {
+                foreach ($brand['goods'] as $g) {
+                    $goods[$g['id']] = $g + ['brand' => $brand['name']];
+                }
+            }
             foreach ($b['floors'] as $f => $floor) {
-                $list  = $sel['rooms'][$r['id']][$f] ?? [];
-                $count = min($r['max'], max($r['included'], count($list)));
+                if (!self::availableOnFloor($r, $f, [], $sel['floor_additions'][$f] ?? [])) continue;
+                $list  = $sel['rooms'][$r['id']][$f] ?? null;
+                $count = $list === null ? $r['included'] : min($r['max'], count($list));
+                $list  = $list ?? [];
                 $added = max(0, $count - $r['included']);
                 $line  = ['room_id' => $r['id'], 'room' => $r['name'], 'floor' => $floor['name'], 'count' => $count, 'added' => $added,
                           'added_total' => round($added * $r['extra_price'], 2), 'chosen' => [], 'total' => 0.0];
@@ -284,11 +405,9 @@ class HouseBuilderService
             + array_sum(array_column($extras, 'total')) + array_sum(array_column($rooms, 'total')), 2);
 
         $taxes = [];
-        $names = self::TAX_TYPES[$s['tax_type']];
-        if ($s['tax_rate'] > 0) {
-            foreach ($names as $name) {
-                $pct = round($s['tax_rate'] / count($names), 3);
-                $taxes[] = ['code' => strtolower($name), 'name' => $name, 'percent' => $pct, 'amount' => round($subtotal * $pct / 100, 2)];
+        foreach ($s['taxes'] as $t) {
+            if ($t['rate'] > 0) {
+                $taxes[] = ['code' => $t['type'], 'name' => self::TAX_TYPES[$t['type']], 'percent' => $t['rate'], 'amount' => round($subtotal * $t['rate'] / 100, 2)];
             }
         }
         $taxTotal = round(array_sum(array_column($taxes, 'amount')), 2);
@@ -312,7 +431,7 @@ class HouseBuilderService
             'taxes'              => $taxes,
             'tax_total'          => $taxTotal,
             'total'              => round($plotCost + $subtotal + $taxTotal, 2),
-            'selection'          => ['floors' => $upper, 'options' => $sel['options'], 'extras' => $sel['extras'], 'rooms' => $sel['rooms'], 'floor_plan' => $sel['floor_plan']],
+            'selection'          => ['floors' => $upper, 'options' => $sel['options'], 'floor_options' => $sel['floor_options'], 'floor_additions' => $sel['floor_additions'], 'extras' => $sel['extras'], 'rooms' => $sel['rooms'], 'floor_plan' => $sel['floor_plan']],
         ];
     }
 }

@@ -53,17 +53,17 @@ class PurchaseGuard
     {
         // A shop plot (land, no building) takes the project's Shop plans when it offers any; otherwise the plot plans.
         if ($purchaseKind === 'plot' && ($plot['plot_kind'] ?? '') === 'shop' && $projectId > 0) {
-            return (new \App\Models\PaymentPlanModel())->activeForProject($projectId, \App\Models\PaymentPlanModel::KIND_SHOP) !== []
+            return (new \App\Models\PaymentPlanModel())->currentForSection($projectId, \App\Models\PaymentPlanModel::KIND_SHOP) !== []
                 ? \App\Models\PaymentPlanModel::KIND_SHOP : $purchaseKind;
         }
         if ($purchaseKind !== 'housing' || ($plot['plot_kind'] ?? '') !== 'shop' || $projectId <= 0) {
             return $purchaseKind;
         }
 
-        // Only Full Payment and Milestone are sold for buildings; a Rental set without either leaves the house plans.
-        $codes = array_column((new \App\Models\PaymentPlanModel())->activeForProject($projectId, \App\Models\PaymentPlanModel::KIND_RENTAL), 'code');
+        // Any offered rental plan selects the rental catalogue, including shared plans.
+        $codes = array_column((new \App\Models\PaymentPlanModel())->currentForSection($projectId, \App\Models\PaymentPlanModel::KIND_RENTAL), 'code');
 
-        return array_intersect($codes, ['full', 'milestone']) !== [] ? \App\Models\PaymentPlanModel::KIND_RENTAL : $purchaseKind;
+        return $codes !== [] ? \App\Models\PaymentPlanModel::KIND_RENTAL : $purchaseKind;
     }
 
     /**

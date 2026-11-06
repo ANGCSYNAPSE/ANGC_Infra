@@ -736,6 +736,19 @@
     0%, 100% { box-shadow: var(--ds-shadow); }
     50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.4), 0 0 20px rgba(220, 38, 38, 0.3); }
 }
+/* Phones: two KPI cards a row, sized down so the figures fit */
+@media (max-width: 767.98px) {
+    .uds-kpi-row { --bs-gutter-x: 10px; --bs-gutter-y: 10px; }
+    .uds-kpi-row .uds-kpi { height: 100%; padding: 14px 12px 0; min-height: 132px; }
+    .uds-kpi-row .uds-kpi-icon { top: 10px; right: 10px; width: 30px; height: 30px; }
+    .uds-kpi-row .uds-kpi-icon svg { width: 14px; height: 14px; }
+    html body.user-portal .uds-kpi-row .uds-kpi-label { font-size: .72rem; padding-right: 34px; min-height: 2.5em; margin-bottom: 6px; }
+    html body.user-portal .uds-kpi-row .uds-kpi-value { font-size: clamp(.95rem, 4.6vw, 1.25rem); }
+    .uds-kpi-row .uds-kpi-sub { font-size: .66rem; padding: 2px 7px; }
+    .uds-kpi-row .uds-kpi-bottom > span { font-size: .64rem !important; padding: 3px 7px !important; }
+    .uds-kpi-row .uds-kpi-bottom > div[style*="flex-wrap"] { gap: 4px !important; }
+    .uds-kpi-row .uds-kpi-bottom > div[style*="flex-wrap"] > div { width: 7px !important; height: 7px !important; }
+}
 </style>
 
 
@@ -1407,10 +1420,10 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
 </script>
 
 <!-- HERO + KPI ROW -->
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4 uds-kpi-row">
 
     <!-- Welcome Hero -->
-    <div class="col-xl-4 col-lg-12 uds-animate uds-d1">
+    <div class="col-xl-4 col-md-8 uds-animate uds-d1">
         <div class="uds-hero h-100">
             <div style="position:relative;z-index:1">
                 <div class="uds-hero-tag">
@@ -1447,7 +1460,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
     ?>
     <?php if ($hasDownline): ?>
     <!-- Total Income -->
-    <div class="col-xl-2 col-lg-6 col-md-6 uds-animate uds-d2" data-live="dash-network">
+    <div class="col-6 col-xl-2 col-md-4 uds-animate uds-d2" data-live="dash-network">
         <div class="uds-card h-100" style="border-top:3px solid var(--ds-blue)">
             <div class="uds-kpi">
                 <div class="uds-kpi-icon" style="background:var(--ds-blue-soft)">
@@ -1488,7 +1501,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
     </div>
 
     <!-- Withdrawn -->
-    <div class="col-xl-2 col-lg-6 col-md-6 uds-animate uds-d3">
+    <div class="col-6 col-xl-2 col-md-4 uds-animate uds-d3">
         <div class="uds-card h-100" style="border-top:3px solid var(--ds-red)">
             <div class="uds-kpi">
                 <div class="uds-kpi-icon" style="background:var(--ds-red-soft)">
@@ -1533,7 +1546,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
         }
         $unitsValue = $unitsMixed ? 0 : (int) $unitsRaw;
     ?>
-    <div class="col-xl-2 col-lg-6 col-md-6 uds-animate uds-d4">
+    <div class="<?= $hasDownline ? 'col-6' : 'col-12' ?> col-xl-2 col-md-4 uds-animate uds-d4">
         <div class="uds-card h-100" style="border-top:3px solid var(--ds-teal)">
             <div class="uds-kpi">
                 <div class="uds-kpi-icon" style="background:var(--ds-teal-soft)">
@@ -1565,7 +1578,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
 
     <?php if ($hasDownline): ?>
     <!-- Verified Members -->
-    <div class="col-xl-2 col-lg-6 col-md-6 uds-animate uds-d5">
+    <div class="col-6 col-xl-2 col-md-4 uds-animate uds-d5">
         <div class="uds-card h-100" style="border-top:3px solid var(--ds-green)">
             <div class="uds-kpi">
                 <div class="uds-kpi-icon" style="background:var(--ds-green-soft)">

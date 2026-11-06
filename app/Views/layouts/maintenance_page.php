@@ -17,7 +17,7 @@ if (function_exists('service')) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Under Maintenance | Nivara Grand</title>
+    <title>Under Maintenance | ANGC Infra</title>
     <meta name="description" content="Nivara Grand is currently undergoing scheduled maintenance. We'll be back shortly.">
     <?= view('layouts/_favicon') ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -101,6 +101,21 @@
         .btn-modal-submit{padding:10px 24px;border-radius:8px;border:none;font-size:13.5px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;background:var(--wd-text);color:#fff;}
         .btn-modal-submit:hover{background:#374151;}
         @media(max-width:768px){.wd-hero{padding:24px 16px 72px;}.wd-stats-row{padding:0 16px;}.wd-body{padding:24px 16px 40px;}.modal-info-strip{flex-direction:column;}.modal-info-cell{border-right:none;border-bottom:1px solid var(--wd-border);}}
+
+        html body #withdrawaltable_wrapper .wd-table-toolbar { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; }
+        html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_length,
+        html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_filter { float:none !important; padding:0 !important; margin:0 !important; }
+        html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_length { flex:0 0 auto; }
+        html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_filter { flex:0 1 220px; min-width:0; }
+        html body #withdrawaltable_wrapper .wd-table-toolbar label { display:flex !important; align-items:center; gap:6px; margin:0; white-space:nowrap; }
+        html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_filter label { width:100%; }
+        html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_filter input { width:100% !important; min-width:0; max-width:none !important; margin:0 !important; box-sizing:border-box; }
+        @media(max-width:480px) {
+            html body #withdrawaltable_wrapper .wd-table-toolbar { gap:8px; padding:12px 8px; }
+            html body #withdrawaltable_wrapper .wd-table-toolbar label { font-size:11px; gap:4px; }
+            html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_length select { width:48px !important; min-width:48px; padding:6px 4px !important; margin:0; }
+            html body #withdrawaltable_wrapper .wd-table-toolbar .dataTables_filter input { padding:7px 8px; font-size:11px; }
+        }
     </style>
 </head>
 <body>
@@ -358,11 +373,21 @@ wdAjaxForm('adminProcessForm', 'adminProcessModal', function (form) {
     return {text: 'Withdrawal request approved and moved to Approved Withdrawals.', type: 'success'};
 });
 $(document).ready(function(){
-    $('#withdrawaltable').DataTable({
+    const withdrawalMobile = window.matchMedia('(max-width: 767.98px)');
+    const withdrawalTable = $('#withdrawaltable').DataTable({
+        dom:'<"wd-table-toolbar"lf>rt<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
         autoWidth: false,
-        lengthMenu:[[10,25,50,100,-1],[10,25,50,100,"All"]],
-        pageLength:25, processing:true, responsive:false,
+        lengthMenu:[[5,10,25,50,100,-1],[5,10,25,50,100,"All"]],
+        pageLength:withdrawalMobile.matches ? 5 : 10,
+        drawCallback:function(){
+            const api = this.api();
+            const pagination = api.table().container().querySelector('.dataTables_paginate');
+            if (pagination) pagination.classList.toggle('wd-pagination-hidden', api.page.info().pages <= 1);
+        }, processing:true, responsive:false,
         language:{search:'',searchPlaceholder:'Search requests…',info:'Showing _START_–_END_ of _TOTAL_'},
+    });
+    withdrawalMobile.addEventListener('change', event => {
+        withdrawalTable.page.len(event.matches ? 5 : 10).draw();
     });
     $(document).on('click','.download-button',function(){
         window.location.href='<?= base_url('withdrawals/generateInvoicePdf/') ?>'+$(this).data('id');

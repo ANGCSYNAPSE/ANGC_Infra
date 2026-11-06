@@ -161,6 +161,11 @@
         .pp-btn-ghost:hover { background: var(--pp-border) !important; }
         .pp-btn-primary { background: var(--pp-accent) !important; border-color: var(--pp-accent) !important; color: #fff !important; }
         .pp-btn-primary:hover { background: var(--pp-accent-hover) !important; border-color: var(--pp-accent-hover) !important; }
+
+        #canvas-container.canvas-container { overflow:auto !important; min-width:0; min-height:0; cursor:grab; scrollbar-width:none; -ms-overflow-style:none; touch-action:pan-x pan-y; }
+        #canvas-container.canvas-container::-webkit-scrollbar { display:none; width:0; height:0; }
+        #canvas-container .tree-wrapper { width:max-content; min-width:100%; box-sizing:border-box; }
+        #canvas-container.is-panning, #canvas-container.is-panning * { cursor:grabbing !important; user-select:none; }
     </style>
     <!-- Config js -->
     <script src="<?= base_url('assets/js/config.js?v=20261026');?>"></script>
@@ -243,7 +248,7 @@
                             </header>
 
                             <!-- Canvas area for the tree -->
-                            <main class="flex-grow-1 overflow-auto canvas-container position-relative" id="canvas-container">
+                            <main class="flex-grow-1 overflow-auto canvas-container position-relative" id="canvas-container" tabindex="0" aria-label="Team tree. Drag or scroll to explore your team.">
                                 <div class="tree-wrapper">
                                     <div class="tree" id="tree-root">
                                         <div class="d-flex flex-column align-items-center justify-content-center p-5 text-muted h-100 mt-5">
@@ -621,6 +626,7 @@
         });
     </script>
 
+<script src="<?= base_url('assets/js/team-tree-pan.js') ?>"></script>
 </body>
 
 </html>

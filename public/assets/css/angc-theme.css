@@ -679,8 +679,7 @@ html body .breadcrumb-item + .breadcrumb-item::before { color: #a0a0a0 !importan
 html body :is(.breadcrumb, .pp-breadcrumb, .wd-breadcrumb, .ph-breadcrumb, .rf-breadcrumb, .st-breadcrumb, .ng-crumbs) a:hover { color: #4a4a4f !important; }
 
 @media (max-width: 575.98px) {
-  /* stat cards one per row so amounts like ₹1,26,630.00 are never cut */
-  html body :is(.pp-stats-row, .wd-stats-row) { grid-template-columns: 1fr !important; gap: 10px !important; margin-bottom: 16px !important; }
+  html body :is(.pp-stats-row, .wd-stats-row) { margin-bottom: 16px !important; }
   /* table toolbar (team / income / rank pages; some use ids, some classes): Print + page size on one line, search full width under it */
   html body :is(#pp-dt-toolbar, .pp-dt-toolbar) { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 10px; padding: 12px 14px !important; }
   html body :is(#pp-dt-toolbar-left, .pp-dt-toolbar-left) { display: flex !important; justify-content: space-between; align-items: center; gap: 10px; width: 100%; flex-wrap: nowrap; }
@@ -709,8 +708,10 @@ html body #sidebar-menu .side-menu > li > a > :first-child:is(.gs-tile, i, svg, 
 /* Tables below 1200px (assets/js/angc-dt-mobile.js): key columns stay, the rest folds into a tap-to-expand row.
    :not(#ng-x) gives ID weight, since several pages style their tables by id (#withdrawaltable td {...}). */
 html body table.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr > td.dtr-control { position: relative; padding-left: 40px !important; cursor: pointer; }
-html body table.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr > td.dtr-control::before { content: "" !important; position: absolute; left: 10px; top: 50% !important; transform: translateY(-50%) !important; margin: 0 !important; width: 22px; height: 22px; border-radius: 50%; border: 0; box-shadow: none; /* the sign is two centred bars: a font glyph sits off-centre */ background: linear-gradient(#fff, #fff) center / 10px 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 10px no-repeat, #141416 !important; }
-html body table.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr.parent > td.dtr-control::before { content: "" !important; background: linear-gradient(#fff, #fff) center / 10px 2px no-repeat, #8e8e93 !important; }
+/* The heading starts where the text under it starts: past the plus icon. The first column on show may not be the first in the table, as folded ones are hidden. */
+html body table.dataTable:not(#ng-x).dtr-inline.collapsed > thead > tr > th:not([style*="display: none"]):not(th:not([style*="display: none"]) ~ th) { padding-left: 40px !important; }
+html body table.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr > td.dtr-control::before { content: "" !important; position: absolute; left: 12px !important; top: 50% !important; transform: translateY(-50%) !important; margin: 0 !important; width: 18px !important; height: 18px !important; border-radius: 50%; border: 0; box-shadow: none; /* the sign is two centred bars: a font glyph sits off-centre */ background: linear-gradient(#fff, #fff) center / 8px 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 8px no-repeat, #141416 !important; }
+html body table.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr.parent > td.dtr-control::before { content: "" !important; background: linear-gradient(#fff, #fff) center / 8px 2px no-repeat, #8e8e93 !important; }
 html body table.dataTable:not(#ng-x).dtr-inline.collapsed > tbody > tr > td.dataTables_empty::before { display: none; }
 html body table.dataTable:not(#ng-x) > tbody > tr.child, table.dataTable > tbody > tr.child:hover { background: #fafafb !important; }
 html body table.dataTable:not(#ng-x) > tbody > tr.child > td.child { padding: 4px 14px 10px !important; white-space: normal !important; }
@@ -749,3 +750,58 @@ html body table.dataTable:not(#ng-x).dtr-inline.collapsed { width: 100% !importa
   body:not(.user-portal) .navbar-custom .logo-box .logo-lg img { height: 30px !important; width: auto; filter: none !important; }
   body:not(.user-portal) .navbar-custom .topbar-left-actions { padding-left: 0; margin: 0; border: 0 !important; }
 }
+
+/* Phones: no breadcrumb trail, the page title is enough */
+@media (max-width: 767.98px) {
+  html body :is(.breadcrumb, .pp-breadcrumb, .wd-breadcrumb, .ph-breadcrumb, .rf-breadcrumb, .st-breadcrumb, .ng-crumbs) { display: none !important; }
+}
+
+/* ── Sheets that are not DataTables (DataTables fold their columns instead, see angc-dt-mobile.js) ── */
+/* A wide sheet always scrolls inside its own box instead of being cut off */
+:is(.content-page, .modal) .table-responsive { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  table.ng-stack:not(.dataTable) :is(th, td) { white-space: nowrap; }
+}
+/* Phones: each row becomes a card of "heading: value" lines, so nothing needs sideways scrolling */
+@media (max-width: 767.98px) {
+  table.ng-stack:not(.dataTable), table.ng-stack:not(.dataTable) :is(tbody, tfoot, tr, td) { display: block; width: 100% !important; min-width: 0 !important; border: 0; }
+  table.ng-stack:not(.dataTable) thead { display: none; }
+  table.ng-stack:not(.dataTable) tbody tr { background: #fff; border: 1px solid #e8e8ec; border-radius: 12px; padding: 4px 12px; margin-bottom: 10px; }
+  table.ng-stack:not(.dataTable) tfoot tr { padding: 4px 12px; }
+  table.ng-stack:not(.dataTable) td { padding: 8px 0 !important; border-bottom: 1px solid #f1f1f4 !important; text-align: right !important; white-space: normal !important; overflow-wrap: anywhere; overflow: hidden; }
+  table.ng-stack:not(.dataTable) tr > td:last-child { border-bottom: 0 !important; }
+  table.ng-stack:not(.dataTable) td[data-label]::before { content: attr(data-label); float: left; max-width: 45%; margin-right: 10px; text-align: left; font-family: var(--bs-body-font-family, sans-serif); font-size: .68rem; font-weight: 600; line-height: 1.6; letter-spacing: .03em; text-transform: uppercase; color: #8a8a8f; }
+  table.ng-stack:not(.dataTable) td:empty, table.ng-stack:not(.dataTable) td[data-label="#"] { display: none; }  /* the row number means nothing on a card */
+  table.ng-stack:not(.dataTable) td[colspan] { text-align: center !important; }
+  table.ng-stack:not(.dataTable) td > .d-flex { justify-content: flex-end; }
+  table.ng-stack:not(.dataTable) td > :is(div, p, small, span) { max-width: 100%; }
+}
+
+/* Compact two-column stat cards on phones, on every page that has them. Amounts wrap rather than get cut; an odd last card takes the full row. */
+@media (max-width:767.98px) {
+  html body :is(.ph-stats-row, .wd-stats-row, .rf-stats, .pp-stats-row, .pp-stat-grid) { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
+  html body :is(.ph-stats-row, .wd-stats-row, .rf-stats, .pp-stats-row, .pp-stat-grid) > :last-child:nth-child(odd) { grid-column:1 / -1; }
+  html body :is(.ph-stat, .wd-stat, .rf-stat, .pp-stat-card, .pp-stat) { min-width:0; padding:12px !important; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:8px !important; border-radius:16px !important; }
+  html body :is(.ph-stat, .wd-stat, .rf-stat, .pp-stat-card, .pp-stat) > div { min-width:0; max-width:100%; }
+  html body :is(.ph-stat-icon, .wd-stat-icon, .rf-stat-ico, .pp-stat-icon) { width:32px !important; height:32px !important; font-size:16px !important; border-radius:10px !important; }
+  html body :is(.ph-stat-label, .wd-stat-label, .rf-stat-lbl, .pp-stat-label) { font-size:10px !important; line-height:1.4 !important; letter-spacing:.2px; white-space:normal !important; overflow-wrap:anywhere; }
+  html body :is(.ph-stat-value, .wd-stat-value, .rf-stat-val, .pp-stat-value) { font-size:clamp(15px,4.2vw,18px) !important; line-height:1.35 !important; white-space:normal !important; overflow-wrap:anywhere; }
+  html body :is(.ph-stat-value, .wd-stat-value, .rf-stat-val, .pp-stat-value) small { font-size:11px !important; }
+}
+
+/* Withdrawal pagination is only useful when filtered results span multiple pages. */
+html body #withdrawaltable_wrapper .wd-pagination-hidden { display:none !important; }
+html body #withdrawaltable_wrapper .pagination { display:flex; flex-wrap:wrap; gap:8px; }
+html body #withdrawaltable_wrapper .page-link { margin:0 !important; }
+
+/* Phones: page wrappers add no side or bottom padding of their own; the page's 10px gutter is the only one */
+@media (max-width: 767.98px) {
+  html body :is(.rf-body, .st-body, .wd-body) { padding-left: 0 !important; padding-right: 0 !important; padding-bottom: 0 !important; }
+  html body .pf-body { padding-left: 10px !important; padding-right: 10px !important; padding-bottom: 0 !important; }  /* profile pages sit outside that gutter, so they carry the same 10px */
+  html body .wd-stats-row { padding-left: 0 !important; padding-right: 0 !important; }
+}
+
+/* No sort arrows on any sheet heading (tapping a heading still sorts); the room they kept is given back to the words */
+html body table.dataTable:not(#ng-x) > thead > tr > :is(th, td):is(.sorting, .sorting_asc, .sorting_desc, .sorting_asc_disabled, .sorting_desc_disabled)::before,
+html body table.dataTable:not(#ng-x) > thead > tr > :is(th, td):is(.sorting, .sorting_asc, .sorting_desc, .sorting_asc_disabled, .sorting_desc_disabled)::after { display: none !important; content: none !important; }
+html body table.dataTable:not(#ng-x) > thead > tr > :is(th, td):is(.sorting, .sorting_asc, .sorting_desc, .sorting_asc_disabled, .sorting_desc_disabled) { background-image: none !important; padding-right: 12px !important; }

@@ -15,7 +15,11 @@
                 padding:2px 8px; border-radius:20px; }
 .pp-ver       { font-size:.7rem; color:#6c757d; }
 /* disabled plan: its name and fields fade; Enable / Delete and the badge stay clear */
-.pp-off .pp-body, .pp-off .pp-head h5, .pp-off .pp-code, .pp-off .pp-ver, .pp-off .pp-hist { opacity:.55; }
+.pp-off .pp-body > :not(.pp-pcard-foot), .pp-off .pp-pcard-foot > :not(.pp-enable):not(.pp-delete), .pp-off .pp-head h5, .pp-off .pp-code, .pp-off .pp-ver, .pp-off .pp-hist { opacity:.55; }
+.pp-off .pp-enable { color:#fff; background:#15803d; border-color:#15803d; font-weight:700; }
+.pp-off .pp-enable:hover, .pp-off .pp-enable:focus-visible { color:#fff; background:#166534; border-color:#166534; }
+.pp-off .pp-delete { color:#fff; background:#dc2626; border-color:#dc2626; font-weight:700; }
+.pp-off .pp-delete:hover, .pp-off .pp-delete:focus-visible { color:#fff; background:#b91c1c; border-color:#b91c1c; }
 .pp-off .pp-head .badge { background:#6c757d !important; color:#fff; }
 .pp-body      { padding:16px 18px; }
 .pp-grid      { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; }
@@ -224,7 +228,7 @@ $stageEditor = static function (array $items): string {
                             </select>
                         </form>
                         <div class="pp-toolbar-kind">
-                            <?php foreach (['plot' => 'Plots', 'housing' => 'Houses', 'rental' => 'Rental', 'shop' => 'Shops'] as $tk => $tl): ?>
+                            <?php foreach (['plot' => 'Plots', 'housing' => 'Houses', 'shop' => 'Shops'] as $tk => $tl): ?>
                             <a href="<?= site_url('settings/paymentplans?project=' . (int) $projectId . ($tk !== 'plot' ? '&kind=' . $tk : '')) ?>" class="<?= $kind === $tk ? 'active' : '' ?>" <?= $kind === $tk ? 'aria-current="page"' : '' ?>><?= $tl ?></a>
                             <?php endforeach; ?>
                         </div>
@@ -355,6 +359,7 @@ $stageEditor = static function (array $items): string {
                         </div>
 
                         <div class="pp-modal-body">
+                            <?= view('settings/_payment_plan_sections', ['sectionKind' => $kind]) ?>
                             <section class="pp-msect">
                                 <h6><span class="pp-step">1</span> Basics</h6>
                                 <div class="pp-grid">
@@ -381,7 +386,7 @@ $stageEditor = static function (array $items): string {
                                         <input type="text" name="subtitle" placeholder="<?= $rt('e.g. 6 instalments', 'e.g. Monthly rent') ?>">
                                     </div>
                                     <div class="pp-f">
-                                        <label>Offered?</label>
+                                        <label>Offered in this section?</label>
                                         <select name="is_active">
                                             <option value="1">Yes</option>
                                             <option value="0" selected>Not yet</option>
@@ -534,16 +539,17 @@ $stageEditor = static function (array $items): string {
                     <?php
                     // Submits the card's own form to the delete action (forms cannot nest), after the confirm popup (data-pp-confirm).
                     $deleteBtn = static fn (array $p): string => '<button type="submit" formaction="' . site_url('settings/paymentplans/delete') . '" formnovalidate'
-                        . ' class="btn btn-sm btn-outline-danger ms-2" data-pp-confirm="delete" data-pp-title="' . esc('Delete ' . $p['label'] . '?', 'attr') . '"'
+                        . ' class="btn btn-sm btn-outline-danger ms-2 pp-delete" data-pp-confirm="delete" data-pp-title="' . esc('Delete ' . $p['label'] . '?', 'attr') . '"'
                         . ' data-pp-text="Members will no longer be offered it. Purchases already made under it are not changed. You can add it back later with Add a plan.">'
                         . '<i class="fas fa-trash-alt"></i> Delete</button>';
                     // Compact card head: name, code, version, status and the plan's own % off.
-                    $cardHead = static function (array $p, array $t): string {
+                    $cardHead = static function (array $p, array $t) use ($kind): string {
                         $off = (float) ($t['percent_off'] ?? 0);
                         return '<div class="pp-head"><div class="pp-pcard-title"><h5>' . esc($p['label']) . '</h5>'
                             . '<div class="pp-pcard-meta"><span class="pp-code">' . esc($p['code']) . '</span><span class="pp-ver">v' . (int) $p['version'] . '</span>'
                             . ((int) $p['is_active'] === 1 ? '<span class="pp-state on">Offered</span>' : '<span class="pp-state">Hidden</span>') . '</div></div>'
-                            . ($off > 0 ? '<span class="pp-off-pill">' . (+round($off, 2)) . '% OFF</span>' : '') . '</div>';
+                            . '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-left:auto;">' . view('settings/_payment_plan_sections', ['sectionPlan' => $p, 'sectionKind' => $kind])
+                            . ($off > 0 ? '<span class="pp-off-pill">' . (+round($off, 2)) . '% OFF</span>' : '') . '</div></div>';
                     };
                     // More settings popup: header and footer (the popup holds the rest of the card's own form).
                     $dialogHead = static fn (array $p): string => '<div class="pp-modal-head"><div class="pp-modal-ico"><i class="fas fa-sliders-h"></i></div>'
@@ -556,9 +562,10 @@ $stageEditor = static function (array $items): string {
                     $toggleBtn = static fn (array $p): string => ((int) $p['is_active'] === 1
                         ? '<button type="submit" formaction="' . site_url('settings/paymentplans/toggle') . '" formnovalidate class="btn btn-sm btn-outline-secondary ms-auto"'
                             . ' data-pp-confirm="disable" data-pp-title="' . esc('Disable ' . $p['label'] . '?', 'attr') . '"'
-                            . ' data-pp-text="Members will not see this plan until you enable it again. Nothing is deleted."><i class="fas fa-eye-slash"></i> Disable</button>'
-                        : '<button type="submit" formaction="' . site_url('settings/paymentplans/toggle') . '" formnovalidate class="btn btn-sm btn-outline-success ms-auto"><i class="fas fa-eye"></i> Enable</button>');
+                            . ' data-pp-text="Members will not see this plan in this section until you enable it again. Other sections are unchanged."><i class="fas fa-eye-slash"></i> Disable</button>'
+                        : '<button type="submit" formaction="' . site_url('settings/paymentplans/toggle') . '" formnovalidate class="btn btn-sm btn-outline-success ms-auto pp-enable"><i class="fas fa-eye"></i> Enable</button>');
                     foreach ($plans as $plan):
+                        $plan['is_active'] = \App\Models\PaymentPlanModel::offeredInSection($plan, $kind) ? 1 : 0;
                         $t  = json_decode((string) $plan['terms'], true) ?: [];
                         $el = json_decode((string) $plan['eligibility'], true) ?: [];
                         $dp = $t['down_payment'] ?? ['type' => 'none'];
@@ -604,7 +611,7 @@ $stageEditor = static function (array $items): string {
                                 </div>
                                 <?php if ($isHouseTab): ?>
                                 <div class="pp-f">
-                                    <label>Offered?</label>
+                                    <label>Offered in this section?</label>
                                     <select name="is_active">
                                         <option value="1" <?= ((int) $plan['is_active']) === 1 ? 'selected' : '' ?>>Yes</option>
                                         <option value="0" <?= ((int) $plan['is_active']) === 0 ? 'selected' : '' ?>>No</option>
@@ -714,7 +721,7 @@ $stageEditor = static function (array $items): string {
                                     <input type="text" name="dp_setting_key" value="<?= esc($dp['key'] ?? '') ?>">
                                 </div>
                                 <div class="pp-f pp-f-offered">
-                                    <label>Offered?</label>
+                                    <label>Offered in this section?</label>
                                     <select name="is_active">
                                         <option value="1" <?= ((int) $plan['is_active']) === 1 ? 'selected' : '' ?>>Yes</option>
                                         <option value="0" <?= ((int) $plan['is_active']) === 0 ? 'selected' : '' ?>>No</option>

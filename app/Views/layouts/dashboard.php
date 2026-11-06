@@ -292,6 +292,18 @@
 .ds-animate { animation: ds-fade-up .35s ease both; }
 .ds-d1{animation-delay:.04s} .ds-d2{animation-delay:.08s} .ds-d3{animation-delay:.12s}
 .ds-d4{animation-delay:.16s} .ds-d5{animation-delay:.20s} .ds-d6{animation-delay:.24s}
+/* Phones: two KPI cards a row, sized down so the figures fit, every card in a row the same height */
+@media (max-width: 767.98px) {
+    .ds-kpi-row { --bs-gutter-x: 10px; --bs-gutter-y: 10px; }
+    .ds-kpi-row .ds-card, .ds-kpi-row .ds-kpi { height: 100%; }
+    .ds-kpi-row .ds-kpi { padding: 14px 12px 0; min-height: 128px; }
+    .ds-kpi-row .ds-kpi-icon { top: 10px; right: 10px; width: 30px; height: 30px; }
+    .ds-kpi-row .ds-kpi-icon svg { width: 14px; height: 14px; }
+    .ds-kpi-row .ds-kpi-label { font-size: .62rem; padding-right: 34px; min-height: 2.4em; margin-bottom: 6px; }
+    .ds-kpi-row .ds-kpi-value { font-size: 1.3rem; }
+    .ds-kpi-row .ds-kpi-value.sm { font-size: 1rem; }
+    .ds-kpi-row .ds-kpi-sub { font-size: .64rem; padding: 2px 7px; }
+}
 </style>
 
 
@@ -452,10 +464,10 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
 <?php endif; ?>
 
 <!-- KPI CARDS -->
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4 ds-kpi-row">
 
     <!-- Plots Available -->
-    <div class="col-xl-2 col-lg-4 col-md-6 ds-animate ds-d1">
+    <div class="col-6 col-xl-2 col-lg-4 col-md-6 ds-animate ds-d1">
         <div class="ds-card" style="border-top:3px solid var(--ds-blue)">
             <div class="ds-kpi">
                 <div class="ds-kpi-icon" style="background:var(--ds-blue-soft)">
@@ -488,7 +500,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
     </div>
 
     <!-- Plots Sold -->
-    <div class="col-xl-2 col-lg-4 col-md-6 ds-animate ds-d2">
+    <div class="col-6 col-xl-2 col-lg-4 col-md-6 ds-animate ds-d2">
         <div class="ds-card" style="border-top:3px solid var(--ds-green)">
             <div class="ds-kpi">
                 <div class="ds-kpi-icon" style="background:var(--ds-green-soft)">
@@ -517,7 +529,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
     </div>
 
     <!-- Commission -->
-    <div class="col-xl-2 col-lg-4 col-md-6 ds-animate ds-d3">
+    <div class="col-6 col-xl-2 col-lg-4 col-md-6 ds-animate ds-d3">
         <div class="ds-card" style="border-top:3px solid var(--ds-amber)">
             <div class="ds-kpi">
                 <div class="ds-kpi-icon" style="background:var(--ds-amber-soft)">
@@ -543,7 +555,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
     </div>
 
     <!-- Withdrawals -->
-    <div class="col-xl-2 col-lg-4 col-md-6 ds-animate ds-d4">
+    <div class="col-6 col-xl-2 col-lg-4 col-md-6 ds-animate ds-d4">
         <div class="ds-card" style="border-top:3px solid var(--ds-red)">
             <div class="ds-kpi">
                 <div class="ds-kpi-icon" style="background:var(--ds-red-soft)">
@@ -565,7 +577,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
     </div>
 
     <!-- Team Volume -->
-    <div class="col-xl-2 col-lg-4 col-md-6 ds-animate ds-d5">
+    <div class="col-6 col-xl-2 col-lg-4 col-md-6 ds-animate ds-d5">
         <div class="ds-card" style="border-top:3px solid var(--ds-teal)">
             <div class="ds-kpi">
                 <div class="ds-kpi-icon" style="background:var(--ds-teal-soft)">
@@ -586,7 +598,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
     </div>
 
     <!-- Members -->
-    <div class="col-xl-2 col-lg-4 col-md-6 ds-animate ds-d6">
+    <div class="col-6 col-xl-2 col-lg-4 col-md-6 ds-animate ds-d6">
         <div class="ds-card" style="border-top:3px solid var(--ds-indigo)">
             <div class="ds-kpi">
                 <div class="ds-kpi-icon" style="background:var(--ds-indigo-soft)">

@@ -444,7 +444,48 @@
             .ph-stat { padding: 14px 16px; }
             .ph-body { padding: 16px 0 32px; }
         }
-    </style>
+    
+        /* Sorting remains available by heading; hide decorative arrows that escape folded columns. */
+        html body #purchaseHistoryTable.dataTable > thead > tr > th::before,
+        html body #purchaseHistoryTable.dataTable > thead > tr > th::after { display:none !important; content:none !important; }
+        html body #purchaseHistoryTable_wrapper .ph-table-toolbar { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+        html body #purchaseHistoryTable_wrapper .ph-table-toolbar .dataTables_length,
+        html body #purchaseHistoryTable_wrapper .ph-table-toolbar .dataTables_filter { float:none !important; margin:0 !important; padding:0 !important; }
+        html body #purchaseHistoryTable_wrapper .ph-table-toolbar .dataTables_length { flex:0 0 auto; }
+        html body #purchaseHistoryTable_wrapper .ph-table-toolbar .dataTables_filter { flex:0 1 220px; min-width:0; }
+        html body #purchaseHistoryTable_wrapper .ph-table-toolbar label { display:flex !important; align-items:center; gap:6px; margin:0; white-space:nowrap; }
+        html body #purchaseHistoryTable_wrapper .ph-table-toolbar .dataTables_filter label { width:100%; }
+        html body #purchaseHistoryTable_wrapper .ph-table-toolbar .dataTables_filter input { width:100% !important; min-width:0; max-width:none !important; margin:0 !important; box-sizing:border-box; }
+        html body #purchaseHistoryTable_wrapper .ph-table-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-top:16px; }
+        html body #purchaseHistoryTable_wrapper .ph-table-footer .dataTables_info,
+        html body #purchaseHistoryTable_wrapper .ph-table-footer .dataTables_paginate { margin:0 !important; padding:0 !important; }
+        html body #purchaseHistoryTable_wrapper .pagination { display:flex; flex-wrap:wrap; gap:8px; margin:0 !important; }
+        html body #purchaseHistoryTable_wrapper .page-link { margin:0 !important; }
+        html body #purchaseHistoryTable_wrapper .ph-pagination-hidden { display:none !important; }
+        @media(max-width:767.98px) {
+            html body #purchaseHistoryTable_wrapper .ph-table-toolbar { gap:8px; }
+            html body #purchaseHistoryTable_wrapper .ph-table-toolbar label { font-size:11px; gap:4px; }
+            html body #purchaseHistoryTable_wrapper .ph-table-toolbar .dataTables_length select { width:48px !important; min-width:48px; padding:6px 4px !important; margin:0; }
+            html body #purchaseHistoryTable_wrapper .ph-table-toolbar .dataTables_filter input { padding:7px 8px; font-size:11px; }
+        }
+
+        #phSaleDetailsDialog { width:min(760px,96vw); max-height:90dvh; padding:0; border:0; border-radius:16px; color:var(--ph-text); background:#fff; box-shadow:0 20px 60px #0004; }
+        #phSaleDetailsDialog::backdrop { background:#0f172a88; }
+        #phSaleDetailsDialog .ph-details-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px; border-bottom:1px solid var(--ph-border); }
+        #phSaleDetailsDialog h5 { margin:0; font-size:17px; }
+        #phSaleDetailsBody { padding:16px; }
+        #phSaleDetailsDialog .ph-sale-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
+        #phSaleDetailsDialog .ph-summary-field { min-width:0; display:flex; flex-direction:column; gap:5px; overflow-wrap:anywhere; font-size:13px; }
+        #phSaleDetailsDialog .ph-summary-field > small { color:var(--ph-muted); font-size:10px; text-transform:uppercase; }
+        #phSaleDetailsDialog .ph-child-meta { flex-wrap:wrap; line-height:1.5; }
+        #phSaleDetailsDialog .ph-child-table, #phSaleDetailsDialog .ph-child-table tbody { display:block; width:100%; border:0; overflow:visible; }
+        #phSaleDetailsDialog .ph-child-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+        #phSaleDetailsDialog .ph-child-table tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:14px; margin-bottom:12px; border:1px solid var(--ph-border); border-radius:12px; }
+        #phSaleDetailsDialog .ph-child-table tbody td { display:flex; flex-direction:column; gap:6px; min-width:0; padding:0; border:0; text-align:left !important; white-space:normal; overflow-wrap:anywhere; }
+        #phSaleDetailsDialog .ph-child-table tbody td::before { content:attr(data-label); color:var(--ph-muted); font-size:10px; text-transform:uppercase; }
+        #phSaleDetailsDialog .ph-child-table tbody td:last-child { grid-column:1 / -1; }
+        #phSaleDetailsDialog .ph-child-table .btn-detail { min-height:36px; }
+</style>
 </head>
 
 <body>
@@ -1325,12 +1366,71 @@
         if (err && window.gsAlert) gsAlert(err, 'danger');
     })();
 
+    function phOpenSaleDetails(row) {
+        const tr = $(row.node());
+        const template = document.getElementById(tr.data('child'));
+        const html = template ? template.innerHTML : '<p>No payment details available.</p>';
+        if (!window.matchMedia('(max-width: 1199.98px)').matches) {
+            if (!row.child.isShown()) {
+                row.child($('<div class="ph-child-wrap"></div>').html(html)).show();
+                tr.addClass('shown');
+            }
+            return row.child();
+        }
+        let dialog = document.getElementById('phSaleDetailsDialog');
+        if (!dialog) {
+            dialog = document.createElement('dialog');
+            dialog.id = 'phSaleDetailsDialog';
+            dialog.setAttribute('aria-labelledby', 'phSaleDetailsTitle');
+            dialog.innerHTML = '<div class="ph-details-head"><h5 id="phSaleDetailsTitle">Sale details</h5><button type="button" class="btn-close" data-ph-details-close aria-label="Close"></button></div><div id="phSaleDetailsBody"></div>';
+            document.body.appendChild(dialog);
+            dialog.addEventListener('click', event => {
+                if (event.target === dialog || event.target.closest('[data-ph-details-close]')) dialog.close();
+            });
+            // Leave the top layer before existing View/TDS/refund actions open their own modal.
+            dialog.addEventListener('click', event => {
+                if (event.target.closest('.action-button, .tds-btn, .ph-refund-btn, .ph-reapply-btn, .ph-upload-btn, .ph-cancel-btn')) dialog.close();
+            }, true);
+        }
+        const body = dialog.querySelector('#phSaleDetailsBody');
+        body.innerHTML = '<div class="ph-sale-summary"></div>' + html;
+        const summary = body.querySelector('.ph-sale-summary');
+        Array.from(row.node().cells).forEach((cell, index) => {
+            if (!index) return;
+            const field = document.createElement('div');
+            field.className = 'ph-summary-field';
+            const label = document.createElement('small');
+            label.textContent = phTable.column(index).header().textContent.trim();
+            field.appendChild(label);
+            const value = document.createElement('div');
+            Array.from(cell.childNodes).forEach(node => value.appendChild(node.cloneNode(true)));
+            field.appendChild(value);
+            summary.appendChild(field);
+        });
+        body.querySelectorAll('.ph-child-table').forEach(table => {
+            const labels = Array.from(table.querySelectorAll('thead th'), th => th.textContent.trim());
+            table.querySelectorAll('tbody tr').forEach(record => {
+                Array.from(record.cells).forEach((cell, index) => cell.dataset.label = labels[index] || 'Details');
+            });
+        });
+        if (!dialog.open) dialog.showModal();
+        body.scrollTop = 0;
+        return $(body);
+    }
+
     let phTable = null;
     $(document).ready(function() {
         // DataTable Initialization — one row per sale_id, expandable child rows.
+        const phMobileScreen = window.matchMedia('(max-width: 767.98px)');
         phTable = $('#purchaseHistoryTable').DataTable({
-            lengthMenu : [[10, 25, 50, 100, -1],[10, 25, 50, 100,"All"]],
-            pageLength : 25,
+            dom: '<"ph-table-toolbar"lf>rt<"ph-table-footer"ip>',
+            lengthMenu : [[5, 10, 25, 50, 100, -1],[5, 10, 25, 50, 100,"All"]],
+            pageLength : phMobileScreen.matches ? 5 : 10,
+            drawCallback: function () {
+                const api = this.api();
+                const pagination = api.table().container().querySelector('.dataTables_paginate');
+                if (pagination) pagination.classList.toggle('ph-pagination-hidden', api.page.info().pages <= 1);
+            },
             processing : true,
             order      : [[1, 'asc']],                       // by Sale ID
             columnDefs : [
@@ -1346,18 +1446,29 @@
             }
         });
 
+        phMobileScreen.addEventListener('change', event => {
+            phTable.page.len(event.matches ? 5 : 10).draw();
+        });
+
+        // Capture the responsive plus before DataTables opens its own folded-column row.
+        document.getElementById('purchaseHistoryTable').addEventListener('click', event => {
+            if (!window.matchMedia('(max-width: 1199.98px)').matches) return;
+            const cell = event.target.closest('td.dt-control, td.dtr-control');
+            if (!cell || event.target.closest('a, button, input, select')) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            phOpenSaleDetails(phTable.row(cell.closest('tr')));
+        }, true);
+
         // Expand / collapse a sale row to reveal its individual payment records.
         $('#purchaseHistoryTable tbody').on('click', 'td.dt-control', function () {
             const tr  = $(this).closest('tr');
             const row = phTable.row(tr);
-            if (row.child.isShown()) {
+            if (!window.matchMedia('(max-width: 1199.98px)').matches && row.child.isShown()) {
                 row.child.hide();
                 tr.removeClass('shown');
             } else {
-                const tpl  = document.getElementById(tr.data('child'));
-                const html = tpl ? tpl.innerHTML : '<div class="p-3 text-muted">No payment details available.</div>';
-                row.child($('<div class="ph-child-wrap"></div>').html(html)).show();
-                tr.addClass('shown');
+                phOpenSaleDetails(row);
             }
         });
 
@@ -1387,13 +1498,8 @@
                 if (pos >= 0) phTable.page(Math.floor(pos / len)).draw(false);
             }
 
-            const tr = $(target.node());
-            if (!target.child.isShown()) {
-                target.child($('<div class="ph-child-wrap"></div>').html(tpl.innerHTML)).show();
-                tr.addClass('shown');
-            }
-
-            const hit = target.child().find('tr[data-payment-id="' + pid + '"]').first();
+            const details = phOpenSaleDetails(target);
+            const hit = details.find('tr[data-payment-id="' + pid + '"]').first();
             if (!hit.length) return;
             setTimeout(function () {
                 hit[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1457,14 +1563,14 @@
             bootstrap.Modal.getOrCreateInstance(document.getElementById('refundTncModal')).show();
         };
 
-        $('#purchaseHistoryTable').on('click', '.ph-refund-btn', function () {
+        $(document).on('click', '.ph-refund-btn', function () {
             openRefundTerms($(this).data('sale'), parseInt($(this).data('units'), 10) || 0);
         });
 
         // A rejected request is not silently turned back into a generic request.
         // The member must see the recorded administrator instruction before they
         // can start the normal, fresh refund-request flow.
-        $('#purchaseHistoryTable').on('click', '.ph-reapply-btn', function () {
+        $(document).on('click', '.ph-reapply-btn', function () {
             const $button = $(this);
             $('#rre_code').text($button.data('code') || '—');
             $('#rre_notes').text($button.data('notes') || 'Please contact support for the reason this request was rejected.');
@@ -1483,7 +1589,7 @@
         });
 
         // ── Upload Document (later stage) → open upload modal for this sale ──
-        $('#purchaseHistoryTable').on('click', '.ph-upload-btn', function () {
+        $(document).on('click', '.ph-upload-btn', function () {
             $('#phup_sale').val($(this).data('sale'));
             $('#phup_code').text($(this).data('code') || '');
             $('#phup_file').val('');
@@ -1492,7 +1598,7 @@
         });
 
         // ── Cancel Refund → confirm, then submit the hidden cancel form ──────
-        $('#purchaseHistoryTable').on('click', '.ph-cancel-btn', async function () {
+        $(document).on('click', '.ph-cancel-btn', async function () {
             const sale = $(this).data('sale');
             if (await gsConfirm({
                 title:   'Cancel refund request?',

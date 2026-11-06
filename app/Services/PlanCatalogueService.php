@@ -68,10 +68,10 @@ class PlanCatalogueService
         if ($rows === []) {
             // Houses have no hand-written fallback panels beyond Full Payment + Milestone; an empty set
             // simply means the admin switched both off.
-            return ($housing || $ownSetOnly) ? ['source' => 'catalogue', 'plans' => []] : $this->fallbackRules();
+            return ($housing || $ownSetOnly || ($projectId > 0 && $this->plans->where('project_id', $projectId)->countAllResults() > 0)) ? ['source' => 'catalogue', 'plans' => [], 'configured' => $projectId > 0 && $this->plans->currentForSection($projectId, $kind) !== [], 'milestone_offered' => false] : $this->fallbackRules();
         }
 
-        $out = ['source' => 'catalogue', 'plans' => []];
+        $out = ['source' => 'catalogue', 'plans' => [], 'configured' => true, 'milestone_offered' => in_array('milestone', array_column($rows, 'code'), true)];
 
         foreach ($rows as $row) {
             // Each plan's own % off the total price, by code (the plot Staged Plan included), for the plan tabs' badge
@@ -113,7 +113,7 @@ class PlanCatalogueService
             ];
         }
 
-        return ($out['plans'] === [] && ! $housing) ? $this->fallbackRules() : $out;
+        return $out;
     }
 
     /**
@@ -204,7 +204,7 @@ class PlanCatalogueService
     public function milestoneBooking(int $projectId, string $kind): ?float
     {
         $row = $projectId > 0 ? $this->plans->currentVersion($projectId, 'milestone', $kind) : null;
-        if (! $row || (int) ($row['is_active'] ?? 0) !== 1) {
+        if (! $row || !PaymentPlanModel::offeredInSection($row, $kind)) {
             return null;
         }
         $dp     = $this->plans->termsOf($row)['down_payment'] ?? [];

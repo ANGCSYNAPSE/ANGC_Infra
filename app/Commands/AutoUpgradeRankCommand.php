@@ -84,6 +84,8 @@ class AutoUpgradeRankCommand extends BaseCommand
             ->where('verified >=', '3')
             ->where('verified !=', '5')
             ->where('verified !=', '11')
+            // A plain investor has no rank: it starts when he is made a sub-broker.
+            ->where("(broker_investor IS NULL OR broker_investor <> 'Investor' OR is_sub_broker = 1)", null, false)
             ->orderBy('id', 'ASC');
 
         // --users=1,2,3 narrows the run to those members (the same eligibility
@@ -145,6 +147,13 @@ class AutoUpgradeRankCommand extends BaseCommand
             // merely because that backfill has not happened yet.
             if (empty($projectVolumes) && (float) ($user['total_team_purchase'] ?? 0) > 0) {
                 $projectVolumes[$defaultProjectId] = (float) $user['total_team_purchase'];
+            }
+
+            // A sub-broker's rank counts only what came after his promotion (UserModel::startSubBroker).
+            foreach ((array) json_decode((string) ($user['rank_base_volumes'] ?? ''), true) as $baseProject => $baseVolume) {
+                if (isset($projectVolumes[(int) $baseProject])) {
+                    $projectVolumes[(int) $baseProject] = max(0.0, $projectVolumes[(int) $baseProject] - (float) $baseVolume);
+                }
             }
 
             $achievedRankId = 0;

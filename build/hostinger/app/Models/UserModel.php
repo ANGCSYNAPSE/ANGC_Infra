@@ -19,7 +19,7 @@ class UserModel extends Model
                                  'total_withdrawal_amount', 'total_withdrawal_done', 'withdrawal_new_request_count', 'withdrawal_request_processed', 'todays_team_volume', 
                                  'total_direct_income', 'total_passup_income', 'total_team_purchase', 'total_team_size',
                                 'todays_powerleg', 'todays_weaklegs', 'powerleg_id','sold_units', 'is_blocked_for_cn',
-                                'active_credit_note', 'is_gst_registered', 'upgraded_from_broker', 'upgraded_from_broker', 'is_partial_pay_allowed', 'set_partial_payment', 'broker_url_enabled', 'can_create_creditnote', 'can_upgrade_rank', 'can_pay_with_income', 'is_sub_broker', 'can_promote_sub_broker', 'refund_request_enabled', 'online_kyc_enabled', 'commission_lien_balance', 'user_kind', 'entity_type', 'converted_at', 'parent_company_id', 'sourced_by_member', 'deleted_by', 'commission_reassign_to', 'is_ledger_account'];
+                                'active_credit_note', 'is_gst_registered', 'upgraded_from_broker', 'upgraded_from_broker', 'is_partial_pay_allowed', 'set_partial_payment', 'broker_url_enabled', 'can_create_creditnote', 'can_upgrade_rank', 'can_pay_with_income', 'is_sub_broker', 'can_promote_sub_broker', 'rank_base_volumes', 'refund_request_enabled', 'online_kyc_enabled', 'commission_lien_balance', 'user_kind', 'entity_type', 'converted_at', 'parent_company_id', 'sourced_by_member', 'deleted_by', 'commission_reassign_to', 'is_ledger_account'];
     protected $returnType = 'array';
     protected $useTimestamps = true; // Use created_at and updated_at
     protected $createdField = 'created_at';
@@ -1000,4 +1000,25 @@ class UserModel extends Model
     
 
     
+    /**
+     * Make an investor a sub-broker. His rank starts here: the lowest rank, and only team volume from now on
+     * counts toward the next one (rank_base_volumes, read by rank:auto-upgrade).
+     */
+    public function startSubBroker(array $user): bool
+    {
+        $db   = \Config\Database::connect();
+        $base = array_column($db->table('user_project_totals')->select('project_id, team_purchase')
+            ->where('user_id', (int) $user['id'])->get()->getResultArray(), 'team_purchase', 'project_id');
+        // Older accounts have only the aggregate; rank:auto-upgrade reads it as the first project's volume.
+        if ($base === [] && (float) ($user['total_team_purchase'] ?? 0) > 0) {
+            $base[(int) ($db->table('projects')->orderBy('id', 'ASC')->get(1)->getRow()->id ?? 0)] = (float) $user['total_team_purchase'];
+        }
+        $lowest = (new RankModel())->getLowestRank();
+
+        return (bool) $this->update((int) $user['id'], [
+            'is_sub_broker'     => 1,
+            'rank_id'           => $lowest ? $lowest->rank_id : $user['rank_id'],
+            'rank_base_volumes' => json_encode($base),
+        ]);
+    }
 }

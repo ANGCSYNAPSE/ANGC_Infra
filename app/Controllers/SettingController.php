@@ -725,6 +725,9 @@ class SettingController extends BaseController
 
         $rankMemo = [];
         $rankVal  = static function ($rankId, $projectId) use ($rankModel, &$rankMemo, $projOf) {
+            if ((int) $rankId === 0) {
+                return 0.0;   // no rank: a plain investor (see below)
+            }
             $p   = $projOf($projectId);
             $key = $rankId . ':' . $p;
             return $rankMemo[$key] ??= $rankModel->valueForProject((int) $rankId, $p);
@@ -768,7 +771,9 @@ class SettingController extends BaseController
 
         // ── Load users keyed by ref_code ───────────────────────────────────
         $byRef = [];
-        foreach ($db->table('users')->select('id, ref_code, sponsor_id, rank_id, role_id')->get()->getResultArray() as $u) {
+        helper('team');
+        foreach ($db->table('users')->select('id, ref_code, sponsor_id, rank_id, role_id, broker_investor, is_sub_broker')->get()->getResultArray() as $u) {
+            if (is_plain_investor($u)) $u['rank_id'] = 0;   // earns no commission; his slice passes up the chain
             if (($u['ref_code'] ?? '') !== '') $byRef[$u['ref_code']] = $u;
         }
 

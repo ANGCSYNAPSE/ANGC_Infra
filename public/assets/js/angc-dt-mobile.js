@@ -109,4 +109,29 @@ d.isPlainObject(c)?c:{})}});return i});
     document.addEventListener('DOMContentLoaded', bind);
     window.addEventListener('load', rebuildEarlyTables);
     // shortcut: a tablet rotated across 1200px keeps the layout it loaded with; reload to switch.
+    /* Sheets that are not DataTables: note each cell's column heading, so a phone can show the row as a card (CSS: table.ng-stack).
+       Left out: fewer than 4 columns, tables you type into, and any table with the class ng-no-stack. */
+    function labelCells(table, names) {
+        table.querySelectorAll('tbody > tr, tfoot > tr').forEach(function (row) {
+            var col = 0;
+            Array.prototype.forEach.call(row.children, function (cell) {
+                if (!cell.hasAttribute('colspan') && names[col]) cell.setAttribute('data-label', names[col]);
+                col += cell.colSpan || 1;
+            });
+        });
+    }
+    function stackSheets() {
+        document.querySelectorAll('.content-page table, .modal table').forEach(function (table) {
+            if (table.classList.contains('ng-stack') || table.classList.contains('dataTable') || table.classList.contains('ng-no-stack')) return;
+            if (table.closest('.dataTables_wrapper, .fc') || table.querySelector('table, tbody input:not([type=hidden]), tbody select, tbody textarea')) return;
+            var heads = table.querySelectorAll('thead tr:last-child > th');
+            if (heads.length < 4) return;
+            var names = Array.prototype.map.call(heads, function (h) { return h.textContent.replace(/\s+/g, ' ').trim(); });
+            table.classList.add('ng-stack');
+            labelCells(table, names);
+            // rows that arrive later (AJAX, filters) get their labels too
+            if (table.tBodies[0]) new MutationObserver(function () { labelCells(table, names); }).observe(table.tBodies[0], { childList: true });
+        });
+    }
+    window.addEventListener('load', stackSheets);
 })();
