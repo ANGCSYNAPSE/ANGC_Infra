@@ -112,6 +112,9 @@
                                         </div>
                                         <div class="card-body">
                                             
+                                            <?php if (trim((string) env('EMAIL_USER')) !== ''): ?>
+                                                <div class="alert alert-info">All mail is sent through Gmail (<?= esc(config('Email')->fromEmail) ?>), set in the server's .env file. The settings below are not used while that is set.</div>
+                                            <?php endif; ?>
                                             <form action="<?= url_to('SettingController::updateEmailSettings') ?>" method="post">
                                                 <?= csrf_field() ?>
 
@@ -124,7 +127,6 @@
                                                         <select class="form-select" id="email_provider" name="email_provider" required>
                                                             <option value="smtp"      <?= $provider === 'smtp' ? 'selected' : '' ?>>SMTP (generic)</option>
                                                             <option value="sendgrid"  <?= $provider === 'sendgrid' ? 'selected' : '' ?>>SendGrid</option>
-                                                            <option value="zeptomail" <?= $provider === 'zeptomail' ? 'selected' : '' ?>>Zeptomail</option>
                                                         </select>
                                                         <div class="form-text">Switch providers anytime — each provider's saved config is kept.</div>
                                                     </div>
@@ -187,7 +189,7 @@
                                                     </div><!-- /.row (smtp inner) -->
                                                     </div><!-- /#smtp-fields -->
 
-                                                    <!-- ================= API fields (SendGrid / Zeptomail) ================= -->
+                                                    <!-- ================= API fields (SendGrid) ================= -->
                                                     <div class="col-12" id="api-fields">
                                                     <div class="row g-3">
                                                         <div class="col-md-6">
@@ -255,7 +257,7 @@
                             var smtp = document.getElementById('smtp-fields');
                             var api  = document.getElementById('api-fields');
 
-                            // Both providers are delivered over SMTP, where the
+                            // SendGrid is delivered over SMTP, where the
                             // username is a fixed literal and the API key is the
                             // PASSWORD — so only the key is asked for here; host,
                             // username, port and encryption come from the preset
@@ -264,10 +266,6 @@
                                 sendgrid: {
                                     key: 'Your SendGrid API key (starts with "SG."). Sent as the SMTP password; the username is always "apikey".',
                                     url: 'Leave blank — SendGrid has a single host (smtp.sendgrid.net).'
-                                },
-                                zeptomail:{
-                                    key: 'Zeptomail → Mail Agents → your agent → SMTP: copy the PASSWORD shown there. That is not the same string as the API "Send Mail token" — the API token will not authenticate over SMTP.',
-                                    url: 'Blank = smtp.zeptomail.in (India). Set smtp.zeptomail.com, .eu, .com.au or .jp to match your Zeptomail data centre — a token from one region is rejected by another.'
                                 }
                             };
 

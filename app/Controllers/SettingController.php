@@ -1075,7 +1075,7 @@ class SettingController extends BaseController
 
         // Common rules for every provider.
         $rules = [
-            'email_provider'     => 'required|in_list[smtp,sendgrid,zeptomail]',
+            'email_provider'     => 'required|in_list[smtp,sendgrid]',
             'email_from_name'    => 'required|max_length[100]',
             'email_from_address' => 'required|valid_email',
         ];
@@ -1091,7 +1091,7 @@ class SettingController extends BaseController
                 'email_smtp_crypto' => 'required|in_list[ssl,tls]',
             ];
         } else {
-            // API providers (SendGrid, Zeptomail) only need an API key.
+            // SendGrid only needs an API key.
             $rules += [
                 'email_api_key' => 'required',
             ];

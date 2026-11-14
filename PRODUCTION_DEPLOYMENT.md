@@ -82,18 +82,11 @@ RAZORPAY_KEY_SECRET    = <live_key_secret>
 RAZORPAY_WEBHOOK_SECRET= <webhook_secret>
 RAZORPAY_API_BASE      = https://api.razorpay.com/v1
 
-# Email (SMTP) — fallback when no DB (Settings → Email) value is set.
-# Precedence: DB settings > .env > Config/Email.php defaults. The code no longer
-# ships an SMTP password, so email needs creds from EITHER the DB settings page
-# OR these .env keys, or it will not send.
-email.protocol   = smtp
-email.SMTPHost   = smtp.sendgrid.net      # or smtp.zeptomail.in
-email.SMTPUser   = apikey
-email.SMTPPass   = <smtp_password_or_api_token>
-email.SMTPPort   = 587
-email.SMTPCrypto = tls
-email.fromEmail  = accounts@yourdomain.com
-email.fromName   = 'Your Company'
+# Email — all mail goes through this Gmail account over SMTP (smtp.gmail.com:587).
+# These keys win over Settings → Email. Without them mail does not send.
+EMAIL_USER = angcinfra@gmail.com
+EMAIL_PASS = <16-character Gmail App Password, no spaces>
+EMAIL_FROM_NAME = 'Nivara Grand'
 
 # Cron authentication tokens (long random secrets) — used by HTTP cron endpoints
 PAYMENT_CRON_TOKEN         = <long_random_secret>

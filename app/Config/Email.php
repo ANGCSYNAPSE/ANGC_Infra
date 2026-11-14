@@ -6,7 +6,7 @@ use CodeIgniter\Config\BaseConfig;
 
 class Email extends BaseConfig
 {
-    public string $fromEmail  = 'accounts@gsiplgroup.com';
+    public string $fromEmail  = 'angcinfra@gmail.com';
     public string $fromName   = 'Nivara Grand';
     public string $recipients = '';
 
@@ -28,17 +28,16 @@ class Email extends BaseConfig
     /**
      * SMTP Server Hostname
      */
-    public string $SMTPHost = 'smtp.sendgrid.net';
+    public string $SMTPHost = 'smtp.gmail.com';
 
     /**
      * SMTP Username
      */
-    public string $SMTPUser = 'apikey';
+    public string $SMTPUser = 'angcinfra@gmail.com';
 
     /**
      * SMTP Password.
-     * No secret in code — supplied by .env (email.SMTPPass) or, taking
-     * precedence, the DB email settings (see the constructor below).
+     * No secret in code — supplied by .env as EMAIL_PASS (see the constructor below).
      */
     public string $SMTPPass = '';
 
@@ -50,7 +49,7 @@ class Email extends BaseConfig
     /**
      * SMTP Timeout (in seconds)
      */
-    public int $SMTPTimeout = 5;
+    public int $SMTPTimeout = 15;
 
     /**
      * Enable persistent SMTP connections
@@ -124,21 +123,15 @@ class Email extends BaseConfig
     /**
      * Provider presets.
      *
-     * SendGrid and Zeptomail both expose ordinary SMTP, where the username is a
+     * SendGrid exposes ordinary SMTP, where the username is a
      * fixed literal and the PASSWORD is the API key. That is the whole reason
      * this is a preset table rather than a second sending implementation:
      * choosing a provider is choosing a host and a username, so every existing
      * caller of \Config\Services::email() keeps working untouched, and HTML,
      * attachments and encoding stay CodeIgniter's problem rather than ours.
      *
-     * The usernames are literal strings, not addresses — 'apikey' really is the
-     * SendGrid username, and 'emailapikey' really is Zeptomail's. Neither is a
-     * placeholder to substitute the account's email address into.
-     *
-     * Zeptomail runs regional data centres and the host must match the one the
-     * account was created in — a token from the India DC is rejected by the US
-     * host. `email_api_url` overrides the host for exactly that reason; see
-     * smtpHostOverride() below.
+     * The username is a literal string, not an address — 'apikey' really is the
+     * SendGrid username.
      */
     private const PROVIDER_PRESETS = [
         'sendgrid' => [
@@ -147,20 +140,13 @@ class Email extends BaseConfig
             'port'   => 587,
             'crypto' => 'tls',
         ],
-        'zeptomail' => [
-            // .in is the India data centre. Others: smtp.zeptomail.com (US),
-            // smtp.zeptomail.eu, smtp.zeptomail.com.au, smtp.zeptomail.jp.
-            'host'   => 'smtp.zeptomail.in',
-            'user'   => 'emailapikey',
-            'port'   => 587,
-            'crypto' => 'tls',
-        ],
     ];
 
     /**
      * Resolve the effective SMTP configuration with the precedence:
      *
-     *     provider preset  >  DB settings (Settings → Email)  >  .env  >  defaults
+     *     EMAIL_USER + EMAIL_PASS in .env (Gmail)  >  provider preset
+     *     >  DB settings (Settings → Email)  >  email.* in .env  >  defaults
      *
      * parent::__construct() first applies any `email.*` overrides from .env on
      * top of the code defaults above. This constructor then layers the
@@ -169,34 +155,19 @@ class Email extends BaseConfig
      * DB values override; if the settings table/DB is unavailable (CLI/setup)
      * the .env / code values are kept so mail still works.
      *
-     * ── WHY THE PRESET WINS ─────────────────────────────────────────────────
-     * `email_provider` existed on the settings screen, with an API-key field
-     * beside it, but NOTHING read either one. An admin could select Zeptomail,
-     * paste a token, be told "updated successfully" — and every message would
-     * still leave through whatever SMTP host was configured before, i.e.
-     * SendGrid. A switch that silently does nothing is worse than no switch,
-     * because it is believed.
-     *
-     * So when a provider is chosen it is applied LAST and wins outright. The
-     * stale SMTP rows underneath are left alone rather than overwritten, so
-     * switching back to "SMTP (generic)" restores the previous setup intact.
+     * Gmail's SMTP only accepts mail from the account it logs in with, so the
+     * sender is that account too unless EMAIL_FROM names a verified alias of it.
      */
     public function __construct()
     {
         parent::__construct();
 
-        // A local developer can opt into a standard SMTP account without
-        // changing shared database settings. This is intentionally checked
-        // before the database/provider configuration below: otherwise a
-        // previous SendGrid/Zepto setting silently replaces the local SMTP
-        // account and verification emails appear to be "sent" but never leave
-        // the expected mailbox.
-        //
-        // Keep credentials in the ignored .env file only. EMAIL_* is used here
-        // as a friendly alias for local setup; the existing email.* CI keys
-        // remain supported by BaseConfig for deployed environments.
+        // Every mail in the app goes out through this one Gmail account, whatever
+        // the settings table says. Credentials live only in the untracked .env.
+        // Google shows App Passwords in groups ("abcd efgh ..."); the spaces are
+        // not part of the password.
         $localSmtpUser = trim((string) (env('EMAIL_USER') ?? ''));
-        $localSmtpPass = trim((string) (env('EMAIL_PASSWORD') ?? ''));
+        $localSmtpPass = str_replace(' ', '', (string) (env('EMAIL_PASS') ?? env('EMAIL_PASSWORD') ?? ''));
         if ($localSmtpUser !== '' && $localSmtpPass !== '') {
             $this->protocol   = 'smtp';
             $this->SMTPHost   = trim((string) (env('SMTP_HOST') ?? '')) ?: 'smtp.gmail.com';
@@ -231,13 +202,6 @@ class Email extends BaseConfig
                 $preset = self::PROVIDER_PRESETS[$provider];
                 $apiKey = trim((string) ($m->getSetting('email_api_key') ?? ''));
 
-                // Zeptomail's REST docs show the credential as
-                // "Zoho-enczapikey <token>", and that whole string gets pasted in
-                // often enough to be worth handling. Over SMTP the scheme prefix
-                // is not part of the password and authentication just fails, so
-                // strip it rather than let a plausible-looking value 535.
-                $apiKey = preg_replace('/^Zoho-enczapikey\s+/i', '', $apiKey);
-
                 // An empty key would authenticate as nobody and every send would
                 // fail with a credentials error that looks like a wrong key
                 // rather than a missing one. Keep the previous SMTP config and
@@ -247,11 +211,7 @@ class Email extends BaseConfig
                         . '" is selected but email_api_key is empty — falling back to the '
                         . 'stored SMTP settings. Set the key in Settings → Email.');
                 } else {
-                    // settings.value is VARCHAR(255). SendGrid keys are ~69
-                    // chars and Zeptomail tokens ~150, so both fit — but a
-                    // silently truncated credential fails as a 535 that reads
-                    // exactly like a revoked one, which cost real time on the
-                    // WhatsApp integration. Say it plainly instead.
+                    // settings.value is VARCHAR(255): a truncated credential fails like a revoked one.
                     if (strlen($apiKey) >= 255) {
                         log_message('error', '[Config\\Email] email_api_key is ' . strlen($apiKey)
                             . ' chars and may have been TRUNCATED by settings.value (VARCHAR(255)). '
@@ -266,23 +226,14 @@ class Email extends BaseConfig
                     $this->SMTPCrypto = $preset['crypto'];
                 }
             }
-
-            // Local operator override for generic SMTP credentials. This is
-            // deliberately separate from provider API-key mode: ZeptoMail's
-            // SMTP username/password pair is not interchangeable with its REST
-            // API key. The secret lives only in the untracked .env file.
-            $smtpOverridePass = preg_replace('/^Zoho-enczapikey\s+/i', '', trim((string) env('mail.zeptoSmtpPassword')));   // same label strip as the Settings key above
-            if ($smtpOverridePass !== '') {
-                $this->protocol   = 'smtp';
-                $this->SMTPHost   = trim((string) env('mail.zeptoSmtpHost')) ?: 'smtp.zeptomail.com';
-                $this->SMTPUser   = trim((string) env('mail.zeptoSmtpUser'));
-                $this->SMTPPass   = $smtpOverridePass;
-                $this->SMTPPort   = (int) (env('mail.zeptoSmtpPort') ?: 587);
-                $this->SMTPCrypto = trim((string) env('mail.zeptoSmtpCrypto')) ?: 'tls';
-            }
         } catch (\Throwable $e) {
             // DB / settings table not available — keep the hardcoded defaults.
             log_message('warning', '[Config\\Email] Could not load DB email settings: ' . $e->getMessage());
+        }
+
+        if ($this->protocol === 'smtp' && $this->SMTPPass === '') {
+            log_message('error', '[Config\\Email] No SMTP password, so every mail will fail (Gmail: "530 Authentication Required"). '
+                . 'Put EMAIL_USER and EMAIL_PASS (the Gmail App Password, no spaces) in the .env file.');
         }
     }
 
@@ -291,13 +242,8 @@ class Email extends BaseConfig
      *
      * That field is free text and admins reasonably paste whatever their
      * provider's docs showed them — a bare host, or a full API URL such as
-     * "https://api.zeptomail.in/v1.1/email". Accept both: take the host part
-     * and drop scheme, path and any port suffix.
-     *
-     * The one transformation applied is api.* -> smtp.*, because a Zeptomail
-     * admin selecting the India DC is far more likely to paste the API URL from
-     * the docs than to know the SMTP hostname, and "api.zeptomail.in" as an SMTP
-     * host fails with a connection error that explains nothing.
+     * "https://api.example.com/v1/mail". Accept both: take the host part
+     * and drop scheme, path and any port suffix; api.* becomes smtp.*.
      */
     private function smtpHostOverride(\App\Models\SettingModel $m): ?string
     {

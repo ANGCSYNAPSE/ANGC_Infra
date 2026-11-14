@@ -78,11 +78,16 @@ class MailDiagnosticService
             'guard'             => $this->guard(),
         ];
 
+        // EMAIL_USER + EMAIL_PASS win over every settings row (see Config/Email.php), so those rows are not in charge.
+        if (trim((string) env('EMAIL_USER')) !== '' && trim((string) (env('EMAIL_PASS') ?? env('EMAIL_PASSWORD'))) !== '') {
+            return $out;
+        }
+
         try {
             $m = new SettingModel();
 
             $provider = trim((string) ($m->getSetting('email_provider') ?? ''));
-            if ($provider !== '' && $provider !== 'smtp') {
+            if ($provider !== '' && $provider !== 'smtp' && $provider !== 'zeptomail') {
                 $out['provider'] = [
                     'name'    => $provider,
                     'key_len' => strlen(trim((string) ($m->getSetting('email_api_key') ?? ''))),
