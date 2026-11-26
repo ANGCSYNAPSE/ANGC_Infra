@@ -12,7 +12,6 @@
                     <li><a href="<?= site_url('/') ?>">Home</a></li>
                     <li><a href="<?= site_url('about') ?>">About us</a></li>
                     <li><a href="<?= site_url('projects') ?>">Projects</a></li>
-                    <li><a href="<?= site_url('faq') ?>">FAQ</a></li>
                     <li><a href="<?= site_url('contact') ?>">Contact</a></li>
                     <li><a href="<?= site_url('login') ?>">Member login</a></li>
                 </ul>
@@ -20,7 +19,7 @@
             <div>
                 <h4>Policies</h4>
                 <ul>
-                    <li><a href="<?= site_url('tnc') ?>">Terms &amp; Conditions</a></li>
+                    <li><a href="<?= site_url('terms') ?>">Terms &amp; Conditions</a></li>
                     <li><a href="<?= site_url('privacy') ?>">Privacy Policy</a></li>
                     <li><a href="<?= site_url('cookie-policy') ?>">Cookie Policy</a></li>
                     <li><a href="#" onclick="if(window.gsiplCookiePrefs){return window.gsiplCookiePrefs();}return false;">Cookie Preferences</a></li>
@@ -32,8 +31,8 @@
                 <h4>Reach us</h4>
                 <ul>
                     <li>1101, 11th floor, Tower 4, Corporate Greens<br>Sector 74A, Southern Peripheral Road<br>Gurugram, Haryana, India</li>
-                    <li><a href="tel:+919999900943">+91 99999 00943</a></li>
-                    <li><a href="mailto:angcinfra@gmail.com">angcinfra@gmail.com</a></li>
+                    <li><a href="tel:+919800698008">+91 98006 98008</a></li>
+                    <li><a href="mailto:inquiries@angcinfra.com">inquiries@angcinfra.com</a></li>
                     <li>Mon – Sat, 09:30 AM – 06:30 PM IST</li>
                 </ul>
             </div>

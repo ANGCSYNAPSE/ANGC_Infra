@@ -1,6 +1,9 @@
 # Disable directory browsing
 Options -Indexes
 
+# "/" and folder addresses show the website's static pages; every other address goes to the app below.
+DirectoryIndex index.html index.php
+
 # ----------------------------------------------------------------------
 # Rewrite engine
 # ----------------------------------------------------------------------

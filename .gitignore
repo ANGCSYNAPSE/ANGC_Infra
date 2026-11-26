@@ -46,6 +46,11 @@ mobile/**/*.iml
 # ─── Node ───────────────────────────────────────────────────────────
 node_modules/
 
+# ─── Website enquiries and the CRM key (never commit) ───────────────
+/angc-leads/
+/angc-crm.php
+public/api/data-*/
+
 # ─── OS / editor ────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db

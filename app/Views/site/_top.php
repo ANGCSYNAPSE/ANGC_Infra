@@ -7,7 +7,7 @@ $pageTitle = $pageTitle ?? 'ANGC Infra';
 $metaDesc  = $metaDesc ?? 'ANGC Infra builds what\'s next. Nivara Grand — plotting project in Keshwana-Rajput, Behror-Kotputli, Rajasthan.';
 $active    = $active ?? '';
 $loggedIn  = (bool) session()->get('isLoggedIn');
-$nav = ['/' => ['home', 'Home'], '/about' => ['about', 'About'], '/projects' => ['projects', 'Projects'], '/faq' => ['faq', 'FAQ'], '/contact' => ['contact', 'Contact']];
+$nav = ['/' => ['home', 'Home'], '/about' => ['about', 'About'], '/projects' => ['projects', 'Projects'], '/contact' => ['contact', 'Contact']];
 ?>
 <!DOCTYPE html>
 <html lang="en">

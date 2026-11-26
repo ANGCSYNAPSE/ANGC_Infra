@@ -9,12 +9,16 @@ use App\Controllers\VerificationController;
 
 // Default route (redirect to login)
 // $routes->get('/', 'AuthController::login');
-$routes->get('/', 'FrontController::index');
-$routes->get('/about', 'FrontController::about');
-$routes->get('/auth-status', 'FrontController::authStatus'); // lets the static home page show Login / Dashboard
-$routes->get('/tnc', 'FrontController::tnc');
-$routes->get('/privacy', 'FrontController::privacy');
+// Public website: static pages in public/ (see FrontController::site). Old addresses redirect to the new ones.
+$routes->get('/', 'FrontController::site');
+$routes->get('(about|contact|privacy|terms|plots|team|projects|hi)', 'FrontController::site/$1');
+$routes->get('projects/(nivara-grand|nikunj-greens|nikunj-greens-phase-ii|keshwana-square|angc-farmhouses)', 'FrontController::site/projects/$1');
+$routes->get('hi/(:any)', 'FrontController::site/hi/$1');
+$routes->get('tnc', static fn () => redirect()->to('/terms/', 301));
+$routes->get('nivara-grand', static fn () => redirect()->to('/projects/nivara-grand/', 301));
 $routes->get('/cookie-policy', 'FrontController::cookiePolicy');
+$routes->get('/refund', 'FrontController::refund');
+$routes->get('/cancellation', 'FrontController::cancellation');
 // P1b — checkout-first entry (public): lite form → provisional investor → purchase.
 $routes->get('buy', 'CheckoutController::start');
 $routes->get('buy/(:num)', 'CheckoutController::start/$1');
@@ -27,22 +31,6 @@ $routes->post('complete-profile/send', 'CheckoutController::resendLink');
 $routes->get('complete-profile/setup', 'CheckoutController::setup');
 $routes->post('complete-profile/password', 'CheckoutController::savePassword');
 $routes->get('complete-profile/(:segment)', 'CheckoutController::resume/$1');
-$routes->get('/projects', 'FrontController::projects');
-// Public project detail page — three design variants for review. Kept at a
-// single URL segment because the frontend partials use relative asset paths.
-$routes->get('project-a', 'FrontController::project/a');
-$routes->get('project-b', 'FrontController::project/b');
-$routes->get('project-c', 'FrontController::project/c');
-// Canonical public plotting project page.
-$routes->get('nivara-grand', 'FrontController::project');
-$routes->get('/contact', 'FrontController::contact');
-$routes->post('/contact/send', 'FrontController::submitContact');
-$routes->post('/api/inquiry', 'FrontController::submitInquiry'); // home-page "Initiate Conversation" modal -> CRM lead (JSON, CSRF-exempt via api/*)
-$routes->get('/faq', 'FrontController::faq');
-$routes->get('/test', 'FrontController::test');
-$routes->get('/refund', 'FrontController::refund');
-$routes->get('/cancellation', 'FrontController::cancellation');
-
 // Authentication Routes
 $routes->get('/login', 'AuthController::login');
 $routes->post('/login', 'AuthController::authenticate');
