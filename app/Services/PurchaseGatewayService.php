@@ -173,20 +173,19 @@ class PurchaseGatewayService
 
         // ── ROI discount (plan-aware) ────────────────────────────────────────
         if ($roi_code !== '') {
-            $roiRecord = $this->roiCodes->where('code', strtoupper($roi_code))->where('is_active', 1)->first();
-            // ROI codes are project-specific. Silently dropping the discount
-            // (rather than failing the purchase) matches how an invalid code is
-            // already handled on this path.
-            if ($roiRecord && RoiCodeModel::projectBlockReason($roiRecord, $projectId ?: null) !== null) {
-                $roiRecord = null;
+            $roiRecord = $this->roiCodes->where('code', strtoupper($roi_code))->first();
+            // Same rules as the web checkout: project, active, expiry, usage, minimum units.
+            $roiWhy = $roiRecord
+                ? RoiCodeModel::refusal($roiRecord, $projectId, $soldUnits, $isRegistration)
+                : 'This RoI Code is invalid or does not exist.';
+            if ($roiWhy !== null) {
+                return $this->err(422, 'roi_refused', $roiWhy);
             }
             if ($roiRecord) {
                 $planForRoi = in_array($plan, ['part', '90day', 'emi'], true) ? $plan : 'part';
                 $effectivePct        = RoiCodeModel::effectivePercentForPlan($roiRecord, $planForRoi);
                 $roi_percent         = $effectivePct;
                 $roi_discount_amount = $authoritativeGross * ($effectivePct / 100);
-            } else {
-                $roi_code = '';
             }
         }
 
@@ -304,7 +303,7 @@ class PurchaseGatewayService
             ->where('status', 'Pending')->where('payment_method', 'Payment Gateway')
             ->like('transaction_id', 'order_', 'after')->findAll();
         foreach ($stale as $s) {
-            $this->payments->update($s['id'], [
+            $this->payments->where('status', 'Pending')->update($s['id'], [
                 'status' => 'Abandoned',
                 'notes'  => 'RZP_ABANDONED|superseded_by_order=' . $orderId . '|original=' . ($s['notes'] ?? ''),
             ]);
@@ -458,7 +457,9 @@ class PurchaseGatewayService
             return $this->err(422, 'missing_params', 'razorpay_order_id is required.');
         }
 
-        $payment = $this->payments->where('transaction_id', $orderId)->orderBy('id', 'DESC')->first();
+        $settlement = new GatewaySettlement();
+        $signed     = $this->rzp->verifySignature($orderId, $paymentId, $signature);
+        $payment    = $settlement->findRow($orderId, $signed ? $paymentId : '');
         if (!$payment) {
             return $this->err(404, 'not_found', 'Payment reference not found. If money was deducted, contact support with order id ' . $orderId . '.');
         }
@@ -466,91 +467,36 @@ class PurchaseGatewayService
             return $this->err(403, 'forbidden', 'This order does not belong to you.');
         }
 
-        // Already finalised (e.g. webhook beat us to it) → treat as success.
-        // 'AVerified' = advanced past 'New' into Stage B → also already-processed.
-        if (in_array($payment['status'], ['New', 'AVerified', 'Approved'], true)) {
-            return $this->okResult(['already_processed' => true, 'sale_id' => $payment['sale_id'], 'status' => $payment['status']]);
-        }
-        if ($payment['status'] === 'Rejected') {
-            return $this->err(422, 'already_rejected', 'This payment was previously marked failed. Contact support with payment id ' . $paymentId . '.');
-        }
-
-        // Missing payment id / signature → failure.
+        // A failed or unsigned attempt finalises nothing: the same order can still be paid.
         if ($paymentId === '' || $signature === '') {
-            $this->payments->update($payment['id'], ['notes' => 'RZP_FAILED|reason=incomplete_callback', 'status' => 'Rejected']);
             return $this->err(422, 'payment_incomplete', 'Payment was not completed.');
         }
-
-        // Signature check.
-        if (!$this->rzp->verifySignature($orderId, $paymentId, $signature)) {
-            $this->payments->update($payment['id'], ['notes' => 'RZP_FAILED|reason=signature_mismatch', 'status' => 'Rejected']);
+        if (!$signed) {
             return $this->err(422, 'signature_mismatch', 'Payment verification failed (signature mismatch).');
         }
 
-        // Captured-status verification (signature alone ≠ money moved).
-        $rzpPayment = $this->rzp->fetchPayment($paymentId);
-        $rzpStatus  = is_array($rzpPayment) ? ($rzpPayment['status'] ?? '') : '';
-        if (!in_array($rzpStatus, ['captured', 'authorized'], true)) {
-            // Leave Pending — a captured webhook may still arrive.
-            return $this->err(402, 'not_captured',
-                'We could not confirm your payment as completed' . ($rzpStatus ? ' (status: ' . $rzpStatus . ')' : '')
-                . '. If money was deducted it will reconcile shortly, or contact support with payment id ' . $paymentId . '.');
-        }
-
-        // Success — preserve human notes for broker registration.
-        $upgradeToInvestor = '0';
-        $rzpOrder = $this->rzp->fetchOrder($orderId);
-        if ($rzpOrder && isset($rzpOrder['notes']['upgradeToInvestor'])) {
-            $upgradeToInvestor = (string) $rzpOrder['notes']['upgradeToInvestor'];
-        }
-        $existingPlan = strtolower((string) ($payment['plan'] ?? ''));
-        if ($existingPlan === 'broker') {
-            $brokerNote = (string) ($rzpOrder['notes']['humanNotes'] ?? 'Broker Registration');
-            $finalNotes = $brokerNote . ' | RZP=' . $paymentId;
-        } else {
-            $finalNotes = 'RZP_SUCCESS|orderId=' . $orderId . '|paymentId=' . $paymentId . '|signature=' . $signature . ' [mobile]';
-        }
-
-        // balance is intentionally NOT touched — the pending row already holds
-        // the correct remaining balance for part/90day/emi plans.
-        $this->payments->update($payment['id'], [
-            'transaction_id' => $paymentId,
-            'notes'          => $finalNotes,
-            'payment_method' => 'Payment Gateway',
-            'status'         => 'New', // admin verification still required
-            'payment_pic'    => 'uploads/pg_auto_confirmed.png',
-        ]);
-
-        // Update the user's verified state (and broker→investor on upgrade).
-        $verifiedVal = $this->resolveVerifiedAfterPayment($expectedUserId);
-        $udata = ['verified' => $verifiedVal];
-        if ($upgradeToInvestor === '1') {
-            $udata['broker_investor']      = 'Investor';
-            $udata['upgraded_from_broker'] = 1;
-        }
-        $this->users->update($expectedUserId, $udata);
-
-        (new PaymentNotifier())->submitted($payment + ['payment_method' => 'Payment Gateway']);
-
-        // Ack email (best effort).
-        try {
-            $u = $this->users->find($expectedUserId);
-            if ($u) {
-                (new EmailService())->sendPaymentAckEmail(
-                    $u['email'], $paymentId, $payment['amount_billed'], $payment['amount_paid'],
-                    'Payment Gateway (Razorpay)', trim(($u['first_name'] ?? '') . ' ' . ($u['last_name'] ?? '')),
-                    (string) ($this->projects->find((int) $payment['project_id'])['project_name'] ?? '')
-                );
+        $result = 'already';
+        if ($payment['transaction_id'] === $orderId) {
+            // Captured-status verification (signature alone ≠ money moved).
+            $result = $settlement->settle($payment, $this->rzp->fetchPayment($paymentId) ?? [], 'mobile');
+            if ($result === 'not_captured' || $result === 'mismatch') {
+                return $this->err(402, 'not_captured', 'We could not confirm your payment as completed. If money was deducted it '
+                    . 'will reconcile shortly, or contact support with payment id ' . $paymentId . '.');
             }
-        } catch (\Throwable $e) {
-            log_message('error', '[API gatewayConfirm] ack email failed: ' . $e->getMessage());
         }
+
+        $row = $this->payments->find($payment['id']);
+        if (in_array($row['status'], ['Rejected', 'Abandoned', 'Reversed'], true)) {
+            return $this->err(422, 'already_rejected', 'This payment was previously marked failed. Contact support with payment id ' . $paymentId . '.');
+        }
+        $user = $this->users->find($expectedUserId);
 
         return $this->okResult([
-            'payment_id' => $paymentId,
-            'sale_id'    => $payment['sale_id'],
-            'status'     => 'New',
-            'upgraded'   => $upgradeToInvestor === '1',
+            'already_processed' => $result !== 'settled',
+            'payment_id'        => $paymentId,
+            'sale_id'           => $row['sale_id'],
+            'status'            => $row['status'],
+            'upgraded'          => (int) ($user['upgraded_from_broker'] ?? 0) === 1,
         ]);
     }
 

@@ -89,6 +89,11 @@ final class NotificationStreamTest extends CIUnitTestCase
     {
         $source = self::methodSource(PaymentController::class, $method);
 
+        // Gateway paths record through GatewaySettlement, which raises the event for whichever of them wins.
+        if (str_contains($source, '->settle(')) {
+            $source = self::methodSource(\App\Services\GatewaySettlement::class, 'announce');
+        }
+
         $this->assertStringContainsString(
             'PaymentNotifier',
             $source,

@@ -106,45 +106,20 @@ Notes:
 
 ## 4. Database setup
 
-`app/db.sql` is the **base snapshot** and is intentionally behind the latest
-schema; the dated files in `app/Database/` bring it current. Apply the right
-path for your situation:
+The schema is built and upgraded by the migrations in `app/Database/Migrations/`.
+There are no SQL files to import.
 
-### 4a. Fresh database
+Back up first (always, on any database that holds data):
 ```bash
-mysql -u <user> -p <db> < app/db.sql
-# then apply ALL consolidated migrations, in date order (each is idempotent):
-mysql -u <user> -p <db> < app/Database/migration_production_2026-06-23.sql
-mysql -u <user> -p <db> < app/Database/migration_production_2026-07-02.sql
-mysql -u <user> -p <db> < app/Database/migration_production_2026-07-03_full_sync.sql
-mysql -u <user> -p <db> < app/Database/migration_production_2026-07-10.sql
+mysqldump -u <user> -p --single-transaction <db> > backup-$(date +%F).sql
 ```
-
-### 4b. Existing DB already migrated earlier
-Apply whatever is **newer than your last run**, in date order. The current head is
-`migration_production_2026-07-10.sql`:
+Then, with `.env` pointing at that database:
 ```bash
-mysql -u <user> -p <db> < app/Database/migration_production_2026-07-10.sql
+php spark migrate --all
+php spark migrate:status
 ```
-
-All migration files are **idempotent** (guarded by `information_schema`,
-`MODIFY` no-ops, `INSERT … WHERE NOT EXISTS` / `ON DUPLICATE KEY UPDATE`) — safe
-to re-run, so running the full 4a list on any DB brings it fully current.
-
-**What the latest (`migration_production_2026-07-10.sql`) adds:**
-- Company Broker (users `entity_type` + `converted_at`, GST company fields, settings).
-- Company Teams (`users.parent_company_id`, `sourced_by_member`, `payments.sourced_by`).
-- `incomes.income_type` gains `company`; `payment_schedules` (delayed-payment plans).
-- RBAC: `modules` reconciliation + `permission_audit_log`; `referral_share_enabled` setting.
-- Refund cancellation pack archive (`refund_pack_documents`) + `refund_document_upload_days` setting.
-- Multi-channel refund payout ledger (`refund_payments`).
-- Shared bank-name list (`banks`) for the Add-Bank dropdown.
-- Income-adjustment ledger (`income_adjustments`).
-
-**Earlier batches** (`2026-06-23`, `2026-07-02`) added two-stage/maker-checker
-payment verification (`payments.status` `AVerified`, `verified_a/b_*`,
-`bank_account_id`), `users.user_kind`, and roles 8 `WithdrawalA` / 9 `WithdrawalB`
-/ 10 `Registry`. `2026-07-03_full_sync` is a consolidated catch-up snapshot.
+This works on an empty database and on an existing one: each migration runs once
+and is recorded in the `migrations` table. Run it after every deploy.
 
 ---
 
@@ -290,8 +265,8 @@ the secret to match `RAZORPAY_WEBHOOK_SECRET`. Verify test events are received.
 ```bash
 git pull
 composer install --no-dev --optimize-autoloader
-# If a new dated migration file is present, apply it (idempotent):
-# mysql -u <user> -p <prod_db> < app/Database/migration_production_<date>.sql
+# Back up the database (section 4), then apply any new migrations:
+php spark migrate --all
 ```
 
 Clear caches if used, and confirm cron logs continue to update.
@@ -314,7 +289,7 @@ git clone <repo> .            # into the staging docroot
 composer install             # dev deps are fine on staging
 ```
 Database — choose one:
-- **Clean schema + minimal seed (recommended):** run §4a against the staging DB,
+- **Clean schema + minimal seed (recommended):** run §4 against the staging DB,
   then load the seed:
   ```bash
   mysql -u <user> -p <staging_db> < app/Database/test_seed.sql

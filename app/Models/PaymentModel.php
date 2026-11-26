@@ -44,6 +44,8 @@ class PaymentModel extends Model
             // so a resubmitted purchase fails the insert instead of recording a
             // second payment (and a second commission set) for the same money.
             'request_token',
+            // the plot bought, so a late-captured payment can claim it again
+            'plot_id', 'plot_house_type_id',
         ];
 
     // Automatically set created_at and updated_at timestamps
@@ -210,6 +212,30 @@ class PaymentModel extends Model
         }
 
         return $data;
+    }
+
+    /**
+     * Sale ids are "highest + 1", so two buyers in the same instant would read the same one. Take this lock before
+     * reading it and release it once the row is inserted (MySQL also frees it when the request ends).
+     */
+    public function lockSaleIds(): bool
+    {
+        return $this->saleIdLock('GET_LOCK(?, 15)');
+    }
+
+    public function unlockSaleIds(): void
+    {
+        $this->saleIdLock('RELEASE_LOCK(?)');
+    }
+
+    private function saleIdLock(string $call): bool
+    {
+        if ($this->db->DBDriver !== 'MySQLi') {
+            return true;
+        }
+        $row = $this->db->query('SELECT ' . $call . ' AS l', [$this->db->getDatabase() . '-saleid'])->getRowArray();
+
+        return (int) ($row['l'] ?? 0) === 1;
     }
 
     /**

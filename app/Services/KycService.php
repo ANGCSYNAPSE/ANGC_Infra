@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\KycModel;
 use App\Services\Kyc\KycDriverInterface;
 use App\Services\Kyc\MockKycDriver;
+use App\Services\Kyc\UnavailableKycDriver;
 
 /**
  * KycService — the app's single entry point for online KYC. Resolves the active
@@ -34,14 +35,15 @@ class KycService
     }
 
     /** Picks the driver from KYC_DRIVER (defaults to the mock). */
-    public static function resolveDriver(): KycDriverInterface
+    public static function resolveDriver(?string $environment = null): KycDriverInterface
     {
         $name = strtolower((string) (env('KYC_DRIVER') ?: 'mock'));
         switch ($name) {
             // case 'surepass': return new \App\Services\Kyc\SurepassKycDriver();  // wired at prod time
             case 'mock':
             default:
-                return new MockKycDriver();
+                // the mock accepts a fixed OTP and fakes bank checks, so it never runs on a live site
+                return ($environment ?? ENVIRONMENT) === 'production' ? new UnavailableKycDriver() : new MockKycDriver();
         }
     }
 

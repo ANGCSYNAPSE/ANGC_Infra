@@ -162,6 +162,32 @@ class RoiCodeModel extends Model
     }
 
     /**
+     * Why this code cannot be used on this purchase, or null. The one rule every checkout applies; the page's
+     * preview can be skipped by posting directly.
+     */
+    public static function refusal(array $roi, int $projectId, int $units, bool $isRegistration = false): ?string
+    {
+        if (($why = self::projectBlockReason($roi, $projectId ?: null)) !== null) {
+            return $why;
+        }
+        if (empty($roi['is_active'])) {
+            return 'This RoI Code is currently inactive.';
+        }
+        if (! empty($roi['expires_at']) && strtotime((string) $roi['expires_at']) < time()) {
+            return 'This RoI Code has expired.';
+        }
+        if ((int) ($roi['usage_limit'] ?? 0) > 0 && (int) ($roi['times_used'] ?? 0) >= (int) $roi['usage_limit']) {
+            return 'This RoI Code has reached its maximum usage limit.';
+        }
+        $minUnits = (int) ($roi['min_units'] ?? 5);
+        if (! $isRegistration && $units < $minUnits) {
+            return 'This RoI Code requires a minimum purchase of ' . $minUnits . ' unit(s).';
+        }
+
+        return null;
+    }
+
+    /**
      * Atomically increment the times_used counter for a code.
      * Call this after a payment is confirmed (not just previewed).
      *

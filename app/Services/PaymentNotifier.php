@@ -116,6 +116,29 @@ class PaymentNotifier
         }, 'submitted', $payment);
     }
 
+    /** Money recorded for a plot another sale has taken since: staff must refund or reassign. */
+    public function plotConflict(array $payment): void
+    {
+        $this->guard(function () use ($payment) {
+            $id = (int) ($payment['id'] ?? 0);
+            $this->notifications->fanOutToUsers(
+                $this->staff([self::ROLE_ADMIN, self::ROLE_ACCOUNTS_A, self::ROLE_ACCOUNTS_B]),
+                [
+                    'project_id' => (int) ($payment['project_id'] ?? 0),
+                    'title'      => 'Plot conflict — ' . ($payment['sale_id'] ?? ''),
+                    'body'       => $this->buyerName((int) ($payment['id_user'] ?? 0)) . ' paid '
+                                  . $this->inr((float) ($payment['amount_paid'] ?? 0))
+                                  . ' but the plot belongs to another sale now. Refund or reassign.',
+                    'kind'       => 'payment_plot_conflict',
+                    'severity'   => 'warning',
+                    'link'       => site_url('payments/received'),
+                    'created_by' => 0,
+                ],
+                static fn (int $uid) => 'payment-plot-conflict-' . $id
+            );
+        }, 'plotConflict', $payment);
+    }
+
     /**
      * Stage A passed: details verified, now waiting for the bank receipt.
      */

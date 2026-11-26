@@ -444,7 +444,7 @@ class PaymentController extends BaseApiController
             ->where('status', 'Pending')->where('payment_method', 'Payment Gateway')
             ->like('transaction_id', 'order_', 'after')->findAll();
         foreach ($stale as $s) {
-            $this->payments->update($s['id'], [
+            $this->payments->where('status', 'Pending')->update($s['id'], [
                 'status' => 'Abandoned',
                 'notes'  => 'RZP_ABANDONED|reason=topup_superseded|new_order=' . $orderId . '|original=' . ($s['notes'] ?? ''),
             ]);
@@ -506,27 +506,30 @@ class PaymentController extends BaseApiController
             return $this->fail('Signature mismatch — payment could not be verified.', 422, null, 'signature_mismatch');
         }
 
-        $row = $this->payments->where('transaction_id', $orderId)->where('status', 'Pending')
-            ->orderBy('id', 'DESC')->first();
+        $settlement = new \App\Services\GatewaySettlement();
+        $row        = $settlement->findRow($orderId, $paymentId);
         if (!$row) {
-            return $this->fail('Order not found or already processed.', 404, null, 'not_found');
+            return $this->fail('Order not found.', 404, null, 'not_found');
         }
         if ((int) $row['id_user'] !== $userId) {
             return $this->fail('This order does not belong to you.', 403, null, 'forbidden');
         }
 
-        $this->payments->update($row['id'], [
-            'transaction_id' => $paymentId,
-            'status'         => 'New', // gateway-confirmed; admin verification still required
-            'payment_pic'    => 'uploads/pg_auto_confirmed.png',
-            'notes'          => 'RZP_SUCCESS|orderId=' . $orderId . '|paymentId=' . $paymentId . '|signature=' . $signature . ' [mobile]',
-            'updated_at'     => date('Y-m-d H:i:s'),
-        ]);
+        if ($row['transaction_id'] === $orderId) {
+            $result = $settlement->settle($row, $rzp->fetchPayment($paymentId) ?? [], 'mobile-topup');
+            if ($result === 'not_captured' || $result === 'mismatch') {
+                return $this->fail('We could not confirm your payment yet. If money was deducted it will be reconciled shortly.', 402, null, $result);
+            }
+        }
+        $row = $this->payments->find($row['id']);
+        if (in_array($row['status'], ['Rejected', 'Abandoned', 'Reversed'], true)) {
+            return $this->fail('This payment was previously marked as ' . strtolower($row['status']) . '.', 422, null, 'already_rejected');
+        }
 
         return $this->ok([
             'payment_id' => $paymentId,
             'sale_id'    => $row['sale_id'],
-            'status'     => 'New',
+            'status'     => $row['status'],
         ], 'Payment successful. It will reflect once verified.');
     }
 

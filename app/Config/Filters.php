@@ -83,10 +83,10 @@ class Filters extends BaseFilters
         'before' => [
             // 'honeypot',
             'postlimit',   // before csrf: an oversized post loses its CSRF token too (see App\Filters\PostLimitFilter)
-            'csrf' => ['except' => ['users/pendingrecords', 'users/vrecords', 'users/records', 'users/rejrecords', 'payments/gateway-callback', 'api/*']], // Enable CSRF protection globally (api/* uses Bearer-token auth, not CSRF)
+            'csrf' => ['except' => ['users/pendingrecords', 'users/vrecords', 'users/records', 'users/rejrecords', 'payments/gateway-callback', 'payments/gateway-webhook', 'api/*']], // Enable CSRF protection globally (api/* uses Bearer-token auth, not CSRF)
             // 'csrf' => ['except' => [ 'users/records', 'users/rejrecords']], // Enable CSRF protection globally
             // 'invalidchars',
-            'maintenance' => ['except' => ['maintenance', 'maintenance/status', 'login', 'admin/login', 'logout','about','/','tnc','privacy','projects','contact','faq']],
+            'maintenance' => ['except' => ['maintenance', 'maintenance/status', 'login', 'admin/login', 'logout','about','/','tnc','privacy','projects','contact','faq', 'payments/gateway-webhook', 'cron/payments/abandonStale']],
             'once',   // double-click guard for POST/PUT/PATCH/DELETE (see App\Filters\DuplicateSubmitFilter)
             'sessionsync' => ['except' => ['api/*', 'login', 'admin/login', 'logout']],   // pages show the member's current status, not the one from login
         ],

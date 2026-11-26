@@ -543,6 +543,9 @@ $routes->post('company-team/add',            'CompanyTeamController::addMember',
 $routes->post('company-team/toggle',         'CompanyTeamController::toggleMember',['filter' => 'auth']);
 $routes->get ('company-team/my-referrals',   'CompanyTeamController::myReferrals', ['filter' => 'auth']);
 
+// Razorpay's server calls this: no login or CSRF token exists, the X-Razorpay-Signature check is the guard.
+$routes->post('payments/gateway-webhook', 'PaymentController::gatewayWebhook');
+
 // --- Payments CRUD Routes ---
 $routes->group('payments', ['filter' => ['auth', 'permission:payment-manage:view']], function($routes) {
     $routes->get('(:num)', 'PaymentController::index/$1'); // List payments for a specific sale
@@ -619,7 +622,6 @@ $routes->group('payments', ['filter' => ['auth', 'permission:payment-manage:view
     //Razorpay
     $routes->post('initiate-gateway',  'PaymentController::initiateGatewayPayment');
     $routes->post('gateway-callback',  'PaymentController::gatewayCallback');
-    $routes->post('gateway-webhook',   'PaymentController::gatewayWebhook');
     $routes->get ('gateway-pending',        'PaymentController::gatewayPendingList');
     $routes->post('gateway-reconcile',      'PaymentController::gatewayReconcile');
     $routes->post('gateway-mark-abandoned', 'PaymentController::gatewayMarkAbandoned');

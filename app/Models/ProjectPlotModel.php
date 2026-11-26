@@ -213,6 +213,16 @@ class ProjectPlotModel extends Model
      */
     public function reclaimExpiredHolds(int $projectId = 0): int
     {
+        // Safety net: an expired hold whose sale already has a recorded payment is booked, never released.
+        $paid = $this->db->table($this->table)
+            ->where('status', 'held')
+            ->where('held_until <', date('Y-m-d H:i:s'))
+            ->where($this->paidSaleSql(), null, false);
+        if ($projectId > 0) {
+            $paid->where('project_id', $projectId);
+        }
+        $paid->update(['status' => 'booked', 'held_until' => null]);
+
         $b = $this->db->table($this->table)
             ->where('status', 'held')
             ->where('held_until IS NOT NULL', null, false)
@@ -316,6 +326,118 @@ class ProjectPlotModel extends Model
         }
 
         return ['ok' => true, 'error' => null, 'plot' => $plot];
+    }
+
+    /** Payment statuses that mean money (or a recorded claim of it) is attached to a sale. */
+    public const PAID_STATUSES = ['New', 'AVerified', 'Approved', 'Part'];
+
+    /** SQL condition: the sale on this plot row has a recorded payment. $alias = the plot table's name in the query. */
+    private function paidSaleSql(string $alias = ''): string
+    {
+        $alias = $alias !== '' ? $alias : $this->db->prefixTable($this->table);
+
+        return 'EXISTS (SELECT 1 FROM ' . $this->db->prefixTable('payments') . " pay WHERE pay.sale_id = {$alias}.sale_id"
+            . " AND pay.status IN ('" . implode("','", self::PAID_STATUSES) . "'))";
+    }
+
+    /** The plot columns to save on a payment row, so the plot can be found again once its hold has lapsed. */
+    public static function paymentRef(int $plotId, int $houseTypeId = 0): array
+    {
+        if ($plotId <= 0 || ! \Config\Database::connect()->fieldExists('plot_id', 'payments')) {
+            return [];
+        }
+
+        return ['plot_id' => $plotId, 'plot_house_type_id' => $houseTypeId > 0 ? $houseTypeId : null];
+    }
+
+    /**
+     * A payment is recorded for this sale: its plot stays taken (no expiry) until approval or rejection. If the
+     * hold already lapsed, the plot saved on the payment is claimed again.
+     *
+     * @return string 'booked' | 'none' (no plot on this sale) | 'conflict' (another sale has the plot now)
+     */
+    public function bookForSale(string $saleId): string
+    {
+        if ($saleId === '') {
+            return 'none';
+        }
+        $this->db->table($this->table)->where('sale_id', $saleId)->where('status', 'held')
+            ->update(['status' => 'booked', 'held_until' => null]);
+        if ($this->db->table($this->table)->where('sale_id', $saleId)->whereIn('status', ['booked', 'sold'])->countAllResults() > 0) {
+            return 'booked';
+        }
+        if (! $this->db->fieldExists('plot_id', 'payments')) {
+            return 'none';
+        }
+        $ref = $this->db->table('payments')->select('id_user, project_id, plot_id, plot_house_type_id')
+            ->where('sale_id', $saleId)->where('plot_id >', 0)->orderBy('id', 'ASC')->get(1)->getRowArray();
+        if (! $ref) {
+            return 'none';   // shortcut: rows made before plot_id existed cannot be re-claimed; check those by hand
+        }
+        $this->reclaimExpiredHolds((int) $ref['project_id']);
+        $plot = $this->db->table($this->table)->where('id', $ref['plot_id'])->where('project_id', $ref['project_id'])->get()->getRowArray();
+        if (! $plot || self::remarkStatus($plot['remark'] ?? null) !== null) {
+            return 'conflict';
+        }
+        $claim = ['status' => 'booked', 'sale_id' => $saleId, 'user_id' => $ref['id_user'], 'held_until' => null];
+        if ((int) ($ref['plot_house_type_id'] ?? 0) > 0 && (int) ($plot['house_type_id'] ?? 0) === 0) {
+            $claim['house_type_id'] = $ref['plot_house_type_id'];
+            if ($this->db->fieldExists('house_type_by_sale', $this->table)) {
+                $claim['house_type_by_sale'] = 1;
+            }
+        }
+        $this->db->table($this->table)->where('id', $plot['id'])
+            ->groupStart()
+                ->where('status', 'available')
+                ->orGroupStart()->where('status', 'held')->where('user_id', $ref['id_user'])
+                    ->like('sale_id', self::BROKER_HOLD_PREFIX, 'after')->groupEnd()
+            ->groupEnd()
+            ->update($claim);
+
+        return $this->db->affectedRows() > 0 ? 'booked' : 'conflict';
+    }
+
+    /** A payment was rejected or deleted: free the plot unless the sale still has another recorded payment. */
+    public function releaseUnpaid(string $saleId): int
+    {
+        if ($saleId === ''
+            || $this->db->table('payments')->where('sale_id', $saleId)->whereIn('status', self::PAID_STATUSES)->countAllResults() > 0) {
+            return 0;
+        }
+        $this->clearSaleHouseType($this->db->table($this->table)->where('sale_id', $saleId)->whereIn('status', ['held', 'booked']))
+            ->update(['status' => 'available', 'sale_id' => null, 'user_id' => null, 'held_until' => null]);
+
+        return $this->db->affectedRows();
+    }
+
+    /** A buyer starting a new attempt gives up their own unpaid checkout holds in that project (never broker holds). */
+    public function releaseOwnCheckoutHolds(int $userId, int $projectId): int
+    {
+        if ($userId <= 0 || $projectId <= 0) {
+            return 0;
+        }
+        $b = $this->db->table($this->table)
+            ->where('user_id', $userId)->where('project_id', $projectId)->where('status', 'held')
+            ->notLike('sale_id', self::BROKER_HOLD_PREFIX, 'after')
+            ->where('NOT ' . $this->paidSaleSql(), null, false);
+        $this->clearSaleHouseType($b)
+            ->update(['status' => 'available', 'sale_id' => null, 'user_id' => null, 'held_until' => null]);
+
+        return $this->db->affectedRows();
+    }
+
+    /**
+     * Serialise one buyer's purchase attempts until the request ends (MySQL frees the lock with the connection),
+     * so a double tap cannot release the hold the first tap just took.
+     */
+    public static function lockBuyer(int $userId): bool
+    {
+        $db = \Config\Database::connect();
+        if ($db->DBDriver !== 'MySQLi') {
+            return true;
+        }
+
+        return (int) ($db->query('SELECT GET_LOCK(?, 10) AS l', [$db->getDatabase() . '-buy-' . $userId])->getRowArray()['l'] ?? 0) === 1;
     }
 
     /** Mark every plot held by this sale as SOLD (called on payment approval). */
@@ -809,15 +931,21 @@ class ProjectPlotModel extends Model
      *
      * @return \CodeIgniter\Database\BaseBuilder aliased `p`, joined to `ph`
      */
-    public function sellableQuery(int $projectId, int $holderId = 0)
+    public function sellableQuery(int $projectId, int $holderId = 0, int $buyerId = 0)
     {
         $q = $this->db->table($this->table . ' p')
             ->join('project_release_phases ph', 'ph.id = p.release_phase_id', 'inner')
             ->where('p.project_id', $projectId);
-        if ($holderId > 0) {   // plus the plots this broker holds
-            $q->groupStart()->where('p.status', 'available')
-                ->orGroupStart()->where('p.status', 'held')->where('p.user_id', $holderId)->like('p.sale_id', self::BROKER_HOLD_PREFIX, 'after')->groupEnd()
-              ->groupEnd();
+        if ($holderId > 0 || $buyerId > 0) {   // plus the plots this broker holds, and this buyer's unpaid checkout holds
+            $q->groupStart()->where('p.status', 'available');
+            if ($holderId > 0) {
+                $q->orGroupStart()->where('p.status', 'held')->where('p.user_id', $holderId)->like('p.sale_id', self::BROKER_HOLD_PREFIX, 'after')->groupEnd();
+            }
+            if ($buyerId > 0) {
+                $q->orGroupStart()->where('p.status', 'held')->where('p.user_id', $buyerId)
+                    ->notLike('p.sale_id', self::BROKER_HOLD_PREFIX, 'after')->where('NOT ' . $this->paidSaleSql('p'), null, false)->groupEnd();
+            }
+            $q->groupEnd();
         } else {
             $q->where('p.status', 'available');
         }

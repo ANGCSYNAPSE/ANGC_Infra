@@ -44,6 +44,38 @@ class PurchaseGuard
         return null;
     }
 
+    /** The line the buyer sees in the payment window. */
+    public static function description(string $kind, ?array $plot, string $projectName, int $units): string
+    {
+        $what = $kind === 'housing' ? 'House' : (($plot['plot_kind'] ?? '') === 'shop' ? 'Shop plot' : ($plot ? 'Plot' : 'Unit'));
+
+        return $what . ' booking at ' . ($projectName !== '' ? $projectName : 'our project') . ' (' . $units . ' unit' . ($units === 1 ? '' : 's') . ')';
+    }
+
+    /** A project that sells numbered plots (or houses on them) cannot be bought without naming one. */
+    public static function plotError(array $project, ?array $plot): ?string
+    {
+        return in_array($project['project_type'] ?? '', ['plot', 'housing', 'both'], true) && ! $plot
+            ? 'Please choose your plot before paying.' : null;
+    }
+
+    /**
+     * A unit purchase recorded without money: only a credit note that leaves nothing to pay today.
+     *
+     * @param float|null $dueToday the plan's first payment after discounts; null when it cannot come to zero
+     */
+    public static function creditNoteOnlyError(float $couponAmount, float $paidToday, float $netBilled, ?float $dueToday): ?string
+    {
+        if ($couponAmount <= 0) {
+            return 'A credit-note purchase needs a valid credit note.';
+        }
+        if ($paidToday > 0.009 || ($netBilled > 0.5 && ($dueToday === null || $dueToday > 0.5))) {
+            return 'Your credit note does not cover today\'s payment. Please choose Pay Online.';
+        }
+
+        return null;
+    }
+
     /**
      * The plan set a purchase uses: a house sold as a Commercial Building (plot_kind 'shop') takes the project's
      * Rental plans when it offers any, a shop plot (land) the project's Shop plans when it offers any; otherwise the

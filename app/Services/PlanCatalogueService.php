@@ -476,6 +476,32 @@ class PlanCatalogueService
         return max(0.0, $expected - max(0.0, $couponDiscount));
     }
 
+    /**
+     * What a plan still asks for today once the RoI discount and credit note are applied. Null when it cannot come
+     * to zero unless nothing is owed at all (Full Payment, staged plan) or the plan cannot be priced.
+     */
+    public function dueToday(int $projectId, string $code, int $qty, float $gross, float $roi, float $coupon, string $kind = PaymentPlanModel::KIND_PLOT): ?float
+    {
+        if (in_array($code, ['full', 'milestone'], true)) {
+            return null;
+        }
+        if (in_array($code, ['part', '90day', 'emi'], true)) {
+            $min = $this->memberChoiceMin($projectId, $code, $kind);
+
+            return $min !== null ? max(0.0, min($min, $gross - $roi) - $coupon)
+                : $this->minimumFirstPayment($projectId, $code, $qty, $coupon, $kind);
+        }
+        // the admin's own plan: today's payment as the gateway quotes it from the plan's terms
+        $row = (new PaymentPlanModel())->currentVersion($projectId, $code, $kind);
+        if (! $row) {
+            return null;
+        }
+
+        return (float) (new PlanScheduleEngine())->quote((array) json_decode((string) $row['terms'], true), [
+            'gross' => $gross, 'qty' => $qty, 'roi_discount' => $roi, 'coupon_discount' => $coupon, 'member_amount' => 0.0,
+        ])['payable_today'];
+    }
+
     /** The least a member may pay today on a plan set to "the member chooses"; null for any other plan. */
     public function memberChoiceMin(int $projectId, string $code, string $kind = PaymentPlanModel::KIND_PLOT): ?float
     {

@@ -145,7 +145,7 @@ class PropertyController extends BaseController
         $plotModel = new \App\Models\ProjectPlotModel();
         foreach ($projects as &$pr) {
             $pr['has_shops'] = in_array($pr['project_type'] ?? '', ['plot', 'both'], true)
-                && $plotModel->sellableQuery((int) $pr['id'])->where('p.plot_kind', 'shop')
+                && $plotModel->sellableQuery((int) $pr['id'], 0, (int) $userid)->where('p.plot_kind', 'shop')
                     ->where('(p.house_type_id IS NULL OR p.house_type_id = 0)', null, false)->countAllResults() > 0;
         }
         unset($pr);
@@ -295,7 +295,7 @@ class PropertyController extends BaseController
             // area: buyers think in whole yards, and a traced plan otherwise
             // yields dozens of near-identical sizes (134.72, 135.12, ...).
             $project['plot_sizes'] = (new \App\Models\ProjectPlotModel())
-                ->sellableQuery((int) $id)
+                ->sellableQuery((int) $id, 0, (int) session()->get('user_id'))
                 ->select('ROUND(p.size_value) AS size_value, COUNT(*) AS available', false)
                 // a project selling both: a plot the admin made a house is sold as that house, not as a plain plot
                 ->where(($project['project_type'] ?? '') === 'both' ? '(p.house_type_id IS NULL OR p.house_type_id = 0)' : '1=1', null, false)
@@ -317,7 +317,7 @@ class PropertyController extends BaseController
             $plotModel = new \App\Models\ProjectPlotModel();
             $counts = [];
             $bySize = [];
-            foreach ($plotModel->sellableQuery((int) $id)
+            foreach ($plotModel->sellableQuery((int) $id, 0, (int) session()->get('user_id'))
                 ->select('p.house_type_id, ROUND(p.size_value) AS sz, COUNT(*) AS available', false)
                 ->groupBy('p.house_type_id, ROUND(p.size_value)', false)->get()->getResultArray() as $c) {
                 $counts[(int) $c['house_type_id']] = ($counts[(int) $c['house_type_id']] ?? 0) + (int) $c['available'];
@@ -502,7 +502,7 @@ class PropertyController extends BaseController
         // rounded area — the same rule the buyer was quoted.
         $holder = $this->isBroker() ? (int) session()->get('user_id') : 0;   // a broker's own held plots are theirs to buy
         $q = (new \App\Models\ProjectPlotModel())
-            ->sellableQuery($projectId, $holder)
+            ->sellableQuery($projectId, $holder, (int) session()->get('user_id'))
             ->select("p.id, p.plot_no, p.block, p.khasra_no, p.size_value, p.plc_type, p.facing, p.plot_kind, p.held_until, (p.status = 'held') AS held_by_me", false)
             ->where('ROUND(p.size_value) = ' . (int) $size, null, false);
         // Housing: only the houses of the chosen house type.
@@ -555,7 +555,7 @@ class PropertyController extends BaseController
         $plotModel->reclaimExpiredHolds($projectId);
 
         $sellable = array_flip(array_column(
-            $plotModel->sellableQuery($projectId, $this->isBroker() ? (int) session()->get('user_id') : 0)->select('p.id')->get()->getResultArray(), 'id'   // + a broker's own holds
+            $plotModel->sellableQuery($projectId, $this->isBroker() ? (int) session()->get('user_id') : 0, (int) session()->get('user_id'))->select('p.id')->get()->getResultArray(), 'id'   // + the member's own holds
         ));
         $rows = db_connect()->table('project_plots')
             ->where('project_id', $projectId)
@@ -612,7 +612,7 @@ class PropertyController extends BaseController
 
         // Ids that are sellable right now — one query, then a set lookup.
         $sellable = array_flip(array_column(
-            $plotModel->sellableQuery($projectId, $this->isBroker() ? (int) session()->get('user_id') : 0)->select('p.id')->get()->getResultArray(), 'id'   // + a broker's own holds
+            $plotModel->sellableQuery($projectId, $this->isBroker() ? (int) session()->get('user_id') : 0, (int) session()->get('user_id'))->select('p.id')->get()->getResultArray(), 'id'   // + the member's own holds
         ));
 
         $plots = [];

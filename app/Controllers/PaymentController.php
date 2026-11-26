@@ -255,6 +255,13 @@ class PaymentController extends BaseController
             // two truly concurrent submissions can both pass it. The UNIQUE index
             // on payments.request_token is the guard, and the insert below is
             // wrapped to catch its violation.
+
+            // One attempt per buyer at a time (before the token check, so a double tap sees the first one's row).
+            if (! \App\Models\ProjectPlotModel::lockBuyer((int) $userid)) {
+                $this->session->setFlashdata('error', 'Your previous attempt is still being processed. Please wait a moment.');
+                return redirect()->to('payments/acknowledge');
+            }
+
             $requestToken = trim((string) ($post['request_token'] ?? ''));
             if ($requestToken !== '') {
                 $already = $this->paymentModel->findByRequestToken($requestToken);
@@ -358,6 +365,11 @@ class PaymentController extends BaseController
                 }
             }
 
+            // A new attempt gives up this buyer's own unpaid checkout holds, before the plot is priced.
+            if (!$isRegistrationPayment) {
+                (new \App\Models\ProjectPlotModel())->releaseOwnCheckoutHolds((int) $userid, $project_id);
+            }
+
             //check if 'is_processing_payment' in project table is 0. Proceed for payment, other wise wait for it to reset to zero
             $ipp = $isRegistrationPayment ? null : $this->projectModel->getIsProcessingPayment($project_id);
             
@@ -378,7 +390,12 @@ class PaymentController extends BaseController
                 $pamt = (float)str_replace(',', '', $post['amount_paid']);
                 $datetime = date('Y-m-d H:i:s');
                 $soldUnits = (float)$post['sold_units'];
-                if ($boi == 'Investor'){
+                // Registration is a fixed fee, whatever the page says it is.
+                if ($isRegistrationPayment) {
+                    $bamt = (float) $this->getBrokerRegFee();
+                }
+                // Every unit purchase is priced by the server (a Broker's total used to be taken from the page).
+                if (!$isRegistrationPayment && $soldUnits > 0) {
                     $perUnitCost = round(($bamt / $soldUnits), 2);
 
                     // ── Tier-aware price guard ─────────────────────────────
@@ -417,7 +434,9 @@ class PaymentController extends BaseController
 
                             // Authoritative — overwrite client values
                             $perUnitCost = $serverUnitCost;
-                            $bamt        = $perUnitCost * $soldUnits;
+                            $bamt        = ! empty($projectInfo['house_quote'])
+                                ? (float) $projectInfo['house_quote']['total']   // the designed house, as on the gateway
+                                : $perUnitCost * $soldUnits;
                         }
                     }
                 }
@@ -437,12 +456,14 @@ class PaymentController extends BaseController
                     $roiRecord = $this->roiCodeModel->where('code', strtoupper($roi_code))
                                                     ->where('is_active', 1)
                                                     ->first();
-                    // ROI codes are project-specific: a code may only be applied
-                    // to a purchase in its own project. Checked HERE as well as
-                    // in applyRoi() because this is the authoritative recompute —
-                    // the AJAX preview can be bypassed by posting directly.
-                    if ($roiRecord && \App\Models\RoiCodeModel::projectBlockReason($roiRecord, (int) $project_id) !== null) {
-                        $roiRecord = null;
+                    // Same rules as the preview and the gateway: project, active, expiry, usage, minimum units.
+                    $roiWhy = $roiRecord
+                        ? \App\Models\RoiCodeModel::refusal($roiRecord, (int) $project_id, (int) $soldUnits, $isRegistrationPayment)
+                        : 'This RoI Code is invalid or no longer active.';
+                    if ($roiWhy !== null) {
+                        if (!$isRegistrationPayment) { $this->projectModel->update($project_id, ['is_processing_payment' => '0']); }
+                        $this->session->setFlashdata('error', $roiWhy);
+                        return redirect()->to('properties/purchase');
                     }
                     if ($roiRecord) {
                         // Derive plan from POST. Manual Bank/UPI path doesn't
@@ -459,11 +480,6 @@ class PaymentController extends BaseController
                         $effectivePct = \App\Models\RoiCodeModel::effectivePercentForPlan($roiRecord, $planForRoi);
                         $roi_percent         = $effectivePct;
                         $roi_discount_amount = $bamt * ($effectivePct / 100);
-                    } else {
-                        // Code invalid — ignore any frontend-supplied values
-                        $roi_code            = '';
-                        $roi_percent         = 0.0;
-                        $roi_discount_amount = 0.0;
                     }
                 }
 
@@ -615,13 +631,32 @@ class PaymentController extends BaseController
                     else                                                                            $planForRow = 'part';
                 }
 
+                // ── Same purchase rules as the gateway: units, a known plan, a real plot ──
+                $mKindPlan = \App\Models\PaymentPlanModel::KIND_PLOT;
+                if (!$isRegistrationPayment) {
+                    $mPlotId  = (int) ($post['plot_id'] ?? 0);
+                    $mProject = (array) ($this->projectModel->find($project_id) ?? []);
+                    $mPlot    = $mPlotId > 0
+                        ? db_connect()->table('project_plots')->select('id, house_type_id, plot_kind')->where('id', $mPlotId)->where('project_id', $project_id)->get()->getRowArray()
+                        : null;
+                    $mKindPlan = \App\Services\PurchaseGuard::planKind(
+                        \App\Services\PurchaseGuard::purchaseKind($mProject, $mPlot, (int) ($post['house_type_id'] ?? 0)), $mPlot, (int) $project_id);
+                    $mError = (int) $soldUnits < 1 ? 'Please choose your plot before paying.'
+                        : (! $planIsKnown ? 'Please choose a payment plan.' : \App\Services\PurchaseGuard::plotError($mProject, $mPlot));
+                    if ($mError !== null) {
+                        $this->projectModel->update($project_id, ['is_processing_payment' => '0']);
+                        $this->session->setFlashdata('error', $mError);
+                        return redirect()->to('properties/purchase');
+                    }
+                }
+
                 // ── Today's payment is the server's figure for fixed plans ─────
                 // Same rule as the gateway path: plan initial less the validated
                 // credit note. A stale or tampered page can no longer record a
                 // different amount_paid (and so a wrong balance).
                 if ($planIsKnown && !$isRegistrationPayment && in_array($planForRow, ['part', '90day', 'emi'], true) && (int) $soldUnits > 0) {
                     $expectedToday = (new \App\Services\PlanCatalogueService())
-                        ->minimumFirstPayment((int) $project_id, $planForRow, (int) $soldUnits, (float) $couponAmt);
+                        ->minimumFirstPayment((int) $project_id, $planForRow, (int) $soldUnits, (float) $couponAmt, $mKindPlan);
                     if ($expectedToday !== null && abs($pamt - round($expectedToday)) > 0.5) {
                         log_message('info', '[Purchase] pay-today recomputed for user ' . $userid
                             . ' — client=' . $pamt . ' server=' . round($expectedToday) . ' plan=' . $planForRow);
@@ -629,6 +664,22 @@ class PaymentController extends BaseController
                         $calculated_balance = max(0, $netBilled - $pamt);
                         $paymentmethod = ($is_coupon == '1' && $pamt <= 0.009) ? 'CouponCode' : $post['paymentMethod'];
                     }
+                }
+
+                // ── No money recorded without proof of it ─────────────────────
+                // A credit-note purchase carries no receipt, so the note must leave nothing to pay today.
+                $zeroError = null;
+                if (!$isRegistrationPayment && $paymentmethod === 'CouponCode') {
+                    $dueToday  = $netBilled <= 0.5 ? 0.0 : (new \App\Services\PlanCatalogueService())->dueToday(
+                        (int) $project_id, $planForRow, (int) $soldUnits, (float) $bamt, (float) $roi_discount_amount, (float) $couponAmt, $mKindPlan);
+                    $zeroError = \App\Services\PurchaseGuard::creditNoteOnlyError((float) $couponAmt, (float) $pamt, (float) $netBilled, $dueToday);
+                } elseif ($isRegistrationPayment && $netBilled > 0 && ($pamt + 0.5 < $netBilled || $paymentmethod === 'CouponCode')) {
+                    $zeroError = 'The registration payment of ₹' . number_format($netBilled, 0) . ' is required.';
+                }
+                if ($zeroError !== null) {
+                    if (!$isRegistrationPayment) { $this->projectModel->update($project_id, ['is_processing_payment' => '0']); }
+                    $this->session->setFlashdata('error', $zeroError);
+                    return redirect()->to('properties/purchase');
                 }
 
                 // ── The first payment on a unit purchase is made ONLINE only ──
@@ -650,7 +701,7 @@ class PaymentController extends BaseController
                 // ₹100. Floor is ₹91,000, or the total when that is smaller — a
                 // single-unit purchase below the floor must stay payable.
                 if ($planForRow === 'full') {
-                    $fullFloor = min((new \App\Services\PlanCatalogueService())->fullPlanMinFirst((int) $project_id, (float) self::FULL_PLAN_MIN_FIRST), $netBilled);
+                    $fullFloor = min((new \App\Services\PlanCatalogueService())->fullPlanMinFirst((int) $project_id, (float) self::FULL_PLAN_MIN_FIRST, $mKindPlan), $netBilled);
                     if ($netBilled > 0 && $pamt + 0.01 < $fullFloor) {
                         $this->session->setFlashdata('error',
                             'The first payment on a Full Payment purchase must be at least ₹'
@@ -812,6 +863,7 @@ class PaymentController extends BaseController
                         $this->session->setFlashdata('error', $hold['error']);
                         return redirect()->to('payments/acknowledge');
                     }
+                    $data += \App\Models\ProjectPlotModel::paymentRef($plotIdIn, (int) ($post['house_type_id'] ?? 0));
                 }
 
                 // Insert the data into the database.
@@ -824,6 +876,7 @@ class PaymentController extends BaseController
                 // real failure and falls through to the error path below.
                 try {
                     $inserted = (bool) $this->paymentModel->insert($data);
+                    $this->paymentModel->unlockSaleIds();
                 } catch (\Throwable $e) {
                     if (\App\Models\PaymentModel::isDuplicateKeyError($e)) {
                         $already = $this->paymentModel->findByRequestToken($requestToken);
@@ -847,6 +900,10 @@ class PaymentController extends BaseController
                 }
 
                 if ($inserted){                                //INSET Payment Data to Payment Table
+                    // The payment is recorded: the plot stays taken until approval or rejection.
+                    if ($plotIdIn > 0) {
+                        (new \App\Models\ProjectPlotModel())->bookForSale((string) $nextSaleId);
+                    }
                     // Real-time: staff see it in their queue, the member gets a
                     // receipt. The row is committed, so this cannot un-record it.
                     (new \App\Services\PaymentNotifier())->submitted(
@@ -1431,6 +1488,11 @@ class PaymentController extends BaseController
             $this->userModel->update((int) $payment['id_user'], ['verified' => 11]);
         }
 
+        if ((new \App\Models\ProjectPlotModel())->bookForSale((string) $payment['sale_id']) === 'conflict') {
+            (new \App\Services\GatewaySettlement())->flagPlotConflict($payment);
+            $this->session->setFlashdata('error', 'The plot on sale ' . esc($payment['sale_id']) . ' belongs to another sale now. Refund or reassign.');
+        }
+
         (new \App\Services\PaymentNotifier())->reopened($payment, $targetStatus, $actor);
 
         $queue = $targetStatus === 'AVerified' ? 'payments/bankconfirm' : 'payments/received';
@@ -1970,13 +2032,14 @@ class PaymentController extends BaseController
             $post = $this->request->getPost();
             
             $id = $post['id'];
-            $sale_id = $post['sale_id'];
             $pid = $post['prid'];
-            $units = $post['units'];
-            
 
             //get payment data from paymentModel
             $pay = $this->paymentModel->where('id', $id)->first();
+
+            // Sale and units come from the payment itself, never from the form.
+            $sale_id = (string) ($pay['sale_id'] ?? '');
+            $units   = (int) ($pay['sold_units'] ?? 0);
 
             // ── P0-3: book units against the payment's OWN project_id, not the
             // POSTed `prid` (which is client-supplied and could be tampered/stale).
@@ -2048,8 +2111,12 @@ class PaymentController extends BaseController
                 'bank_account_id' => $bankAccountId,
             ];
 
-            // Update the data into the database
-            if ($this->paymentModel->update($id, $data)){
+            // Conditional on the status read above: two approvers at the same instant cannot both win, so units,
+            // plot and commission are booked once.
+            $approveDb = db_connect();
+            $approveDb->table('payments')->where('id', $pay['id'])->where('status', 'AVerified')
+                ->update($data + ['updated_at' => Time::now()->toDateTimeString()]);
+            if ($approveDb->affectedRows() === 1){
                 // Stage B complete — email the payer that their payment is now
                 // bank-confirmed and approved by the company. Best-effort: a mail
                 // failure must never roll back the verification.
@@ -2586,6 +2653,8 @@ class PaymentController extends BaseController
             if ($this->paymentModel->update($id, $data)){
                 // The member needs the reason to be able to put it right.
                 if ($pay) {
+                    // free the plot, unless the sale has another recorded payment
+                    (new \App\Models\ProjectPlotModel())->releaseUnpaid((string) $pay['sale_id']);
                     (new \App\Services\PaymentNotifier())->rejected($pay, (string) $notes, (int) session()->get('user_id'));
                 }
                 // Said "marked Verified" on a REJECTION — the wrong outcome
@@ -2924,6 +2993,7 @@ class PaymentController extends BaseController
         if ($payment) {
             $saleId = $payment['sale_id'];
             $this->paymentModel->delete($id);
+            (new \App\Models\ProjectPlotModel())->releaseUnpaid((string) $saleId);
             return redirect()->to('/payments/' . $saleId)->with('success', 'Payment deleted successfully.');
         }
 
@@ -3187,6 +3257,11 @@ class PaymentController extends BaseController
 
         // Update the payment record
         $this->paymentModel->update($paymentId, $updateData);
+
+        // Back in the queue: take the plot again, or tell staff if someone else has it.
+        if ((new \App\Models\ProjectPlotModel())->bookForSale((string) $payment['sale_id']) === 'conflict') {
+            (new \App\Services\GatewaySettlement())->flagPlotConflict($payment);
+        }
 
         // Real-time: it is back in Stage A's queue, and staff should not have
         // to notice that by re-reading a list they already went through.
@@ -3700,6 +3775,15 @@ class PaymentController extends BaseController
             // The page rotates the token after every initiate response, so a
             // deliberate retry after an abandoned checkout still works; only
             // submissions racing on the SAME token are collapsed to one.
+            // One attempt per buyer at a time (before the token check, so a double tap sees the first one's row).
+            if (! \App\Models\ProjectPlotModel::lockBuyer((int) session()->get('user_id'))) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Your previous attempt is still being processed. Please wait a moment.',
+                    'csrf'    => $this->_pgCsrfData($security),
+                ]);
+            }
+
             $requestToken = trim((string) ($this->request->getPost('request_token') ?? ''));
             if ($requestToken !== '') {
                 $already = $this->paymentModel->findByRequestToken($requestToken);
@@ -3822,6 +3906,11 @@ class PaymentController extends BaseController
                 }
             }
 
+            // A new attempt gives up this buyer's own unpaid checkout holds, before the plot is priced.
+            if (!$isRegistration) {
+                (new \App\Models\ProjectPlotModel())->releaseOwnCheckoutHolds((int) $userid, $projectId);
+            }
+
             if ($amount <= 0) {
                 $this->_rzpLog('Rejected: amount is zero or negative — ' . $amount);
                 return $this->response->setJSON([
@@ -3942,10 +4031,15 @@ class PaymentController extends BaseController
 
             if (!empty($roi_code)) {
                 $this->_rzpLog('Step 5: validating roi_code=' . $roi_code);
-                $roiRecord = $this->roiCodeModel
-                    ->where('code', strtoupper($roi_code))
-                    ->where('is_active', 1)
-                    ->first();
+                $roiRecord = $this->roiCodeModel->where('code', strtoupper($roi_code))->first();
+                $roiWhy    = $roiRecord
+                    ? \App\Models\RoiCodeModel::refusal($roiRecord, (int) $projectId, (int) $soldUnits, (bool) $isRegistration)
+                    : 'This RoI Code is invalid or does not exist.';
+                if ($roiWhy !== null) {
+                    // refused out loud: dropping the discount silently would charge more than the buyer agreed to
+                    $this->_rzpLog('Rejected: RoI code ' . $roi_code . ' — ' . $roiWhy);
+                    return $this->response->setJSON(['success' => false, 'message' => $roiWhy, 'csrf' => $this->_pgCsrfData($security)]);
+                }
                 if ($roiRecord) {
                     // Per-plan ROI multipliers: effective % = headline × multiplier.
                     // For Part Pay & 90-Day default multiplier is 1.0; for
@@ -3958,9 +4052,6 @@ class PaymentController extends BaseController
                     // ROI discount = percentage of GROSS, not of net
                     $roi_discount_amount = $authoritativeGross * ($effectivePct / 100);
                     $this->_rzpLog('Step 5: roi found — headline=' . $headlinePct . ' effective=' . $effectivePct . ' plan=' . $planForRoi . ' disc=' . $roi_discount_amount);
-                } else {
-                    $roi_code = '';
-                    $this->_rzpLog('Step 5: roi code NOT found, cleared');
                 }
             }
 
@@ -4066,6 +4157,9 @@ class PaymentController extends BaseController
                 if ((int) $soldUnits < (int) ($el['min_qty'] ?? 1) || (isset($el['max_qty']) && (int) $soldUnits > (int) $el['max_qty'])) {
                     $guardErr = 'This payment plan is not offered for this quantity. Please choose another plan.';
                 }
+            }
+            if ($guardErr === null && ! $isRegistration) {
+                $guardErr = \App\Services\PurchaseGuard::plotError($gProject, $gPlot);
             }
             $planGone  = ! $isRegistration && $planRow === null
                 && $planModel->where('project_id', (int) $projectId)->where('code', $plan)->countAllResults() > 0;
@@ -4476,7 +4570,7 @@ class PaymentController extends BaseController
                 // Consumes the one-time token checked at the top of this method.
                 // NULL (not '') when absent, so the UNIQUE index ignores it.
                 'request_token'         => $requestToken !== '' ? $requestToken : null,
-            ];
+            ] + \App\Models\ProjectPlotModel::paymentRef($plotIdIn, (int) ($post['house_type_id'] ?? 0));
 
             // ── Dedup: clean up any STALE pending rows for this user+project ──────
             // If the user clicked Pay, abandoned the modal (or the QR view
@@ -4505,7 +4599,7 @@ class PaymentController extends BaseController
                 ->like('transaction_id', 'order_', 'after')
                 ->findAll();
             foreach ($staleRows as $stale) {
-                $this->paymentModel->update($stale['id'], [
+                $this->paymentModel->where('status', 'Pending')->update($stale['id'], [
                     'status' => 'Abandoned',
                     'notes'  => 'RZP_ABANDONED|superseded_by_order=' . $razorpayOrderId
                                 . '|original=' . ($stale['notes'] ?? ''),
@@ -4525,6 +4619,7 @@ class PaymentController extends BaseController
             // first request is at that moment opening a live Razorpay modal.
             try {
                 $insertOk = $this->paymentModel->insert($pendingData);
+                $this->paymentModel->unlockSaleIds();
             } catch (\Throwable $e) {
                 if (\App\Models\PaymentModel::isDuplicateKeyError($e)) {
                     $this->_rzpLog('Step 10: concurrent duplicate rejected by unique index. token='
@@ -4588,8 +4683,7 @@ class PaymentController extends BaseController
                 'name'           => 'Nivara Grand',
                 'description'    => $isRegistration
                                         ? 'Broker Registration'
-                                        : 'Plot booking at Nivara Grand (' . $soldUnits . ' unit'
-                                           . ($soldUnits === 1 ? '' : 's') . ')',
+                                        : \App\Services\PurchaseGuard::description($mKind, $gPlot, (string) ($gProject['project_name'] ?? ''), $soldUnits),
                 'prefill_name'   => $customerName,
                 'prefill_email'  => $customerEmail,
                 'prefill_contact'=> $customerPhone,
@@ -4677,29 +4771,6 @@ class PaymentController extends BaseController
         }
     }
 
-    private function _finalizeGatewayCoupon(?string $couponCode, int $userId): void
-    {
-        $couponCode = strtoupper(trim((string) $couponCode));
-        if ($couponCode === '' || $userId <= 0) {
-            return;
-        }
-        $user = $this->userModel->find($userId);
-        if (!$user) {
-            return;
-        }
-        $redeemer = [
-            'user_id'  => $userId,
-            'ref_code' => $user['ref_code'] ?? '',
-            'name'     => trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')),
-        ];
-        try {
-            $this->couponModel->incrementUsage($couponCode, $redeemer);
-            $this->_rzpLog('Coupon "' . $couponCode . '" marked used by user=' . $userId);
-        } catch (\Throwable $e) {
-            log_message('error', 'Gateway coupon finalize failed for ' . $couponCode . ': ' . $e->getMessage());
-        }
-    }
-
     /**
      * Razorpay Callback (signature verification + record update).
      *
@@ -4738,245 +4809,76 @@ class PaymentController extends BaseController
         $errorCode         = $params['error_code']          ?? '';
         $errorDescription  = $params['error_description']   ?? 'Payment was not completed.';
 
-        // ── Find the payment record by order_id (regardless of status) ─────────
-        // We don't restrict to Pending here — if a webhook or earlier callback
-        // retry already finalized the row, we should still acknowledge success
-        // (and not report "not found" to the user).
-        $payment = $this->paymentModel
-            ->where('transaction_id', $razorpayOrderId)
-            ->orderBy('id', 'DESC')
-            ->first();
-
-        if (!$payment) {
-            // Nothing matches the order_id at all. Log everything we can so
-            // the issue is debuggable, and surface a clear message.
-            log_message('error', '[Razorpay Callback] No record at all for order: ' . $razorpayOrderId
-                . ' | payment_id=' . $razorpayPaymentId
-                . ' | session_user_id=' . session()->get('user_id'));
-
-            return $this->response->setJSON([
-                'success' => false,
-                'result'  => 'notfound',
-                'message' => 'Payment reference not found. If money was deducted, please contact support with your order ID: ' . $razorpayOrderId,
-                'redirect'=> site_url('payments/acknowledge'),
-                'csrf'    => $this->_pgCsrfData($security),
+        $failed = !empty($errorCode) || empty($razorpayPaymentId) || empty($razorpaySignature);
+        $signed = !$failed && hash_equals(
+            hash_hmac('sha256', $razorpayOrderId . '|' . $razorpayPaymentId, $keySecret),
+            $razorpaySignature
+        );
+        $reply = fn (bool $ok, string $result, string $message, string $to = 'payments/acknowledge', array $more = []) =>
+            $this->response->setJSON($more + [
+                'success'  => $ok,
+                'result'   => $result,
+                'message'  => $message,
+                'redirect' => site_url($to),
+                'csrf'     => $this->_pgCsrfData($security),
             ]);
+
+        // The webhook may have settled the row already (transaction_id is then the payment id).
+        $settlement = new \App\Services\GatewaySettlement();
+        $payment    = $settlement->findRow((string) $razorpayOrderId, $signed ? (string) $razorpayPaymentId : '');
+
+        if (!$payment || (int) $payment['id_user'] !== (int) session()->get('user_id')) {
+            log_message('error', '[Razorpay Callback] No record for order: ' . $razorpayOrderId
+                . ' | payment_id=' . $razorpayPaymentId . ' | session_user_id=' . session()->get('user_id'));
+
+            return $reply(false, 'notfound', 'Payment reference not found. If money was deducted, please contact support with your order ID: ' . $razorpayOrderId);
         }
 
-        // If the row is already finalized (e.g. webhook beat us to it),
-        // treat the verify call as success and just navigate the user forward.
-        // 'AVerified' = already advanced past 'New' into Stage B — also "done"
-        // from the gateway's perspective.
-        if (in_array($payment['status'], ['New', 'AVerified', 'Approved'], true)) {
-            session()->set('verified', '11');
-            session()->setFlashdata('success',
-                'Your online payment was successful! '
-                . 'Payment ID: <strong>' . esc($razorpayPaymentId ?: $payment['transaction_id']) . '</strong>. '
-                . 'Your payment is now under verification by our accounts team.'
-            );
-            return $this->response->setJSON([
-                'success'    => true,
-                'result'     => 'already_processed',
-                'payment_id' => $razorpayPaymentId ?: $payment['transaction_id'],
-                'redirect'   => site_url('payments/acknowledge'),
-                'csrf'       => $this->_pgCsrfData($security),
-            ]);
-        }
-
-        // If it was already rejected, don't flip it back to success.
-        if ($payment['status'] === 'Rejected') {
-            return $this->response->setJSON([
-                'success' => false,
-                'result'  => 'already_rejected',
-                'message' => 'This payment was previously marked as failed. If you believe this is an error, please contact support with payment ID ' . $razorpayPaymentId,
-                'redirect'=> site_url('payments/acknowledge'),
-                'csrf'    => $this->_pgCsrfData($security),
-            ]);
-        }
-
-        $paymentDbId = $payment['id'];
-        $userId      = $payment['id_user'];
-
-        // ── Failure scenario ───────────────────────────────────────────────────
-        if (!empty($errorCode) || empty($razorpayPaymentId) || empty($razorpaySignature)) {
+        // A failed attempt or a bad signature never finalises the row: Razorpay allows another attempt on the
+        // same order, and the sweep decides later.
+        if ($failed) {
             $reason = $errorDescription ?: 'Payment was not completed.';
-            $this->paymentModel->update($paymentDbId, [
-                'notes'  => 'RZP_FAILED|code=' . $errorCode . '|reason=' . $reason,
-                'status' => 'Rejected',
-            ]);
-            return $this->response->setJSON([
-                'success' => false,
-                'result'  => 'failed',
-                'message' => 'Payment was not completed. ' . ($reason ? 'Reason: ' . $reason : ''),
-                'redirect'=> site_url('properties/purchase'),
-                'csrf'    => $this->_pgCsrfData($security),
-            ]);
+            log_message('info', '[Razorpay Callback] Attempt failed. order=' . $razorpayOrderId . ' code=' . $errorCode . ' reason=' . $reason);
+
+            return $reply(false, 'failed', 'Payment was not completed. Reason: ' . $reason, 'properties/purchase');
         }
-
-        // ── Verify the signature: HMAC_SHA256(order_id|payment_id, key_secret)
-        $expected = hash_hmac(
-            'sha256',
-            $razorpayOrderId . '|' . $razorpayPaymentId,
-            $keySecret
-        );
-
-        if (!hash_equals($expected, $razorpaySignature)) {
+        if (!$signed) {
             log_message('error', '[Razorpay Callback] Signature mismatch for order: ' . $razorpayOrderId);
-            $this->paymentModel->update($paymentDbId, [
-                'notes'  => 'RZP_FAILED|reason=signature_mismatch',
-                'status' => 'Rejected',
-            ]);
-            return $this->response->setJSON([
-                'success' => false,
-                'result'  => 'signature_mismatch',
-                'message' => 'Payment verification failed (signature mismatch). If money was deducted, please contact support with your payment ID: ' . $razorpayPaymentId,
-                'redirect'=> site_url('payments/acknowledge'),
-                'csrf'    => $this->_pgCsrfData($security),
-            ]);
+
+            return $reply(false, 'signature_mismatch', 'Payment verification failed (signature mismatch). If money was deducted, please contact support with your payment ID: ' . $razorpayPaymentId);
         }
 
-        // ── SERVER-SIDE PAYMENT-STATUS VERIFICATION ──────────────────────────────
-        // A valid signature proves the (order_id, payment_id) pair came from
-        // Razorpay — but on its own it does NOT prove money actually moved.
-        // To be certain, we fetch the payment object from Razorpay's API and
-        // confirm its status is 'captured' or 'authorized'. If the payment
-        // isn't actually captured (e.g. the checkout was abandoned at the QR
-        // screen, or this is an unconfirmed test attempt), we DO NOT mark the
-        // record paid. This prevents the "success without scanning the QR"
-        // class of bug from ever flipping a record to paid.
-        //
-        // _rzpFetchPayment returns null on any API/network error. We treat
-        // null conservatively: do NOT confirm; tell the user we couldn't
-        // verify and to retry / contact support. Better a false-negative the
-        // user can retry than a false-positive crediting an unpaid order.
-        $rzpPayment = $this->_rzpFetchPayment($razorpayPaymentId);
-        $rzpStatus  = is_array($rzpPayment) ? ($rzpPayment['status'] ?? '') : '';
+        $result = 'already';
+        if ($payment['transaction_id'] === $razorpayOrderId) {
+            // A valid signature does not prove money moved: ask Razorpay, and leave the row alone if unsure.
+            $rzpPayment = $this->_rzpFetchPayment($razorpayPaymentId);
+            $result     = $settlement->settle($payment, $rzpPayment ?? [], 'callback');
+            if ($result === 'not_captured' || $result === 'mismatch') {
+                log_message('error', '[Razorpay Callback] ' . $result . '. order=' . $razorpayOrderId . ' payment=' . $razorpayPaymentId);
 
-        if (!in_array($rzpStatus, ['captured', 'authorized'], true)) {
-            log_message('error', '[Razorpay Callback] Payment not captured. order=' . $razorpayOrderId
-                . ' payment=' . $razorpayPaymentId . ' status=' . ($rzpStatus ?: 'unknown'));
-            // Leave the row Pending (not Rejected) — a captured webhook may
-            // still arrive moments later and reconcile it legitimately.
-            return $this->response->setJSON([
-                'success' => false,
-                'result'  => 'not_captured',
-                'message' => 'We could not confirm your payment as completed'
-                             . ($rzpStatus ? ' (status: ' . esc($rzpStatus) . ')' : '')
-                             . '. If money was deducted it will be auto-reconciled shortly, '
-                             . 'or contact support with payment ID: ' . esc($razorpayPaymentId) . '.',
-                'redirect'=> site_url('payments/acknowledge'),
-                'csrf'    => $this->_pgCsrfData($security),
-            ]);
-        }
-
-        // ── SUCCESS ────────────────────────────────────────────────────────────
-        $rzpOrder = $this->_rzpFetchOrder($razorpayOrderId);
-
-        // Read the existing payment row so we can preserve plan-specific
-        // human-readable notes (e.g. broker registration with discount).
-        // The pre-payment row was inserted with notes = "RZP_PENDING|...";
-        // for broker registration we want the user-facing summary to read
-        // "Broker Registration with Applied discount of Rs. X" instead.
-        $existingRow = $this->paymentModel->find($paymentDbId);
-        $existingPlan = strtolower((string)($existingRow['plan'] ?? ''));
-        if ($existingPlan === 'broker') {
-            // Pull the human-readable note from the Razorpay order notes
-            // (we stash it there when creating the order — see notesForRzpOrder).
-            $brokerNote = (string)($rzpOrder['notes']['humanNotes'] ?? 'Broker Registration');
-            $finalNotes = $brokerNote . ' | RZP=' . $razorpayPaymentId;
-        } else {
-            $finalNotes = 'RZP_SUCCESS|orderId=' . $razorpayOrderId
-                        . '|paymentId=' . $razorpayPaymentId
-                        . '|signature=' . $razorpaySignature;
-        }
-
-        // CRITICAL: do NOT touch 'balance' here. The pending row created in
-        // initiateGatewayPayment() already carries the correct balance
-        // (Net Investment − initial paid). For a 90-day plan the user pays
-        // ₹91,000 initial against e.g. ₹803,000 billed, leaving a balance of
-        // ₹712,000 that must be preserved for the remaining instalments.
-        //
-        // The previous code hardcoded 'balance' => 0 here, which wiped out
-        // the remaining balance for every plan whose initial payment didn't
-        // cover the full bill (90-day, EMI, part-pay). A full one-shot
-        // payment already stored balance 0 in the pending row, so leaving
-        // it untouched is correct in every case.
-        // Was this row still Pending? Only the FIRST finalizer (this callback or
-        // the webhook) should mark the coupon used, so we gate on the transition.
-        $wasPending = strtolower((string) ($existingRow['status'] ?? '')) === 'pending';
-
-        $this->paymentModel->update($paymentDbId, [
-            'transaction_id' => $razorpayPaymentId,
-            'notes'          => $finalNotes,
-            'payment_method' => 'Payment Gateway',
-            'status'         => 'New',
-            'payment_pic'    => 'uploads/pg_auto_confirmed.png',
-            // balance intentionally NOT updated — see comment above.
-        ]);
-
-        // Real-time: staff queue + member receipt. Keyed by payment id, so the
-        // webhook and the reconciliation cron landing on the same row cannot
-        // repeat it.
-        (new \App\Services\PaymentNotifier())->submitted(
-            $existingRow + ['id' => (int) $paymentDbId, 'payment_method' => 'Payment Gateway']
-        );
-
-        // Finalize coupon usage on the Pending→New transition: mark the note
-        // used and stamp the redeemer, so single-use bulk notes can't be
-        // reused and the broker dashboard shows them redeemed. incrementUsage()
-        // is idempotent at the usage limit, so a racing webhook is harmless.
-        if ($wasPending && (int) ($existingRow['is_coupon'] ?? 0) === 1) {
-            $this->_finalizeGatewayCoupon($rzpOrder['notes']['coupon_code'] ?? '', (int) $userId);
-        }
-
-        // Same for the RoI code, read off the payment row (which stores it).
-        if ($wasPending && !empty($existingRow['roi_code'])) {
-            $this->_finalizeRoiUsage((string) $existingRow['roi_code'], (int) $userId, (int) ($existingRow['id'] ?? 0));
-        }
-
-        // Update user verified status — same-site request, so session is intact.
-        // resolveVerifiedAfterPayment() keeps an already-verified (3) user at 3
-        // (e.g. a broker's 2nd payment = unit purchase), and only moves a
-        // pre-payment user (0/1/2) to 11 on their genuine first payment.
-        $verifiedVal = $this->resolveVerifiedAfterPayment((int)$userId);
-        $udata = ['verified' => $verifiedVal];
-        $this->userModel->update($userId, $udata);
-
-        // Sync the live session
-        session()->set('verified', $verifiedVal);
-
-        // Send ack email (best effort — never fail the response on email error)
-        $user = $this->userModel->find($userId);
-        if ($user) {
-            try {
-                $emailService = new \App\Services\EmailService();
-                $emailService->sendPaymentAckEmail(
-                    $user['email'],
-                    $razorpayPaymentId,
-                    $payment['amount_billed'],
-                    $payment['amount_paid'],
-                    'Payment Gateway (Razorpay)',
-                    trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? ''))
-                );
-            } catch (\Exception $e) {
-                log_message('error', '[Razorpay Callback] Email failed: ' . $e->getMessage());
+                return $reply(false, $result, 'We could not confirm your payment as completed. If money was deducted it will be '
+                    . 'reconciled shortly, or contact support with payment ID: ' . esc($razorpayPaymentId) . '.');
             }
         }
 
-        // Set flash so the destination page shows the success banner
+        $row = $this->paymentModel->find($payment['id']);
+        if (in_array($row['status'], ['Rejected', 'Abandoned', 'Reversed'], true)) {
+            return $reply(false, 'already_rejected', 'This payment was previously marked as ' . strtolower($row['status'])
+                . '. If you believe this is an error, please contact support with payment ID ' . $razorpayPaymentId);
+        }
+
+        $user = $this->userModel->find($row['id_user']);
+        if ($user) {
+            session()->set('verified', $user['verified']);
+        }
         session()->setFlashdata('success',
             'Your online payment was successful! '
             . 'Payment ID: <strong>' . esc($razorpayPaymentId) . '</strong>. '
             . 'Your payment is now under verification by our accounts team.'
         );
 
-        return $this->response->setJSON([
-            'success'    => true,
-            'result'     => 'success',
-            'payment_id' => $razorpayPaymentId,
-            'redirect'   => site_url('payments/acknowledge'),
-            'csrf'       => $this->_pgCsrfData($security),
-        ]);
+        return $reply(true, $result === 'settled' ? 'success' : 'already_processed', 'Payment successful.',
+            'payments/acknowledge', ['payment_id' => $razorpayPaymentId]);
     }
 
 
@@ -5042,7 +4944,7 @@ class PaymentController extends BaseController
             ]);
         }
 
-        $this->paymentModel->update($row['id'], [
+        $this->paymentModel->where('status', 'Pending')->update($row['id'], [
             'status' => 'Abandoned',
             'notes'  => 'RZP_ABANDONED|reason=user_dismissed_modal|original=' . ($row['notes'] ?? ''),
         ]);
@@ -5108,6 +5010,17 @@ class PaymentController extends BaseController
             ->where('payment_date <', $cutoff)
             ->findAll();
 
+        // Rows already given up on can still be captured (late UPI approval, closed window, superseded attempt).
+        // shortcut: only the last 3 days are re-checked, one API call per row; widen if captures arrive later.
+        $lateRows = $this->paymentModel
+            ->whereIn('status', ['Abandoned', 'Rejected'])
+            ->where('payment_method', 'Payment Gateway')
+            ->like('transaction_id', 'order_', 'after')
+            ->where('payment_date >', date('Y-m-d H:i:s', strtotime('-3 days')))
+            ->findAll();
+        $settlement = new \App\Services\GatewaySettlement();
+        $db         = \Config\Database::connect();
+
         // Counters for the summary response. 'skipped' = Razorpay API was
         // unreachable for that order; we leave the row Pending and try again
         // next cron run. Better to retry than to risk marking a paid row
@@ -5119,15 +5032,18 @@ class PaymentController extends BaseController
             'skipped'    => 0,   // Razorpay unreachable              → left as Pending
         ];
 
-        foreach ($staleRows as $row) {
+        foreach (array_merge($staleRows, $lateRows) as $row) {
             $orderId = (string) ($row['transaction_id'] ?? '');
+            $pending = $row['status'] === 'Pending';
+            // only a row that is still Pending and unsettled may be closed
+            $close = static function (array $set) use ($db, $row): void {
+                $db->table('payments')->where('id', $row['id'])->where('status', 'Pending')
+                    ->where('transaction_id', $row['transaction_id'])->update($set + ['updated_at' => date('Y-m-d H:i:s')]);
+            };
 
-            // Belt: must look like a Razorpay order id. Skip anything that
-            // doesn't (defensive — every legitimate pending row from our
-            // own initiateGatewayPayment/topupInitiate path stores an
-            // order_ id, but data drift / manual edits could leave junk).
+            // Belt: must look like a Razorpay order id (data drift / manual edits could leave junk).
             if (strpos($orderId, 'order_') !== 0) {
-                $this->paymentModel->update($row['id'], [
+                $close([
                     'status' => 'Abandoned',
                     'notes'  => 'RZP_ABANDONED|reason=stale_sweep_no_order_id|age_cutoff=' . $cutoff
                                 . '|original=' . ($row['notes'] ?? ''),
@@ -5140,18 +5056,13 @@ class PaymentController extends BaseController
             $payments = $this->_rzpFetchOrderPayments($orderId);
 
             if ($payments === null) {
-                // API/network failure → don't make any irreversible decision.
-                // Row stays Pending; next cron run will retry. The age_cutoff
-                // window only widens with time, so eventually Razorpay will
-                // be reachable and we'll resolve it correctly.
-                $this->_rzpLog('cronAbandonStale: Razorpay API unreachable for ' . $orderId
-                    . ' — leaving row ' . $row['id'] . ' as Pending for retry');
+                // API/network failure → no irreversible decision; the next run retries.
+                $this->_rzpLog('cronAbandonStale: Razorpay API unreachable for ' . $orderId . ' — row ' . $row['id'] . ' left for retry');
                 $stats['skipped']++;
                 continue;
             }
 
-            // Walk the payment attempts on this order. Razorpay returns them
-            // newest-first; pick the first 'captured'/'authorized' one if any.
+            // Newest-first; pick the first 'captured'/'authorized' attempt if any.
             $captured = null;
             $latestFailed = null;
             foreach ($payments as $p) {
@@ -5166,55 +5077,32 @@ class PaymentController extends BaseController
             }
 
             if ($captured) {
-                // Money WAS taken — the callback must have failed for some
-                // reason (CSRF, network, browser closed). Reconcile to 'New'
-                // so admin can verify it. Mirrors what topupCallback() would
-                // have done on success.
-                $this->paymentModel->update($row['id'], [
-                    'transaction_id' => $captured['id'],
-                    'status'         => 'New',
-                    'payment_pic'    => 'uploads/pg_auto_confirmed.png',
-                    'notes'          => 'RZP_RECONCILED|reason=cron_revival_captured'
-                                        . '|orderId=' . $orderId
-                                        . '|paymentId=' . $captured['id']
-                                        . '|original=' . ($row['notes'] ?? ''),
-                ]);
-                // Verified status — preserve 3 for already-verified users,
-                // bump pre-payment users (0/1/2) to 11.
-                // Real-time — revived by cron, so nobody has been told yet.
-                (new \App\Services\PaymentNotifier())->submitted($row + ['payment_method' => 'Payment Gateway']);
-                $this->userModel->update($row['id_user'], [
-                    'verified' => $this->resolveVerifiedAfterPayment((int)$row['id_user'])
-                ]);
-                $this->_rzpLog('cronAbandonStale: REVIVED row ' . $row['id']
-                    . ' order=' . $orderId . ' payment=' . $captured['id']);
-                $stats['reconciled']++;
+                // Money WAS taken and no callback or webhook recorded it.
+                $result = $settlement->settle($row, $captured, 'cron');
+                $this->_rzpLog('cronAbandonStale: ' . $result . ' row ' . $row['id'] . ' order=' . $orderId . ' payment=' . $captured['id']);
+                $stats[$result === 'settled' ? 'reconciled' : 'skipped']++;
                 continue;
             }
 
+            if (! $pending) {
+                continue;   // already closed and still not paid: leave it as it is
+            }
+
             if ($latestFailed) {
-                // Razorpay confirms the payment attempt failed → Rejected is
-                // the accurate status (not Abandoned). The user did try.
-                $this->paymentModel->update($row['id'], [
-                    'transaction_id'   => $latestFailed['id'] ?? $orderId,
+                // The order id is kept, so a later successful attempt on this order can still be recorded.
+                $close([
                     'status'           => 'Rejected',
-                    'rejection_reason' => 'Razorpay payment failed: '
-                                          . ($latestFailed['error_description'] ?? 'unknown'),
-                    'notes'            => 'RZP_FAILED|reason=cron_detected_failure'
-                                          . '|orderId=' . $orderId
+                    'rejection_reason' => 'Razorpay payment failed: ' . ($latestFailed['error_description'] ?? 'unknown'),
+                    'notes'            => 'RZP_FAILED|reason=cron_detected_failure|orderId=' . $orderId
                                           . '|paymentId=' . ($latestFailed['id'] ?? '—')
                                           . '|error_code=' . ($latestFailed['error_code'] ?? '—')
                                           . '|original=' . ($row['notes'] ?? ''),
                 ]);
-                $this->_rzpLog('cronAbandonStale: REJECTED row ' . $row['id']
-                    . ' order=' . $orderId . ' (gateway reported failure)');
                 $stats['rejected']++;
                 continue;
             }
 
-            // No captured, no failed payment on this order → user really
-            // did just walk away. Mark Abandoned (the original behaviour).
-            $this->paymentModel->update($row['id'], [
+            $close([
                 'status' => 'Abandoned',
                 'notes'  => 'RZP_ABANDONED|reason=stale_sweep|age_cutoff=' . $cutoff
                             . '|order_had_' . count($payments) . '_attempts'
@@ -5568,7 +5456,7 @@ class PaymentController extends BaseController
                 ->like('transaction_id', 'order_', 'after')
                 ->findAll();
             foreach ($staleRows as $stale) {
-                $this->paymentModel->update($stale['id'], [
+                $this->paymentModel->where('status', 'Pending')->update($stale['id'], [
                     'status' => 'Abandoned',
                     'notes'  => 'RZP_ABANDONED|reason=topup_superseded|new_order=' . $orderId
                                 . '|original=' . ($stale['notes'] ?? ''),
@@ -5694,17 +5582,12 @@ class PaymentController extends BaseController
                 ]);
             }
 
-            // Find the Pending row we created in topupInitiate
-            $db  = \Config\Database::connect();
-            $row = $db->table('payments')
-                ->where('transaction_id', $razorpayOrderId)
-                ->where('status', 'Pending')
-                ->orderBy('id', 'DESC')
-                ->limit(1)
-                ->get()->getRowArray();
+            $settlement = new \App\Services\GatewaySettlement();
+            $row        = $settlement->findRow($razorpayOrderId, $razorpayPaymentId);
+            $isStaff    = in_array((int) session()->get('role_id'), [1, 5, 6, 7, 8, 9, 10], true);   // as resolveSaleOwner()
 
-            if (!$row) {
-                $this->_rzpLog('topupCallback: no Pending row found for order ' . $razorpayOrderId);
+            if (!$row || (!$isStaff && (int) $row['id_user'] !== (int) session()->get('user_id'))) {
+                $this->_rzpLog('topupCallback: no payment row for order ' . $razorpayOrderId);
                 return $this->response->setJSON([
                     'success'   => false,
                     'message'   => 'Order not found.',
@@ -5712,33 +5595,24 @@ class PaymentController extends BaseController
                 ]);
             }
 
-            // Flip the row to 'New' — gateway has confirmed payment, but admin
-            // verification is still required. This matches the initial-purchase
-            // callback and the manual-topup flow. Admin then sets 'Approved'
-            // (balance now zero) or 'Part' (balance remaining) at verification.
-            //
-            // Previously this set 'Approved' or 'Part' directly based on
-            // balance, which hid top-up rows from the admin's "New payments"
-            // verification queue — a partial payment would never reach the
-            // bank-reconciliation step.
-            $db->table('payments')
-                ->where('id', $row['id'])
-                ->update([
-                    'transaction_id' => $razorpayPaymentId,
-                    'status'         => 'New',
-                    'payment_pic'    => 'uploads/pg_auto_confirmed.png',
-                    'notes'          => 'RZP_SUCCESS|orderId=' . $razorpayOrderId
-                                        . '|paymentId=' . $razorpayPaymentId
-                                        . '|signature=' . $razorpaySignature,
-                    'updated_at'     => date('Y-m-d H:i:s'),
+            if ($row['transaction_id'] === $razorpayOrderId) {
+                $result = $settlement->settle($row, $this->_rzpFetchPayment($razorpayPaymentId) ?? [], 'topup-callback');
+                if ($result === 'not_captured' || $result === 'mismatch') {
+                    return $this->response->setJSON([
+                        'success'   => false,
+                        'message'   => 'We could not confirm your payment yet. If money was deducted it will be reconciled shortly.',
+                        'csrf_hash' => csrf_hash(),
+                    ]);
+                }
+            }
+            $fresh = $this->paymentModel->find($row['id']);
+            if (in_array($fresh['status'], ['Rejected', 'Abandoned', 'Reversed'], true)) {
+                return $this->response->setJSON([
+                    'success'   => false,
+                    'message'   => 'This payment was previously marked as ' . strtolower($fresh['status']) . '. Please contact support.',
+                    'csrf_hash' => csrf_hash(),
                 ]);
-
-            // Real-time: staff verify it, the member gets a receipt.
-            (new \App\Services\PaymentNotifier())->topupReceived($row + ['payment_method' => 'Payment Gateway']);
-            $this->_sendPaymentAcknowledgement($row + [
-                'transaction_id' => $razorpayPaymentId,
-                'payment_method' => 'Payment Gateway (Razorpay)',
-            ]);
+            }
 
             return $this->response->setJSON([
                 'success'   => true,
@@ -6038,8 +5912,9 @@ class PaymentController extends BaseController
     {
         $webhookSecret = rzp_conf()['webhook_secret'];
         if (empty($webhookSecret)) {
-            log_message('warning', '[Razorpay Webhook] RAZORPAY_WEBHOOK_SECRET not configured — skipping.');
-            return $this->response->setStatusCode(200)->setJSON(['ok' => true]);
+            // not 2xx: Razorpay retries, instead of the event being dropped
+            log_message('error', '[Razorpay Webhook] RAZORPAY_WEBHOOK_SECRET not configured.');
+            return $this->response->setStatusCode(503)->setJSON(['error' => 'webhook not configured']);
         }
 
         $rawBody    = $this->request->getBody();
@@ -6067,69 +5942,21 @@ class PaymentController extends BaseController
             return $this->response->setStatusCode(200)->setJSON(['ok' => true, 'note' => 'no order id']);
         }
 
-        $row = $this->paymentModel->where('transaction_id', $orderId)->first();
-        // Webhooks may also fire after we already updated via callback — only
-        // act if the row is still Pending.
+        // payment.failed finalises nothing: Razorpay allows another attempt on the same order.
+        if ($type !== 'payment.captured' && !($type === 'payment.authorized' && $statusRzp === 'captured')) {
+            log_message('info', '[Razorpay Webhook] ' . $type . ' for order ' . $orderId . ' — nothing to record.');
+            return $this->response->setStatusCode(200)->setJSON(['ok' => true]);
+        }
+
+        $settlement = new \App\Services\GatewaySettlement();
+        $row        = $settlement->findRow((string) $orderId, (string) $paymentId);
         if (!$row) {
-            // Try fetching by paymentId as well in case the callback already overwrote it
-            $row = $this->paymentModel->where('transaction_id', $paymentId)->first();
-            if (!$row) {
-                log_message('warning', '[Razorpay Webhook] No matching payment row for order ' . $orderId);
-                return $this->response->setStatusCode(200)->setJSON(['ok' => true]);
-            }
+            log_message('error', '[Razorpay Webhook] No payment row for captured order ' . $orderId . ' payment ' . $paymentId);
+            return $this->response->setStatusCode(200)->setJSON(['ok' => true]);
         }
 
-        if ($row['status'] !== 'Pending') {
-            return $this->response->setStatusCode(200)->setJSON(['ok' => true, 'note' => 'already processed']);
-        }
-
-        if ($type === 'payment.captured' || ($type === 'payment.authorized' && $statusRzp === 'captured')) {
-            $this->paymentModel->update($row['id'], [
-                'transaction_id' => $paymentId,
-                'notes'          => 'RZP_WEBHOOK_SUCCESS|event=' . $type . '|orderId=' . $orderId,
-                'status'         => 'New',
-                'payment_pic'    => 'uploads/pg_auto_confirmed.png',
-                // balance NOT reset — the pending row's balance is already
-                // correct (Net − initial). See gatewayCallback() for the
-                // full rationale. Resetting to 0 here would wipe the
-                // remaining-instalment balance for 90-day / EMI / part-pay.
-            ]);
-            $this->userModel->update($row['id_user'], [
-                'verified' => $this->resolveVerifiedAfterPayment((int)$row['id_user'])
-            ]);
-
-            // Real-time, same key as the browser callback — whichever lands
-            // first tells everyone; the other is a no-op.
-            (new \App\Services\PaymentNotifier())->submitted($row + ['payment_method' => 'Payment Gateway']);
-            $this->_sendPaymentAcknowledgement($row + [
-                'transaction_id' => $paymentId,
-                'payment_method' => 'Payment Gateway (Razorpay)',
-            ]);
-
-            // Finalize coupon usage (row was still Pending, guarded above, so
-            // this is the first finalizer). Coupon code lives in the Razorpay
-            // order notes; fall back to the payment entity's notes if present.
-            if ((int) ($row['is_coupon'] ?? 0) === 1) {
-                $rzpOrder = $this->_rzpFetchOrder($orderId);
-                $code     = $rzpOrder['notes']['coupon_code']
-                    ?? ($payment['notes']['coupon_code'] ?? '');
-                $this->_finalizeGatewayCoupon($code, (int) $row['id_user']);
-            }
-
-            // Same for the RoI code. Guarded by the Pending check above, and
-            // incrementUsage() is idempotent, so a racing callback is harmless.
-            if (!empty($row['roi_code'])) {
-                $this->_finalizeRoiUsage((string) $row['roi_code'], (int) $row['id_user'], (int) $row['id']);
-            }
-        } elseif ($type === 'payment.failed') {
-            $reason = $payment['error_description'] ?? 'Payment failed';
-            $this->paymentModel->update($row['id'], [
-                'notes'  => 'RZP_WEBHOOK_FAILED|event=' . $type . '|reason=' . $reason,
-                'status' => 'Rejected',
-            ]);
-        }
-
-        return $this->response->setStatusCode(200)->setJSON(['ok' => true]);
+        return $this->response->setStatusCode(200)
+            ->setJSON(['ok' => true, 'result' => $settlement->settle($row, $payment, 'webhook')]);
     }
 
 
@@ -6207,7 +6034,9 @@ class PaymentController extends BaseController
                 'csrf'    => $this->_pgCsrfData($security),
             ]);
         }
-        if ($payment['status'] !== 'Pending') {
+        $settlement = new \App\Services\GatewaySettlement();
+        if (!in_array($payment['status'], $settlement::OPEN, true)
+            || !str_starts_with((string) $payment['transaction_id'], 'order_')) {
             return $this->response->setJSON([
                 'success' => true,
                 'noop'    => true,
@@ -6236,40 +6065,22 @@ class PaymentController extends BaseController
         }
 
         if ($captured) {
-            $this->paymentModel->update($paymentId, [
-                'transaction_id' => $captured['id'],
-                'notes'          => 'RZP_RECONCILED|orderId=' . $orderId
-                                    . '|paymentId=' . $captured['id']
-                                    . '|via=admin',
-                'status'         => 'New',
-                'payment_pic'    => 'uploads/pg_auto_confirmed.png',
-                // balance NOT reset — topupInitiate() already stored the
-                // correct post-topup balance (max(0, prevBalance − amount))
-                // on this row. Forcing 0 here would mark a partially-paid
-                // instalment as fully cleared.
-            ]);
-            $this->userModel->update($payment['id_user'], [
-                'verified' => $this->resolveVerifiedAfterPayment((int)$payment['id_user'])
-            ]);
-            // Real-time. A reconciled row is one whose callback and webhook were
-            // both missed, so this is usually the FIRST anyone hears of it.
-            (new \App\Services\PaymentNotifier())->submitted($payment + ['payment_method' => 'Payment Gateway']);
-            $this->_sendPaymentAcknowledgement($payment + [
-                'transaction_id' => (string) $captured['id'],
-                'payment_method' => 'Payment Gateway (Razorpay)',
-            ]);
+            $result = $settlement->settle($payment, $captured, 'admin');
+
             return $this->response->setJSON([
-                'success' => true,
-                'action'  => 'marked_new',
-                'message' => 'Payment found at Razorpay and marked as New (ready for accounts verification).',
+                'success' => $result !== 'mismatch',
+                'action'  => $result === 'settled' ? 'marked_new' : $result,
+                'message' => $result === 'mismatch'
+                    ? 'Razorpay shows a payment, but its amount does not match this record. Check it in the Razorpay dashboard.'
+                    : 'Payment found at Razorpay and marked as New (ready for accounts verification).',
                 'payment_id_external' => $captured['id'],
                 'csrf'    => $this->_pgCsrfData($security),
             ]);
         }
 
-        if ($failed) {
+        if ($failed && $payment['status'] === 'Pending') {
             $reason = $failed['error_description'] ?? 'Payment failed at gateway';
-            $this->paymentModel->update($paymentId, [
+            $this->paymentModel->where('status', 'Pending')->update($paymentId, [
                 'notes'  => 'RZP_RECONCILED_FAILED|orderId=' . $orderId
                             . '|reason=' . $reason . '|via=admin',
                 'status' => 'Rejected',
@@ -6328,7 +6139,7 @@ class PaymentController extends BaseController
             ]);
         }
 
-        $this->paymentModel->update($paymentId, [
+        $this->paymentModel->where('status', 'Pending')->update($paymentId, [
             'notes'  => 'RZP_ABANDONED|reason=' . $reason . '|via=admin',
             'status' => 'Rejected',
         ]);
@@ -6498,43 +6309,6 @@ class PaymentController extends BaseController
             'report'  => $report,
             'note'    => 'This is a diagnostic endpoint — remove or restrict before production launch.',
         ]);
-    }
-
-
-    /**
-     * Fetch an Order by ID from Razorpay (used to recover `notes` after
-     * the JS callback completes).
-     *
-     * Returns null on any error — non-fatal.
-     */
-    private function _rzpFetchOrder(string $orderId): ?array
-    {
-        $keyId     = rzp_conf()['key_id'];
-        $keySecret = rzp_conf()['key_secret'];
-        $apiBase   = rzp_conf()['api_base'];
-
-        if (empty($keyId) || empty($keySecret) || empty($orderId)) {
-            return null;
-        }
-
-        $ch = curl_init($apiBase . '/orders/' . urlencode($orderId));
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPGET        => true,
-            CURLOPT_USERPWD        => $keyId . ':' . $keySecret,
-            CURLOPT_TIMEOUT        => 15,
-            CURLOPT_SSL_VERIFYPEER => true,
-        ]);
-        \App\Services\GatewayTls::configure($ch);
-        $raw      = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($httpCode !== 200 || !$raw) {
-            return null;
-        }
-        $decoded = json_decode($raw, true);
-        return is_array($decoded) ? $decoded : null;
     }
 
 
@@ -7097,6 +6871,11 @@ class PaymentController extends BaseController
      */
     private function _nextSaleId(): string
     {
+        // held until the caller has inserted the row (unlockSaleIds), so no one else can read the same number
+        if (! $this->paymentModel->lockSaleIds()) {
+            throw new \RuntimeException('Another purchase is being recorded. Please try again.');
+        }
+
         $row = $this->paymentModel
             ->select('sale_id')
             ->where("sale_id REGEXP '^NG-[A-Z][0-9]{5}$'", null, false)
