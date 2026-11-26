@@ -135,7 +135,12 @@ class CheckoutController extends BaseController
         ];
 
         try {
-            $this->userModel->save($userData);
+            // Keep the returned id: the registration notification inserts rows too, so a later insertID()
+            // can be another row's id and sign the visitor in as that user.
+            $userId = $this->userModel->insert($userData, true);
+            if (! $userId) {
+                throw new \RuntimeException('Insert refused: ' . implode(' ', $this->userModel->errors()));
+            }
         } catch (\Throwable $e) {
             $dup = $this->duplicateFieldMessage($e);
             if ($dup === null) {
@@ -145,7 +150,7 @@ class CheckoutController extends BaseController
                 ->with('error', $dup ?? 'We could not start your purchase. Please try again.');
         }
 
-        $user = $this->userModel->find($this->userModel->insertID());
+        $user = $this->userModel->find($userId);
 
         // Checkout session so the existing purchase flow runs unchanged. The
         // account is provisional: `verified = 0` keeps every money-out gate shut.

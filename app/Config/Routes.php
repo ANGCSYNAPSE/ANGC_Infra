@@ -11,6 +11,7 @@ use App\Controllers\VerificationController;
 // $routes->get('/', 'AuthController::login');
 // Public website: static pages in public/ (see FrontController::site). Old addresses redirect to the new ones.
 $routes->get('/', 'FrontController::site');
+$routes->get('auth-status', 'FrontController::authStatus');
 $routes->get('(about|contact|privacy|terms|plots|team|projects|hi)', 'FrontController::site/$1');
 $routes->get('projects/(nivara-grand|nikunj-greens|nikunj-greens-phase-ii|keshwana-square|angc-farmhouses)', 'FrontController::site/projects/$1');
 $routes->get('hi/(:any)', 'FrontController::site/hi/$1');

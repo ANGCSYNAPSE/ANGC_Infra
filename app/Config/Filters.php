@@ -86,7 +86,7 @@ class Filters extends BaseFilters
             'csrf' => ['except' => ['users/pendingrecords', 'users/vrecords', 'users/records', 'users/rejrecords', 'payments/gateway-callback', 'payments/gateway-webhook', 'api/*']], // Enable CSRF protection globally (api/* uses Bearer-token auth, not CSRF)
             // 'csrf' => ['except' => [ 'users/records', 'users/rejrecords']], // Enable CSRF protection globally
             // 'invalidchars',
-            'maintenance' => ['except' => ['maintenance', 'maintenance/status', 'login', 'admin/login', 'logout', '/', 'about', 'contact', 'privacy', 'terms', 'plots', 'team', 'projects', 'projects/nivara-grand', 'hi', 'hi/*', 'refund', 'cancellation', 'cookie-policy', 'tnc', 'payments/gateway-webhook', 'cron/payments/abandonStale']],
+            'maintenance' => ['except' => ['maintenance', 'maintenance/status', 'login', 'admin/login', 'logout', '/', 'auth-status', 'about', 'contact', 'privacy', 'terms', 'plots', 'team', 'projects', 'projects/nivara-grand', 'hi', 'hi/*', 'refund', 'cancellation', 'cookie-policy', 'tnc', 'payments/gateway-webhook', 'cron/payments/abandonStale']],
             'once',   // double-click guard for POST/PUT/PATCH/DELETE (see App\Filters\DuplicateSubmitFilter)
             'sessionsync' => ['except' => ['api/*', 'login', 'admin/login', 'logout']],   // pages show the member's current status, not the one from login
         ],

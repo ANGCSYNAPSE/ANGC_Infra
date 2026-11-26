@@ -45,4 +45,12 @@ final class GatewayWiringTest extends CIUnitTestCase
         $this->assertMatchesRegularExpression('/webhook secret|WEBHOOK_SECRET not configured.*?setStatusCode\(503\)/s',
             $this->source('Controllers/PaymentController.php'));
     }
+
+    public function testBuySignupSignsInTheUserItJustCreated(): void
+    {
+        $checkout = $this->source('Controllers/CheckoutController.php');
+        // UserModel's afterInsert notification inserts rows, so the connection's last insert id is not the user's.
+        $this->assertStringNotContainsString('->insertID()', $checkout);
+        $this->assertStringContainsString('$userId = $this->userModel->insert($userData, true);', $checkout);
+    }
 }

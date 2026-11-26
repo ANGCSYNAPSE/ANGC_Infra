@@ -36,6 +36,14 @@ class FrontController extends BaseController
             ->setBody(file_get_contents($file));
     }
 
+    /** Read by public/account.js on the website: Login or Dashboard, and where buying starts. */
+    public function authStatus()
+    {
+        return $this->response
+            ->setHeader('Cache-Control', 'no-store')
+            ->setJSON(['loggedIn' => (bool) $this->session->get('isLoggedIn'), 'buy' => '/buy']);
+    }
+
     public function cookiePolicy()
     {
         return view('frontend/cookie_policy', $this->publicPageData());
