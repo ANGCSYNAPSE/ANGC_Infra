@@ -13,6 +13,8 @@
 $unit      = $project['project_size_unit'] ?? 'sq.yd';
 $projectId = (int) ($project['id'] ?? 0);
 $now       = time();
+$broker    = !empty($broker);   // brokers' read-only view: no admin tools, no buyer names
+$listUrl   = base_url($broker ? 'properties/inventory' : 'projectplots/inventory');
 
 $qs = static function (array $over) use ($filters, $projectId) {
     $base = [
@@ -47,7 +49,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                             <div class="pp-breadcrumb">
                                 <a href="javascript:void(0);">ANGC Infra</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
-                                <a href="<?= base_url('projectplots') ?>">Inventory</a>
+                                <a href="<?= base_url($broker ? 'properties/inventory' : 'projectplots') ?>">Inventory</a>
                                 <span class="pp-bc-sep"><i class="bi bi-chevron-right" style="font-size:.65rem;"></i></span>
                                 <span><?= $project ? esc($project['project_name']) : 'Plots' ?></span>
                             </div>
@@ -72,7 +74,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                         <div class="pp-card">
                             <div class="pp-empty">
                                 <i class="bi bi-grid-3x3-gap"></i>
-                                <p class="mb-1"><strong>No plot-type projects yet.</strong></p>
+                                <p class="mb-1"><strong><?= $broker ? 'No projects to show yet.' : 'No plot-type projects yet.' ?></strong></p>
                                 <p class="mb-3">Plot inventory applies to projects whose type is <em>plot</em>.</p>
                                 <p class="text-muted small mb-0">A project administrator can enable plot inventory from the project settings.</p>
                             </div>
@@ -115,9 +117,11 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                     <span class="pp-sub">
                                         Checkout holds end after <?= \App\Models\ProjectPlotModel::HOLD_MINUTES ?> minutes, broker holds after <?= \App\Models\ProjectPlotModel::BROKER_HOLD_HOURS ?> hours.
                                     </span>
+                                    <?php if (!$broker): ?>
                                     <button type="button" class="pv-btn" data-project-value="<?= (int) $projectId ?>" data-project-name="<?= esc($project['project_name'] ?? '', 'attr') ?>">
                                         <i class="bi bi-currency-rupee"></i> Approx. project value
                                     </button>
+                                    <?php endif; ?>
                                     <button type="button" class="pp-btn pp-btn-ghost" id="printInventory" title="Print the inventory sheet (every plot matching the filters)">
                                         <i class="bi bi-printer"></i> Print
                                     </button>
@@ -125,10 +129,10 @@ $qs = static function (array $over) use ($filters, $projectId) {
                             </div>
 
                             <!-- ── Filters ─────────────────────────────────── -->
-                            <form method="get" action="<?= base_url('projectplots/inventory') ?>" class="pp-filters">
+                            <form method="get" action="<?= $listUrl ?>" class="pp-filters">
                                 <div class="f">
                                     <label for="project_id">Project</label>
-                                    <select name="project_id" id="project_id" onchange="location.href = '<?= base_url('projectplots/inventory') ?>?project_id=' + this.value">
+                                    <select name="project_id" id="project_id" onchange="location.href = '<?= $listUrl ?>?project_id=' + this.value">
                                         <?php foreach ($projects as $p): ?>
                                             <option value="<?= (int) $p['id'] ?>" <?= $projectId === (int) $p['id'] ? 'selected' : '' ?>>
                                                 <?= esc($p['project_name']) ?>
@@ -179,7 +183,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                 <div class="f f-wide" style="flex:1; min-width:180px;">
                                     <label for="q">Search</label>
                                     <input type="text" name="q" id="q" value="<?= esc($filters['q'] ?? '', 'attr') ?>"
-                                           placeholder="Plot no, sale ID, buyer name or ref" style="width:100%;">
+                                           placeholder="<?= $broker ? 'Plot no' : 'Plot no, sale ID, buyer name or ref' ?>" style="width:100%;">
                                 </div>
                                 <div class="f f-wide" id="ppFilterClear" style="display:none;">
                                     <button type="button" class="pp-btn pp-btn-ghost"><i class="bi bi-x-lg"></i> Clear</button>
@@ -189,7 +193,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                 </div>
                             </form>
 
-                            <?php if (!empty($khasras)): ?>
+                            <?php if (!empty($khasras) && !$broker): ?>
                             <details style="padding:10px 20px; border-bottom:1px solid var(--pp-border, #eee);">
                                 <summary style="cursor:pointer; font-weight:600;"><i class="bi bi-diagram-3"></i> Assign Khasra to plots</summary>
                                 <div style="display:flex; flex-wrap:wrap; gap:18px; margin-top:12px;">
@@ -226,7 +230,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                     <div class="pp-empty">
                                         <i class="bi bi-inbox"></i>
                                         <p class="mb-1"><strong>No plots match this view.</strong></p>
-                                        <p class="mb-0">Adjust the filters, or add plots on <em>Edit Project &rsaquo; Inventory</em>.</p>
+                                        <p class="mb-0">Adjust the filters<?= $broker ? '' : ', or add plots on <em>Edit Project &rsaquo; Inventory</em>' ?>.</p>
                                     </div>
                                 <?php else: ?>
                                     <style>
@@ -271,7 +275,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                         ?>
                                             <?php
                                                 $shown = ($status === 'available' ? \App\Models\ProjectPlotModel::remarkStatus($p['remark'] ?? null) : null) ?? $status;   // the status the badge shows
-                                                $find  = mb_strtolower(implode(' ', [$p['plot_no'], $p['sale_id'] ?? '', $p['holder_name'] ?? '', $p['holder_ref'] ?? '']));
+                                                $find  = mb_strtolower($broker ? (string) $p['plot_no'] : implode(' ', [$p['plot_no'], $p['sale_id'] ?? '', $p['holder_name'] ?? '', $p['holder_ref'] ?? '']));
                                             ?>
                                             <tr data-status="<?= esc($shown, 'attr') ?>" data-block="<?= esc((string) $p['block'], 'attr') ?>" data-khasra="<?= esc((string) ($p['khasra_no'] ?? ''), 'attr') ?>"
                                                 data-size="<?= esc((string) (float) $p['size_value'], 'attr') ?>" data-find="<?= esc($find, 'attr') ?>">
@@ -305,7 +309,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                                         <?= $expired ? 'Hold expired' : ($status === 'held' ? (\App\Models\ProjectPlotModel::isBrokerHold($p) ? 'On Hold · Broker' : 'On Hold') : ucfirst($status)) ?>
                                                     </span>
                                                     <?php endif; ?>
-                                                    <?php if ($p['sale_id']): $buyer = $p['sale_id'] . ' · ' . (trim((string) $p['holder_name']) ?: 'Unknown') . ($p['holder_ref'] ? ' · ' . $p['holder_ref'] : ''); ?>
+                                                    <?php if ($p['sale_id'] && !$broker): $buyer = $p['sale_id'] . ' · ' . (trim((string) $p['holder_name']) ?: 'Unknown') . ($p['holder_ref'] ? ' · ' . $p['holder_ref'] : ''); ?>
                                                         <span class="pp-sub pp-buyer" title="<?= esc($buyer, 'attr') ?>"><?= esc(trim((string) $p['holder_name']) ?: $p['sale_id']) ?></span>
                                                     <?php endif; ?>
                                                     <?php if ($status === 'held' && $p['held_until']): ?>
@@ -324,7 +328,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
 
                 </div>
             </div>
-            <?= view('partials/project_value') ?>
+            <?= $broker ? '' : view('partials/project_value') ?>
             <?= view('layouts/footer.php') ?>
         </div>
     </div>

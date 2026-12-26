@@ -486,6 +486,54 @@ class PropertyController extends BaseController
         return view('properties/held', ['title' => 'Hold Properties', 'holds' => $plots->brokerHolds((int) session()->get('user_id'))]);
     }
 
+    /**
+     * GET properties/inventory — brokers only: the plot inventory of the projects they may sell,
+     * on the admin Inventory sheet in read-only form (no buyer names, no admin tools).
+     */
+    public function brokerInventory()
+    {
+        if (! $this->isBroker()) {
+            return redirect()->to('properties/purchase');
+        }
+        $plotModel = new \App\Models\ProjectPlotModel();
+        $projects  = array_values(array_filter(
+            (new \App\Models\ProjectModel())->purchasableProjectsFor((int) session()->get('user_id')),
+            static fn ($p) => in_array($p['project_type'] ?? '', ['plot', 'housing', 'both'], true)
+        ));
+        $ids       = array_map('intval', array_column($projects, 'id'));
+        $projectId = (int) ($this->request->getGet('project_id') ?? 0);
+        if (! in_array($projectId, $ids, true)) {
+            $projectId = $ids[0] ?? 0;   // a project the broker may not sell falls back to their first one
+        }
+        $project = null;
+        foreach ($projects as $p) {
+            if ((int) $p['id'] === $projectId) { $project = $p; }
+        }
+        if ($projectId > 0) {
+            $plotModel->reclaimExpiredHolds($projectId);
+        }
+
+        return view('plots/list', [
+            'title'    => 'Inventory',
+            'broker'   => true,
+            'projects' => $projects,
+            'project'  => $project,
+            'plots'    => $projectId > 0 ? $plotModel->listForAdmin(['project_id' => $projectId]) : [],
+            'stats'    => $projectId > 0 ? $plotModel->statsForProject($projectId) : ['by_status' => [], 'total_plots' => 0, 'total_area' => 0],
+            'blocks'   => $projectId > 0 ? $plotModel->blocksForProject($projectId) : [],
+            'khasras'  => $projectId > 0 ? $plotModel->khasrasForProject($projectId) : [],
+            'sizes'    => $projectId > 0 ? $plotModel->sizesForProject($projectId) : [],
+            'filters'  => [
+                'project_id' => $projectId,
+                'status'     => (string) ($this->request->getGet('status') ?? ''),
+                'block'      => (string) ($this->request->getGet('block') ?? ''),
+                'khasra'     => (string) ($this->request->getGet('khasra') ?? ''),
+                'size'       => (string) ($this->request->getGet('size') ?? ''),
+                'q'          => (string) ($this->request->getGet('q') ?? ''),
+            ],
+        ]);
+    }
+
     public function getPlots($projectId = null, $size = null)
     {
         $projectId = (int) $projectId;

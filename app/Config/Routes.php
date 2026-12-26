@@ -354,6 +354,7 @@ $routes->group('properties', ['filter' => ['auth', 'permission:property-manage:v
     $routes->post('hold', 'PropertyController::holdPlot');
     $routes->post('hold/release', 'PropertyController::releaseHold');
     $routes->get('held', 'PropertyController::heldProperties');
+    $routes->get('inventory', 'PropertyController::brokerInventory');   // brokers only (checked in the controller): read-only plot inventory
     $routes->get('historystate', 'PropertyController::historyState', ['filter' => 'permission:property-manage:view']);
     $routes->get('refund-process/(:any)', 'PropertyController::refundProcess/$1', ['filter' => 'permission:property-manage:view']);
     $routes->get('refund-forms/(:any)', 'PropertyController::refundFormsPdf/$1', ['filter' => 'permission:property-manage:view']); // personalised cancellation pack PDF

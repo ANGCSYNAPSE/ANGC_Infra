@@ -767,6 +767,7 @@
                                         <li><a href="/properties/purchase">Purchase</a></li>
                                         <?php if (esc(session()->get('broker_investor')) === 'Broker'): ?>
                                         <li><a href="/properties/held">Hold Properties</a></li>
+                                        <li><a href="/properties/inventory">Inventory</a></li>
                                         <?php endif; ?>
                                         <li><a href="/properties/purchasehistory">Purchase History</a></li>
                                     </ul>

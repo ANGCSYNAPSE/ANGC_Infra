@@ -1,0 +1,155 @@
+/* ANGC Infra — signed-in member (investor / broker) panel theme.
+   Palette: Warm white #F8F6F2 · Bronze #B68B57 · Brown #51473D · Stone #EAE5DC.
+   Inlined from layouts/topbar.php for member roles only; admin/staff panels are untouched.
+   Many pages carry their own inline colours, so the key rules use !important. */
+
+:root {
+  --ang-warm: #F8F6F2;
+  --ang-bronze: #B68B57;
+  --ang-bronze-deep: #9a7345;
+  --ang-brown: #51473D;
+  --ang-stone: #EAE5DC;
+  --ang-muted: #7b6f62;
+  --ang-tint: rgba(182, 139, 87, .16);
+
+  --bs-primary: #51473D !important;
+  --bs-primary-rgb: 81, 71, 61 !important;
+  --bs-link-color: #51473D;
+  --bs-link-hover-color: #9a7345;
+
+  /* user dashboard design tokens (defined inline on that page) */
+  
+  --ds-page-bg: #F8F6F2 !important;
+  --ds-border: #EAE5DC !important;
+  --ds-text: #51473D !important;
+  --ds-muted: #7b6f62 !important;
+  --ds-blue: #51473D !important;
+  --ds-blue-soft: #EAE5DC !important;
+  --ds-blue-mid: #E0D8CB !important;
+  --ds-indigo: #51473D !important;
+  --ds-indigo-soft: #EAE5DC !important;
+  --ds-violet: #B68B57 !important;
+  --ds-violet-soft: #F1E7D8 !important;
+  --ds-teal: #B68B57 !important;
+  --ds-teal-soft: #F1E7D8 !important;
+  --ds-radius: 6px !important;
+  --ds-radius-sm: 4px !important;
+}
+
+body, body .content-page, body .user-portal, body .user-portal .content-page { background: #F8F6F2 !important; color: #51473D; }
+body .uds-wrap { background: #F8F6F2 !important; }
+
+/* ── Headings ─────────────────────────────────────────── */
+body .page-title, body .page-title-box h4, body h1.page-title { color: #51473D !important;
+}
+body .header-title, body .card-title { color: #51473D; }
+
+/* ── Top bar ──────────────────────────────────────────── */
+body .navbar-custom { background: #F8F6F2 !important; border-bottom: 1px solid #EAE5DC; box-shadow: none !important; }
+
+/* ── Sidebar ──────────────────────────────────────────── */
+body .leftside-menu, body .left-side-menu { background: #F8F6F2 !important; border-right: 1px solid #EAE5DC; }
+body #sidebar-menu .side-menu > li > a { color: #51473D !important; border-radius: 6px !important; }
+body #sidebar-menu .side-menu > li > a i,
+body #sidebar-menu .side-menu > li > a svg,
+body #sidebar-menu .side-menu > li > a .sidebar-rupee-icon { color: #7b6f62 !important; }
+/* hover / expanded group: light tint only */
+body #sidebar-menu .side-menu > li > a:hover,
+body #sidebar-menu .side-menu > li > a[aria-expanded="true"] {
+  background-color: rgba(182, 139, 87, .10) !important; color: #51473D !important; box-shadow: none;
+}
+/* current page: stronger tint + bronze bar (only the page you are on) */
+body #sidebar-menu .side-menu > li.active > a,
+body #sidebar-menu .side-menu > li.menuitem-active > a,
+body #sidebar-menu .side-menu > li > a.active {
+  background-color: rgba(182, 139, 87, .22) !important; color: #51473D !important; box-shadow: inset 3px 0 0 #B68B57;
+}
+/* clicking an item must not leave a focus box or a "selected" look behind */
+body #sidebar-menu .side-menu > li > a:focus, body #sidebar-menu .side-menu > li > a:focus-visible { outline: none !important; box-shadow: none; }
+body #sidebar-menu .side-menu > li:not(.active):not(.menuitem-active) > a:focus:not(:hover):not([aria-expanded="true"]) { background-color: transparent !important; }
+body #sidebar-menu .side-menu > li > a:hover i, body #sidebar-menu .side-menu > li > a:hover svg,
+body #sidebar-menu .side-menu > li > a[aria-expanded="true"] i, body #sidebar-menu .side-menu > li > a[aria-expanded="true"] svg,
+body #sidebar-menu .side-menu > li.active > a i, body #sidebar-menu .side-menu > li.active > a svg,
+body #sidebar-menu .side-menu > li.menuitem-active > a i, body #sidebar-menu .side-menu > li.menuitem-active > a svg,
+body #sidebar-menu .side-menu > li > a:hover .sidebar-rupee-icon,
+body #sidebar-menu .side-menu > li > a[aria-expanded="true"] .sidebar-rupee-icon { color: #51473D !important; }
+body .nav-second-level > li > a { border-radius: 6px !important; color: #7b6f62 !important; }
+body .nav-second-level > li > a:hover, body .nav-second-level > li.menuitem-active > a, body .nav-second-level > li > a.active {
+  color: #51473D !important; background-color: rgba(182, 139, 87, .14) !important;
+}
+/* Sidebar icons keep their own colours, without a tile behind them */
+body #sidebar-menu.gs-member .side-menu > li > a span.gs-tile { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+
+/* ── Buttons ──────────────────────────────────────────── */
+body .btn { border-radius: 6px !important; }
+body .btn-primary, body .btn-info, body .btn-secondary-theme {
+  background: #51473D !important; border-color: #51473D !important; color: #F8F6F2 !important;
+}
+body .btn-primary:hover, body .btn-primary:focus, body .btn-primary:active,
+body .btn-info:hover, body .btn-info:focus, body .btn-info:active {
+  background: #B68B57 !important; border-color: #B68B57 !important; color: #F8F6F2 !important;
+}
+body .btn-outline-primary, body .btn-outline-info { color: #51473D !important; border-color: #51473D !important; background: transparent !important; }
+body .btn-outline-primary:hover, body .btn-outline-info:hover { background: #51473D !important; color: #F8F6F2 !important; }
+body .btn-warning { background: #B68B57 !important; border-color: #B68B57 !important; color: #F8F6F2 !important; }
+body .btn-warning:hover { background: #9a7345 !important; border-color: #9a7345 !important; }
+body .btn-proceed, body .btn-theme { background: #51473D !important; color: #F8F6F2 !important; border-radius: 6px !important; }
+body .btn-proceed:hover, body .btn-theme:hover { background: #B68B57 !important; color: #F8F6F2 !important; }
+
+/* ── Utility colour classes ───────────────────────────── */
+body .bg-primary, body .card-header.bg-primary, body .modal-header-blue { background: #51473D !important; color: #F8F6F2 !important; }
+body .bg-primary *, body .card-header.bg-primary h5, body .card-header.bg-primary h4, body .modal-header-blue .modal-title { color: #F8F6F2 !important; }
+/* Light buttons sitting on a dark header keep dark text (the rule above would turn it white-on-white) */
+body .bg-primary .btn-light, body .bg-primary .btn-light *, body .card-header.bg-primary .btn-light, body .card-header.bg-primary .btn-light * { color: #51473D !important; }
+body .bg-primary .btn-light, body .card-header.bg-primary .btn-light { background: #F8F6F2 !important; border-color: #F8F6F2 !important; }
+body .bg-primary .btn-light:hover, body .card-header.bg-primary .btn-light:hover { background: #B68B57 !important; border-color: #B68B57 !important; }
+body .bg-primary .btn-light:hover, body .bg-primary .btn-light:hover * { color: #F8F6F2 !important; }
+body .text-primary { color: #9a7345 !important; }
+body .border-primary { border-color: #51473D !important; }
+body .badge.bg-primary { background: #51473D !important; color: #F8F6F2 !important; }
+body .link-primary, body a.text-primary { color: #51473D !important; }
+
+/* ── Forms ────────────────────────────────────────────── */
+body .form-control, body .form-select { border-radius: 6px !important; border: 1px solid #D9D1C4; color: #51473D; background-color: #FFFFFF; }
+body .form-control:focus, body .form-select:focus { border-color: #B68B57 !important; box-shadow: 0 0 0 .15rem rgba(182, 139, 87, .3) !important; }
+body .form-check-input:checked { background-color: #51473D !important; border-color: #51473D !important; }
+body .form-check-input:focus { box-shadow: 0 0 0 .15rem rgba(182, 139, 87, .3) !important; border-color: #B68B57; }
+
+/* ── Cards, tables, pagination ────────────────────────── */
+body .card { border-radius: 8px !important; border: 1px solid #EAE5DC !important; box-shadow: none !important; background: #FFFFFF; }
+body .table thead th { color: #7b6f62; }
+body .table { --bs-table-bg: transparent; color: #51473D; }
+body .pagination .page-item.active .page-link, body .paginate_button.current, body .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+  background: #51473D !important; border-color: #51473D !important; color: #F8F6F2 !important;
+}
+body .nav-tabs .nav-link.active, body .nav-pills .nav-link.active { color: #51473D !important; border-color: #B68B57 !important; background: #F1E7D8 !important; }
+body .page-link { color: #51473D; }
+
+body .navbar-custom a:focus-visible, body .navbar-custom button:focus-visible { outline: 2px solid #B68B57 !important; outline-offset: 2px; border-radius: 8px; }
+
+/* ── Smooth page switching ────────────────────────────────────────────────
+   Cross-document view transitions (Chrome / Edge): the sidebar and top bar stay put
+   while only the page content cross-fades. Browsers without support just navigate as
+   before. */
+@view-transition { navigation: auto; }
+body .leftside-menu, body .left-side-menu { view-transition-name: ang-sidebar; }
+body .navbar-custom { view-transition-name: ang-topbar; }
+::view-transition-group(ang-sidebar), ::view-transition-group(ang-topbar) { animation: none; }
+::view-transition-old(root) { animation: ang-fade-out .12s ease-in both; }
+::view-transition-new(root) { animation: ang-fade-in .2s ease-out both; }
+@keyframes ang-fade-out { to { opacity: 0; } }
+@keyframes ang-fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* ── Section-switch loader: slim progress bar + a veil over the content area (sidebar stays untouched) ── */
+#ang-loader { position: fixed; inset: 0; z-index: 1090; pointer-events: none; opacity: 0; transition: opacity .12s ease; }
+#ang-loader.on { opacity: 1; pointer-events: auto; cursor: progress; }
+#ang-loader .ang-bar { position: absolute; top: 0; left: 0; height: 3px; width: 0; background: #B68B57; box-shadow: 0 0 8px rgba(182,139,87,.7); }
+#ang-loader.on .ang-bar { animation: ang-progress 6s cubic-bezier(.1,.7,.2,1) forwards; }
+#ang-loader .ang-veil { position: absolute; top: 70px; right: 0; bottom: 0; left: 240px; background: rgba(248,246,242,.72); display: flex; align-items: center; justify-content: center; }
+#ang-loader .ang-spin { width: 38px; height: 38px; border-radius: 50%; border: 3px solid #EAE5DC; border-top-color: #B68B57; animation: ang-spin .7s linear infinite; }
+@media (max-width: 991px) { #ang-loader .ang-veil { left: 0; } }
+@keyframes ang-progress { 0% { width: 0; } 30% { width: 55%; } 70% { width: 85%; } 100% { width: 94%; } }
+@keyframes ang-spin { to { transform: rotate(360deg); } }

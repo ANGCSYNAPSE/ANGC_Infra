@@ -1104,12 +1104,23 @@
                     // Step 1: pick a project. Step 2 (only when the project sells both plots and
                     // houses): pick Plot or Housing. Then the purchase screen opens.
                     $catTypes = static function (array $p): array {
-                        switch ($p['project_type'] ?? 'unit') {
-                            case 'both':    $t = ['plot', 'housing']; break;
-                            case 'housing': $t = ['housing']; break;
-                            case 'plot':    $t = ['plot']; break;
-                            default:        $t = [];
+                        $pt     = $p['project_type'] ?? 'unit';
+                        $canPlot = in_array($pt, ['plot', 'both'], true);
+                        $canHouse = in_array($pt, ['housing', 'both'], true);
+                        $kinds  = array_filter(explode(',', (string) ($p['property_types'] ?? '')));
+                        if ($kinds !== []) {
+                            // Project Type ticks on the project form decide what is offered:
+                            // Residential Plot -> Plot, Residential House / Commercial Building -> Housing,
+                            // Commercial Plot -> Shop (only while shop plots are on sale).
+                            $t = [];
+                            if ($canPlot && in_array('res_plot', $kinds, true)) { $t[] = 'plot'; }
+                            if ($canHouse && array_intersect(['res_house', 'com_building'], $kinds)) { $t[] = 'housing'; }
+                            if (! empty($p['has_shops']) && in_array('com_plot', $kinds, true)) { $t[] = 'shop'; }
+
+                            return $t;
                         }
+                        // older projects saved before the Project Type ticks: plot / housing / both
+                        $t = array_merge($canPlot ? ['plot'] : [], $canHouse ? ['housing'] : []);
                         if (! empty($p['has_shops'])) { $t[] = 'shop'; }   // shop plots (commercial land) on sale
 
                         return $t;
@@ -1141,7 +1152,7 @@
                                 }
                                 $prTypes = $catTypes($pr);
                                 $prImgs  = is_string($pr['project_images'] ?? null) ? json_decode($pr['project_images'], true) : ($pr['project_images'] ?? null);
-                                $prCover = (!empty($prImgs) && is_array($prImgs)) ? (string) $prImgs[0] : '';   // same cover as the admin's project card
+                                $prCover = \App\Models\ProjectModel::imageUrls($prImgs ?? [])[0] ?? '';   // same cover as the admin's project card, as a full URL (a bare "uploads/..." path broke under /properties/)
                                 $prMap   = trim((string) ($pr['location'] ?? ''));   // the Google Maps link from the project form
                                 if (! preg_match('~^https?://~i', $prMap)) { $prMap = ''; }
                             ?>
@@ -2908,10 +2919,14 @@ function selectProject(id) {
     if (!id) return;
     const card = document.querySelector('.mp-proj-card[data-project-id="' + id + '"]');
     const types = ((card && card.getAttribute('data-types')) || '').split(',').filter(Boolean);
-    if (types.length > 1) {                    // a project that sells both: ask Plot or Housing first
+    if (types.length > 1) {                    // a project that sells more than one kind: ask which first
         window.PENDING_PROJECT_ID = id;
+        // only the kinds this project sells (its Project Type ticks)
+        document.querySelectorAll('#typeChooser .cat-card').forEach(c => {
+            (c.parentElement || c).classList.toggle('d-none', types.indexOf(c.getAttribute('data-cat')) === -1);
+        });
         const sub = document.getElementById('typeChooserSub');
-        if (sub) sub.textContent = (card.getAttribute('data-project-name') || 'This project') + ' offers both. Choose what you would like to buy.';
+        if (sub) sub.textContent = (card.getAttribute('data-project-name') || 'This project') + ' offers ' + (types.length === 2 ? 'both' : 'these') + '. Choose what you would like to buy.';
         document.getElementById('projectChooser')?.classList.add('d-none');
         document.getElementById('typeChooser')?.classList.remove('d-none');
         return;

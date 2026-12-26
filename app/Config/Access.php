@@ -159,6 +159,7 @@ class Access extends BaseConfig
         'Property::purchaseHistory'  => 'member',
         'Property::historyState'     => 'member',
         'Property::heldProperties'   => 'member',
+        'Property::brokerInventory'  => 'member',   // controller lets brokers only
         'Property::holdPlot'         => 'member',
         'Property::releaseHold'      => 'member',
         'Property::refundProcess'    => 'member',
