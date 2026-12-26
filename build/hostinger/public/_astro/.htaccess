@@ -1,5 +1,0 @@
-# Website build files have a hash in their name, so they never change under the same name.
-<IfModule mod_expires.c>
-	ExpiresActive On
-	ExpiresDefault "access plus 1 year"
-</IfModule>
