@@ -111,7 +111,7 @@
                                                     <option value="">Select a Project</option>
                                                     <?php if ($projects): ?>
                                                         <?php foreach ($projects as $project): ?>
-                                                            <option value="<?= $project['id'] ?>"><?= $project['project_name'] ?></option>
+                                                            <option value="<?= $project['id'] ?>"><?= esc($project['project_name']) ?></option>
                                                         <?php endforeach; ?>
                                                     <?php endif; ?>
                                                 </select>
@@ -124,7 +124,7 @@
                                                     <option value="">Select a Rank</option>
                                                     <?php if ($ranks): ?>
                                                         <?php foreach ($ranks as $rank): ?>
-                                                            <option value="<?= $rank->rank_id ?>"><?= $rank->rank_name ?></option>
+                                                            <option value="<?= $rank->rank_id ?>"><?= esc($rank->rank_name) ?></option>
                                                         <?php endforeach; ?>
                                                     <?php endif; ?>
                                                 </select>

@@ -33,7 +33,9 @@ final class PurchaseVerificationGateTest extends CIUnitTestCase
         $view = file_get_contents(APPPATH . 'Views/properties/purchase.php');
 
         // Activation flag + the units card no longer hidden from brokers.
-        $this->assertStringContainsString("const IS_ACTIVATED         = <?= in_array((string) session()->get('verified'), ['0','1','2','5'], true) ? 'false' : 'true' ?>;", $view);
+        // Investors may buy before approval; everyone else must be activated (the same rule the server applies).
+        $this->assertStringContainsString("const IS_ACTIVATED         = <?= (strtolower((string) session()->get('broker_investor')) === 'investor'", $view);
+        $this->assertStringContainsString("['0','1','2','5']", $view);
         $this->assertStringNotContainsString("if (!IS_BROKER || (IS_BROKER && HAS_PAID_INITIAL))\n        document.getElementById('purchaseUnitsCard')", $view);
         // Both purchase entry points gate on activation and send to the profile.
         $this->assertStringContainsString('if (!IS_ACTIVATED) {', $view);

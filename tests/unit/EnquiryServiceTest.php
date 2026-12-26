@@ -28,6 +28,16 @@ final class EnquiryServiceTest extends CIUnitTestCase
         $this->assertNull(EnquiryService::crmQuery(['phone' => '12345678'], self::CRM));
     }
 
+    public function testOnlyATenDigitMobileIsAccepted(): void
+    {
+        foreach (['9876543210', '+91 98765 43210', '+91-98765-43210', '919876543210', ' 98765 43210 '] as $good) {
+            $this->assertSame('9876543210', EnquiryService::mobile($good), $good);
+        }
+        foreach (['', '98765', '98765432101', '09876543210', '1234567890', '+1 987 654 3210', '98765abcde'] as $bad) {
+            $this->assertNull(EnquiryService::mobile($bad), $bad);
+        }
+    }
+
     public function testNoEnquiryEmailUnlessAnAddressIsSet(): void
     {
         $source = str_replace("\r\n", "\n", (string) file_get_contents(APPPATH . 'Services/EnquiryService.php'));

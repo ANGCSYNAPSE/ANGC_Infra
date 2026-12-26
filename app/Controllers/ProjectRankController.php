@@ -31,6 +31,9 @@ class ProjectRankController extends Controller
      */
     public function store()
     {
+        if (!$this->validate(['project_id' => 'required|is_natural_no_zero', 'rank_id' => 'required|is_natural_no_zero', 'value' => 'required|numeric'])) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
         $projectRankModel = new ProjectRankValueModel();
         
         // Get data from the form

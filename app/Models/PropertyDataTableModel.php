@@ -42,7 +42,7 @@ class PropertyDataTableModel extends Model
         $requestData = $request->getPost();
 
         // Handle the global search
-        if (isset($requestData['search']) && $requestData['search']['value'] != '') {
+        if (isset($requestData['search']) && ($requestData['search']['value'] ?? '') != '') {
             $i = 0;
             // Iterate through the searchable columns and create a 'LIKE' query
             foreach ($this->column_search as $item) {
@@ -84,7 +84,7 @@ class PropertyDataTableModel extends Model
         $requestData = $request->getPost();
 
         // Handle the global search
-        if (isset($requestData['search']) && $requestData['search']['value'] != '') {
+        if (isset($requestData['search']) && ($requestData['search']['value'] ?? '') != '') {
             $i = 0;
             // Iterate through the searchable columns and create a 'LIKE' query
             foreach ($this->column_search as $item) {
@@ -122,8 +122,8 @@ class PropertyDataTableModel extends Model
         $requestData = $request->getPost();
         
         // Handle pagination
-        if ($requestData['length'] != -1) {
-            $builder->limit($requestData['length'], $requestData['start']);
+        if (($requestData['length'] ?? 10) != -1) {
+            $builder->limit((int) ($requestData['length'] ?? 10), (int) ($requestData['start'] ?? 0));
         }
         
         return $builder->get()->getResult();
@@ -157,8 +157,8 @@ class PropertyDataTableModel extends Model
         $requestData = $request->getPost();
         
         // Handle pagination
-        if ($requestData['length'] != -1) {
-            $builder->limit($requestData['length'], $requestData['start']);
+        if (($requestData['length'] ?? 10) != -1) {
+            $builder->limit((int) ($requestData['length'] ?? 10), (int) ($requestData['start'] ?? 0));
         }
         
         return $builder->get()->getResult();

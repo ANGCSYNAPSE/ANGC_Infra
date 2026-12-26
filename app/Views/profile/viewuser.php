@@ -229,6 +229,21 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 .pf-grid { display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
 @media (max-width: 992px) { .pf-grid { grid-template-columns: 1fr; } }
 
+/* Phones: stats as a 2-up grid without the desktop dividers, tighter padding. */
+@media (max-width: 767.98px) {
+    .pf-hero { padding: 20px 16px; }
+    .pf-cc { padding: 16px 16px 14px; }
+    .pf-cc-number { font-size: 1.2rem; letter-spacing: 2px; }
+    .pf-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 16px; }
+    .pf-stat { padding: 10px; margin: 0; border: 1px solid var(--border); border-radius: var(--r-sm); min-width: 0; }
+    .pf-stat:last-child { border-right: 1px solid var(--border); }
+    .pf-stat > div:last-child { min-width: 0; }
+    .pf-stat-val { overflow-wrap: anywhere; }
+    .pf-tabs { padding: 0 8px; }
+    .pf-tab { padding: 12px 14px; }
+    .pf-body { padding: 16px 12px 60px; }
+}
+
 /* ── CARDS ── */
 .pf-card {
     background: var(--surface); border: 1px solid var(--border);
@@ -624,6 +639,27 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                         <div class="pf-stat-lbl">Member Since</div>
                     </div>
                 </div>
+                <?php
+                    // Same rule as the member's own profile and the admin RERA list.
+                    $reraNo   = trim((string) ($user['rera_agent_no'] ?? ''));
+                    $showRera = strtolower((string) ($user['broker_investor'] ?? '')) === 'broker'
+                        || (int) ($user['is_sub_broker'] ?? 0) === 1
+                        || (float) ($total_income ?? 0) > 0
+                        || $reraNo !== '';
+                ?>
+                <?php if ($showRera): ?>
+                <div class="pf-stat">
+                    <div class="pf-stat-icon"><i class="uil uil-award"></i></div>
+                    <div>
+                        <?php if ($reraNo !== ''): ?>
+                            <div class="pf-stat-val" style="font-size:1rem;word-break:break-all;"><?= esc($reraNo) ?></div>
+                        <?php else: ?>
+                            <div class="pf-stat-val" style="font-size:1rem;color:#b23a57;">Not added</div>
+                        <?php endif; ?>
+                        <div class="pf-stat-lbl">RERA Agent No.</div>
+                    </div>
+                </div>
+                <?php endif; ?>
             </div>
 
             <!-- ════════════════════════ TAB NAV ════════════════════════ -->
@@ -925,6 +961,12 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                             <label class="fl">Broker / Investor</label>
                                             <div class="fi-val"><?= esc($user['broker_investor'] ?? 'NA') ?></div>
                                         </div>
+                                        <?php if ($showRera): ?>
+                                        <div class="col-md-6">
+                                            <label class="fl">RERA Agent Number</label>
+                                            <div class="fi-val"><?= $reraNo !== '' ? esc($reraNo) : '<span style="color:#b23a57;">Not added</span>' ?></div>
+                                        </div>
+                                        <?php endif; ?>
                                         <div class="col-md-6">
                                             <label class="fl">GST Registered</label>
                                             <div class="fi-val"><?= $userIsGstReg ? '✓ Yes' : 'No' ?></div>
@@ -1119,13 +1161,14 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                                 <div class="gst-field-lbl">PAN Document</div>
                                                 <?php if (!empty($gstRecord['company_pan_image'])): ?>
                                                     <?php $ext = strtolower(pathinfo($gstRecord['company_pan_image'], PATHINFO_EXTENSION)); ?>
+                                                    <?php $panUrl = str_starts_with($gstRecord['company_pan_image'], 'secure:') ? site_url('secure/gst-pan/' . (int) $gstRecord['id']) : esc(base_url($gstRecord['company_pan_image'])); ?>
                                                     <?php if ($ext === 'pdf'): ?>
-                                                        <a href="<?= base_url($gstRecord['company_pan_image']) ?>" target="_blank" class="btn-outline-custom" style="padding:5px 12px;font-size:.75rem;">
+                                                        <a href="<?= $panUrl ?>" target="_blank" class="btn-outline-custom" style="padding:5px 12px;font-size:.75rem;">
                                                             <i class="uil uil-file-alt"></i> View PDF
                                                         </a>
                                                     <?php else: ?>
-                                                        <a href="<?= base_url($gstRecord['company_pan_image']) ?>" target="_blank">
-                                                            <img src="<?= base_url($gstRecord['company_pan_image']) ?>" style="height:50px;border-radius:6px;border:1px solid var(--border);" alt="">
+                                                        <a href="<?= $panUrl ?>" target="_blank">
+                                                            <img src="<?= $panUrl ?>" style="height:50px;border-radius:6px;border:1px solid var(--border);" alt="">
                                                         </a>
                                                     <?php endif; ?>
                                                 <?php else: ?>
@@ -1354,6 +1397,10 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                     ]) ?>
                                 </div>
                             </div>
+
+                            <?php if (strtolower((string) session()->get('role_name')) === 'admin'): ?>
+                                <?= view('kyc/_manual', ['user' => $user, 'bankAccounts' => $kycBankAccounts ?? []]) ?>
+                            <?php endif; ?>
 
                             <!-- Rank Management — hidden for rejected users -->
                             <?php if ($v != '5'): ?>
@@ -1813,7 +1860,7 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                 var st = { uid: 0, sales: {}, incomes: [], csrfName: '<?= csrf_token() ?>', csrfHash: '<?= csrf_hash() ?>' };
                                 function num(n) { return (Math.round((n || 0) * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
                                 function fmt(n) { return '₹' + num(n); }
-                                function esc(s) { var d = document.createElement('div'); d.textContent = (s == null ? '' : s); return d.innerHTML; }
+                                function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
                                 function msg(t, c) { var m = document.getElementById('vuIaMsg'); if (!t) { m.style.display = 'none'; return; } m.style.display = 'block'; m.textContent = t; m.style.background = c === 'ok' ? '#e7f6f1' : (c === 'warn' ? '#fef9c3' : '#fdecf0'); m.style.color = c === 'ok' ? '#1f7a64' : (c === 'warn' ? '#8a6414' : '#b23a57'); }
                                 window.vuIaClose = function () { document.getElementById('vuIaOverlay').style.display = 'none'; };
                                 window.vuIaOpen = function (uid) {

@@ -49,8 +49,16 @@ class AuthController extends BaseApiController
             ]);
         }
 
+        $throttle = new \App\Services\LoginThrottle();
+        $ip       = $this->request->getIPAddress();
+        $wait     = $throttle->waitSeconds($email, $ip);
+        if ($wait > 0) {
+            return $this->fail(\App\Services\LoginThrottle::message($wait), 429, null, 'too_many_attempts');
+        }
+
         $user = $this->users->where('email', $email)->first();
         if (!$user || !password_verify($password, $user['password'])) {
+            $throttle->failed($email, $ip);
             $this->activity->logActivity('API failed login for: ' . $email, 'api-auth', null, null);
             return $this->fail('Invalid email or password.', 401, null, 'invalid_credentials');
         }
@@ -64,6 +72,8 @@ class AuthController extends BaseApiController
         if (($user['status'] ?? '') === 'inactive') {
             return $this->fail('Your account is inactive. Please contact support.', 403, null, 'account_inactive');
         }
+
+        $throttle->succeeded($email, $ip);
 
         // Optional FCM device registration on login.
         $this->maybeRegisterDevice((int) $user['id']);
@@ -124,13 +134,18 @@ class AuthController extends BaseApiController
         if (!$sponsor) {
             return $this->validationError(['sponsor' => 'The referral code does not match any member.']);
         }
+        // As on the website: a member's link works only once that member is verified.
+        $sponsorRole = strtolower((string) ($this->roles->find($sponsor['role_id'])['name'] ?? ''));
+        if ($sponsorRole === 'user' && in_array((string) ($sponsor['verified'] ?? '0'), ['0', '1', '2', '5'], true)) {
+            return $this->validationError(['sponsor' => 'This referral link is not active yet. The referrer needs to verify their account first. Please use a valid referral link.']);
+        }
         helper('team');
         if (is_plain_investor($sponsor)) {   // plain investors cannot add anyone below them
             return $this->validationError(['sponsor' => 'This referral code cannot be used to register. Please ask your broker for a valid referral link.']);
         }
 
         $defaultRole = $this->roles->where('name', 'User')->first();
-        $defaultRank = $this->ranks->where('rank_name', 'User')->first();
+        $defaultRank = $this->ranks->getLowestRank();   // everyone starts at the bottom of the ladder, as on the website
         if (!$defaultRole || !$defaultRank) {
             return $this->fail('Registration is temporarily unavailable. Please contact support.', 500, null, 'config_error');
         }

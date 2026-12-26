@@ -154,9 +154,10 @@
             const badge = m.cn_eligible
                 ? '<span class="badge ucn-badge-ok">' + m.cn_label + '</span>'
                 : '<span class="badge ucn-badge-no">' + m.cn_label + '</span>';
+            const h = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');   // member text, not HTML
             row.innerHTML = '<div class="d-flex justify-content-between align-items-center">'
-                + '<div><div class="nm">' + m.name + '</div>'
-                + '<div class="meta">' + (m.ref_code || '') + ' · ' + (m.email || '') + '</div></div>'
+                + '<div><div class="nm">' + h(m.name) + '</div>'
+                + '<div class="meta">' + h(m.ref_code) + ' · ' + h(m.email) + '</div></div>'
                 + badge + '</div>';
             if (!m.cn_eligible) {
                 row.style.opacity = '.55';

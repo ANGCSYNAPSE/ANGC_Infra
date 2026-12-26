@@ -21,7 +21,7 @@ final class ProfilePurchaseLedgerTest extends CIUnitTestCase
         $html = view('profile/_ledger_tab', ['ledger' => [
             'purchases' => [$this->payment(42, 'Approved', 500)],
         ]], ['saveData' => false]);
-        $this->assertStringContainsString('Purchase Details', $html);
+        $this->assertStringContainsString('Payments &amp; Instalments', $html);
         $this->assertStringContainsString('GSIPL-A00039', $html);
         $this->assertStringContainsString('PAY-42', $html);
         $this->assertStringContainsString('UPI', $html);
@@ -43,9 +43,9 @@ final class ProfilePurchaseLedgerTest extends CIUnitTestCase
         ]], ['saveData' => false]);
         $this->assertStringContainsString('PAY-42', $html);
         $this->assertStringContainsString('PAY-43', $html);
-        $this->assertMatchesRegularExpression('/Verified purchase payments<\/td><td class="lg-amt">₹600\.00/', $html);
-        $this->assertMatchesRegularExpression('/Awaiting verification<\/td><td class="lg-amt">₹70\.00/', $html);
-        $this->assertMatchesRegularExpression('/Closing Balance<\/div>\s*<div class="val">₹800\.00/', $html);
+        $this->assertMatchesRegularExpression('/Total verified purchase payments.{0,300}?₹600\.00/s', $html);
+        $this->assertMatchesRegularExpression('/Awaiting verification.{0,300}?₹70\.00/s', $html);
+        $this->assertMatchesRegularExpression('/Closing Balance.{0,400}?₹800\.00/s', $html);
     }
 
     public function testEmptyLedgerShowsAPurchaseEmptyState(): void

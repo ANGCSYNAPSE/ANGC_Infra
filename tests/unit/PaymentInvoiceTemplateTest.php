@@ -39,17 +39,14 @@ final class PaymentInvoiceTemplateTest extends CIUnitTestCase
         $tpl = file_get_contents($file);
 
         // Reference landmarks.
-        $this->assertStringContainsString('>INVOICE<', $tpl);
-        $this->assertStringContainsString('Invoice#', $tpl);
-        $this->assertStringContainsString('BILL TO', $tpl);
-        $this->assertStringContainsString('Item &amp; Description', $tpl);
-        $this->assertStringContainsString('Sub Total', $tpl);
-        $this->assertStringContainsString('Balance Due', $tpl);
+        foreach (['>INVOICE<', 'Invoice No.', 'BILLED TO', 'Plot Description', 'Net Plot Value', 'Balance Payable'] as $landmark) {
+            $this->assertStringContainsString($landmark, $tpl);
+        }
         $this->assertStringContainsString('Terms &amp; Conditions', $tpl);
 
-        // Indian-rupee money + the GS watermark.
+        // Indian-rupee money under the project's own name.
         $this->assertStringContainsString('inr_number', $tpl);
-        $this->assertStringContainsString('gs_pdf_watermark_html', $tpl);
+        $this->assertStringContainsString('NIVARA GRAND', $tpl);
 
         // It is NOT the receipt template.
         $this->assertStringNotContainsString('Amount Received (this payment)', $tpl);

@@ -646,7 +646,7 @@ class ProfileController extends BaseController
         ];
 
         if (!$this->validate($rules)) {
-            return redirect()->back()->withInput()->with('validation', $this->validator);
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('errors', $this->validator->getErrors());
         }
 
         $fields = [
@@ -672,14 +672,14 @@ class ProfileController extends BaseController
         $regIsFree = $isBroker && $this->brokerRegistrationIsFree();
 
         $userData['profile_upd'] = '1';
-        if ($user['verified'] == 3) {       // Check if User is already Verified(Paid User)
-            //No Change Required. Keep it 3
-        }else if ($user['verified'] == 11)  {
-            $userData['verified']    = '3';
-        } else if ($regIsFree) {
-            $userData['verified']    = '3';   // free broker → active, no payment
-        } else {
-            $userData['verified']    = '2';
+        unset($userData['broker_investor']);
+        $newType = \App\Models\UserModel::profileTypeChange($user['broker_investor'] ?? null, $this->request->getPost('broker_investor'));
+        if ($newType !== null) {
+            $userData['broker_investor'] = $newType;
+        }
+        $newStatus = \App\Models\UserModel::statusAfterProfileSave((int) $user['verified'], $regIsFree);
+        if ($newStatus !== null) {
+            $userData['verified'] = (string) $newStatus;
         }
         
 
@@ -724,18 +724,8 @@ class ProfileController extends BaseController
             // them back to a "Pay Now" state. For pre-payment users we set
             // verified='2' so the dashboard alert prompts them to pay.
             session()->set('profile_upd', '1');
-            $paidStates = ['3', '11', 3, 11];
-            $currentVerified = $user['verified'];
-            if (in_array($currentVerified, $paidStates, false)) {
-                // Keep their post-payment status as-is
-                session()->set('verified', (string) $currentVerified);
-            } else if ($regIsFree) {
-                // Free broker registration — now active, no payment needed.
-                session()->set('verified', '3');
-            } else {
-                // Pre-payment: move them to "payment pending" state
-                session()->set('verified', '2');
-            }
+            $statusNow = (string) ($userData['verified'] ?? $user['verified']);
+            session()->set('verified', $statusNow);
 
             $this->session->setFlashdata('success', 'Your profile has been updated successfully.');
             $this->activityLogModel->logActivity('Updated own profile : ' . $email, 'profile', $userId);
@@ -745,16 +735,30 @@ class ProfileController extends BaseController
             // - Brokers / Investors who have already paid → back to /profile
             //   (they don't need to pay again; the original behaviour wrongly
             //   sent everyone to /properties/purchase regardless of status)
-            if (in_array($currentVerified, $paidStates, false) || $regIsFree) {
-                // Already paid, or a free broker now active — no payment page.
-                return redirect()->to('/profile');
-            }
-            return redirect()->to('/properties/purchase');
+            // only an account that is ready to pay is sent on to the purchase page
+            return redirect()->to($statusNow === '2' ? '/properties/purchase' : '/profile');
         } else {
             $this->session->setFlashdata('error', 'Error updating profile. Try again later.');
             $this->activityLogModel->logActivity('FAIL - Updated own profile : ' . $email, 'profile', $userId);
             return redirect()->to('/profile');
         }
+    }
+
+    /** A member's RERA agent registration number: needed to earn commission on plot sales (RERA section 9). */
+    public function saveReraNumber()
+    {
+        $userId = (int) session()->get('user_id');
+        $number = strtoupper(trim((string) $this->request->getPost('rera_agent_no')));
+        if (! $this->request->is('post') || $userId < 1) {
+            return redirect()->to('profile');
+        }
+        if ($number !== '' && ! preg_match('#^[A-Z0-9][A-Z0-9/\\. _-]{3,59}$#', $number)) {
+            return redirect()->to('profile')->with('error', 'Enter the RERA agent number as printed on your certificate (letters, digits, / . - only).');
+        }
+        $this->userModel->update($userId, ['rera_agent_no' => $number]);
+        $this->activityLogModel->logActivity('Saved RERA agent number : ' . ($number ?: '(removed)'), 'profile', $userId);
+
+        return redirect()->to('profile')->with('success', $number === '' ? 'RERA agent number removed.' : 'RERA agent number saved.');
     }
 
     /**
@@ -911,20 +915,6 @@ class ProfileController extends BaseController
     }
 
     /**
-     * The forms may post an existing image path instead of a new file.
-     */
-    private function postedImagePath(): ?string
-    {
-        foreach ($this->request->getPost() as $key => $value) {
-            if (strpos($key, 'image') !== false && ! empty($value)) {
-                return $value;
-            }
-        }
-
-        return null;
-    }
-
-    /**
      * Shared by the four upload endpoints, which were four copies of the same
      * code differing only in these two names.
      */
@@ -952,10 +942,8 @@ class ProfileController extends BaseController
         // 20 MB scan, saw the page reload unchanged and had no way to tell
         // whether it had worked.
         if (! $hasUpload) {
-            $stored = $this->postedImagePath();
-            if (empty($stored)) {
-                return redirect()->to($back)->with('error', 'Choose a file to upload first.');
-            }
+            // only a real file is accepted: a typed path could point a record at someone else's document
+            return redirect()->to($back)->with('error', 'Choose a file to upload first.');
         } else {
             if (! $file->isValid()) {
                 return redirect()->to($back)->with('error',
@@ -1086,6 +1074,13 @@ class ProfileController extends BaseController
         }
         if (!empty($user['deleted_at']) && strtolower((string) session()->get('role_name')) !== 'admin') {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+        // A member looking at someone in their team gets contact and rank only: no ID documents, bank or income.
+        if (! \App\Filters\AccessFilter::isStaffSession() && $id !== (int) session()->get('user_id')) {
+            return view('profile/team_member', [
+                'member'   => $user,
+                'rankName' => $this->rankModel->where('rank_id', $user['rank_id'])->first()->rank_name ?? '-',
+            ]);
         }
 
         // Fetch GST record
@@ -1996,8 +1991,8 @@ class ProfileController extends BaseController
     public function userVerified()
     {
 
-        $userId = $this->request->getPost('selectedId');
-        $user = $this->userModel->find($userId);
+        $userId = (int) $this->request->getPost('selectedId');
+        $user = $userId > 0 ? $this->userModel->find($userId) : null;   // find() with no id returns every row
 
         if (!$user) {
             session()->setFlashdata('error', 'Your user profile could not be found.');
@@ -2052,8 +2047,8 @@ class ProfileController extends BaseController
     public function userRejected()
     {
         // $userId = session()->get('user_id');
-        $userId = $this->request->getPost('selectedId');
-        $user = $this->userModel->find($userId);
+        $userId = (int) $this->request->getPost('selectedId');
+        $user = $userId > 0 ? $this->userModel->find($userId) : null;   // find() with no id returns every row
 
         if (!$user) {
             session()->setFlashdata('error', 'Your user profile could not be found.');
@@ -2121,8 +2116,8 @@ class ProfileController extends BaseController
     public function markCompanyUser()
     {
 
-        $userId = $this->request->getPost('selectedId');
-        $user = $this->userModel->find($userId);
+        $userId = (int) $this->request->getPost('selectedId');
+        $user = $userId > 0 ? $this->userModel->find($userId) : null;   // find() with no id returns every row
 
         if (!$user) {
             session()->setFlashdata('error', 'Your user profile could not be found.');
@@ -2154,8 +2149,8 @@ class ProfileController extends BaseController
     public function markAccountsUser()
     {
 
-        $userId = $this->request->getPost('accId');
-        $user = $this->userModel->find($userId);
+        $userId = (int) $this->request->getPost('accId');
+        $user = $userId > 0 ? $this->userModel->find($userId) : null;   // find() with no id returns every row
 
         if (!$user) {
             session()->setFlashdata('error', 'Your user profile could not be found.');
@@ -2196,8 +2191,8 @@ class ProfileController extends BaseController
     public function markVerifier()
     {
 
-        $userId = $this->request->getPost('veriId');
-        $user = $this->userModel->find($userId);
+        $userId = (int) $this->request->getPost('veriId');
+        $user = $userId > 0 ? $this->userModel->find($userId) : null;   // find() with no id returns every row
 
         if (!$user) {
             session()->setFlashdata('error', 'Your user profile could not be found.');
@@ -2228,8 +2223,8 @@ class ProfileController extends BaseController
     public function blackListUser()
     {
 
-        $userId = $this->request->getPost('bklistId');
-        $user = $this->userModel->find($userId);
+        $userId = (int) $this->request->getPost('bklistId');
+        $user = $userId > 0 ? $this->userModel->find($userId) : null;   // find() with no id returns every row
 
         if (!$user) {
             session()->setFlashdata('error', 'Your user profile could not be found.');
@@ -2267,7 +2262,7 @@ class ProfileController extends BaseController
             return redirect()->back()->with('error', 'The company registration feature is not currently enabled.');
         }
 
-        $companyType = $this->request->getPost('company_type');
+        $companyType = (string) $this->request->getPost('company_type');
         $gstNumber   = strtoupper(trim($this->request->getPost('gst_number')));
 
         // Base validation — GSTIN now format-validated (state + PAN + entity + Z + checksum).
@@ -2540,7 +2535,7 @@ class ProfileController extends BaseController
         // Get the requested custom slug (accept JSON or form POST).
         $customName = trim((string) $this->request->getPost('custom_name'));
         if ($customName === '') {
-            $json = $this->request->getJSON(true);
+            $json = $this->jsonBody(true);
             if (is_array($json) && isset($json['custom_name'])) {
                 $customName = trim((string) $json['custom_name']);
             }

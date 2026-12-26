@@ -18,8 +18,8 @@ use App\Models\NotificationModel;
  */
 class WithdrawalController extends BaseApiController
 {
-    private const MIN_AMOUNT = 500.00;
-    private const MAX_PER_MONTH = 2;
+    private const MIN_AMOUNT = \App\Services\WithdrawalService::MIN_AMOUNT;
+    private const MAX_PER_MONTH = \App\Services\WithdrawalService::MAX_PER_MONTH;
 
     protected UserModel $users;
     protected IncomeModel $incomes;
@@ -98,132 +98,57 @@ class WithdrawalController extends BaseApiController
     }
 
     // ── POST api/v1/withdrawals/request ──────────────────────────────────────
-    // body: amount, reason?
+    // body: amount, bank_id? (0 = default verified account), reason?
     public function request()
     {
         $userId = (int) $this->currentUser()['id'];
+        $res    = (new \App\Services\WithdrawalService())->request(
+            $userId,
+            (float) $this->input('amount'),
+            (int) $this->input('bank_id'),
+            trim((string) ($this->input('reason') ?? ''))
+        );
+        if (!$res['ok']) {
+            $status = ['kyc_required' => 403, 'bank_unverified' => 403, 'team_member' => 403,
+                'monthly_limit' => 429, 'request_failed' => 500][$res['code']] ?? 422;
 
-        // Release any refund holds whose documents were never uploaded in time
-        // before reading the (lien-adjusted) balance below.
-        (new \App\Services\RefundService())->releaseExpiredLocks();
-
-        $user   = $this->users->find($userId);
-
-        // KYC gate: identity KYC (Aadhaar + PAN) verified + a verified bank.
-        if (!\App\Services\KycService::isVerified($user)) {
-            return $this->fail(\App\Services\KycService::GATE_MESSAGE, 403, null, 'kyc_required');
+            return $this->fail($res['message'], $status, null, $res['code']);
         }
-        if ((int) ($user['bank_verified'] ?? 0) !== 1) {
-            return $this->fail(\App\Services\KycService::GATE_BANK_MESSAGE, 403, null, 'bank_unverified');
-        }
+        $this->announceRequest($userId, $res['id'], $res['amount']);
 
-        // Must have a bank account on file.
-        if (empty($this->banks->getUserBankAccounts($userId))) {
-            return $this->fail('Please add a bank account before requesting a withdrawal.', 422, null, 'no_bank');
-        }
-
-        // Monthly cap.
-        $used = $this->countThisMonth($userId);
-        if ($used >= self::MAX_PER_MONTH) {
-            return $this->fail('Withdrawal limit reached: a maximum of ' . self::MAX_PER_MONTH
-                . ' withdrawals per calendar month. The next window opens on '
-                . date('d M Y', strtotime('first day of next month')) . '.', 429, null, 'monthly_limit');
-        }
-
-        $amount = (float) $this->input('amount');
-        $reason = trim((string) ($this->input('reason') ?? ''));
-
-        // Available + lien-adjusted ceiling.
-        $available = $this->incomes->where('id_user', $userId)->where('status', 'available')
-            ->orderBy('created_at', 'ASC')->findAll();
-        $maxAmount = $available ? array_sum(array_column($available, 'income_amount')) : 0.0;
-        $lien = (float) ($user['commission_lien_balance'] ?? 0);
-        if ($lien > 0) $maxAmount = max(0, $maxAmount - $lien);
-
-        if ($amount < self::MIN_AMOUNT) {
-            return $this->validationError(['amount' => 'Minimum withdrawal is ₹' . number_format(self::MIN_AMOUNT, 2) . '.']);
-        }
-        if ($amount > $maxAmount) {
-            return $this->validationError(['amount' => 'Amount exceeds your withdrawable balance of ₹' . number_format($maxAmount, 2) . '.']);
-        }
-
-        // Exact income-subset match (same algorithm as the web flow).
-        $matched = $this->findExactIncomeMatch($available, $amount);
-        if ($matched === false) {
-            return $this->fail('The requested amount does not exactly match a combination of your income records. Try a different amount.', 422, null, 'no_exact_match');
-        }
-
-        // Sufficient-funds guard.
-        $userTotalIncome    = $this->incomes->getUserTotalWOLTI($userId);
-        $userWithdrawalDone = round((float) ($user['total_withdrawal_done'] ?? 0), 2);
-        if ($amount > ((float) $userTotalIncome - $userWithdrawalDone - $lien)) {
-            return $this->fail('Insufficient funds for this withdrawal.'
-                . ($lien > 0 ? ' ₹' . number_format($lien, 2) . ' of your commission is locked against a refund.' : ''),
-                422, null, 'insufficient_funds');
-        }
-
-        $matchedIds = [];
-        foreach ($matched as $m) { $arr = (array) $m; $matchedIds[] = $arr['id']; }
-
-        $data = [
-            'user_id'          => $userId,
-            'amount_available' => ((float) $userTotalIncome - $userWithdrawalDone),
-            'amount_requested' => $amount,
+        return $this->ok([
+            'withdrawal_id'    => $res['id'],
+            'amount_requested' => $res['amount'],
             'status'           => 'pending',
-            'income_ids'       => json_encode($matchedIds),
-            'comments'         => $reason,
-            'requested_at'     => date('Y-m-d H:i:s'),
-        ];
+        ], $res['message'], 201);
+    }
 
-        $this->withdrawals->db->transStart();
-        try {
-            $this->withdrawals->insert($data);
-            $newId = $this->withdrawals->getInsertID();
-            $this->users->decrementTotalIncome($userId, $amount);
-            foreach ($matched as $rec) {
-                $arr = (array) $rec;
-                $this->incomes->update($arr['id'], ['status' => 'onhold']);
-            }
-            $this->withdrawals->db->transComplete();
-            if ($this->withdrawals->db->transStatus() === false) {
-                throw new \RuntimeException('Database transaction failed.');
-            }
-        } catch (\Throwable $e) {
-            log_message('error', 'API withdrawal request failed: ' . $e->getMessage());
-            return $this->fail('Failed to submit withdrawal request. Please try again.', 500, null, 'request_failed');
-        }
-
+    /** Tells the member and the withdrawal staff, as the website does. */
+    private function announceRequest(int $userId, int $newId, float $amount): void
+    {
+        $user = $this->users->find($userId);
         $this->notifications->notifyOnce($userId, [
             'title'    => 'Withdrawal request submitted',
             'body'     => 'Your withdrawal request of ₹' . number_format($amount, 2) . ' has been submitted and is pending review.',
             'kind'     => 'withdrawal',
             'severity' => 'info',
             'link'     => site_url('withdrawals'),
-        ], 'withdrawal:' . (int) ($newId ?? 0) . ':submitted');
+        ], 'withdrawal:' . $newId . ':submitted');
 
-        $admins = $this->users->select('id')
-            ->where('role_id', 1)
-            ->where('status', 'active')
-            ->findAll();
+        $staff = $this->users->select('id')->whereIn('role_id', [1, 8])->where('status', 'active')->findAll();
         $this->notifications->fanOutToUsers(
-            array_map(static fn($admin) => (int) $admin['id'], $admins),
+            array_map(static fn($row) => (int) $row['id'], $staff),
             [
                 'title'    => 'New withdrawal request',
                 'body'     => trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? ''))
                     . ' requested a withdrawal of ₹' . number_format($amount, 2) . '. Please review it.',
                 'kind'     => 'withdrawal',
                 'severity' => 'warning',
-                'link'     => site_url('withdrawals'),
+                'link'     => site_url('withdrawals/pending'),
             ],
-            static fn(int $adminId) => 'withdrawal:' . (int) ($newId ?? 0) . ':admin:' . $adminId
+            static fn(int $staffId) => 'withdrawal:' . $newId . ':submitted:staff:' . $staffId
         );
-
-        $this->activity->logActivity('API withdrawal requested: ₹' . $amount, 'api-withdrawal', (int) ($newId ?? 0), $userId);
-        return $this->ok([
-            'withdrawal_id'    => (int) ($newId ?? 0),
-            'amount_requested' => $amount,
-            'status'           => 'pending',
-        ], 'Withdrawal request submitted successfully.', 201);
+        $this->activity->logActivity('API withdrawal requested: ₹' . $amount, 'api-withdrawal', $newId, $userId);
     }
 
     // ── GET api/v1/withdrawals/banks ─────────────────────────────────────────
@@ -257,7 +182,7 @@ class WithdrawalController extends BaseApiController
 
         $data['id_user']     = $userId;
         $data['accountname'] = trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')) ?: 'Unknown';
-        $data['default']     = '0'; // 0 = this becomes the default account
+        $data['default']     = '0'; // 0 = default; a payout still needs it to be verified first
         $data['token']       = md5(uniqid((string) random_int(0, PHP_INT_MAX), true));
 
         if (!$this->banks->save($data)) {
@@ -320,30 +245,4 @@ class WithdrawalController extends BaseApiController
         return $out;
     }
 
-    // Exact income-subset match (cents-based; mirror of WithdrawalController).
-    private function findExactIncomeMatch(array $incomes, float $target)
-    {
-        $targetCents = (int) round($target * 100);
-        $items = [];
-        foreach ($incomes as $inc) {
-            $a = (array) $inc;
-            $items[] = ['id' => $a['id'], 'amount' => (int) round((float) $a['income_amount'] * 100), 'original' => $inc];
-        }
-        usort($items, fn($x, $y) => $y['amount'] <=> $x['amount']);
-        $result = [];
-        if ($this->subsetSum($items, $targetCents, 0, [], $result)) {
-            return array_map(fn($it) => $it['original'], $result);
-        }
-        return false;
-    }
-
-    private function subsetSum(array $items, int $target, int $i, array $path, array &$result): bool
-    {
-        if ($target === 0) { $result = $path; return true; }
-        if ($target < 0 || $i >= count($items)) return false;
-        $path[] = $items[$i];
-        if ($this->subsetSum($items, $target - $items[$i]['amount'], $i + 1, $path, $result)) return true;
-        array_pop($path);
-        return $this->subsetSum($items, $target, $i + 1, $path, $result);
-    }
 }

@@ -55,12 +55,23 @@ class LockScreenController extends BaseController
         // Verify password (supports both object and array results)
         $storedHash = is_array($user) ? $user['password'] : $user->password;
 
+        // the same guessing limit as sign-in
+        $throttle = new \App\Services\LoginThrottle();
+        $account  = 'unlock:' . $userId;
+        $wait     = $throttle->waitSeconds($account, $this->request->getIPAddress());
+        if ($wait > 0) {
+            return $this->jsonError(\App\Services\LoginThrottle::message($wait));
+        }
+
         if (! password_verify($password, $storedHash)) {
+            $throttle->failed($account, $this->request->getIPAddress());
             // Log failed attempt (optional — helps with brute-force monitoring)
             log_message('warning', 'Lock screen: failed unlock attempt for user_id=' . $userId);
 
             return $this->jsonError('Incorrect password. Please try again.');
         }
+
+        $throttle->succeeded($account, $this->request->getIPAddress());
 
         // Success — return fresh CSRF token so JS can keep making requests
         return $this->response->setJSON([

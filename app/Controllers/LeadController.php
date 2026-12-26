@@ -20,16 +20,17 @@ class LeadController extends BaseController
             return $this->answer(200);
         }
         $d      = EnquiryService::clean((array) $this->request->getPost());
-        $digits = preg_replace('/\D+/', '', $d['phone']);
-        if (strlen($digits) < 8 || strlen($digits) > 15) {
+        $mobile = EnquiryService::mobile($d['phone']);
+        if ($mobile === null) {
             return $this->answer(422);
         }
+        $d['phone'] = $mobile;   // one format in the admin list and the CRM
         // Shared phone-network addresses are common, so the limit is generous.
         if (! service('throttler')->check('lead_' . md5((string) $this->request->getIPAddress()), 20, 600)) {
             return $this->answer(429);
         }
 
-        return $this->answer((new EnquiryService())->capture($d) ? 200 : 500);
+        return $this->answer((new EnquiryService())->capture($d, true) ? 200 : 500);
     }
 
     private function answer(int $status)

@@ -74,11 +74,12 @@ final class BrokerRegistrationFreeTest extends CIUnitTestCase
         $src = self::method(ProfileController::class, 'update');
 
         $this->assertStringContainsString('$regIsFree = $isBroker && $this->brokerRegistrationIsFree();', $src);
+        $this->assertStringContainsString('statusAfterProfileSave((int) $user[\'verified\'], $regIsFree)', $src);
         // Free broker → verified 3 (active), not 2 (payment pending).
-        $this->assertStringContainsString('} else if ($regIsFree) {', $src);
-        $this->assertStringContainsString("\$userData['verified']    = '3';   // free broker", $src);
-        // …and not sent to the payment page.
-        $this->assertStringContainsString('in_array($currentVerified, $paidStates, false) || $regIsFree', $src);
+        $this->assertSame(3, \App\Models\UserModel::statusAfterProfileSave(2, true));
+        $this->assertSame(2, \App\Models\UserModel::statusAfterProfileSave(2, false));
+        // …and only an account ready to pay is sent to the payment page.
+        $this->assertStringContainsString("redirect()->to(\$statusNow === '2' ? '/properties/purchase' : '/profile')", $src);
 
         $helper = self::method(ProfileController::class, 'brokerRegistrationIsFree');
         $this->assertStringContainsString("getSetting('broker_registration_fee')", $helper);

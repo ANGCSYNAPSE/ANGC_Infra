@@ -209,8 +209,8 @@ final class UpcomingPaymentServiceTest extends CIUnitTestCase
     {
         return $this->service(
             [
-                '900|INV' => self::pending(['plan' => 'part', 'balance' => 1000.0, 'first_payment_date' => '2026-09-01']),          // due 1 Oct, upcoming
-                '901|BRK' => self::pending(['plan' => 'full', 'balance' => 2000.0, 'first_payment_date' => '2026-08-01', 'due_within_days' => 7]), // overdue
+                '900|INV' => self::pending(['plan' => 'part', 'balance' => 1000.0, 'first_payment_date' => date('Y-m-d', strtotime('today -10 days'))]),   // upcoming
+                '901|BRK' => self::pending(['plan' => 'full', 'balance' => 2000.0, 'first_payment_date' => date('Y-m-d', strtotime('today -41 days')), 'due_within_days' => 7]), // overdue
             ],
             [
                 ['id_user' => 900, 'sale_id' => 'INV', 'project_id' => 1, 'balance' => 1000.0, 'latest_id' => 1],

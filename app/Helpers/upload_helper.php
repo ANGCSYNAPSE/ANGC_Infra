@@ -102,6 +102,17 @@ if (! function_exists('secure_receipt_url')) {
     }
 }
 
+if (! function_exists('delete_stored_upload')) {
+    /** Removes a file this request stored, wherever it went. */
+    function delete_stored_upload(string $stored): void
+    {
+        $path = private_upload_path($stored) ?? FCPATH . ltrim($stored, '/');
+        if (is_file($path)) {
+            @unlink($path);
+        }
+    }
+}
+
 if (! function_exists('store_private_upload')) {
     /**
      * Moves an uploaded identity document or receipt OUTSIDE the document root

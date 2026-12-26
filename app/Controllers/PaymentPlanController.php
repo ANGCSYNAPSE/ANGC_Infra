@@ -745,7 +745,7 @@ class PaymentPlanController extends BaseController
         $roi = $get('roi_multiplier');
         $terms['roi_multiplier'] = ($roi === '' || $roi === null) ? null : (float) $roi;
 
-        // The plan's own % off the total price (e.g. 2% for paying in full); added to any ROI code / credit note.
+        // The plan's own % off the total price (e.g. 2% for paying in full); added to any Discount code / credit note.
         $terms['percent_off'] = round(max(0.0, min(100.0, (float) $get('percent_off'))), 2);
 
         return $terms;

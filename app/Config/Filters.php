@@ -44,6 +44,8 @@ class Filters extends BaseFilters
         'sessionsync'   => \App\Filters\SessionSyncFilter::class,     // refreshes status / rank / role in the session from the DB
         'postlimit'     => \App\Filters\PostLimitFilter::class,       // a form too large for PHP is refused with the reason (before csrf)
         'network'       => \App\Filters\NetworkFilter::class,         // plain investors (not sub-brokers): no team / income / withdrawals / rank pages
+        'access'        => \App\Filters\AccessFilter::class,          // who may run which action (Config\Access)
+        'nomarkup'      => \App\Filters\NoMarkupFilter::class,        // members and visitors cannot send HTML tags
     ];
 
     /**
@@ -89,6 +91,8 @@ class Filters extends BaseFilters
             'maintenance' => ['except' => ['maintenance', 'maintenance/status', 'login', 'admin/login', 'logout', '/', 'auth-status', 'api/lead.php', 'about', 'contact', 'privacy', 'terms', 'plots', 'team', 'projects', 'projects/nivara-grand', 'hi', 'hi/*', 'refund', 'cancellation', 'cookie-policy', 'tnc', 'payments/gateway-webhook', 'cron/payments/abandonStale']],
             'once',   // double-click guard for POST/PUT/PATCH/DELETE (see App\Filters\DuplicateSubmitFilter)
             'sessionsync' => ['except' => ['api/*', 'login', 'admin/login', 'logout']],   // pages show the member's current status, not the one from login
+            'access',        // after sessionsync, so role and status come from the database
+            'nomarkup' => ['except' => ['payments/gateway-webhook', 'api/lead.php']],   // signed Razorpay JSON; website enquiries are cleaned and shown as text
         ],
         'after' => [
             'inlineicons',

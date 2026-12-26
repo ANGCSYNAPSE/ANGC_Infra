@@ -6,6 +6,7 @@ use App\Models\PaymentModel;
 use App\Models\UserModel;
 use App\Models\ProjectModel;
 use App\Models\RoiCodeModel;
+use App\Models\ProjectPlotModel;
 
 /**
  * Initial-purchase Razorpay flow for the mobile API.
@@ -81,7 +82,17 @@ class PurchaseGatewayService
         $soldUnits      = (int) ($in['sold_units'] ?? 0);
         $projectId      = (int) ($in['project_id'] ?? 1);
         $isRegistration = (bool) ($in['is_registration'] ?? false);
-        $boi            = (string) ($in['brokerorinvestor'] ?? 'Investor');
+        // The member's type comes from the account, never from the app.
+        $boi            = ($user['broker_investor'] ?? '') === 'Broker' ? 'Broker' : 'Investor';
+        if ($isRegistration) {
+            if ($boi !== 'Broker') {
+                return $this->err(403, 'not_a_broker', 'Only broker accounts can make a broker registration payment.');
+            }
+            $soldUnits = 0;   // a registration fee buys no units
+            $projectId = 0;
+        } elseif ($boi === 'Broker' && in_array((string) ($user['verified'] ?? '0'), ['0', '1', '2', '5'], true)) {
+            return $this->err(403, 'profile_unverified', 'Please complete and verify your profile before making a purchase.');
+        }
         $plan           = strtolower(trim((string) ($in['plan'] ?? 'part')));
         if (!in_array($plan, ['part', '90day', 'emi', 'broker', 'full'], true)) $plan = 'part';
 
@@ -100,6 +111,28 @@ class PurchaseGatewayService
                 ->blockReason($userId, $projectId);
             if ($accessBlock !== null) {
                 return $this->err(403, 'project_not_permitted', $accessBlock);
+            }
+        }
+
+        // ── Same rules as the website: open project, a chosen plot, a plan that is offered ──
+        if (!$isRegistration) {
+            $project = $projectId > 0 ? $this->projects->find($projectId) : null;
+            if (!$project) {
+                return $this->err(404, 'project_not_found', 'Please select a valid project before continuing.');
+            }
+            $blocked = $this->projects->purchaseBlockReason($projectId);
+            if ($blocked !== null) {
+                return $this->err(409, 'project_closed', $blocked);
+            }
+            $plotId = (int) ($in['plot_id'] ?? 0);
+            $plot   = $plotId > 0
+                ? $this->db->table('project_plots')->select('id, house_type_id, plot_kind')->where('id', $plotId)->where('project_id', $projectId)->get()->getRowArray()
+                : null;
+            $kind    = PurchaseGuard::purchaseKind((array) $project, $plot, (int) ($in['house_type_id'] ?? 0));
+            $problem = PurchaseGuard::plotError((array) $project, $plot)
+                ?? PurchaseGuard::offeredPlanError($projectId, $plan, PurchaseGuard::planKind($kind, $plot, $projectId));
+            if ($problem !== null) {
+                return $this->err(422, 'invalid_purchase', $problem);
             }
         }
 
@@ -171,13 +204,13 @@ class PurchaseGatewayService
             }
         }
 
-        // ── ROI discount (plan-aware) ────────────────────────────────────────
+        // ── Code discount (plan-aware) ────────────────────────────────────────
         if ($roi_code !== '') {
             $roiRecord = $this->roiCodes->where('code', strtoupper($roi_code))->first();
             // Same rules as the web checkout: project, active, expiry, usage, minimum units.
             $roiWhy = $roiRecord
                 ? RoiCodeModel::refusal($roiRecord, $projectId, $soldUnits, $isRegistration)
-                : 'This RoI Code is invalid or does not exist.';
+                : 'This Discount Code is invalid or does not exist.';
             if ($roiWhy !== null) {
                 return $this->err(422, 'roi_refused', $roiWhy);
             }
@@ -189,7 +222,7 @@ class PurchaseGatewayService
             }
         }
 
-        // The plan's own % off the total (Payment Plans › "% off"), added to any ROI code, as on the web.
+        // The plan's own % off the total (Payment Plans › "% off"), added to any Discount code, as on the web.
         if (!$isRegistration) {
             $planPctOff = (new PlanCatalogueService())->purchasePercentOff(
                 $projectId, $plan, (int) ($in['plot_id'] ?? 0), (int) ($in['house_type_id'] ?? 0)
@@ -198,21 +231,17 @@ class PurchaseGatewayService
             $roi_discount_amount += round($authoritativeGross * $planPctOff / 100, 2);
         }
 
-        // ── Broker → Investor upgrade credit + gating ────────────────────────
-        $isUpgradePurchase = ((string) ($in['upgradeToInvestor'] ?? '0') === '1') && !$isRegistration && $soldUnits > 0;
-        $userIsBroker = (($user['broker_investor'] ?? '') === 'Broker');
-        if ($isUpgradePurchase && $userIsBroker && !$this->hasApprovedBrokerRegistration($userId)) {
-            return $this->err(422, 'registration_not_approved',
-                'Your broker registration payment is not approved yet. Please complete and get it approved before purchasing a unit.');
-        }
-        $brokerCredit = $isUpgradePurchase ? $this->brokerRegistrationCredit($userId) : 0.0;
+        // Buying never changes a Broker's classification (that is an explicit admin action), same as the website.
 
         // ── Net billed + TDS ─────────────────────────────────────────────────
-        $netBilled = max(0, $authoritativeGross - $brokerCredit - $roi_discount_amount - $coupon_amount);
+        $netBilled = max(0, $authoritativeGross - $roi_discount_amount - $coupon_amount);
         $isFirstTimeBroker = ($boi === 'Broker' && $isRegistration);
         $tds_percentage    = ($isFirstTimeBroker || $isRegistration) ? 0.00 : 1.00;
         $tds_amount        = round($netBilled * ($tds_percentage / 100), 2);
         $calculated_balance = max(0, $netBilled - $amount);
+
+        // RERA section 13: a booking takes at most 10% of the price, as on the website.
+        $agreementCap = (! $isRegistration && $soldUnits > 0) ? SaleAgreementService::cap((float) $netBilled) : null;
 
         // A project booked at a share of the plot price (booking_percent), as on the web checkout.
         $booking = null;
@@ -223,6 +252,7 @@ class PurchaseGatewayService
         }
         if ($booking !== null && $netBilled > 0) {
             $today = PlanCatalogueService::bookingToday($booking, (float) $coupon_amount, (float) $netBilled);
+            $today = min($today, $agreementCap ?? $today);
             if ($plan === 'full' && $amount + 0.01 < $today) {
                 return $this->err(422, 'below_booking_amount', 'The booking payment must be at least ₹' . number_format($today, 0) . '.',
                     ['minimum_first_payment' => $today]);
@@ -255,13 +285,22 @@ class PurchaseGatewayService
         // would otherwise hold a project's inventory. Floor is ₹91,000, or the
         // total when that is smaller, so a small purchase stays payable.
         if ($booking === null && $plan === 'full' && $netBilled > 0) {
-            $fullFloor = min(\App\Controllers\PaymentController::FULL_PLAN_MIN_FIRST, $netBilled);
+            $fullFloor = min(\App\Controllers\PaymentController::FULL_PLAN_MIN_FIRST, $netBilled, $agreementCap ?? $netBilled);
             if ($amount + 0.01 < $fullFloor) {
                 return $this->err(422, 'below_full_plan_floor',
                     'The first payment on a Full Payment purchase must be at least ₹'
                     . number_format($fullFloor, 0) . '.',
                     ['minimum_first_payment' => $fullFloor]);
             }
+        }
+
+        if ($agreementCap !== null && $amount > $agreementCap) {
+            if ($plan === 'full') {
+                return $this->err(422, 'above_agreement_limit', SaleAgreementService::message((float) $agreementCap),
+                    ['maximum_first_payment' => $agreementCap]);
+            }
+            $amount = $agreementCap;
+            $calculated_balance = max(0, $netBilled - $amount);
         }
 
         return $this->okResult([
@@ -271,7 +310,7 @@ class PurchaseGatewayService
             'roi_percent' => $roi_percent, 'roi_discount_amount' => $roi_discount_amount,
             'netBilled' => $netBilled, 'tds_percentage' => $tds_percentage,
             'tds_amount' => $tds_amount, 'calculated_balance' => $calculated_balance,
-            'isUpgradePurchase' => $isUpgradePurchase,
+            'plotId' => (int) ($in['plot_id'] ?? 0), 'houseTypeId' => (int) ($in['house_type_id'] ?? 0),
         ]);
     }
 
@@ -286,6 +325,13 @@ class PurchaseGatewayService
         if (!$this->rzp->isConfigured()) {
             return $this->err(503, 'gateway_unconfigured', 'The payment gateway is not configured.');
         }
+        // As on the website: one attempt per buyer at a time, and a new attempt gives up their own unpaid hold.
+        if (! ProjectPlotModel::lockBuyer((int) $user['id'])) {
+            return $this->err(409, 'purchase_in_progress', 'Another purchase of yours is still being processed. Please try again in a moment.');
+        }
+        if (empty($in['is_registration'])) {
+            (new ProjectPlotModel())->releaseOwnCheckoutHolds((int) $user['id'], (int) ($in['project_id'] ?? 0));
+        }
         $p = $this->price($user, $in);
         if (!$p['ok']) return $p;
         $d = $p['data'];
@@ -296,6 +342,7 @@ class PurchaseGatewayService
         $roi_percent = $d['roi_percent']; $roi_discount_amount = $d['roi_discount_amount'];
         $netBilled = $d['netBilled']; $tds_percentage = $d['tds_percentage'];
         $tds_amount = $d['tds_amount']; $calculated_balance = $d['calculated_balance'];
+        $plotId = $d['plotId']; $houseTypeId = $d['houseTypeId'];
 
         // ── Create the Razorpay order ────────────────────────────────────────
         $receipt = 'NG-' . $userId . '-' . time();
@@ -305,7 +352,6 @@ class PurchaseGatewayService
             'project_id'        => (string) $projectId,
             'is_registration'   => $isRegistration ? '1' : '0',
             'broker_investor'   => $boi,
-            'upgradeToInvestor' => (string) ($in['upgradeToInvestor'] ?? '0'),
             'apinv'             => (string) ($in['apinv'] ?? '0'),
             'roi_code'          => $roi_code,
             'roi_discount'      => (string) $roi_discount_amount,
@@ -331,9 +377,17 @@ class PurchaseGatewayService
             ]);
         }
 
-        // ── Insert the pending row ───────────────────────────────────────────
-        $saleId = $this->nextSaleId();
-        $this->payments->insert([
+        // ── Hold the plot, then insert the pending row ───────────────────────
+        $saleId = $this->payments->nextSaleId();
+        if (! $isRegistration && $plotId > 0) {
+            $hold = (new ProjectPlotModel())->holdForSale($projectId, $plotId, $saleId, $userId, $soldUnits, $houseTypeId);
+            if (! $hold['ok']) {
+                $this->payments->unlockSaleIds();
+
+                return $this->err(409, 'plot_unavailable', $hold['error']);
+            }
+        }
+        $inserted = $this->payments->insert([
             'sale_id'               => $saleId,
             'id_user'               => $userId,
             'project_id'            => $projectId,
@@ -357,7 +411,13 @@ class PurchaseGatewayService
             'roi_discount_amount'   => $roi_discount_amount,
             'status'                => 'Pending',
             'payment_pic'           => 'uploads/pg_pending.png',
-        ]);
+        ] + ProjectPlotModel::paymentRef($plotId, $houseTypeId));
+        $this->payments->unlockSaleIds();
+        if ($inserted === false) {
+            (new ProjectPlotModel())->releaseForSale($saleId);
+
+            return $this->err(500, 'not_recorded', 'Could not record the pending payment. Please contact support.');
+        }
 
         return $this->okResult([
             'key_id'        => $this->rzp->keyId(),
@@ -394,8 +454,14 @@ class PurchaseGatewayService
         if (!$p['ok']) return $p;
         $d = $p['data'];
 
+        // Same rule as the website: the first payment for a unit is made online. Only a broker's
+        // registration fee is accepted with a receipt.
+        if (! $d['isRegistration']) {
+            return $this->err(422, 'online_only', 'The first payment for a unit purchase is made online. Please choose Pay Online.');
+        }
+
         $method = ($opts['payment_method'] ?? '') === 'UPI' ? 'UPI' : 'Bank Transfer';
-        $saleId = $this->nextSaleId();
+        $saleId = $this->payments->nextSaleId();
 
         $this->payments->insert([
             'sale_id'               => $saleId,
@@ -422,8 +488,10 @@ class PurchaseGatewayService
             'status'                => 'New', // awaiting admin verification
             'payment_pic'           => (string) ($opts['receipt_path'] ?? ''),
         ]);
+        $paymentId = (int) $this->payments->getInsertID();
+        $this->payments->unlockSaleIds();
         $paymentRow = [
-            'id'             => (int) $this->payments->insertID(),
+            'id'             => $paymentId,
             'id_user'        => $d['userId'],
             'project_id'     => $d['projectId'],
             'sale_id'        => $saleId,
@@ -431,13 +499,7 @@ class PurchaseGatewayService
             'payment_method' => $method,
         ];
 
-        // Advance the user's verified state (and broker→investor on upgrade).
-        $udata = ['verified' => $this->resolveVerifiedAfterPayment($d['userId'])];
-        if ($d['isUpgradePurchase']) {
-            $udata['broker_investor']      = 'Investor';
-            $udata['upgraded_from_broker'] = 1;
-        }
-        $this->users->update($d['userId'], $udata);
+        $this->users->update($d['userId'], ['verified' => $this->resolveVerifiedAfterPayment($d['userId'])]);
 
         // API manual purchases must have the same customer confirmation and
         // accounts-queue notification as browser-submitted purchases.
@@ -538,36 +600,6 @@ class PurchaseGatewayService
         return $fee;
     }
 
-    private function getApprovedBrokerRegistration(int $userId): ?array
-    {
-        if ($userId <= 0) return null;
-        $user = $this->db->table('users')->select('broker_investor, upgraded_from_broker')->where('id', $userId)->get()->getRowArray();
-        if (!$user) return null;
-        if (($user['broker_investor'] ?? '') === 'Investor') return null;
-        if (!empty($user['upgraded_from_broker'])) return null;
-
-        $row = $this->db->table('payments')->select('amount_paid')
-            ->where('id_user', $userId)->where('plan', 'broker')->where('status', 'Approved')
-            ->orderBy('id', 'ASC')->get()->getRowArray();
-        if ($row) return $row;
-
-        $legacy = $this->db->table('payments')->select('amount_paid')
-            ->where('id_user', $userId)->where('sold_units', 0)->where('status', 'Approved')
-            ->orderBy('id', 'ASC')->get()->getRowArray();
-        return $legacy ?: null;
-    }
-
-    private function hasApprovedBrokerRegistration(int $userId): bool
-    {
-        return $this->getApprovedBrokerRegistration($userId) !== null;
-    }
-
-    private function brokerRegistrationCredit(int $userId): float
-    {
-        $row = $this->getApprovedBrokerRegistration($userId);
-        return ($row && (float) $row['amount_paid'] > 0) ? (float) $row['amount_paid'] : 0.0;
-    }
-
     private function resolveVerifiedAfterPayment(int $userId): string
     {
         $u = $this->db->table('users')->select('verified')->where('id', $userId)->get()->getRowArray();
@@ -575,18 +607,4 @@ class PurchaseGatewayService
         return in_array($current, ['3', '11'], true) ? $current : '11';
     }
 
-    private function nextSaleId(): string
-    {
-        $last = $this->payments->orderBy('id', 'DESC')->first();
-        if (!$last) {
-            return 'NG-A00001';
-        }
-        $parts   = explode('-', $last['sale_id']);
-        $letter  = substr($parts[1], 0, 1);
-        $numeric = intval(substr($parts[1], 1));
-        if ($numeric >= 99999) {
-            return sprintf('NG-%s%05d', chr(ord($letter) + 1), 1);
-        }
-        return sprintf('NG-%s%05d', $letter, $numeric + 1);
-    }
 }

@@ -94,12 +94,12 @@
                         <div class="page-title-box">
                             <h4 class="page-title">
                                 <i class="fas fa-chart-line me-2 roi-accent"></i>
-                                <?= isset($roi) ? 'Edit RoI Code' : 'New RoI Code' ?>
+                                <?= isset($roi) ? 'Edit Discount Code' : 'New Discount Code' ?>
                             </h4>
                             <div class="page-title-right">
                                 <ol class="breadcrumb m-0">
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">ANGC Infra</a></li>
-                                    <li class="breadcrumb-item"><a href="<?= site_url('payments/roi-codes') ?>">RoI Codes</a></li>
+                                    <li class="breadcrumb-item"><a href="<?= site_url('payments/roi-codes') ?>">Discount Codes</a></li>
                                     <li class="breadcrumb-item active"><?= isset($roi) ? 'Edit' : 'New' ?></li>
                                 </ol>
                             </div>
@@ -157,13 +157,13 @@
                                             <div class="invalid-feedback"><?= $errors['project_id'] ?></div>
                                         <?php else: ?>
                                             <div class="form-text">
-                                                RoI codes are project-specific — this code can only be applied to a purchase in this project.
+                                                Discount codes are project-specific — this code can only be applied to a purchase in this project.
                                             </div>
                                         <?php endif; ?>
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="form-label fw-semibold">RoI Code <span class="text-danger">*</span></label>
+                                        <label class="form-label fw-semibold">Discount Code <span class="text-danger">*</span></label>
                                         <input type="text"
                                                class="form-control text-uppercase fw-bold <?= isset($errors['code']) ? 'is-invalid' : '' ?>"
                                                name="code"
@@ -183,7 +183,7 @@
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="form-label fw-semibold">RoI Percentage (%) <span class="text-danger">*</span></label>
+                                        <label class="form-label fw-semibold">Discount Percentage (%) <span class="text-danger">*</span></label>
                                         <div class="input-group">
                                             <input type="number"
                                                    class="form-control fw-bold <?= isset($errors['roi_percent']) ? 'is-invalid' : '' ?>"
@@ -209,7 +209,7 @@
                                                class="form-control"
                                                name="description"
                                                value="<?= esc(old('description', $roi['description'] ?? '')) ?>"
-                                               placeholder="e.g. Premium investor tier — 24% RoI"
+                                               placeholder="e.g. Premium investor tier — 24% off"
                                                maxlength="255">
                                         <div class="form-text">Optional admin note visible only in this panel.</div>
                                     </div>
@@ -375,7 +375,7 @@
                             <!-- Form Buttons -->
                             <div class="d-flex gap-2 mb-4">
                                 <button type="submit" class="btn btn-roi-primary px-4 py-2" id="submit-btn">
-                                    <i class="fas fa-save me-2"></i><?= isset($roi) ? 'Save Changes' : 'Create RoI Code' ?>
+                                    <i class="fas fa-save me-2"></i><?= isset($roi) ? 'Save Changes' : 'Create Discount Code' ?>
                                 </button>
                                 <a href="<?= site_url('payments/roi-codes') ?>" class="btn btn-outline-secondary px-4 py-2">
                                     <i class="fas fa-arrow-left me-2"></i>Back to List
@@ -419,7 +419,7 @@
                                     <td class="text-end fw-bold">₹5,50,000.00</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-muted roi-accent">RoI Discount (<span id="calc-pct">0</span>%)</td>
+                                    <td class="text-muted roi-accent">Code Discount (<span id="calc-pct">0</span>%)</td>
                                     <td class="text-end fw-bold roi-accent" id="calc-discount">— ₹0.00</td>
                                 </tr>
                                 <tr>

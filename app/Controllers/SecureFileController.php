@@ -85,6 +85,28 @@ class SecureFileController extends BaseController
     }
 
     // ── GET secure/receipt/{paymentId} ───────────────────────────────────────
+    /** An add-on member's identity document: the account it belongs to, or staff. */
+    public function addonDoc(int $addonId, string $kind)
+    {
+        $field = self::USER_FIELDS[$kind] ?? null;
+        if ($field === null) {
+            return $this->deny(404);
+        }
+        $viewerId = $this->viewerId();
+        if ($viewerId === 0) {
+            return $this->deny(401);
+        }
+        $addon = (new \App\Models\AddonUserModel())->find($addonId);
+        if (! $addon) {
+            return $this->deny(404);
+        }
+        if ((int) $addon['main_user_id'] !== $viewerId && ! $this->viewerIsStaff()) {
+            return $this->deny(403);
+        }
+
+        return $this->stream($addon[$field] ?? null);
+    }
+
     public function receipt(int $paymentId)
     {
         $viewerId = $this->viewerId();
@@ -217,6 +239,25 @@ class SecureFileController extends BaseController
         }
 
         return $this->stream($row['company_pan_image'] ?? null);
+    }
+
+    /** GET secure/agreement/{id} — the registered agreement for sale: its buyer, or staff. */
+    public function agreement(int $agreementId)
+    {
+        $viewerId = $this->viewerId();
+        if ($viewerId === 0) {
+            return $this->deny(401);
+        }
+
+        $row = db_connect()->table('sale_agreements')->where('id', $agreementId)->get()->getRowArray();
+        if (! $row) {
+            return $this->deny(404);
+        }
+        if ((int) $row['id_user'] !== $viewerId && ! $this->viewerIsStaff()) {
+            return $this->deny(403);
+        }
+
+        return $this->stream($row['file'] ?: null);
     }
 
     // ── internals ────────────────────────────────────────────────────────────

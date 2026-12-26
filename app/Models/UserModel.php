@@ -11,7 +11,7 @@ class UserModel extends Model
     protected $useAutoIncrement = true;
     protected $useSoftDeletes = true;
     protected $deletedField = 'deleted_at';
-    protected $allowedFields = ['email', 'password', 'first_name', 'last_name', 'role_id', 'status', 'payment_status', 
+    protected $allowedFields = ['rera_agent_no', 'email', 'password', 'first_name', 'last_name', 'role_id', 'status', 'payment_status', 
                                 'whatsapp_allow', 'last_ip', 'ref_code', 'email_code', 'sms_code', 'email_conf', 'sms_conf', 'email_otp_expires_at', 'mobile_otp_expires_at', 
                                 'address', 'city', 'state', 'country', 'pincode', 'date_birth', 'mobile', 'aadhar', 'pancard',
                                  'aadharfimage', 'aadharbimage', 'panimage', 'picture', 'token', 'profile_upd', 'sponsor_id', 'token_expires_at', 
@@ -24,8 +24,31 @@ class UserModel extends Model
     protected $useTimestamps = true; // Use created_at and updated_at
     protected $createdField = 'created_at';
     protected $updatedField = 'updated_at';
+    /**
+     * The account status after a member saves their own profile (website and app). Saving never approves
+     * anything that is waiting on staff: under review (1), payment under review (11) and payment rejected (12)
+     * stay as they are, and a rejected profile (5) goes back to review. Null means "unchanged".
+     */
+    public static function statusAfterProfileSave(int $current, bool $freeBroker): ?int
+    {
+        return match ($current) {
+            0, 2, 6 => $freeBroker ? 3 : 2,
+            5       => 1,
+            default => null,
+        };
+    }
+
+    /** A member's Broker / Investor type is set at sign-up; a profile save can only fill it in when it is empty. */
+    public static function profileTypeChange(?string $current, ?string $posted): ?string
+    {
+        $types = ['Broker', 'Investor'];
+
+        return ! in_array($current, $types, true) && in_array($posted, $types, true) ? $posted : null;
+    }
+
     protected $beforeInsert = ['hashPassword'];
     protected $beforeUpdate = ['hashPassword'];
+    protected $afterUpdate  = ['endOtherSignIns'];
     protected $afterInsert = ['notifyRegistration'];
 
     protected function notifyRegistration(array $event): array
@@ -64,6 +87,45 @@ class UserModel extends Model
             'is_not_unique' => 'The selected role does not exist.',
         ],
     ];
+
+    /** Reset and sign-in links: only a hash of the emailed value is stored, so a copy of the database opens nothing. */
+    public static function linkHash(string $token): string
+    {
+        return hash('sha256', $token);
+    }
+
+    /** The member an unexpired emailed link belongs to. */
+    public function findByLinkToken($token): ?array
+    {
+        if (! is_string($token) || $token === '') {
+            return null;
+        }
+        $user = $this->where('token', self::linkHash($token))->first();
+
+        return $user && strtotime((string) $user['token_expires_at']) >= time() ? $user : null;
+    }
+
+    /**
+     * A new password ends every other sign-in, wherever it was changed from: app tokens at once, website
+     * sessions on their next page (SessionSyncFilter). The browser that made the change stays signed in.
+     */
+    protected function endOtherSignIns(array $data)
+    {
+        $ids = array_map('intval', (array) ($data['id'] ?? []));
+        if (empty($data['data']['password']) || empty($data['result']) || $ids === []) {
+            return $data;
+        }
+        try {
+            $this->db->table('personal_access_tokens')->whereIn('user_id', $ids)->update(['revoked' => 1]);
+        } catch (\Throwable $e) {
+            log_message('error', 'Could not end app sign-ins after a password change: ' . $e->getMessage());
+        }
+        if (isset($_SESSION['user_id']) && in_array((int) $_SESSION['user_id'], $ids, true)) {
+            unset($_SESSION['password_mark']);
+        }
+
+        return $data;
+    }
 
     /**
      * Hashes the password before saving to the database.
@@ -190,7 +252,7 @@ class UserModel extends Model
             $builder->whereIn('u.id', $downlineUserIds);
 
             // Group the results by the main user's ID to aggregate the sum of payments.
-            $builder->groupBy('u.id');
+            $builder->groupBy('u.id, s.id, r.rank_id, sr.rank_id'); // joined keys too: MySQL's only_full_group_by refuses u.id alone
 
             // Execute the query and return the result as an array of objects.
             $query = $builder->get();

@@ -59,7 +59,8 @@ class GatewaySettlement
         if (! str_starts_with($orderId, 'order_')) {
             return 'already';
         }
-        if ($paymentId === '' || ! in_array($rzp['status'] ?? '', ['captured', 'authorized'], true)) {
+        // 'authorized' only reserves the money; it is recorded once Razorpay captures it (webhook or cron).
+        if ($paymentId === '' || ($rzp['status'] ?? '') !== 'captured') {
             return 'not_captured';
         }
         if (($rzp['order_id'] ?? '') !== $orderId
@@ -116,9 +117,7 @@ class GatewaySettlement
                 $user = $this->db->table('users')->select('verified')->where('id', $userId)->get()->getRowArray();
                 // already verified (3) or awaiting first verification (11) stays; a first payment moves to 11
                 $set = ['verified' => in_array((string) ($user['verified'] ?? ''), ['3', '11'], true) ? $user['verified'] : 11];
-                if (($notes['upgradeToInvestor'] ?? '0') === '1') {
-                    $set += ['broker_investor' => 'Investor', 'upgraded_from_broker' => 1];
-                }
+
                 $this->db->table('users')->where('id', $userId)->update($set);
             });
         }
@@ -129,7 +128,7 @@ class GatewaySettlement
             $this->safely('coupon', fn () => $this->redeemCoupon((string) $notes['coupon_code'], $userId));
         }
         if (! empty($row['roi_code'])) {
-            $this->safely('RoI code', fn () => $this->redeemRoiCode((string) $row['roi_code'], $userId, (int) $row['id']));
+            $this->safely('Discount code', fn () => $this->redeemRoiCode((string) $row['roi_code'], $userId, (int) $row['id']));
         }
     }
 
@@ -198,7 +197,7 @@ class GatewaySettlement
         $code = strtoupper(trim($code));
         (new \App\Models\RoiCodeModel())->incrementUsage($code);
         (new \App\Models\ActivityLogModel())->logActivity(
-            'RoI code "' . $code . '" redeemed | buyer user_id=' . $userId . ' | payment_id=' . $paymentId, 'payment', $userId
+            'Discount code "' . $code . '" redeemed | buyer user_id=' . $userId . ' | payment_id=' . $paymentId, 'payment', $userId
         );
     }
 }

@@ -90,7 +90,8 @@ final class CheckoutRulesTest extends CIUnitTestCase
 
     public function testTheSaleIdIsLockedUntilTheRowIsInserted(): void
     {
-        $this->assertStringContainsString('->lockSaleIds()', self::source(PaymentController::class, '_nextSaleId'));
+        $this->assertStringContainsString('->nextSaleId()', self::source(PaymentController::class, '_nextSaleId'));
+        $this->assertStringContainsString('->lockSaleIds()', self::source(\App\Models\PaymentModel::class, 'nextSaleId'));
         foreach (['initiateGatewayPayment' => '->insert($pendingData)', 'createPaymentSubmit' => '->insert($data)'] as $method => $insert) {
             $src = self::source(PaymentController::class, $method);
             $this->assertGreaterThan(strpos($src, $insert), strpos($src, '->unlockSaleIds()'), $method);

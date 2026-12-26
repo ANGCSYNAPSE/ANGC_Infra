@@ -398,7 +398,7 @@ class PlanCatalogueService
     /**
      * A plan's own ROI multiplier, used where roi_codes has no column for it.
      *
-     * Returns null when the plan does not take an ROI discount at all, which
+     * Returns null when the plan does not take an Code discount at all, which
      * leaves the caller's existing behaviour untouched.
      */
     public function planRoiMultiplier(int $projectId, string $code): ?float
@@ -477,7 +477,7 @@ class PlanCatalogueService
     }
 
     /**
-     * What a plan still asks for today once the RoI discount and credit note are applied. Null when it cannot come
+     * What a plan still asks for today once the Code discount and credit note are applied. Null when it cannot come
      * to zero unless nothing is owed at all (Full Payment, staged plan) or the plan cannot be priced.
      */
     public function dueToday(int $projectId, string $code, int $qty, float $gross, float $roi, float $coupon, string $kind = PaymentPlanModel::KIND_PLOT): ?float

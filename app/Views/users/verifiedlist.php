@@ -546,7 +546,7 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
         // steps aside for those. Ctrl/Cmd/middle-click opens a new tab, as a
         // real link would, so the list is not lost while checking a profile.
         $('#vusers-table tbody').on('click', 'tr', function (e) {
-            if ($(e.target).closest('a, button, input, label, .pp-actions').length) return;
+            if ($(e.target).closest('a, button, input, label, .pp-actions, td.dtr-control').length) return;
 
             const row = table.row(this).data();
             if (!row || !row[0]) return;
@@ -557,7 +557,7 @@ $listIcon  = ['investor' => 'bi-graph-up-arrow', 'broker' => 'bi-briefcase-fill'
         });
         $('#vusers-table tbody').on('auxclick', 'tr', function (e) {
             if (e.which !== 2) return;
-            if ($(e.target).closest('a, button, input, label, .pp-actions').length) return;
+            if ($(e.target).closest('a, button, input, label, .pp-actions, td.dtr-control').length) return;
             const row = table.row(this).data();
             if (row && row[0]) window.open(PROFILE_URL + row[0], '_blank');
         });

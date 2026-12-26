@@ -68,7 +68,10 @@ final class BrokerAdminWorkflowTest extends CIUnitTestCase
         $users->method('find')->willReturn(['id' => 42, 'first_name' => 'Broker', 'password' => 'hash', 'token' => 'reset', 'email_code' => 'secret', 'sms_code' => 'secret']);
         $this->inject($controller, 'userModel', $users);
         $result = json_decode($controller->getUser(42)->getBody(), true);
-        $this->assertSame(['id' => 42, 'first_name' => 'Broker'], $result['data']);
+        foreach (['password', 'token', 'email_code', 'sms_code'] as $secret) {
+            $this->assertArrayNotHasKey($secret, $result['data']);
+        }
+        $this->assertSame('Broker', $result['data']['first_name']);
     }
 
     public function testAdminCanSetPasswordWithoutKycDocuments(): void
@@ -117,13 +120,17 @@ final class BrokerAdminWorkflowTest extends CIUnitTestCase
         $controller = $this->controller([]);
         Services::incomingrequest()->setGlobal('get', $all ? ['scope' => 'all'] : []);
         $users = $this->getMockBuilder(UserModel::class)->disableOriginalConstructor()
-            ->onlyMethods(['findAll'])->addMethods(['whereIn', 'orderBy'])->getMock();
+            ->onlyMethods(['findAll'])->addMethods(['whereIn', 'where', 'orderBy'])->getMock();
         $filters = [];
         $users->method('whereIn')->willReturnCallback(function ($field, $values) use ($users, &$filters) {
             $filters[$field] = $values;
             return $users;
         });
         $users->method('orderBy')->willReturnSelf();
+        $users->method('where')->willReturnCallback(function ($field, $value = null) use ($users, &$filters) {
+            $filters[$field] = $value;
+            return $users;
+        });
         $users->method('findAll')->willReturn([]);
         $renderer = $this->getMockBuilder(\CodeIgniter\View\View::class)->disableOriginalConstructor()->onlyMethods(['setData', 'render'])->getMock();
         $renderer->method('setData')->willReturnSelf();
@@ -133,7 +140,7 @@ final class BrokerAdminWorkflowTest extends CIUnitTestCase
         $this->assertSame('user list', $controller->list());
         $this->assertSame([3, 4], $filters['role_id']);
         if ($all) $this->assertArrayNotHasKey('verified', $filters);
-        else $this->assertSame([0, 1, 2, 6], $filters['verified']);
+        else $this->assertSame(3, $filters['verified !='], 'every member who is not verified yet');
     }
 
     public function testRegistrationNotifiesEveryAdminWithStableDedupKey(): void

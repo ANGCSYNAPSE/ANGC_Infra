@@ -49,7 +49,7 @@ abstract class BaseApiController extends Controller
     protected function input(string $key, $default = null)
     {
         if ($this->json === null) {
-            $this->json = (array) ($this->request->getJSON(true) ?? []);
+            $this->json = (array) (json_decode((string) $this->request->getBody(), true) ?? []);
         }
         if (array_key_exists($key, $this->json)) {
             return $this->json[$key];

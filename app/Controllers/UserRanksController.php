@@ -107,6 +107,9 @@ class UserRanksController extends BaseController
 
         // Custom validation to allow the same user_id for the current record
         $currentRecord = model(UserRankModel::class)->find($id);
+        if (!$currentRecord) {
+            return redirect()->back()->with('error', 'That record no longer exists.');
+        }
         if ($currentRecord->user_id != $this->request->getPost('user_id')) {
             $rules['user_id'] = 'required|is_not_unique[users.id]|is_unique[user_project_rank.user_id]';
         }

@@ -6,6 +6,23 @@ use CodeIgniter\Model;
 
 class AddonUserModel extends Model
 {
+    /**
+     * Identity documents are private: screens get the guarded address (relative to the site root) instead of
+     * the stored name. It still ends in the file type, which the screens use to choose picture or link.
+     */
+    public static function withDocLinks(array $addon): array
+    {
+        foreach (['aadharfimage' => 'aadhar-front', 'aadharbimage' => 'aadhar-back', 'panimage' => 'pan'] as $field => $kind) {
+            $stored = (string) ($addon[$field] ?? '');
+            if ($stored !== '' && ! preg_match('#^https?://#i', $stored)) {
+                $addon[$field] = 'secure/addon-doc/' . (int) $addon['id'] . '/' . $kind
+                    . '?file=.' . strtolower(pathinfo($stored, PATHINFO_EXTENSION));
+            }
+        }
+
+        return $addon;
+    }
+
     protected $table         = 'addon_users';
     protected $primaryKey    = 'id';
     protected $returnType    = 'array';

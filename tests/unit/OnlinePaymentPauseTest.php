@@ -31,7 +31,8 @@ final class OnlinePaymentPauseTest extends CIUnitTestCase
         $web = $this->source('Controllers/PaymentController.php');
         $start = strpos($web, 'function initiateGatewayPayment');
         $this->assertLessThan(strpos($web, "'/orders'", $start), strpos($web, 'onlineEnabled()', $start));
-        foreach (['Services/RazorpayService.php', 'Services/PurchaseGatewayService.php', 'Controllers/Api/PaymentController.php'] as $file) {
+        // The app's instalment order is always refused (offline only), so it needs no pause check.
+        foreach (['Services/RazorpayService.php', 'Services/PurchaseGatewayService.php'] as $file) {
             $this->assertStringContainsString('onlineEnabled()', $this->source($file), $file);
         }
     }

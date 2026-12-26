@@ -32,6 +32,13 @@ $minPayment  = ($canOverride && $balance > 0 && $balance < 100)
     : 100;                  // normal floor for Part Pay / Full Payment top-ups
 $minimumRemainingBalance = 105; // Do not create a balance below the next-payment floor.
 
+// RERA section 13: before the registered agreement for sale only what is left of the 10% can be paid.
+$agreementWait = !empty($pending['agreement_required']);
+$agreementRoom = $agreementWait ? (int) floor((float) ($pending['agreement_room'] ?? 0)) : 0;
+if ($agreementWait) {
+    $canOverride = false;   // the one amount that can be paid now
+}
+
 // Derive next-scheduled amount for 90-day / EMI.
 // For 90-day: 2 remaining payments of balance/2 each (Day 45 / Day 90)
 // For EMI: monthly instalment. Without storing the original Total Balance we
@@ -55,6 +62,10 @@ if ($plan === '90day') {
 } elseif ($plan === 'delayed') {
     // Admin-granted delayed schedule: pay the next scheduled instalment amount.
     $scheduledAmount = (float) ($pending['next_instalment']['amount'] ?? $balance);
+}
+
+if ($agreementWait) {
+    $scheduledAmount = $agreementRoom;
 }
 
 $planLabels = ['part' => 'Part Payment', 'full' => 'Full Payment', '90day' => '90-Day Plan', 'emi' => 'Company Instl.', 'delayed' => 'Delayed Payment'];
@@ -340,6 +351,21 @@ $user = $user ?? [];
         </a>
     </div>
 
+    <?php if ($agreementWait): ?>
+    <div class="alert alert-info" style="font-size:.85rem;">
+        <strong>Your agreement for sale is not recorded yet.</strong>
+        Only 10% of the price can be paid until it is signed and registered (RERA section 13).
+        <?php if ($agreementRoom >= 1): ?>
+            You can pay <?= $fmt($agreementRoom) ?> now.
+        <?php else: ?>
+            That amount is already received or waiting for verification.
+            <a href="<?= site_url('contact') ?>">Ask about your agreement</a>.
+            <?php /* nothing can be paid: only the summary card is shown */ ?>
+            <style>.pn-card ~ .pn-card { display: none !important; }</style>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+
     <!-- Recap card -->
     <div class="pn-card">
         <div class="pn-card-head">
@@ -382,7 +408,7 @@ $user = $user ?? [];
                     </tr>
                     <?php if (!$canOverride): ?>
                         <tr>
-                            <td>Next Scheduled Instalment</td>
+                            <td><?= $agreementWait ? 'Payable now' : 'Next Scheduled Instalment' ?></td>
                             <td style="color:#0d9ac0;"><?= $fmt($scheduledAmount) ?></td>
                         </tr>
                     <?php endif; ?>
@@ -432,7 +458,8 @@ $user = $user ?? [];
                 </div>
             <?php else: ?>
                 <div class="pn-amount-help">
-                    This is the next scheduled instalment under your <?= esc($planLabel) ?>. The amount cannot be changed.
+                    <?= $agreementWait ? 'This is what is left of the 10% payable before your agreement.'
+                        : 'This is the next scheduled instalment under your ' . esc($planLabel) . '. The amount cannot be changed.' ?>
                 </div>
             <?php endif; ?>
             <div class="pn-amount-error" id="pn-amount-error"></div>

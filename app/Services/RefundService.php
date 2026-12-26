@@ -42,6 +42,33 @@ class RefundService
         return date('Y-m-d H:i:s');
     }
 
+    /** The registry stages from which the land is registered (see RegistryController::STAGE_STAMP). */
+    public const REGISTRY_DONE = ['Processed', 'Received', 'Scanned', 'Uploaded', 'Delivered'];
+
+    /**
+     * Is the registry done for this sale's payment rows? A booking names the member and project, not the sale, so
+     * by the owner's rule a done registry of the member blocks refunds of that project (a booking from before
+     * bookings carried a project blocks too).
+     */
+    public static function registryDone(array $rows): bool
+    {
+        foreach ($rows as $r) {
+            if ((int) ($r['registry_status'] ?? 0) === 1) {
+                return true;
+            }
+        }
+        $users    = array_values(array_unique(array_filter(array_map('intval', array_column($rows, 'id_user')))));
+        $projects = array_values(array_unique(array_filter(array_map('intval', array_column($rows, 'project_id')))));
+        if ($users === [] || $projects === []) {
+            return false;
+        }
+
+        return \Config\Database::connect()->table('registry_bookings')
+            ->whereIn('user_id', $users)->whereIn('status', self::REGISTRY_DONE)
+            ->groupStart()->whereIn('project_id', $projects)->orWhere('project_id', null)->groupEnd()
+            ->countAllResults() > 0;
+    }
+
     /** Used when neither the member, the project nor the company has set a figure. */
     public const DEFAULT_ADMIN_CHARGE_PER_UNIT = 10000.0;
 
@@ -342,14 +369,14 @@ class RefundService
         $saleUnits = 0;
         foreach ($rows as $r) {
             $saleUnits = max($saleUnits, (int) ($r['sold_units'] ?? 0));
-            if ((int) ($r['registry_status'] ?? 0) === 1) {
-                throw new \RuntimeException('Registry is already completed for this sale — refund not available.');
-            }
         }
         // Only UNIT-LINKED purchases are refundable. A broker registration
         // payment carries no units and is never refunded here; once a broker is
         // upgraded to Investor their adjusted purchase carries units and so
         // becomes refundable.
+        if (self::registryDone($rows)) {
+            throw new \RuntimeException('Registry is already completed for this sale — refund not available.');
+        }
         if ($saleUnits <= 0) {
             $everRefunded = $this->db->table('refunds')->where('sale_id', $saleId)
                 ->where('status', 'completed')->countAllResults() > 0;
@@ -390,7 +417,8 @@ class RefundService
         // gate (Request Refund only shows on 'Completed' sales) and stop a
         // crafted request from starting a refund on an unpaid / partial /
         // under-review sale. Applies to both web and mobile-API callers.
-        if ($paid <= 0 || ($billed - $paid) > 0.01) {
+        // TDS the member has paid to the government settles that part of the price.
+        if ($paid <= 0 || ($billed - $paid - $tds) > 0.01) {
             throw new \RuntimeException('A refund can be requested only after the payment is completed (fully paid and verified).');
         }
 
@@ -808,9 +836,9 @@ class RefundService
         $saleUnits = 0;
         foreach ($rows as $r) {
             $saleUnits = max($saleUnits, (int) ($r['sold_units'] ?? 0));
-            if ((int) ($r['registry_status'] ?? 0) === 1) {
-                throw new \RuntimeException('Registry is already completed for this sale — refund not available.');
-            }
+        }
+        if (self::registryDone($rows)) {
+            throw new \RuntimeException('Registry is already completed for this sale — refund not available.');
         }
         if ($saleUnits <= 0) {
             $everRefunded = $this->db->table('refunds')->where('sale_id', $saleId)
@@ -869,6 +897,11 @@ class RefundService
         }
         $fraction = $unitsToRefund / max(1, $units);
         $remainingUnits = $units - $unitsToRefund;
+        // Cancelling the whole sale would strand an instalment nobody has checked: it could still be approved
+        // afterwards, or the member's money would drop out of sight.
+        if ($remainingUnits <= 0 && array_intersect(array_column($rows, 'status'), ['New', 'AVerified']) !== []) {
+            throw new \RuntimeException('An instalment for this sale is still waiting to be checked. Verify or reject it first, then process the refund.');
+        }
 
         $perUnit      = $this->adminChargePerUnit((int) $ownerId, (int) $projectId);
         // A request already carries the charge the member was shown and agreed to.
@@ -1015,6 +1048,16 @@ class RefundService
                 $this->db->table('payments')->where('id', (int) $r['id'])->update($upd);
             }
 
+            // 7. Inventory: the parcels get the units back; a sale with nothing left gives up its plot.
+            if ($unitsToRefund > 0 && $projectId) {
+                $projects = new \App\Models\ProjectModel();
+                $projects->releaseKhasraUnits($projectId, $unitsToRefund);
+                if ($remainingUnits <= 0) {
+                    (new \App\Models\ProjectPlotModel())->releaseForSale($saleId);
+                }
+                $projects->syncSoldOut($projectId);
+            }
+
             if ($this->db->transStatus() === false) {
                 $this->db->transRollback();
                 throw new \RuntimeException('Refund failed and was rolled back.');
@@ -1059,7 +1102,7 @@ class RefundService
      *
      * @return array {reversed, recovered, lien, liens[], rows[]}
      */
-    public function clawbackCommissions(string $saleId, ?int $refundId = null, float $fraction = 1.0): array
+    public function clawbackCommissions(string $saleId, ?int $refundId = null, float $fraction = 1.0, bool $keepTopBand = true): array
     {
         $fraction = max(0.0, min(1.0, $fraction));
         $now = $this->now();
@@ -1108,7 +1151,7 @@ class RefundService
 
             // Protect the top band above the refundable cap (e.g. 14.5%→18%):
             // the recipient KEEPS it, so only the rest is clawed back.
-            $retained     = min($amt, $this->retainedAboveCap($inc));
+            $retained     = $keepTopBand ? min($amt, $this->retainedAboveCap($inc)) : 0;   // a reversal keeps nothing
             $clawableFull = $amt - $retained;
             if ($clawableFull <= 0.001) {
                 // Whole row is protected (above the cap) — nothing to reverse and

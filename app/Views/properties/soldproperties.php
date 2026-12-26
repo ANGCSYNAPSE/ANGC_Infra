@@ -808,7 +808,7 @@
                             document.getElementById('transid').innerHTML = response.response.payments.transaction_id;
                             document.getElementById('splan').innerHTML = response.response.payments.broinv;
                             document.getElementById('samt').innerHTML = response.response.payments.amount_paid;
-                            document.getElementById('paymentpic').src = '<?= site_url() ?>' + response.response.payments.payment_pic
+                            document.getElementById('paymentpic').src = response.response.payments.payment_pic_url || ('<?= site_url() ?>' + response.response.payments.payment_pic)
                         } else {
                             document.getElementById('username').innerHTML = response.response.payments.first_name +' '+response.response.payments.last_name;
                             document.getElementById('project').innerHTML = "Broker";                    //Project Name
@@ -818,7 +818,7 @@
                             document.getElementById('transid').innerHTML = response.response.payments.transaction_id;
                             document.getElementById('splan').innerHTML = response.response.payments.broinv;
                             document.getElementById('samt').innerHTML = response.response.payments.amount_paid;
-                            document.getElementById('paymentpic').src = '<?= site_url() ?>' + response.response.payments.payment_pic
+                            document.getElementById('paymentpic').src = response.response.payments.payment_pic_url || ('<?= site_url() ?>' + response.response.payments.payment_pic)
                         }
 
 

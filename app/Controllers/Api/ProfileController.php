@@ -131,13 +131,17 @@ class ProfileController extends BaseApiController
         }
         $userData['profile_upd'] = '1';
 
-        // Verified-state transition (mirror web): paid users (3) stay; 11 → 3; else → 2.
-        if ((int) $user['verified'] === 3) {
-            // keep
-        } elseif ((int) $user['verified'] === 11) {
-            $userData['verified'] = '3';
-        } else {
-            $userData['verified'] = '2';
+        // Same status and type rules as the website.
+        unset($userData['broker_investor']);
+        $newType = \App\Models\UserModel::profileTypeChange($user['broker_investor'] ?? null, $this->input('broker_investor'));
+        if ($newType !== null) {
+            $userData['broker_investor'] = $newType;
+        }
+        $fee       = (new \App\Models\SettingModel())->getSetting('broker_registration_fee');
+        $regIsFree = ($user['broker_investor'] ?? '') === 'Broker' && is_numeric($fee) && (int) $fee === 0;
+        $newStatus = \App\Models\UserModel::statusAfterProfileSave((int) $user['verified'], $regIsFree);
+        if ($newStatus !== null) {
+            $userData['verified'] = (string) $newStatus;
         }
 
         try {

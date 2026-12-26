@@ -40,14 +40,17 @@ class EnquiryService
         return $d;
     }
 
+    /** The 10-digit Indian mobile in what was typed (with or without +91), or null for anything else. */
+    public static function mobile(string $phone): ?string
+    {
+        return preg_match('/^\s*(?:\+?91[\s-]?)?([6-9]\d{4})[\s-]?(\d{5})\s*$/', $phone, $m) ? $m[1] . $m[2] : null;
+    }
+
     /** The CRM "create lead" request, or null when the number is not a 10-digit Indian mobile. */
     public static function crmQuery(array $d, array $crm): ?array
     {
-        $mobile = preg_replace('/\D+/', '', (string) ($d['phone'] ?? ''));
-        if (strlen($mobile) === 12 && str_starts_with($mobile, '91')) {
-            $mobile = substr($mobile, 2);
-        }
-        if (strlen($mobile) !== 10) {
+        $mobile = self::mobile((string) ($d['phone'] ?? ''));
+        if ($mobile === null) {
             return null;
         }
         $remark = [];
@@ -94,7 +97,8 @@ class EnquiryService
         }
 
         try {
-            $options = ['query' => $query, 'timeout' => 8, 'connect_timeout' => 4, 'http_errors' => false];
+            // The CRM is slow: it takes about 6 seconds even to refuse a request.
+            $options = ['query' => $query, 'timeout' => 30, 'connect_timeout' => 8, 'http_errors' => false];
             $bundle  = (string) env('crm.caBundle');   // only needed on PCs whose antivirus rewrites certificates
             foreach ([$bundle, ROOTPATH . $bundle] as $path) {
                 if ($bundle !== '' && is_file($path)) {
@@ -118,8 +122,11 @@ class EnquiryService
         return ['failed', $reply];
     }
 
-    /** True when the enquiry reached at least one place: the database, the CRM or the sales inbox. */
-    public function capture(array $d): bool
+    /**
+     * True when the enquiry reached at least one place: the database, the CRM or the sales inbox. Once it is saved,
+     * `$afterReply` leaves the CRM (and any email) until the visitor already has the answer, so nobody waits for it.
+     */
+    public function capture(array $d, bool $afterReply = false): bool
     {
         $model = new WebsiteEnquiryModel();
         $id    = null;
@@ -128,7 +135,31 @@ class EnquiryService
         } catch (\Throwable $e) {
             log_message('error', 'Website enquiry not saved: ' . $e->getMessage());
         }
+        if ($id !== null && $afterReply) {
+            register_shutdown_function(function () use ($d, $id) {
+                ignore_user_abort(true);
+                set_time_limit(90);
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    session_write_close();   // or this visitor's next page would wait for the CRM
+                }
+                if (function_exists('litespeed_finish_request')) {
+                    litespeed_finish_request();   // Hostinger
+                } elseif (function_exists('fastcgi_finish_request')) {
+                    fastcgi_finish_request();
+                }
+                $this->deliver($d, $id);
+            });
 
+            return true;
+        }
+        $delivered = $this->deliver($d, $id);
+
+        return $id !== null || $delivered;
+    }
+
+    /** Sends a saved (or unsaved) enquiry onwards and records the result. True when the CRM or email took it. */
+    private function deliver(array $d, ?int $id): bool
+    {
         [$crmStatus, $reply] = $this->sendToCrm($d);
         // Sales email is off. Setting LEADS_TO in the settings file turns it on.
         $to      = (string) env('LEADS_TO');
@@ -136,13 +167,13 @@ class EnquiryService
 
         if ($id !== null) {
             try {
-                $model->update($id, ['crm_status' => $crmStatus, 'crm_reply' => $reply, 'emailed' => (int) $emailed]);
+                (new WebsiteEnquiryModel())->update($id, ['crm_status' => $crmStatus, 'crm_reply' => $reply, 'emailed' => (int) $emailed]);
             } catch (\Throwable $e) {
                 log_message('error', 'Website enquiry ' . $id . ' result not saved: ' . $e->getMessage());
             }
         }
 
-        return $id !== null || $crmStatus === 'sent' || $emailed;
+        return $crmStatus === 'sent' || $emailed;
     }
 
     private function emailSales(array $d, string $to): bool

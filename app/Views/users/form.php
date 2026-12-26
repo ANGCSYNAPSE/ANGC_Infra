@@ -46,7 +46,7 @@
 
                     <div class="mb-3">
                         <label for="email" class="form-label">Email address</label>
-                        <input type="email" class="form-control" id="email" name="email" value="<?= old('email', $user['email'] ?? '') ?>" required>
+                        <input type="email" class="form-control" id="email" name="email" value="<?= esc(old('email', $user['email'] ?? '', false)) ?>" required>
                     </div>
                     <div class="mb-3">
                         <label for="password" class="form-label">Password <?= isset($user) ? '(Leave blank to keep current password)' : '' ?></label>
@@ -54,28 +54,28 @@
                     </div>
                     <div class="mb-3">
                         <label for="first_name" class="form-label">First Name</label>
-                        <input type="text" class="form-control" id="first_name" name="first_name" value="<?= old('first_name', $user['first_name'] ?? '') ?>" required>
+                        <input type="text" class="form-control" id="first_name" name="first_name" value="<?= esc(old('first_name', $user['first_name'] ?? '', false)) ?>" required>
                     </div>
                     <div class="mb-3">
                         <label for="last_name" class="form-label">Last Name</label>
-                        <input type="text" class="form-control" id="last_name" name="last_name" value="<?= old('last_name', $user['last_name'] ?? '') ?>">
+                        <input type="text" class="form-control" id="last_name" name="last_name" value="<?= esc(old('last_name', $user['last_name'] ?? '', false)) ?>">
                     </div>
                     <div class="mb-3">
                         <label for="mobile" class="form-label">Mobile Number</label>
                         <input type="text" class="form-control" id="mobile" name="mobile" inputmode="numeric" maxlength="11"
-                               value="<?= old('mobile', $user['mobile'] ?? '') ?>" required>
+                               value="<?= esc(old('mobile', $user['mobile'] ?? '', false)) ?>" required>
                         <small class="text-muted">10–11 digits. Must be unique.</small>
                     </div>
                     <div class="mb-3">
                         <label for="pancard" class="form-label">PAN Card <span class="text-muted">(optional)</span></label>
                         <input type="text" class="form-control text-uppercase" id="pancard" name="pancard" maxlength="10"
-                               value="<?= old('pancard', $user['pancard'] ?? '') ?>" placeholder="ABCDE1234F">
+                               value="<?= esc(old('pancard', $user['pancard'] ?? '', false)) ?>" placeholder="ABCDE1234F">
                         <small class="text-muted">10 characters. Must be unique. Leave blank to keep the current value.</small>
                     </div>
                     <div class="mb-3">
                         <label for="aadhar" class="form-label">Aadhaar Card <span class="text-muted">(optional)</span></label>
                         <input type="text" class="form-control" id="aadhar" name="aadhar" inputmode="numeric" maxlength="12"
-                               value="<?= old('aadhar', $user['aadhar'] ?? '') ?>" placeholder="12-digit number">
+                               value="<?= esc(old('aadhar', $user['aadhar'] ?? '', false)) ?>" placeholder="12-digit number">
                         <small class="text-muted">12 digits. Must be unique. Leave blank to keep the current value.</small>
                     </div>
                     <div class="mb-3">

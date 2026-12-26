@@ -488,7 +488,7 @@
 
             <div class="auth-header">
                 <span class="auth-eyebrow">Join Nivara Grand</span>
-                <h1 class="auth-title">Reap without the reaping.</h1>
+                <h1 class="auth-title">Create your account.</h1>
                 <p class="auth-subtitle">Create your Nivara Grand account to manage your plot booking</p>
             </div>
 
@@ -531,7 +531,15 @@
                 <div class="alert alert-success"><?= session()->getFlashdata('success') ?></div>
             <?php endif; ?>
 
-            <form action="/registerref" method="POST" id="registerForm" novalidate>
+            <?php if (isset($ref_error)): ?>
+                <div class="alert alert-info" role="status">
+                    <p class="mb-2"><strong><?= esc($ref_error) ?></strong>
+                        Ask the person who told you about us for their link, or leave us your number and we will help you.</p>
+                    <p class="mb-0"><a href="<?= site_url('contact/') ?>">Contact us</a> &nbsp;·&nbsp; <a href="<?= site_url('plots/') ?>">See plots and prices</a></p>
+                </div>
+            <?php endif; ?>
+
+            <form action="/registerref" method="POST" id="registerForm" novalidate <?= isset($ref_error) ? 'hidden' : '' ?>>
                 <?= csrf_field() ?>
 
                 <!-- Personal Info -->
@@ -588,6 +596,22 @@
                                    onkeypress="return /[0-9]/.test(String.fromCharCode(event.charCode))" />
                         </div>
                     </div>
+
+                    <?php if (isset($sponsor) && substr((string) $sponsor, -2) === 'br'): ?>
+                    <!-- Broker code links only. Optional: it can be added later from the profile. -->
+                    <div class="form-group">
+                        <label class="form-label" for="rera_agent_no">RERA Agent Number <span style="font-weight:400;text-transform:none;opacity:.7;">(optional)</span></label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M9 12l2 2 4-4M7.8 4.7a3.4 3.4 0 001.9-.8 3.4 3.4 0 014.6 0 3.4 3.4 0 001.9.8 3.4 3.4 0 013.1 3.1c.1.7.3 1.4.8 1.9a3.4 3.4 0 010 4.6 3.4 3.4 0 00-.8 1.9 3.4 3.4 0 01-3.1 3.1 3.4 3.4 0 00-1.9.8 3.4 3.4 0 01-4.6 0 3.4 3.4 0 00-1.9-.8 3.4 3.4 0 01-3.1-3.1 3.4 3.4 0 00-.8-1.9 3.4 3.4 0 010-4.6 3.4 3.4 0 00.8-1.9 3.4 3.4 0 013.1-3.1z"/>
+                            </svg>
+                            <input type="text" class="form-control" id="rera_agent_no" name="rera_agent_no"
+                                   placeholder="As printed on your certificate" maxlength="60"
+                                   value="<?= esc(old('rera_agent_no', service('request')->getPost('rera_agent_no') ?? '')) ?>" autocomplete="off" />
+                        </div>
+                        <div class="strength-label" style="margin-top:6px;">Needed to earn commission on plot sales. You can also add it later from your profile.</div>
+                    </div>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Security -->
@@ -726,13 +750,7 @@
                     </label>
                 </div>
 
-                <?php if (!isset($ref_error)): ?>
                 <button type="submit" class="btn-submit">Create Account</button>
-                <?php else: ?>
-                <div class="alert alert-danger" style="text-align:center; margin-top: 4px;">
-                    <?= esc($ref_error) ?>
-                </div>
-                <?php endif; ?>
             </form>
 
             <div class="auth-footer">
@@ -1032,7 +1050,7 @@
             return;
         }
 
-        const KNOWN = ['first_name', 'last_name', 'email', 'mobile', 'password', 'confirm_password'];
+        const KNOWN = ['first_name', 'last_name', 'email', 'mobile', 'rera_agent_no', 'password', 'confirm_password'];
         const unplaceable = [];
 
         Object.keys(errors).forEach(field => {

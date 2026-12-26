@@ -531,7 +531,7 @@ if (true): ?>
                 // we call feather.replace() again to convert the freshly-inserted tags.
                 // Same kind -> [icon, colour, background] map as the Notifications page.
                 var iconForKind = <?php helper('notification'); echo json_encode(array_map(static fn ($m) => [$m[0], $m[1], $m[2]], ntf_kind_meta())); ?>;
-                function esc(s) { var d = document.createElement('div'); d.textContent = s||''; return d.innerHTML; }
+                function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
             
                 function refreshBadge() {
                     fetch(COUNT_URL, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })

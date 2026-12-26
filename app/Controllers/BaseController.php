@@ -35,6 +35,14 @@ abstract class BaseController extends Controller
      *
      * @var array
      */
+    /** The request's JSON body, or null when there is none or it is not valid JSON. */
+    protected function jsonBody(bool $assoc = false)
+    {
+        $data = json_decode((string) $this->request->getBody(), $assoc);
+
+        return json_last_error() === JSON_ERROR_NONE ? $data : null;
+    }
+
     protected $helpers = ['form', 'url', 'session', 'referral', 'upload', 'team', 'pdf']; // Ensure 'session' helper is here
 
     /**

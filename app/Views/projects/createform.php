@@ -97,6 +97,9 @@ if (is_array($oldPost)) {
                             </div>
                         <?php endif; ?>
                     </div>
+                    <label class="col-md-2 col-form-label" for="pdRera">RERA No.:</label>
+                    <div class="col-md-4"><input type="text" name="rera_numbers" id="pdRera" class="form-control" maxlength="255" value="<?= esc($project['rera_numbers'] ?? '') ?>" placeholder="RAJ/P/2019/1085, 1086"></div>
+
                     <label class="col-md-2 col-form-label" for="pdAddr">Address:</label>
                     <div class="col-md-4"><input type="text" name="project_address" id="pdAddr" class="form-control" value="<?= esc($project['project_address'] ?? '') ?>" placeholder="Full street address"></div>
                     <label class="col-md-2 col-form-label" for="pdCity">City:</label>
@@ -306,7 +309,7 @@ if (is_array($oldPost)) {
                                     <th style="min-width:180px;">Construction area</th>
                                     <th style="min-width:110px;">Plot dimensions</th>
                                     <th style="min-width:90px;">Rentable units</th>
-                                    <th style="min-width:180px;">Rental ROI note</th>
+                                    <th style="min-width:180px;">Rental note</th>
                                     <th></th>
                                 </tr>
                             </thead>

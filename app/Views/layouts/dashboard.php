@@ -543,10 +543,25 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
                         Earned
                     </div>
                 </div>
-                <div class="ds-kpi-bottom">
-                    <div class="ng-bars" style="height:44px;">
-                        <?php foreach([3,5,4,7,5,8,6,9,7,10,8,11] as $i => $h): ?>
-                        <div class="ng-bar<?= $i === 9 ? ' is-peak' : '' ?>" style="height:<?= round($h*3.6) ?>px;"></div>
+                <div class="ds-kpi-bottom" style="padding-bottom:8px;">
+                    <?php
+                        // Real commission per calendar month (Jan..Dec) this year; a month's bar grows as commission is earned in it.
+                        $cm      = array_map('floatval', (array) ($commissionMonthly ?? array_fill(0, 12, 0)));
+                        $cmMax   = max($cm) > 0 ? max($cm) : 0.0;
+                        $cmPeak  = $cmMax > 0 ? array_search($cmMax, $cm, true) : -1;
+                        $cmNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                    ?>
+                    <div class="ng-bars" data-real="1" style="height:44px;margin-bottom:4px;">
+                        <?php foreach ($cm as $i => $v): ?>
+                        <div class="ng-bar<?= $i === $cmPeak ? ' is-peak' : '' ?>"
+                             style="height:<?= $cmMax > 0 ? max(5, (int) round($v / $cmMax * 44)) : 5 ?>px;"
+                             title="<?= $cmNames[$i] ?> <?= date('Y') ?>: ₹<?= number_format($v, 2) ?>"></div>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="ng-months" style="display:flex;gap:6px;margin-top:5px;">
+                        <?php foreach ($cmNames as $i => $mn): ?>
+                        <span style="flex:1;min-width:4px;text-align:center;font-size:.6rem;line-height:1;<?= $i + 1 === (int) date('n') ? 'font-weight:800;color:#141416;' : 'font-weight:600;color:#8e8e93;' ?>"
+                              title="<?= $mn ?>"><?= $mn[0] ?></span>
                         <?php endforeach; ?>
                     </div>
                 </div>
@@ -1021,7 +1036,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
     var $shownCount  = document.getElementById('up-shown-count');
     var $tiles       = document.querySelectorAll('.up-stat-tile');
 
-    function escHtml(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+    function escHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
     function initials(n) { if (!n) return '?'; return n.trim().split(/\s+/).map(function(w){ return w[0]; }).slice(0,2).join('').toUpperCase(); }
     function fmtINR(n) {
         if (n == null || isNaN(n)) return '—';
@@ -1448,7 +1463,7 @@ foreach ($portfolio as $pc) { $barTotalRevenue += (float) $pc['revenue']; }
         $paginatn.innerHTML=h;
     }
 
-    function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
     function initials(n){if(!n)return'?';return n.trim().split(/\s+/).map(function(w){return w[0];}).slice(0,2).join('').toUpperCase();}
     function formatDate(d){if(!d)return'—';try{return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}catch(e){return d;}}
 

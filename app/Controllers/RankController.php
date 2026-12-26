@@ -58,6 +58,9 @@ class RankController extends Controller
         helper('form');
         helper('text');
 
+        if (!$this->validate(['rank_name' => 'required|max_length[100]', 'rank_value' => 'required|numeric'])) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
         $rankModel = new RankModel();
         $data = [
             'project_id' => $this->canonicalProjectId(), // single global ladder

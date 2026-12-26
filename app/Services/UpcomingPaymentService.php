@@ -209,7 +209,8 @@ class UpcomingPaymentService
         $today ??= strtotime('today');
 
         $pending = ($this->pendingResolver)($userId, $saleId);
-        if ($pending === null || (float) ($pending['balance'] ?? 0) <= 0) {
+        // Before the agreement for sale nothing is due, so there is nothing to remind about (RERA section 13).
+        if ($pending === null || (float) ($pending['balance'] ?? 0) <= 0 || ! empty($pending['agreement_required'])) {
             return null;
         }
 

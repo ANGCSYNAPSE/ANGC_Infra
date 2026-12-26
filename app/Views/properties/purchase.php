@@ -1223,6 +1223,11 @@
                     <p id="projectDetailDescription"></p>
                     <div class="mp-project-detail-grid">
                         <div class="mp-project-detail-item"><span class="mp-project-detail-label">Location</span><span class="mp-project-detail-value" id="projectDetailLocation">—</span></div>
+                        <div class="mp-project-detail-item d-none" id="projectDetailReraItem">
+                            <span class="mp-project-detail-label">RERA registration</span>
+                            <span class="mp-project-detail-value" id="projectDetailRera"></span>
+                            <a class="mp-project-detail-value d-none" id="projectDetailReraSite" href="https://rera.rajasthan.gov.in/" target="_blank" rel="noopener">rera.rajasthan.gov.in</a>
+                        </div>
                     </div>
                 </section>
                 <?php endif; ?>
@@ -1451,6 +1456,13 @@
                         </script>
                         <?php endif; ?>
 
+                        <div class="alert alert-info py-2 px-3 mb-3" style="font-size:.82rem;" id="agreementNote">
+                            <strong>Booking is up to <?= (int) \App\Services\SaleAgreementService::CAP_PERCENT ?>% of the price.</strong>
+                            The rest is paid after your agreement for sale is signed and registered (RERA section 13).
+                            Payment deadlines start from that day.
+                            <a href="<?= site_url('refund') ?>" target="_blank" rel="noopener">Refund policy</a>
+                        </div>
+
                         <!-- Form wraps both payment cols -->
                         <form id="paymentForm" method="post"
                               action="<?= site_url('payments/createpayment') ?>"
@@ -1527,7 +1539,7 @@
                                         <div class="plan-tab" data-plan="full" onclick="selectPlan('full')" id="plan-tab-full">
                                             <i class="fas fa-money-bill-wave"></i>
                                             <span class="plan-tab-title">Full Payment</span>
-                                            <span class="plan-tab-sub" id="plan-tab-full-sub">&#8377;91,000 min &middot; clear in 7 days</span>
+                                            <span class="plan-tab-sub" id="plan-tab-full-sub">Book now &middot; clear after agreement</span>
                                         </div>
                                         <div class="plan-tab active" data-plan="part" onclick="selectPlan('part')" id="plan-tab-part">
                                             <i class="fas fa-hand-holding-usd"></i>
@@ -1707,7 +1719,7 @@
                                                         <td style="padding:5px 6px;font-weight:700;text-align:right;" id="emi_plan_balance">—</td>
                                                     </tr>
                                                     <tr style="border-bottom:1px solid #cde8f5;">
-                                                        <td style="padding:5px 6px;color:#6c757d;">RoI @ 12% per annum</td>
+                                                        <td style="padding:5px 6px;color:#6c757d;">Interest @ 12% per annum</td>
                                                         <td style="padding:5px 6px;font-weight:700;text-align:right;color:#dc3545;" id="emi_plan_roi">—</td>
                                                     </tr>
                                                     <tr style="border-bottom:1px solid #cde8f5;">
@@ -1715,7 +1727,7 @@
                                                         <td style="padding:5px 6px;font-weight:700;text-align:right;color:#d97706;" id="emi_plan_procfee">—</td>
                                                     </tr>
                                                     <tr style="border-bottom:2px solid #0d9ac0;background:#e0f2fe;">
-                                                        <td style="padding:7px 6px;color:#0c4a6e;font-weight:700;">Total Balance <small class="d-block text-muted" style="font-size:0.7rem;font-weight:400;">Balance + RoI + Admin</small></td>
+                                                        <td style="padding:7px 6px;color:#0c4a6e;font-weight:700;">Total Balance <small class="d-block text-muted" style="font-size:0.7rem;font-weight:400;">Balance + Interest + Admin</small></td>
                                                         <td style="padding:7px 6px;font-weight:800;text-align:right;color:#0c4a6e;font-size:0.95rem;" id="emi_plan_totalbal">—</td>
                                                     </tr>
                                                     <tr style="border-bottom:1px solid #cde8f5;background:#f0f9ff;">
@@ -1765,8 +1777,8 @@
                                             <ul>
                                                 <!-- <li>Down Payment by qty: <strong>1–3u: ₹21,000 · 4–6u: ₹33,000 · 7+ units: ₹91,000</strong>.</li>
                                                 <li>Admin Charges (already included in DP): <strong>₹3,000/unit (1–3u) · 2% of net (4+ units)</strong>.</li>
-                                                <li>Balance Amount = Net Investment − Down Payment. RoI = Balance × 12%.</li> -->
-                                                <li>Total Balance = Balance + RoI + Admin Charges. Repaid in <strong>12 equal monthly instalments</strong>.</li>
+                                                <li>Balance Amount = Net Investment − Down Payment. Interest = Balance × 12%.</li> -->
+                                                <li>Total Balance = Balance + Interest + Admin Charges. Repaid in <strong>12 equal monthly instalments</strong>.</li>
                                                 <li>Instl. Amount = Total Balance ÷ 12.</li>
                                                 <li><strong>TDS Amount</strong> is calculated at <strong>1% of the total amount paid</strong> by the user across the plan (Down Payment + all 12 Instl.). <strong>TDS is paid separately by the user as a self-assessment</strong> — it is NOT deducted from any Instl. and NOT added to the last Instl. Discounts automatically reduce the TDS base since they reduce the total paid.</li>
                                                 <li><strong>Late payment penalty:</strong> 1% per day on the late Instl., for up to 15 days. After 15 days, the user account is <strong>deactivated and barred from re-entering the system</strong>; all paid amounts are forfeited.</li>
@@ -1808,7 +1820,7 @@
                                                            style="border:none;background:transparent;flex:1;font-size:1.15rem;font-weight:700;color:#0f172a;outline:none;"
                                                            oninput="onFullAmountInput()">
                                                     <button type="button" class="btn btn-sm btn-outline-success" style="font-size:0.72rem;white-space:nowrap;"
-                                                            onclick="fullPayEverything()">Pay full amount</button>
+                                                            onclick="fullPayEverything()">Pay maximum</button>
                                                 </div>
                                                 <div id="full_amount_help" style="font-size:0.72rem;color:#6c757d;margin-top:6px;"></div>
                                                 <div id="full_amount_err" style="font-size:0.74rem;color:#dc2626;margin-top:6px;display:none;font-weight:600;"></div>
@@ -1821,7 +1833,7 @@
                                                         <td style="padding:5px 6px;font-weight:700;text-align:right;" id="full_gross">&mdash;</td>
                                                     </tr>
                                                     <tr style="border-bottom:1px solid #a5d6a7;display:none;" id="full_roi_row">
-                                                        <td style="padding:5px 6px;color:#6c757d;">RoI Discount</td>
+                                                        <td style="padding:5px 6px;color:#6c757d;">Code Discount</td>
                                                         <td style="padding:5px 6px;font-weight:700;text-align:right;color:#6f42c1;" id="full_roi">&mdash;</td>
                                                     </tr>
                                                     <tr style="border-bottom:1px solid #a5d6a7;display:none;" id="full_plan_off_row">
@@ -1842,11 +1854,11 @@
                                             <ul style="font-size:0.74rem;color:#5a5f6a;margin:10px 0 0;padding-left:18px;">
                                                 <li>Pay the whole amount in one go, or in as many instalments as you like.</li>
                                                 <li>The first payment must be at least <strong id="full_min_first_txt">&#8377;91,000</strong> (or the full amount, if it is lower).</li>
-                                                <li>The balance must be cleared within <strong><span class="full-days-txt">7</span> days</strong> of the first payment.</li>
+                                                <li>The balance must be cleared within <strong><span class="full-days-txt">7</span> days</strong> of your agreement for sale being recorded.</li>
                                                 <li>TDS is paid separately by you as a self-assessment &mdash; it is never added to or deducted from these payments.</li>
                                             </ul>
                                         </div>
-                                        <div class="blink-warning mt-2"><i class="fas fa-exclamation-triangle me-1"></i>Beyond <span class="full-days-txt">7</span> days a penalty of 1% per day accrues on the unpaid balance</div>
+                                        <div class="blink-warning mt-2"><i class="fas fa-exclamation-triangle me-1"></i>Beyond <span class="full-days-txt">7</span> days after the agreement a penalty of 1% per day accrues on the unpaid balance</div>
                                     </div>
 
                                     <!-- 90 DAYS PLAN PANEL -->
@@ -1919,7 +1931,7 @@
                                         <div class="section-title">Apply Discount</div>
                                         <div class="discount-input-row roi-field-wrap d-none">
                                             <label id="roi-label" style="color:#6f42c1;">
-                                                <i class="fas fa-chart-line me-1"></i><span id="roi-label-text">Discount Code (RoI)</span>
+                                                <i class="fas fa-chart-line me-1"></i><span id="roi-label-text">Discount Code</span>
                                             </label>
                                             <div class="input-group">
                                                 <input type="text" class="form-control" id="inp_roi_code" placeholder="Enter Discount Code" autocomplete="off">
@@ -2407,7 +2419,7 @@ let paymentType     = 'investor';   // 'investor' | 'registration'
 let selectedPlan    = 'part';       // 'part' (1–3 units) | 'emi' (1–3 units) | '90day' (4+ units)
 let selectedMode    = 'gateway';    // legacy var (kept for code compat) — always 'gateway' now
 let roiDiscount     = 0;
-// The chosen plan's own % off the total (Payment Plans › "% off"), on top of any ROI code / credit note.
+// The chosen plan's own % off the total (Payment Plans › "% off"), on top of any Discount code / credit note.
 // The server adds the same figure itself (PlanCatalogueService::purchasePercentOff); this only keeps the page in step.
 function planPctOff(code) {
     const set = typeof planRuleSet === 'function' ? planRuleSet() : null;
@@ -2426,7 +2438,7 @@ function markPlanOffBadges() {
 }
 let couponDiscount  = 0;
 
-// Cached ROI code data after a successful applyRoi(). Holds the headline %
+// Cached Discount code data after a successful applyRoi(). Holds the headline %
 // and the three per-plan multipliers so the discount can be recomputed
 // instantly when the user switches plan tabs (no extra server round-trip).
 // Shape: { code, headlinePercent, multipliers: {part, '90day', emi} }
@@ -2664,7 +2676,7 @@ function refreshPlanStaticText() {
     const money = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 
     const fullTabSub = document.getElementById('plan-tab-full-sub');
-    if (fullTabSub) fullTabSub.textContent = money(FULL_MIN_FIRST) + (FULL_FIXED_FIRST ? ' today' : ' min') + ' · rest in ' + FULL_DAYS + ' days';
+    if (fullTabSub) fullTabSub.textContent = 'Book now · rest after agreement';   // the amount depends on discounts: shown below
     document.querySelectorAll('.full-days-txt').forEach(el => { el.textContent = FULL_DAYS; });
     // a caption the admin set wins over the derived one
     const rs = typeof planRuleSet === 'function' ? planRuleSet() : null;
@@ -2723,12 +2735,15 @@ window.planEligible = planEligible;
 let   fullAmount     = 0;        // what the member has typed; 0 = not yet set
 
 const fullTotalPayable = () => Math.max(0, Math.round(masterGross - roiDiscount - planOff() - couponDiscount));
-const fullMinFirst     = () => Math.min(FULL_MIN_FIRST, fullTotalPayable());
+// RERA section 13: a booking takes at most 10% of the price; the rest opens with the registered agreement.
+// The server applies the same limit (SaleAgreementService::cap).
+const agreementCap     = () => Math.floor(Math.round(fullTotalPayable() * <?= (int) \App\Services\SaleAgreementService::CAP_PERCENT ?>) / 100);
+const fullMinFirst     = () => Math.min(FULL_MIN_FIRST, fullTotalPayable(), agreementCap());
 // Most the member may pay online today: the admin's fixed amount, or (member's choice) the total —
 // never above the gateway's per-transaction limit; the rest is cleared later from Pay Now (NEFT / UPI).
 const fullMaxFirst     = () => FULL_FIXED_FIRST
     ? fullMinFirst()
-    : Math.max(fullMinFirst(), Math.min(fullTotalPayable(), RZP_MAX_TXN));
+    : Math.max(fullMinFirst(), Math.min(fullTotalPayable(), agreementCap(), RZP_MAX_TXN));
 
 // ── Company EMI maths (any 1–10 units) ────────────────────────────────────────
 //
@@ -2742,7 +2757,7 @@ const fullMaxFirst     = () => FULL_FIXED_FIRST
 //   Balance Amount  = Net Investment − DP
 //   RoI Amount      = Balance × 12% (1-year flat rate, no compounding)
 //   Admin Charges   = ₹3,000 × qty (1–3u) OR 2% × Net Investment (4+ units)
-//   Total Balance   = Balance + RoI + Admin   ← repaid via 12 EMIs
+//   Total Balance   = Balance + Interest + Admin   ← repaid via 12 EMIs
 //   EMI Amount      = Total Balance ÷ 12
 //   TDS Amount      = 1% × (Gross + Admin + other charges)
 //                     applied AFTER the last EMI is paid (separate settlement)
@@ -2783,7 +2798,7 @@ const emiMonthly    = () => emiTotalBal() / EMI_TENURE;
 //     = 1% × (DP + sum of 12 EMIs)
 //     = 1% × (DP + Total Balance)
 //     = 1% × (Net Investment + RoI + Admin)
-// Discounts (ROI Discount + Credit Note) reduce Net Investment → reduce
+// Discounts (Code Discount + Credit Note) reduce Net Investment → reduce
 // Balance → reduce RoI → reduce TDS automatically. Settled as a final
 // settlement after the last EMI is paid (not on individual instalments).
 // TDS base = what the buyer actually pays out of pocket = amount paid today
@@ -3287,7 +3302,7 @@ async function openPlotGridModal(size) {
         const tiles = blocks[b].map(p => {
             let cls = 'pg-other', title = p.size + ' sq.yd', dis = ' disabled';
             if (p.status === 'sold') { cls = 'pg-sold'; title = 'Sold'; }
-            else if ((p.status === 'held' || p.status === 'booked') && !available.has(String(p.id))) { cls = 'pg-held'; title = 'Not available right now'; }
+            else if ((p.status === 'held' || p.status === 'booked') && !available.has(String(p.id))) { cls = 'pg-held'; title = 'On hold'; }
             else if (!p.sellable && !available.has(String(p.id))) { cls = 'pg-na'; title = 'Not released yet'; }
             else if (p.size === size && available.has(String(p.id))) { cls = 'pg-match'; dis = ''; matchCount++; title = 'Available · ' + p.size + ' sq.yd'; }
             return '<button type="button" class="pg-tile ' + cls + '"' + dis + ' title="' + esc(title) + '" data-id="' + p.id + '" data-size="' + p.size + '"' +
@@ -3301,9 +3316,14 @@ async function openPlotGridModal(size) {
     wrap.innerHTML =
         '<style>' +
         '#houseModal{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px}' +
-        '#houseModal .hm-card{background:#fff;border-radius:16px;width:100%;max-width:980px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(15,23,42,.35)}' +
+        // compact until a plot is tapped; then it widens and the details panel appears beside the tiles
+        '#houseModal .hm-card{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(15,23,42,.35);transition:max-width .2s ease}' +
+        '#houseModal .hm-card.has-pick{max-width:980px}' +
         '#houseModal .hm-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #e2e8f0}' +
-        '#houseModal .hm-body{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;padding:18px;overflow:auto}' +
+        '#houseModal .hm-body{display:grid;grid-template-columns:1fr;gap:18px;padding:18px;overflow:auto}' +
+        '#houseModal .has-pick .hm-body{grid-template-columns:1.45fr 1fr}' +
+        '#houseModal #pgDetail{display:none}#houseModal .has-pick #pgDetail{display:block}' +
+        '#houseModal .has-pick .pg-hint{display:none}' +
         PLOT3D_CSS +
         '#houseModal .pg-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}' +
         '#houseModal .pg-tile{border:1px solid #cbd5e1;border-radius:8px;padding:6px 2px;text-align:center;line-height:1.15;background:#fff;font-size:.78rem}' +
@@ -3312,7 +3332,7 @@ async function openPlotGridModal(size) {
         '#houseModal .pg-match:hover{background:#bfdbfe}' +
         '#houseModal .pg-match.on{background:#bbf7d0;border-color:#4ade80;color:#166534;box-shadow:0 0 0 3px #4ade8055}' +
         '#houseModal .pg-other{background:#f1f5f9;color:#94a3b8;border-color:#e2e8f0}' +
-        '#houseModal .pg-sold{background:#fdecf0;color:#b23a57;border-color:#f6c3cf}' +
+        '#houseModal .pg-sold{background:#e5e7eb;color:#6b7280;border-color:#d1d5db}' +
         '#houseModal .pg-held{background:#fef3c7;color:#92400e;border-color:#fde68a}' +
         '#houseModal .pg-na{background:#f8fafc;color:#cbd5e1;border:1px dashed #d5dbe5}' +
         '#houseModal .hm-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #e2e8f0}' +
@@ -3329,9 +3349,10 @@ async function openPlotGridModal(size) {
         '<button type="button" class="btn btn-sm btn-light" id="hmClose" aria-label="Close">&times;</button></div>' +
         '<div class="hm-body"><div>' +
         '<div class="mb-3"><span class="lg"><i style="background:#dbeafe;border:1px solid #93c5fd"></i>Available</span>' +
-        '<span class="lg"><i style="background:#f6c3cf"></i>Sold</span><span class="lg"><i style="background:#fde68a"></i>Held</span><span class="lg"><i style="background:#bbf7d0;border:1px solid #4ade80"></i>Selected</span></div>' +
-        (groups || '<div class="text-muted">No plots found.</div>') + '</div>' +
-        '<div id="pgDetail" class="border rounded-3 p-3" style="align-self:start;background:#f8fafc;position:sticky;top:0"><div class="text-muted small">Tap a <strong>light-blue</strong> plot to see it and its details.</div></div></div>' +
+        '<span class="lg"><i style="background:#e5e7eb;border:1px solid #d1d5db"></i>Sold</span><span class="lg"><i style="background:#fde68a"></i>Hold</span><span class="lg"><i style="background:#bbf7d0;border:1px solid #4ade80"></i>Selected</span></div>' +
+        (groups || '<div class="text-muted">No plots found.</div>') +
+        (matchCount ? '<div class="pg-hint text-muted small">Tap a <strong>light-blue</strong> plot to see it and its details.</div>' : '') + '</div>' +
+        '<div id="pgDetail" class="border rounded-3 p-3" style="align-self:start;background:#f8fafc;position:sticky;top:0"></div></div>' +
         '<div class="hm-foot"><button type="button" class="btn btn-light" id="hmCancel">Cancel</button>' +
         '<button type="button" class="btn btn-primary" id="hmOk" disabled>Select this plot</button></div></div>';
     document.body.appendChild(wrap);
@@ -3339,17 +3360,18 @@ async function openPlotGridModal(size) {
     document.addEventListener('keydown', houseModalKey);
 
     let pick = '';
+    const choose = tile => {
+        pick = tile.getAttribute('data-id');
+        wrap.querySelectorAll('.pg-match').forEach(t => t.classList.toggle('on', t === tile));
+        const plot = plots.find(p => String(p.id) === pick);
+        if (plot) wrap.querySelector('#pgDetail').innerHTML = plotDetailHtml(plot, rate);
+        wrap.querySelector('.hm-card').classList.add('has-pick');
+        wrap.querySelector('#hmOk').disabled = false;
+    };
     wrap.addEventListener('click', function (e) {
         if (e.target === wrap || e.target.id === 'hmClose' || e.target.id === 'hmCancel') { closeHouseModal(); return; }
         const tile = e.target.closest('.pg-match');
-        if (tile) {
-            pick = tile.getAttribute('data-id');
-            wrap.querySelectorAll('.pg-match').forEach(t => t.classList.toggle('on', t === tile));
-            const plot = plots.find(p => String(p.id) === pick);
-            if (plot) wrap.querySelector('#pgDetail').innerHTML = plotDetailHtml(plot, rate);
-            wrap.querySelector('#hmOk').disabled = false;
-            return;
-        }
+        if (tile) { choose(tile); return; }
         if (e.target.id === 'hmOk' && pick) {
             noSel.value = pick;
             closeHouseModal();
@@ -3908,6 +3930,11 @@ function renderProjectDetails(res) {
     set('projectDetailDescription', descriptionText(res.description)
         || 'Review the project location before choosing your payment plan.');
     set('projectDetailLocation', location);
+    // RERA section 11(2): the registration number and the Authority's website, wherever the project is offered
+    const rera = String(res.rera_numbers || '').trim();
+    set('projectDetailRera', rera);
+    document.getElementById('projectDetailReraItem')?.classList.toggle('d-none', !rera);
+    document.getElementById('projectDetailReraSite')?.classList.toggle('d-none', !/rajasthan/i.test(res.state || location));
     panel.classList.remove('d-none');
 }
 
@@ -3943,7 +3970,7 @@ function calculateTotal() {
     // through to the plan panel exactly as it did at the original Proceed
     // click — otherwise the number on screen and what actually gets charged
     // drift apart. Debounced: typing a 2-digit quantity fires 'input' once
-    // per keystroke, and this re-validates a coupon/RoI code against the
+    // per keystroke, and this re-validates a coupon/Discount code against the
     // server on every call.
     if (!window.IS_PLOT_PROJECT && document.getElementById('payment-panel-col')?.style.display === 'block') {
         clearTimeout(window._requantifyTimer);
@@ -4206,7 +4233,7 @@ function goPayment(type) {
     if (btnApplyCoup)  btnApplyCoup.style.display   = '';
     if (btnRemoveCoup) btnRemoveCoup.style.display  = 'none';
 
-    // ROI Discount: only visible when purchasing 4+ units (and not in registration flow)
+    // Code Discount: only visible when purchasing 4+ units (and not in registration flow)
     // Credit Note: available for any non-registration purchase (1+ units)
     //const showRoi    = (type !== 'registration') && (masterSoldUnits >= 4);
     const showRoi    = (type !== 'registration');
@@ -4379,7 +4406,7 @@ function setupPlanTabs() {
         if (firstAvail) {
             selectedPlan = firstAvail;
             activatePlanTabUI(firstAvail);
-            // The auto-switch changes the plan, so any applied ROI code needs
+            // The auto-switch changes the plan, so any applied Discount code needs
             // its discount re-derived for the new plan's multiplier.
             if (roiCodeData) recomputeRoiForPlan();
         }
@@ -4451,7 +4478,7 @@ function selectPlan(plan) {
 
     activatePlanTabUI(plan);
 
-    // Re-derive the ROI discount for the new plan. The same code can give a
+    // Re-derive the Code discount for the new plan. The same code can give a
     // different effective % per plan (e.g. ROI18 → 18% on Part/90-day but
     // 12% on Company Instl.). recomputeRoiForPlan() reads the cached
     // multipliers and calls refreshSummary() itself.
@@ -5311,7 +5338,7 @@ function houseFacts(h) {
         rows.push(['Est. rent per unit', f(lo) + (hi && hi !== lo ? ' to ' + f(hi) : '') + ' / month']);
         rows.push(['Monthly rent (' + u + ' units)', f(mLo) + (mHi !== mLo ? ' to ' + f(mHi) : '')]);
         rows.push(['Annual rent', f(mLo * 12) + (mHi !== mLo ? ' to ' + f(mHi * 12) : '')]);
-        if (tot > 0) rows.push(['Approx. annual ROI', (mLo * 12 / tot * 100).toFixed(2) + '%' + (mHi !== mLo ? ' to ' + (mHi * 12 / tot * 100).toFixed(2) + '%' : '')]);
+        if (tot > 0) rows.push(['Approx. yearly rent as % of price', (mLo * 12 / tot * 100).toFixed(2) + '%' + (mHi !== mLo ? ' to ' + (mHi * 12 / tot * 100).toFixed(2) + '%' : '')]);
     }
     // Plot & construction summary, as on the company's payment sheet.
     const fmt0 = n => money2(n);
@@ -5453,7 +5480,7 @@ function calcNet() {
 //
 // Business rule (confirmed):
 //   • Credit Note  → money off TODAY's payment.
-//   • RoI code     → a discount on the TOTAL; it does NOT change Pay Today, it
+//   • Discount code     → a discount on the TOTAL; it does NOT change Pay Today, it
 //                    reduces the future balance/instalments per the plan (already
 //                    handled via discountedTotal / emiNetGross). So RoI is NOT
 //                    subtracted here.
@@ -5466,6 +5493,10 @@ function payableToday() {
         // Registration is a flat fee discounted by a capped credit note.
         return Math.max(0, BROKER_REG_FEE - Math.min(couponDiscount, BROKER_REG_MAX_COUPON));
     }
+    return Math.min(planToday(), agreementCap());
+}
+
+function planToday() {
     const { net } = calcNet();
     if (selectedPlan === 'milestone') {
         return Math.max(0, net);   // stage 1 is already a share of the net after RoI and credit note
@@ -5510,8 +5541,9 @@ function onFullAmountInput() {
     el.dataset.touched = '1';   // from now on the box holds what the member typed (refreshes do not refill it)
     const partMode = selectedPlan === 'part' && partChoice();   // the box is serving Part Payment's earnest payment
     const cap   = partMode ? partCap() : fullTotalPayable();
-    const floor = partMode ? Math.min(PART_MIN, cap) : fullMinFirst();
+    const floor = partMode ? Math.min(PART_MIN, cap, agreementCap() + couponDiscount) : fullMinFirst();
     const max   = partMode ? Math.min(cap, RZP_MAX_TXN) : fullMaxFirst();
+    const legal = agreementCap() + (partMode ? couponDiscount : 0);
     const raw   = parseInt(el.value, 10);
 
     fullAmount = isNaN(raw) ? 0 : raw;
@@ -5520,6 +5552,7 @@ function onFullAmountInput() {
     if (fullAmount > 0) {
         if (fullAmount < floor)     msg = 'The first payment must be at least ' + fmt(floor) + '.';
         else if (fullAmount > cap)  msg = 'That is more than the total payable of ' + fmt(cap) + '.';
+        else if (fullAmount > legal) msg = 'Until your agreement for sale is registered, you can pay up to ' + fmt(legal) + ' (10% of the price).';
         else if (fullAmount > max)  msg = 'Online payments are limited to ' + fmt(max) + ' per transaction. Pay that now and the rest later from Pay Now.';
     }
     if (err) {
@@ -5544,7 +5577,7 @@ function onFullAmountInput() {
 
 function fullPayEverything() {
     const el = document.getElementById('full_amount');
-    fullAmount = (selectedPlan === 'part' && partChoice()) ? Math.min(partCap(), RZP_MAX_TXN) : fullMaxFirst();   // as much as can be paid online now (the total, up to the gateway limit)
+    fullAmount = (selectedPlan === 'part' && partChoice()) ? Math.min(partCap(), agreementCap() + couponDiscount, RZP_MAX_TXN) : fullMaxFirst();   // as much as can be paid now
     if (el) el.value = fullAmount;
     onFullAmountInput();
 }
@@ -5553,8 +5586,8 @@ function fullPayEverything() {
 // gateway and manual submit paths alongside the existing T&C check.
 function fullAmountIsValid() {
     if (selectedPlan === 'part' && partChoice()) {
-        const cap = partCap(), floor = Math.min(PART_MIN, cap), amt = fullAmount > 0 ? fullAmount : floor;
-        return cap <= 0 || (amt >= floor && amt <= Math.min(cap, RZP_MAX_TXN));
+        const cap = partCap(), legal = agreementCap() + couponDiscount, floor = Math.min(PART_MIN, cap, legal), amt = fullAmount > 0 ? fullAmount : floor;
+        return cap <= 0 || (amt >= floor && amt <= Math.min(cap, legal, RZP_MAX_TXN));
     }
     if (selectedPlan !== 'full') return true;
     const cap   = fullTotalPayable();
@@ -5668,7 +5701,7 @@ function refreshSummary() {
     const brokerRow = document.getElementById('s_broker_credit_row');
     if (brokerRow) brokerRow.classList.add('d-none');
 
-    // ROI discount row
+    // Code discount row
     if (roiDiscount > 0) {
         showEl('s_roi_row');
         (document.getElementById('s_roi_amt')||{}).textContent = '− ' + fmt(roiDiscount);
@@ -5748,8 +5781,8 @@ function refreshSummary() {
                 : (floor >= cap
                     ? 'Pay the full ' + fmt(cap) + ' — the total is below the ' + fmt(FULL_MIN_FIRST) + ' minimum, so it must be settled in one payment.'
                     : (FULL_FIXED_FIRST
-                        ? 'First payment ' + fmt(floor) + ' online today. The remaining ' + fmt(Math.max(0, cap - floor)) + ' is paid from Pay Now (NEFT / UPI / online) within ' + FULL_DAYS + ' days.'
-                        : 'Minimum first payment ' + fmt(floor) + ' (up to ' + fmt(fullMaxFirst()) + ' online today). Anything you leave unpaid is paid from Pay Now within ' + FULL_DAYS + ' days.'));
+                        ? 'First payment ' + fmt(floor) + ' online today. The remaining ' + fmt(Math.max(0, cap - floor)) + ' is paid from Pay Now after your agreement for sale is registered, within ' + FULL_DAYS + ' days of it.'
+                        : 'Minimum first payment ' + fmt(floor) + ' (up to ' + fmt(fullMaxFirst()) + ' online today). The rest is paid from Pay Now after your agreement for sale is registered, within ' + FULL_DAYS + ' days of it.'));
 
             // Say the online ceiling up front when this basket is over it,
             // rather than letting the member fill the box with the whole total
@@ -6098,9 +6131,9 @@ async function downloadEmiSchedule() {
         const breakdownRows = [
             ['Initial Payment / Down Payment',  fmtR(dp),       'highlight'],
             ['Balance Amount',                  fmtR(balance),  null],
-            ['RoI @ 12% per annum',             fmtR(roi),      null],
+            ['Interest @ 12% per annum',             fmtR(roi),      null],
             ['Admin Charges',                   fmtR(adminFee), null],
-            ['Total Balance (Balance + RoI + Admin)', fmtR(totalBal), 'total'],
+            ['Total Balance (Balance + Interest + Admin)', fmtR(totalBal), 'total'],
             ['Instl. Amount \u00D7 12 instalments',     fmtR(monthly),  'highlight'],
             ['TDS Amount (paid separately by user)', fmtR(tds),  null],
         ];
@@ -7312,7 +7345,7 @@ async function applyRoi() {
     // Send the currently-selected plan so the server can return the
     // plan-specific effective % straight away.
     fd.append('plan', selectedPlan);
-    // RoI codes are project-specific — the server rejects a code that does not
+    // Discount codes are project-specific — the server rejects a code that does not
     // belong to the project being purchased, so it has to know which one.
     fd.append('project_id', (window.SELECTED_PROJECT_ID
         || (document.getElementById('f_project_id') || {}).value
@@ -7374,7 +7407,7 @@ async function applyRoi() {
     }
 }
 
-// Recompute roiDiscount from the cached ROI code data for the *current* plan.
+// Recompute roiDiscount from the cached Discount code data for the *current* plan.
 // Called by applyRoi() and again every time the user switches plan tabs.
 function recomputeRoiForPlan() {
     const feedbackEl = document.getElementById('roi-feedback');

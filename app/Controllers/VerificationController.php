@@ -49,6 +49,9 @@ class VerificationController extends Controller
             return redirect()->back()->with('error', 'Please wait one minute before requesting another verification link.');
         }
         session()->setFlashdata('pending_email', $email);
+        if (! \App\Services\LoginThrottle::mayEmail('verify', $email, $this->request->getIPAddress())) {
+            return redirect()->back()->with('error', \App\Services\LoginThrottle::MAIL_MESSAGE);
+        }
 
         $model = new UserModel();
         $user = $model->getUserByEmail($email);

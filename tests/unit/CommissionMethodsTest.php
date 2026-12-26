@@ -20,14 +20,12 @@ final class CommissionMethodsTest extends CIUnitTestCase
 
     public function testEveryChannelAMemberCanPayByEarnsCommission(): void
     {
-        // The channels Pay Now accepts, read from the controller so adding one there
-        // without adding it to PaymentModel::COMMISSION_METHODS fails this test.
-        $src = $this->source('app/Controllers/PaymentController.php');
-        $this->assertSame(1, preg_match("/in_array\\(\\\$method, \\[([^\\]]+)\\], true\\)/", $src, $m), 'Pay Now channel list not found');
-        preg_match_all("/'([^']+)'/", $m[1], $channels);
+        // The channels Pay Now (web and app) accepts: adding one without adding it to
+        // PaymentModel::COMMISSION_METHODS fails this test.
+        $channels = \App\Services\ManualTopupService::METHODS;
 
-        $this->assertNotEmpty($channels[1]);
-        foreach ($channels[1] as $channel) {
+        $this->assertNotEmpty($channels);
+        foreach ($channels as $channel) {
             $this->assertContains($channel, PaymentModel::COMMISSION_METHODS, "'{$channel}' is a Pay Now channel but earns no commission");
         }
     }

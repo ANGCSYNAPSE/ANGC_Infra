@@ -43,6 +43,14 @@
                         <div class="st-alert error"><i class="bi bi-x-circle-fill"></i><div><?= esc(session('error')) ?></div></div>
                     <?php endif; ?>
 
+                    <div class="container-fluid">
+                        <form method="post" action="<?= site_url('admin/secure-old-files') ?>" class="alert alert-light border d-flex flex-wrap align-items-center gap-2">
+                            <?= csrf_field() ?>
+                            <span class="me-auto small">ID cards, receipts and refund papers saved by the old software can be moved out of the public web folder. Take a backup first; safe to run again.</span>
+                            <button type="submit" class="btn btn-sm btn-dark">Move old documents to private storage</button>
+                        </form>
+                    </div>
+
                     <?php
                         // ── Switch rows ───────────────────────────────────────
                         // Each toggle used to be a half-width card carrying a

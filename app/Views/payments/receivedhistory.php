@@ -1127,7 +1127,7 @@
                     <div style="background:linear-gradient(135deg,#43a88f,#00cec9);padding:22px 26px 18px;">
                         <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.75);margin-bottom:4px;">Credit Note Settlement</div>
                         <div style="font-size:1.25rem;font-weight:800;color:#fff;letter-spacing:-.02em;">Payment via Credit Note</div>
-                        <div style="font-size:.82rem;color:rgba(255,255,255,.85);margin-top:4px;">${d.name} &nbsp;·&nbsp; ${d.bi}</div>
+                        <div style="font-size:.82rem;color:rgba(255,255,255,.85);margin-top:4px;">${$('<div>').text(d.name).html()} &nbsp;·&nbsp; ${d.bi}</div>
                     </div>
                     <div style="display:flex;align-items:center;margin:0 20px;">
                         <div style="width:18px;height:18px;border-radius:50%;background:#f0f2f7;margin-left:-29px;flex-shrink:0;"></div>

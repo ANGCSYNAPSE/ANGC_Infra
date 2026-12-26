@@ -147,9 +147,9 @@
                                         <!-- Action Bar (Hidden when printing/exporting) -->
                                         <div class="row justify-content-center mt-4 d-print-none">
                                             <div class="col-lg-10 text-end">
-                                                <a href="<?= site_url('registry/download-pdf') ?>" class="btn btn-primary shadow-sm fw-bold">
-                                                    📄 Download PDF
-                                                </a>
+                                                <button type="button" class="btn btn-primary shadow-sm fw-bold" onclick="window.print()">
+                                                    Print / Save as PDF
+                                                </button>
                                             </div>
                                         </div>
 

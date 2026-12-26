@@ -11,6 +11,20 @@ namespace App\Services;
  */
 class PurchaseGuard
 {
+    /**
+     * A plan the admin switched off or deleted is refused, not just hidden.
+     * No catalogue row at all keeps an unseeded project selling.
+     */
+    public static function offeredPlanError(int $projectId, string $plan, string $kind): ?string
+    {
+        $model = new \App\Models\PaymentPlanModel();
+        $row   = $model->currentVersion($projectId, $plan, $kind);
+        $gone  = $row === null && $model->where('project_id', $projectId)->where('code', $plan)->countAllResults() > 0;
+
+        return $gone || ($row && ! \App\Models\PaymentPlanModel::offeredInSection($row, $kind))
+            ? 'This payment plan is not offered for this purchase. Please choose another plan.' : null;
+    }
+
     /** Plans a member may name on a unit / plot / house purchase. */
     public const PURCHASE_PLANS = ['part', '90day', 'emi', 'full', 'milestone'];
 

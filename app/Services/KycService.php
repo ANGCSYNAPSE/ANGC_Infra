@@ -19,9 +19,9 @@ use App\Services\Kyc\UnavailableKycDriver;
 class KycService
 {
     /** Shown when a money action is blocked because identity KYC isn't complete. */
-    public const GATE_MESSAGE = 'Please complete your online KYC (Aadhaar OTP + PAN verification) from your Profile to enable this action.';
+    public const GATE_MESSAGE = 'Your KYC is not verified yet. Add your PAN and Aadhaar numbers and documents in your Profile; our team will verify them.';
     /** Additional requirement for withdrawals — a verified payout bank. */
-    public const GATE_BANK_MESSAGE = 'Please add and verify a bank account (online verification) before requesting a withdrawal.';
+    public const GATE_BANK_MESSAGE = 'You need a verified bank account for this. Add it under Bank Accounts; our team will verify it.';
 
     private KycDriverInterface $driver;
     private KycModel $audit;
@@ -50,6 +50,68 @@ class KycService
     public function driverName(): string
     {
         return $this->driver->name();
+    }
+
+    /**
+     * An admin approves (or removes approval of) a member's identity after checking the documents by hand.
+     * This is the way to verify members while no online KYC provider is connected.
+     *
+     * @return array{success:bool, message:string}
+     */
+    public function manualIdentity(int $userId, bool $approve, int $adminId, string $note = ''): array
+    {
+        $user = $this->db->table('users')->where('id', $userId)->get()->getRowArray();
+        if (!$user) {
+            return ['success' => false, 'message' => 'Member not found.'];
+        }
+        if ($approve && (empty($user['pancard']) || empty($user['aadhar']) || empty($user['panimage']) || empty($user['aadharfimage']))) {
+            return ['success' => false, 'message' => 'The member must first enter PAN and Aadhaar numbers and upload the PAN card and Aadhaar front.'];
+        }
+        $flags = ['aadhaar_verified' => (int) $approve, 'pan_verified' => (int) $approve];
+        if (strtolower((string) ($user['entity_type'] ?? '')) === 'company') {
+            if ($approve && (int) ($user['is_gst_registered'] ?? 0) === 1
+                && $this->db->table('user_gst')->where('user_id', $userId)->countAllResults() === 0) {
+                return ['success' => false, 'message' => 'This company has not entered its GST details yet.'];
+            }
+            $flags['gst_verified'] = (int) $approve;
+        }
+        $this->db->table('users')->where('id', $userId)->update($flags);
+        $this->recomputeStatus('user', $userId);
+        $this->logManual('user', $userId, 'identity', $approve, $adminId, $note);
+
+        return ['success' => true, 'message' => $approve ? 'Identity KYC approved.' : 'Identity approval removed.'];
+    }
+
+    /** The same for one bank account: only a verified account can receive a payout. */
+    public function manualBank(int $bankId, int $userId, bool $approve, int $adminId): array
+    {
+        $bank = $this->db->table('userbank')->where('id_bank', $bankId)->where('id_user', $userId)->get()->getRowArray();
+        if (!$bank) {
+            return ['success' => false, 'message' => 'Bank account not found.'];
+        }
+        if ($approve && !empty($bank['is_disabled'])) {
+            return ['success' => false, 'message' => 'A disabled bank account cannot be approved.'];
+        }
+        $this->db->table('userbank')->where('id_bank', $bankId)->update([
+            'is_verified'          => (int) $approve,
+            'verified_holder_name' => $approve ? $bank['accountname'] : null,
+            'verified_at'          => $approve ? date('Y-m-d H:i:s') : null,
+        ]);
+        $this->recomputeBankFlag($userId);
+        $this->logManual('userbank', $bankId, 'bank', $approve, $adminId, '');
+
+        return ['success' => true, 'message' => $approve ? 'Bank account approved.' : 'Bank approval removed.'];
+    }
+
+    private function logManual(string $entityType, int $entityId, string $check, bool $approve, int $adminId, string $note): void
+    {
+        $this->audit->record($entityType, $entityId, $check, [
+            'status'  => $approve ? 'success' : 'failed',
+            'driver'  => 'manual',
+            'ref'     => 'admin:' . $adminId,
+            'message' => ($approve ? 'Approved by hand' : 'Approval removed') . ($note !== '' ? ': ' . $note : ''),
+            'raw'     => ['admin_id' => $adminId],
+        ]);
     }
 
     private function tableFor(string $entityType): ?string

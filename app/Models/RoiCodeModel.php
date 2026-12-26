@@ -23,7 +23,7 @@ class RoiCodeModel extends Model
 
     protected $allowedFields = [
         'code',
-        // Required — ROI codes are project-specific (see projectBlockReason).
+        // Required — Discount codes are project-specific (see projectBlockReason).
         'project_id',
         'roi_percent',
         'multiplier_part',
@@ -60,7 +60,7 @@ class RoiCodeModel extends Model
 
     protected $validationMessages = [
         'code' => [
-            'is_unique' => 'This RoI Code already exists.',
+            'is_unique' => 'This Discount Code already exists.',
         ],
         'roi_percent' => [
             'greater_than'       => 'RoI percent must be greater than 0.',
@@ -122,7 +122,7 @@ class RoiCodeModel extends Model
      * Why this code cannot be applied to a purchase in the given project,
      * or NULL when it can.
      *
-     * ROI codes are PROJECT-SPECIFIC by rule: a code belongs to exactly one
+     * Discount codes are PROJECT-SPECIFIC by rule: a code belongs to exactly one
      * project and may only be redeemed against a purchase in that project.
      * There is no "any project" state — `roi_codes.project_id` is NOT NULL.
      * (Credit notes are the opposite: deliberately project-independent, so
@@ -143,19 +143,19 @@ class RoiCodeModel extends Model
         // rather than letting it apply everywhere — the safe reading of a
         // missing restriction on a code that is defined as restricted.
         if ($codeProject <= 0) {
-            return 'This RoI code is not linked to a project and cannot be applied.';
+            return 'This Discount code is not linked to a project and cannot be applied.';
         }
 
         if ($projectId === null || $projectId <= 0) {
-            return 'Choose a project before applying an RoI code.';
+            return 'Choose a project before applying a discount code.';
         }
 
         if ($codeProject !== (int) $projectId) {
             $name = (new \App\Models\ProjectModel())->find($codeProject)['project_name'] ?? null;
 
             return $name !== null
-                ? 'This RoI code applies to ' . $name . ' only.'
-                : 'This RoI code applies to a different project.';
+                ? 'This Discount code applies to ' . $name . ' only.'
+                : 'This Discount code applies to a different project.';
         }
 
         return null;
@@ -171,17 +171,17 @@ class RoiCodeModel extends Model
             return $why;
         }
         if (empty($roi['is_active'])) {
-            return 'This RoI Code is currently inactive.';
+            return 'This Discount Code is currently inactive.';
         }
         if (! empty($roi['expires_at']) && strtotime((string) $roi['expires_at']) < time()) {
-            return 'This RoI Code has expired.';
+            return 'This Discount Code has expired.';
         }
         if ((int) ($roi['usage_limit'] ?? 0) > 0 && (int) ($roi['times_used'] ?? 0) >= (int) $roi['usage_limit']) {
-            return 'This RoI Code has reached its maximum usage limit.';
+            return 'This Discount Code has reached its maximum usage limit.';
         }
         $minUnits = (int) ($roi['min_units'] ?? 5);
         if (! $isRegistration && $units < $minUnits) {
-            return 'This RoI Code requires a minimum purchase of ' . $minUnits . ' unit(s).';
+            return 'This Discount Code requires a minimum purchase of ' . $minUnits . ' unit(s).';
         }
 
         return null;

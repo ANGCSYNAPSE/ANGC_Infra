@@ -210,6 +210,7 @@ class ProjectController extends BaseController
                 'units_sold' => 'permit_empty|is_natural',
                 'project_type' => 'permit_empty|in_list[unit,plot,housing,both]',
                 'project_address' => 'permit_empty|max_length[255]',
+                'rera_numbers' => 'permit_empty|max_length[255]',
                 'city' => 'permit_empty|max_length[100]',
                 'state' => 'permit_empty|max_length[100]',
                 'pin_code' => 'permit_empty|max_length[20]',
@@ -429,6 +430,10 @@ class ProjectController extends BaseController
                 'map'                   => $this->request->getPost('map'),
                 'khasra_number'         => null // Migration cleanup: explicitly set to null
             ];
+
+            if ($this->request->getPost('rera_numbers') !== null) {
+                $projectData['rera_numbers'] = trim((string) $this->request->getPost('rera_numbers'));
+            }
 
             // House builder (Price List): what a buyer's house is priced from. A form without it keeps the saved settings.
             $hbJson = $this->request->getPost('house_builder_json');

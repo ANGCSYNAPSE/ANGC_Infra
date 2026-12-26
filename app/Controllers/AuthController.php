@@ -53,15 +53,22 @@ class AuthController extends BaseController
         ];
 
         if (!$this->validate($rules)) {
-            return redirect()->back()->withInput()->with('validation', $this->validator);
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('errors', $this->validator->getErrors());
         }
 
         $email = $this->request->getVar('email');
         $password = $this->request->getVar('password');
 
+        $throttle = new \App\Services\LoginThrottle();
+        $wait     = $throttle->waitSeconds((string) $email, $this->request->getIPAddress());
+        if ($wait > 0) {
+            return redirect()->back()->withInput()->with('error', \App\Services\LoginThrottle::message($wait));
+        }
+
         $user = $this->userModel->where('email', $email)->first();
 
         if (!$user || !password_verify($password, $user['password'])) {
+            $throttle->failed((string) $email, $this->request->getIPAddress());
             $this->session->setFlashdata('error', 'Invalid Email or Password.');
             // Log failed login attempt
             $this->activityLogModel->logActivity('Failed login attempt for: ' . $email, 'auth', null, null);
@@ -127,10 +134,10 @@ class AuthController extends BaseController
             $shorturl = $this->shortUrlModel->findOrCreateForLongUrl($longurl);
             if ($user['verified'] != 4) {
                 if (!$user['ref_code'] || !$user['sponsor_id']){
-                $this->session->setFlashdata('error', 'ERROR A01: Some error with your profile!<br>Kindly contact support at <b>admin@nivaragrand.com</b>');
+                $this->session->setFlashdata('error', 'ERROR A01: Some error with your profile! Kindly contact support at admin@nivaragrand.com');
                 $this->activityLogModel->logActivity('ERROR A01 : ' . $email, 'auth', $user['id'], $user['id']);
                     // Redirect to Dashboard with ERROR Message 
-                    return redirect()->to('/dashboard');
+                    return redirect()->to('/login');   // not signed in: /dashboard would replace this message with "Please log in"
                 }
             }
             
@@ -160,6 +167,8 @@ class AuthController extends BaseController
             'user_kind' => $user['user_kind'] ?? 'member',
         ];
 
+        $throttle->succeeded((string) $email, $this->request->getIPAddress());
+        $this->session->regenerate(true);   // a session ID planted before sign-in is useless afterwards
         $this->session->set($sessionData);
         // A fresh login re-arms the once-per-login dashboard popups (investors):
         // "Verify your profile" and "Complete your KYC".
@@ -184,7 +193,7 @@ class AuthController extends BaseController
         // Log successful login
         $this->activityLogModel->logActivity('User logged in : '.$user['email'], 'auth', $user['id'], $user['id']);
         if ((strtolower(esc(session()->get('role_name'))) == 'user') && (esc(session()->get('verified')) == '0' )){ 
-            $this->session->setFlashdata('success', 'Welcome <b>'.$user['first_name'].' '.$user['last_name'].'</b>.<br/>Kindly complete your profile to proceed.');
+            $this->session->setFlashdata('success', 'Welcome <b>'.esc($user['first_name'].' '.$user['last_name']).'</b>.<br/>Kindly complete your profile to proceed.');
             return redirect()->to('/profile');
         } else if ((strtolower(esc(session()->get('role_name'))) == 'user') && (esc(session()->get('verified')) == '2' )){ 
             // Brokers land on the dashboard; only investors are sent to the purchase page.
@@ -192,10 +201,10 @@ class AuthController extends BaseController
                 $this->session->setFlashdata('success', ' Welcome '.$user['first_name'].' '.$user['last_name'].'.');
                 return redirect()->to('/dashboard');
             }
-            $this->session->setFlashdata('success', 'Welcome <b>'.$user['first_name'].' '.$user['last_name'].'</b>.<br/>Kindly make payment to proceed.');
+            $this->session->setFlashdata('success', 'Welcome <b>'.esc($user['first_name'].' '.$user['last_name']).'</b>.<br/>Kindly make payment to proceed.');
             return redirect()->to('/properties/purchase');
         } else if ((strtolower(esc(session()->get('role_name'))) == 'user') && (esc(session()->get('verified')) == '12' )){ 
-            $this->session->setFlashdata('error', 'Welcome <b>'.$user['first_name'].' '.$user['last_name'].'</b>.<br/>Your recent payment was rejected. Kindly reupload your payment details to proceed.');
+            $this->session->setFlashdata('error', 'Welcome <b>'.esc($user['first_name'].' '.$user['last_name']).'</b>.<br/>Your recent payment was rejected. Kindly reupload your payment details to proceed.');
             return redirect()->to('/payments/reupload');
         } else {
             $this->session->setFlashdata('success', ' Welcome '.$user['first_name'].' '.$user['last_name'].'.');
@@ -228,14 +237,22 @@ class AuthController extends BaseController
             'password' => 'required|min_length[6]'
         ];
         if (!$this->validate($rules)) {
-            return redirect()->back()->withInput()->with('validation', $this->validator);
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('errors', $this->validator->getErrors());
         }
 
         $email    = $this->request->getVar('email');
         $password = $this->request->getVar('password');
+
+        $throttle = new \App\Services\LoginThrottle();
+        $wait     = $throttle->waitSeconds((string) $email, $this->request->getIPAddress());
+        if ($wait > 0) {
+            return redirect()->to('/admin/login')->with('error', \App\Services\LoginThrottle::message($wait))->withInput();
+        }
+
         $user     = $this->userModel->where('email', $email)->first();
 
         if (!$user || !password_verify($password, $user['password'])) {
+            $throttle->failed((string) $email, $this->request->getIPAddress());
             $this->activityLogModel->logActivity('Admin failed login for: ' . $email, 'auth', null, null);
             return redirect()->to('/admin/login')->with('error', 'Invalid Email or Password.')->withInput();
         }
@@ -266,6 +283,8 @@ class AuthController extends BaseController
             return redirect()->back()->with('error', 'Your account setup is incomplete. Please contact support.');
         }
         $utype = ($role['name'] === 'Admin');
+        $throttle->succeeded((string) $email, $this->request->getIPAddress());
+        $this->session->regenerate(true);   // a session ID planted before sign-in is useless afterwards
 
         $tinyUrl = '';
         if (($user['verified'] > 2) && ((int) $user['verified'] !== 4) && ($user['verified'] != 5)) {
@@ -342,17 +361,15 @@ class AuthController extends BaseController
                 }
             }else{
                 $data = [
-                    'ref_error' => '1',
+                    'ref_error' => 'This referral link is not valid.',
                 ];
-                $this->session->setFlashdata('error', 'This Registration Link is Invalid!');
                 return view('auth/register', $data);
             }
             
         }else{
             $data = [
-                    'ref_error' => '1',
+                    'ref_error' => 'Accounts are opened with a referral link.',
                 ];
-            $this->session->setFlashdata('error', 'Direct Registration not allowed!');
             return view('auth/register', $data);
         }
 
@@ -434,8 +451,11 @@ class AuthController extends BaseController
                     ]
                 ],
                 'confirm_password' => 'required|matches[password]',
-                'sponsor' => 'required|min_length[18]'
-            ]; 
+                'sponsor' => 'required|min_length[18]',
+                // Optional, broker code links only; same format the profile accepts.
+                // regex_match only keeps a pattern as-is when it starts with '/', so '/' delimiters and an escaped slash.
+                'rera_agent_no' => 'permit_empty|min_length[4]|max_length[60]|regex_match[/^[A-Za-z0-9][A-Za-z0-9\/. _-]+$/]',
+            ];
 
             $messages = [ // Optional: Custom error messages
                 'first_name' => [
@@ -459,6 +479,11 @@ class AuthController extends BaseController
                 ],
                 'sponsor' => [
                     'required' => 'Sponsor Code is required.'
+                ],
+                'rera_agent_no' => [
+                    'regex_match' => 'Enter the RERA agent number as printed on your certificate (letters, digits, / . - only), or leave it empty.',
+                    'min_length'  => 'The RERA agent number looks too short. Check it, or leave it empty.',
+                    'max_length'  => 'The RERA agent number can be at most 60 characters.',
                 ],
             ];
 
@@ -602,6 +627,10 @@ class AuthController extends BaseController
                 ];
                 if ($asCompany && $companyGst) {
                     $userData['is_gst_registered'] = 1;
+                }
+                $reraNo = strtoupper(trim((string) $this->request->getPost('rera_agent_no')));
+                if ($type === 'Broker' && $reraNo !== '') {
+                    $userData['rera_agent_no'] = $reraNo;
                 }
                 // var_dump($userData); exit();        //Remove this line
                 try {
@@ -973,8 +1002,12 @@ class AuthController extends BaseController
      */
     public function processForgotPassword()
     {
-        $email = $this->request->getPost('email');
-        $user = $this->userModel->findByEmail($email);
+        $email = trim((string) $this->request->getPost('email'));
+        // asked before the account is looked up, so the answer does not say whether it exists
+        if ($email !== '' && ! \App\Services\LoginThrottle::mayEmail('reset', $email, $this->request->getIPAddress())) {
+            return redirect()->to('/forgot-password')->with('error', \App\Services\LoginThrottle::MAIL_MESSAGE);
+        }
+        $user = $email !== '' ? $this->userModel->findByEmail($email) : null;
 
         if (!$user) {
             // To prevent user enumeration, we return a generic success message
@@ -988,7 +1021,7 @@ class AuthController extends BaseController
 
         // Save the token and its expiration to the user record
         $this->userModel->update($user['id'], [
-            'token' => $token,
+            'token' => UserModel::linkHash($token),
             'token_expires_at' => $tokenExpiresAt,
         ]);
 
@@ -1023,9 +1056,9 @@ class AuthController extends BaseController
             return redirect()->to('/forgot-password')->with('error', 'This password reset link is invalid or has expired.');
         }
         
-        $user = $this->userModel->where('token', $token)->first();
+        $user = $this->userModel->findByLinkToken($token);
 
-        if (!$user || strtotime($user['token_expires_at']) < time()) {
+        if (!$user) {
             return redirect()->to('/forgot-password')->with('error', 'This password reset link is invalid or has expired.');
         }
 
@@ -1064,9 +1097,9 @@ class AuthController extends BaseController
             $token = $this->request->getPost('token');
             $newPassword = $this->request->getPost('password');
 
-            $user = $this->userModel->where('token', $token)->first();
+            $user = $this->userModel->findByLinkToken($token);
 
-            if (!$user || strtotime($user['token_expires_at']) < time()) {
+            if (!$user) {
                 return redirect()->to('/forgot-password')->with('error', 'This password reset link is invalid or has expired.');
             }
 
@@ -1076,6 +1109,9 @@ class AuthController extends BaseController
                 'token' => null,
                 'token_expires_at' => null,
             ]);
+
+            // the pause after wrong guesses promises that a reset helps
+            (new \App\Services\LoginThrottle())->succeeded((string) $user['email'], $this->request->getIPAddress());
 
             return redirect()->to('/login')->with('success', 'Your password has been reset successfully. You can now log in with your new password.');
         } else {

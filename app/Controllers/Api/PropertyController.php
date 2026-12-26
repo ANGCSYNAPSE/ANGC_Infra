@@ -79,7 +79,24 @@ class PropertyController extends BaseApiController
             'inventory_status'   => $calc['current_status'] ?? null,
             'units_left_total'   => $calc['units_left_total'] ?? null,
             'next_tier_price'    => $calc['next_tier_price'] ?? null,
+            'plots'              => $this->sellablePlots($p),
         ])], 'OK');
+    }
+
+    /** The plots this member can buy now (send one as plot_id, with its "units", to the purchase order). */
+    private function sellablePlots(array $project): array
+    {
+        if (!in_array($project['project_type'] ?? '', ['plot', 'housing', 'both'], true)) {
+            return [];
+        }
+        $userId = (int) $this->currentUser()['id'];
+        $rows   = (new \App\Models\ProjectPlotModel())->sellableQuery((int) $project['id'], $userId, $userId)
+            ->select('p.id, p.plot_no, p.size_value, p.house_type_id, p.plot_kind')
+            ->orderBy('p.plot_no', 'ASC')->get()->getResultArray();
+
+        return array_map(static fn (array $r): array => $r + [
+            'units' => \App\Models\ProjectPlotModel::billableUnits((float) $r['size_value']),
+        ], $rows);
     }
 
     // ── GET api/v1/purchases ─────────────────────────────────────────────────
@@ -149,6 +166,8 @@ class PropertyController extends BaseApiController
             // A user may request a refund when: flag enabled, not a broker
             // registration, registry not done, and no active refund yet.
             $s['refund_status']    = $refundStatus;
+            $s['registry_done']    = $s['registry_done']
+                || RefundService::registryDone([['id_user' => $userId, 'project_id' => $s['project_id']]]);
             $s['refund_eligible']  = $refundEnabled && !$isBroker && !$s['registry_done'] && $refundStatus === null;
             $s['statuses'] = array_values(array_unique($s['statuses']));
             $list[] = $s;
@@ -183,9 +202,9 @@ class PropertyController extends BaseApiController
             if (strtolower((string) ($r['broker_investor'] ?? '')) === 'broker') {
                 return $this->fail('Broker registration payments are not refundable.', 422, null, 'not_refundable');
             }
-            if ((int) ($r['registry_status'] ?? 0) === 1) {
-                return $this->fail('Registry is already completed for this sale — a refund is no longer available.', 422, null, 'registry_done');
-            }
+        }
+        if (RefundService::registryDone($rows)) {
+            return $this->fail('Registry is already completed for this sale — a refund is no longer available.', 422, null, 'registry_done');
         }
 
         $units = 0; $billed = 0.0; $paid = 0.0; $tds = 0.0;
@@ -324,19 +343,13 @@ class PropertyController extends BaseApiController
             return $this->validationError(['refund_document' => 'The PDF must be 10 MB or smaller.']);
         }
 
-        $path       = 'public/uploads/refunds/';
-        $serverPath = (strtolower(PHP_OS) === 'linux') ? $path : str_replace('/', '\\', $path);
-        if (!is_dir($serverPath)) {
-            @mkdir($serverPath, 0777, true);
-        }
-        $rename = $file->getRandomName();
         try {
-            $file->move($serverPath, $rename);
+            helper('upload');
+            $docPath = store_private_upload($file);   // outside the web folder, as on the website
         } catch (\Throwable $e) {
             log_message('error', 'API refund document move failed: ' . $e->getMessage());
             return $this->fail('Could not store the uploaded document.', 500, null, 'upload_failed');
         }
-        $docPath = $path . $rename;
 
         try {
             $refundId = (new RefundService())->createRequest($saleId, [

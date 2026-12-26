@@ -583,6 +583,10 @@
                         }
                         unset($s);
                     }
+                    foreach ($sales as &$done) {
+                        $done['registry_done'] = $done['registry_done'] || \App\Services\RefundService::registryDone($done['rows']);
+                    }
+                    unset($done);
                     $salesList = array_values($sales);
 
                     // Headline stats, now derived from the consolidated sales.
@@ -725,7 +729,14 @@
                                 ?>
                                 <tr data-child="phchild-<?= $i ?>">
                                     <td class="dt-control"></td>
-                                    <td><span class="sale-chip"><?= esc($s['sale_id']) ?></span></td>
+                                    <td><span class="sale-chip"><?= esc($s['sale_id']) ?></span>
+                                        <?php $agr = ($agreements ?? [])[$s['sale_id']] ?? null; ?>
+                                        <?php if ($agr): ?>
+                                            <div style="font-size:.72rem;margin-top:3px;"><a href="<?= site_url('secure/agreement/' . (int) $agr['id']) ?>" target="_blank" rel="noopener">Agreement <?= esc($agr['agreement_no']) ?></a></div>
+                                        <?php elseif ($hasVerified && $sBalance > 0.01): ?>
+                                            <div style="font-size:.72rem;margin-top:3px;color:#92400e;">Agreement for sale pending</div>
+                                        <?php endif; ?>
+                                    </td>
                                     <td>
                                         <?= $role === 'investor'
                                             ? '<span class="role-pill investor"><i class="mdi mdi-trending-up"></i>Investor</span>'
@@ -2084,7 +2095,7 @@
             // Discount info if any
             if ((parseFloat(p.coupon_applied_amount) || 0) > 0) {
                 drawKVRow('Credit Note Applied', 'INR ' + _fmtINR(p.coupon_applied_amount),
-                          'RoI Discount',        p.roi_code ? (p.roi_code + ' (' + (p.roi_percent || 0) + '%)') : '—');
+                          'Code Discount',        p.roi_code ? (p.roi_code + ' (' + (p.roi_percent || 0) + '%)') : '—');
                 checkPageBreak(60);
             }
 

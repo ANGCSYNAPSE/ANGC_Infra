@@ -361,6 +361,7 @@
                                 </a>
                                 <div class="collapse <?php echo $usersActive ? 'show' : ''; ?>" id="sidebarUsers">
                                     <ul class="nav-second-level">
+                                        <li <?php echo $isActive('users/rera-agents') ? 'class="active"' : ''; ?>><a href="/users/rera-agents">RERA Agent Numbers</a></li>
                                         <li <?php echo $isActive('users/vlist') ? 'class="active"' : ''; ?>><a href="/users/vlist" <?php echo $isActive('users/vlist') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Verified Users</a></li>
                                         <li <?php echo $isActive('users/vlist/investor') ? 'class="active"' : ''; ?>><a href="/users/vlist/investor" style="padding-left:2.4rem;" <?php echo $isActive('users/vlist/investor') ? 'style="padding-left:2.4rem; color: #f45d3d; font-weight: 600;"' : ''; ?>>&#8627; Verified Investors</a></li>
                                         <li <?php echo $isActive('users/vlist/broker') ? 'class="active"' : ''; ?>><a href="/users/vlist/broker" style="padding-left:2.4rem;" <?php echo $isActive('users/vlist/broker') ? 'style="padding-left:2.4rem; color: #f45d3d; font-weight: 600;"' : ''; ?>>&#8627; Verified Brokers</a></li>
@@ -660,12 +661,12 @@
                             <li <?php echo $roiActive ? 'class="active"' : ''; ?>>
                                 <a href="#sidebarroi" data-bs-toggle="collapse" <?php echo $roiActive ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;" aria-expanded="true"' : ''; ?>>
                                     <i data-feather="tag"></i>
-                                    <span>RoI Codes</span>
+                                    <span>Discount Codes</span>
                                     <span class="menu-arrow"></span>
                                 </a>
                                 <div class="collapse <?php echo $roiActive ? 'show' : ''; ?>" id="sidebarroi">
                                     <ul class="nav-second-level">
-                                        <li <?php echo $isActive('payments/roi-codes') ? 'class="active"' : ''; ?>><a href="/payments/roi-codes" <?php echo $isActive('payments/roi-codes') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Manage RoI Codes</a></li>
+                                        <li <?php echo $isActive('payments/roi-codes') ? 'class="active"' : ''; ?>><a href="/payments/roi-codes" <?php echo $isActive('payments/roi-codes') ? 'style="color: #f45d3d; font-weight: 600;"' : ''; ?>>Manage Discount Codes</a></li>
                                     </ul>
                                 </div>
                             </li>

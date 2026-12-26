@@ -21,7 +21,7 @@
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
                     <label class="form-label fw-semibold">Project Name</label>
-                    <input type="text" name="project_name" class="form-control" value="<?= $project['project_name'] ?? '' ?>" required>
+                    <input type="text" name="project_name" class="form-control" value="<?= esc($project['project_name'] ?? '') ?>" required>
                     <small class="text-muted">Enter the official name of the real estate project.</small>
                 </div>
                 <div class="col-md-3">
@@ -203,21 +203,21 @@
             <div class="row g-3 mb-4">
                 <div class="col-12">
                     <label class="form-label fw-semibold">Description</label>
-                    <textarea name="description" class="form-control" rows="4"><?= $project['description'] ?? '' ?></textarea>
+                    <textarea name="description" class="form-control" rows="4"><?= esc($project['description'] ?? '') ?></textarea>
                     <small class="text-muted">HTML description of the project for the front-end display.</small>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label fw-semibold">Full Address</label>
-                    <input type="text" name="project_address" class="form-control" value="<?= $project['project_address'] ?? '' ?>">
+                    <input type="text" name="project_address" class="form-control" value="<?= esc($project['project_address'] ?? '') ?>">
                     <small class="text-muted">Complete physical address of the project site.</small>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">City</label>
-                    <input type="text" name="city" class="form-control" value="<?= $project['city'] ?? '' ?>">
+                    <input type="text" name="city" class="form-control" value="<?= esc($project['city'] ?? '') ?>">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">State</label>
-                    <input type="text" name="state" class="form-control" value="<?= $project['state'] ?? '' ?>">
+                    <input type="text" name="state" class="form-control" value="<?= esc($project['state'] ?? '') ?>">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Pin Code</label>

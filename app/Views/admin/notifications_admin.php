@@ -276,9 +276,9 @@
                 $sugg.innerHTML = rows.length === 0
                     ? '<div class="text-muted small p-2">No matches</div>'
                     : rows.map(u =>
-                        '<div class="nfx-user-row" data-uid="' + u.id + '" data-label="' + (u.first_name + ' ' + (u.last_name||'')).trim() + ' &lt;' + (u.email || '') + '&gt;" style="padding:8px 12px;cursor:pointer;border-bottom:1px solid #f1f5f9;">' +
-                        '<div style="font-weight:600;font-size:.85rem;">' + (u.first_name + ' ' + (u.last_name||'')).trim() + '</div>' +
-                        '<div style="font-size:.75rem;color:#64748b;">' + (u.email || '') + '</div></div>'
+                        '<div class="nfx-user-row" data-uid="' + u.id + '" data-label="' + escHtml((u.first_name + ' ' + (u.last_name||'')).trim()) + ' &lt;' + escHtml(u.email || '') + '&gt;" style="padding:8px 12px;cursor:pointer;border-bottom:1px solid #f1f5f9;">' +
+                        '<div style="font-weight:600;font-size:.85rem;">' + escHtml((u.first_name + ' ' + (u.last_name||'')).trim()) + '</div>' +
+                        '<div style="font-size:.75rem;color:#64748b;">' + escHtml(u.email || '') + '</div></div>'
                       ).join('');
                 $sugg.style.display = '';
             })
@@ -319,7 +319,7 @@
             .catch(() => { $preview.style.display = 'none'; });
     }
 
-    function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function escHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
 
     // ── Send ──────────────────────────────────────────────────────────────
     $sendBtn.addEventListener('click', function () {

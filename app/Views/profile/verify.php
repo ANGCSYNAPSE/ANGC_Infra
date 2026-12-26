@@ -349,18 +349,18 @@
                                     <div class="card-body">
                                         <div class="text-center mt-2">
                                             <div class="col-lg-12 justify-content-center d-flex" >
-                                                <!-- <img src="<?= substr(strtolower($user['aadharfimage']??''), 0, 4) == "http" ? $user['aadharfimage']??'' : base_url($user['aadharfimage']??'')?>" class="adpan"> -->
+                                                <!-- <img src="<?= substr(strtolower($user['aadharfimage']??''), 0, 4) == "http" ? $user['aadharfimage']??'' : secure_doc_url($user['aadharfimage'] ?? null, (int) $user['id'], 'aadhar-front')?>" class="adpan"> -->
                                                 <img 
                                                     id="thumbnail"
-                                                    src="<?= substr(strtolower($user['aadharfimage']??''), 0, 4) == "http" ? $user['aadharfimage']??'' : base_url($user['aadharfimage']??'')?>" 
-                                                    data-full-src="<?= substr(strtolower($user['aadharfimage']??''), 0, 4) == "http" ? $user['aadharfimage']??'' : base_url($user['aadharfimage']??'')?>"
+                                                    src="<?= substr(strtolower($user['aadharfimage']??''), 0, 4) == "http" ? $user['aadharfimage']??'' : secure_doc_url($user['aadharfimage'] ?? null, (int) $user['id'], 'aadhar-front')?>" 
+                                                    data-full-src="<?= substr(strtolower($user['aadharfimage']??''), 0, 4) == "http" ? $user['aadharfimage']??'' : secure_doc_url($user['aadharfimage'] ?? null, (int) $user['id'], 'aadhar-front')?>"
                                                     alt="Placeholder Image" 
                                                     class="img-fluid adpan thumbnail-image"
                                                     onerror="this.src='https://placehold.co/600x400/94a3b8/0f172a?text=Image+Not+Found'; this.onerror=null;"
                                                 />
                                             </div>
                                             <div class="col-lg-12 text-center mt-3" >
-                                                <span>Aadhar No : <b><?= $user['aadhar']??''?></b></span>
+                                                <span>Aadhar No : <b><?= esc($user['aadhar'] ?? '') ?></b></span>
                                             </div>
                                             
                                         </div>
@@ -373,11 +373,11 @@
                                     <div class="card-body">
                                         <div class="text-center mt-2">
                                             <div class="col-lg-12 justify-content-center d-flex" >
-                                                <!-- <img src="<?= substr(strtolower($user['aadharbimage']??''), 0, 4) == "http" ? $user['aadharbimage']??'' : base_url($user['aadharbimage']??'')?>" class="adpan"> -->
+                                                <!-- <img src="<?= substr(strtolower($user['aadharbimage']??''), 0, 4) == "http" ? $user['aadharbimage']??'' : secure_doc_url($user['aadharbimage'] ?? null, (int) $user['id'], 'aadhar-back')?>" class="adpan"> -->
                                                 <img 
                                                     id="thumbnail"
-                                                    src="<?= substr(strtolower($user['aadharbimage']??''), 0, 4) == "http" ? $user['aadharbimage']??'' : base_url($user['aadharbimage']??'')?>" 
-                                                    data-full-src="<?= substr(strtolower($user['aadharbimage']??''), 0, 4) == "http" ? $user['aadharbimage']??'' : base_url($user['aadharbimage']??'')?>"
+                                                    src="<?= substr(strtolower($user['aadharbimage']??''), 0, 4) == "http" ? $user['aadharbimage']??'' : secure_doc_url($user['aadharbimage'] ?? null, (int) $user['id'], 'aadhar-back')?>" 
+                                                    data-full-src="<?= substr(strtolower($user['aadharbimage']??''), 0, 4) == "http" ? $user['aadharbimage']??'' : secure_doc_url($user['aadharbimage'] ?? null, (int) $user['id'], 'aadhar-back')?>"
                                                     alt="Placeholder Image" 
                                                     class="img-fluid adpan thumbnail-image"
                                                     onerror="this.src='https://placehold.co/600x400/94a3b8/0f172a?text=Image+Not+Found'; this.onerror=null;"
@@ -394,18 +394,18 @@
                                     <div class="card-body">
                                         <div class="text-center mt-2">
                                             <div class="col-lg-12 justify-content-center d-flex" >
-                                                <!-- <img src="<?= substr(strtolower($user['panimage']??''), 0, 4) == "http" ? $user['panimage']??'' : base_url($user['panimage']??'')?>" class="adpan"> -->
+                                                <!-- <img src="<?= substr(strtolower($user['panimage']??''), 0, 4) == "http" ? $user['panimage']??'' : secure_doc_url($user['panimage'] ?? null, (int) $user['id'], 'pan')?>" class="adpan"> -->
                                                 <img 
                                                     id="thumbnail"
-                                                    src="<?= substr(strtolower($user['panimage']??''), 0, 4) == "http" ? $user['panimage']??'' : base_url($user['panimage']??'')?>" 
-                                                    data-full-src="<?= substr(strtolower($user['panimage']??''), 0, 4) == "http" ? $user['panimage']??'' : base_url($user['panimage']??'')?>"
+                                                    src="<?= substr(strtolower($user['panimage']??''), 0, 4) == "http" ? $user['panimage']??'' : secure_doc_url($user['panimage'] ?? null, (int) $user['id'], 'pan')?>" 
+                                                    data-full-src="<?= substr(strtolower($user['panimage']??''), 0, 4) == "http" ? $user['panimage']??'' : secure_doc_url($user['panimage'] ?? null, (int) $user['id'], 'pan')?>"
                                                     alt="Placeholder Image" 
                                                     class="img-fluid adpan thumbnail-image"
                                                     onerror="this.src='https://placehold.co/600x400/94a3b8/0f172a?text=Image+Not+Found'; this.onerror=null;"
                                                 />
                                             </div>
                                             <div class="col-lg-12 text-center mt-3" >
-                                                <span>PAN Card No : <b><?= $user['pancard']??''?></b></span>
+                                                <span>PAN Card No : <b><?= esc($user['pancard'] ?? '') ?></b></span>
                                             </div>
                                             
                                         </div>
@@ -447,31 +447,31 @@
                                                     <div class="col-lg-4">
                                                         <div class="form-group mb-3">
                                                             <label class="text-dark">First Name</label>
-                                                            <input disabled readonly type="text" id="first_name" name="first_name" class="form-control" placeholder="First Name" value="<?= (isset($user)) ? $user['first_name'] : set_value('first_name');?>">
+                                                            <input disabled readonly type="text" id="first_name" name="first_name" class="form-control" placeholder="First Name" value="<?= (isset($user)) ? esc($user['first_name']) : set_value('first_name');?>">
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-4">
                                                         <div class="form-group mb-3">
                                                             <label class="text-dark">Last Name</label>
-                                                            <input disabled readonly type="text" id="last_name" name="last_name" class="form-control" placeholder="Last Name" value="<?= (isset($user)) ? $user['last_name'] : set_value('last_name');?>">
+                                                            <input disabled readonly type="text" id="last_name" name="last_name" class="form-control" placeholder="Last Name" value="<?= (isset($user)) ? esc($user['last_name']) : set_value('last_name');?>">
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-4">
                                                         <div class="form-group mb-3">
                                                             <label class="text-dark">Date of Birth</label>
-                                                            <input disabled  type="date" class="form-control" placeholder="Date of Birth" id="date_birth" name="date_birth" value="<?= (isset($user)) ? $user['date_birth'] : set_value('date_birth');?>">
+                                                            <input disabled  type="date" class="form-control" placeholder="Date of Birth" id="date_birth" name="date_birth" value="<?= (isset($user)) ? esc($user['date_birth']) : set_value('date_birth');?>">
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-6">
                                                         <div class="form-group mb-3">
                                                             <label class="text-dark">Email</label>
-                                                            <input disabled readonly type="text" id="email" name="email" class="form-control" placeholder="Email" value="<?= (isset($user)) ? $user['email'] : set_value('email');?>" >
+                                                            <input disabled readonly type="text" id="email" name="email" class="form-control" placeholder="Email" value="<?= (isset($user)) ? esc($user['email']) : set_value('email');?>" >
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-4">
                                                         <div class="form-group mb-3">
                                                             <label for="mobile" class="text-dark">Mobile Number</label>
-                                                            <input disabled readonly type="tel" id="mobile" name="mobile" class="form-control" value="<?= (isset($user)) ? $user['mobile'] : set_value('mobile');?>" onkeypress="return isNumberKey(event)">
+                                                            <input disabled readonly type="tel" id="mobile" name="mobile" class="form-control" value="<?= (isset($user)) ? esc($user['mobile']) : set_value('mobile');?>" onkeypress="return isNumberKey(event)">
                                                             
                                                         </div>
                                                     </div>
@@ -503,13 +503,13 @@
                                                     <div class="col-lg-4">
                                                         <div class="form-group mb-3">
                                                             <label for="aadhar" class="text-dark">Aadhar Number</label>
-                                                            <input disabled type="text" id="aadhar" name="aadhar" class="form-control" placeholder="Type Your Aadhar Number" value="<?= (isset($user)) ? $user['aadhar'] : set_value('aadhar');?>" onkeypress="return isNumberKey(event)" maxlength="12">
+                                                            <input disabled type="text" id="aadhar" name="aadhar" class="form-control" placeholder="Type Your Aadhar Number" value="<?= (isset($user)) ? esc($user['aadhar']) : set_value('aadhar');?>" onkeypress="return isNumberKey(event)" maxlength="12">
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-4">
                                                         <div class="form-group mb-3">
                                                             <label for="pancard" class="text-dark">Pan Card Number</label>
-                                                            <input disabled type="text" id="pancard" name="pancard" class="form-control" placeholder="Type Your Pan Card Number" value="<?= (isset($user)) ? $user['pancard'] : set_value('pancard');?>" maxlength="10">
+                                                            <input disabled type="text" id="pancard" name="pancard" class="form-control" placeholder="Type Your Pan Card Number" value="<?= (isset($user)) ? esc($user['pancard']) : set_value('pancard');?>" maxlength="10">
                                                         </div>
                                                     </div>
                                                     
@@ -524,31 +524,31 @@
                                                     <div class="col-lg-8">
                                                         <div class="form-group mb-3">
                                                             <label class="text-dark">Address</label>
-                                                            <input disabled readonly type="text" id="address" name="address" class="form-control" placeholder="Your Address" value="<?= (isset($user)) ? $user['address'] : set_value('address');?>">
+                                                            <input disabled readonly type="text" id="address" name="address" class="form-control" placeholder="Your Address" value="<?= (isset($user)) ? esc($user['address']) : set_value('address');?>">
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-4">
                                                         <div class="form-group mb-3">
                                                             <label for="city" class="text-dark">City</label>
-                                                            <input disabled readonly type="text" id="city" name="city" class="form-control" placeholder="Your City" value="<?= (isset($user)) ? $user['city'] : set_value('city');?>">
+                                                            <input disabled readonly type="text" id="city" name="city" class="form-control" placeholder="Your City" value="<?= (isset($user)) ? esc($user['city']) : set_value('city');?>">
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-4">
                                                         <div class="form-group mb-3">
                                                             <label for="state" class="text-dark">State</label>
-                                                            <input disabled readonly type="text" id="state" name="state" class="form-control" placeholder="Your State" value="<?= (isset($user)) ? $user['state'] : set_value('state');?>">
+                                                            <input disabled readonly type="text" id="state" name="state" class="form-control" placeholder="Your State" value="<?= (isset($user)) ? esc($user['state']) : set_value('state');?>">
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-4">
                                                         <div class="form-group mb-3">
                                                             <label for="Pincode" class="text-dark">Pin Code</label>
-                                                            <input disabled readonly type="text" id="pincode" name="pincode" class="form-control" placeholder="Your Pin Code" value="<?= (isset($user)) ? $user['pincode'] : set_value('pincode');?>">
+                                                            <input disabled readonly type="text" id="pincode" name="pincode" class="form-control" placeholder="Your Pin Code" value="<?= (isset($user)) ? esc($user['pincode']) : set_value('pincode');?>">
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-4">
                                                         <div class="form-group mb-3">
                                                             <label for="country" class="text-dark">Country</label>
-                                                            <input disabled readonly type="text" id="country" name="country" class="form-control" placeholder="Your Country" value="<?= (isset($user)) ? $user['country'] : set_value('country');?>">
+                                                            <input disabled readonly type="text" id="country" name="country" class="form-control" placeholder="Your Country" value="<?= (isset($user)) ? esc($user['country']) : set_value('country');?>">
                                                         </div>
                                                     </div>
                                                     
@@ -558,7 +558,7 @@
                                         </form>
                                         <!-- <form class="form" name="markverified_form" action="<?=base_url("profile/userVerified")?>" method="post">
                                             <?= csrf_field() ?>
-                                            <input type="hidden" name="selectedId" value="<?= (isset($user)) ? $user['id'] : set_value('id');?>">
+                                            <input type="hidden" name="selectedId" value="<?= (isset($user)) ? esc($user['id']) : set_value('id');?>">
                                             <div class="form-actions">
                                                 
                                                 <button class="btn btn-primary" type="submit" formaction="<?=base_url("profile/userVerified")?>">Mark as Verified User</button>
@@ -571,7 +571,7 @@
                                             <div class="col-lg-3">
                                                 <form class="form" name="markverified_form" action="<?=base_url("profile/userVerified")?>" method="post">
                                                     <?= csrf_field() ?>
-                                                    <input type="hidden" name="selectedId" value="<?= (isset($user)) ? $user['id'] : set_value('id');?>">
+                                                    <input type="hidden" name="selectedId" value="<?= (isset($user)) ? esc($user['id']) : set_value('id');?>">
                                                     <div class="form-actions">
                                                         
                                                         <button class="btn btn-primary" type="submit">Mark Authorised For Payment</button>

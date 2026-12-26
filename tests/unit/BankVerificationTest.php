@@ -34,7 +34,7 @@ final class BankVerificationTest extends CIUnitTestCase
     {
         $src = self::method(KycService::class, 'bankVerify');
 
-        $this->assertStringContainsString("->where('id_bank', \$bankId)->update(", $src);
+        $this->assertStringContainsString("->where('id_bank', \$bankId)->where('id_user', \$userId)->update(", $src);
         $this->assertStringNotContainsString(
             "table('userbank')->where('id', \$bankId)",
             $src,
@@ -77,7 +77,7 @@ final class BankVerificationTest extends CIUnitTestCase
      */
     public function testDeletingAnAccountRecomputesTheMembersFlag(): void
     {
-        $src = self::method(\App\Controllers\UserBankController::class, 'delete');
+        $src = self::method(\App\Controllers\UserBankController::class, 'disable');
 
         $this->assertStringContainsString('recomputeBankFlag(', $src);
     }
@@ -89,7 +89,7 @@ final class BankVerificationTest extends CIUnitTestCase
 
         $this->assertStringContainsString('$detailsChanged', $src);
         $this->assertStringContainsString('->invalidateBank(', $src);
-        $this->assertStringContainsString('$this->verifyBankAccount(', $src, 'and re-run the check on the new details');
+        $this->assertStringContainsString('sent for verification', $src, 'the new details wait to be verified again');
     }
 
     public function testTheFlagIsDerivedFromVerifiedRows(): void

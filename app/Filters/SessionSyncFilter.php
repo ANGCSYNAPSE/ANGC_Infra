@@ -3,6 +3,7 @@
 namespace App\Filters;
 
 use CodeIgniter\Filters\FilterInterface;
+use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 
@@ -26,7 +27,7 @@ class SessionSyncFilter implements FilterInterface
 
         try {
             $u = \Config\Database::connect()->table('users u')
-                ->select('u.verified, u.rank_id, u.broker_investor, u.user_kind, u.profile_upd, u.role_id, u.ref_code, u.sponsor_id, u.is_sub_broker, u.can_promote_sub_broker, r.name AS role_name')
+                ->select('u.verified, u.rank_id, u.broker_investor, u.user_kind, u.profile_upd, u.role_id, u.ref_code, u.sponsor_id, u.is_sub_broker, u.can_promote_sub_broker, u.password, r.name AS role_name')
                 ->join('roles r', 'r.id = u.role_id', 'left')
                 ->where('u.id', $userId)
                 ->get()->getRowArray();
@@ -38,7 +39,22 @@ class SessionSyncFilter implements FilterInterface
             return;
         }
 
+        // The password this session was signed in with. Changed since (by a reset or by staff): sign in again.
+        $mark = $userId . ':' . hash('sha256', (string) $u['password']);
+        $seen = (string) $session->get('password_mark');
+        if (str_starts_with($seen, $userId . ':') && ! hash_equals($seen, $mark)) {
+            $session->remove(array_keys((array) $session->get()));
+            $session->regenerate(true);
+            $message = 'Your password was changed. Please sign in again.';
+            if ($request instanceof IncomingRequest && $request->isAJAX()) {
+                return service('response')->setStatusCode(401)->setJSON(['status' => 'error', 'success' => false, 'message' => $message]);
+            }
+
+            return redirect()->to(site_url('login'))->with('error', $message);
+        }
+
         $session->set([
+            'password_mark'   => $mark,
             'verified'        => $u['verified'],
             'rank_id'         => $u['rank_id'],
             'broker_investor' => $u['broker_investor'],

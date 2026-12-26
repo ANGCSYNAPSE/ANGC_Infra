@@ -19,6 +19,7 @@ class ProjectModel extends Model
     // This protects against mass assignment vulnerabilities
     protected $allowedFields = [
         'house_builder',            // House builder settings (JSON) — HouseBuilderService
+        'rera_numbers',             // RERA registration number(s), shown to buyers
         'project_name',
         'khasra_number',
         'project_size_unit',
@@ -352,6 +353,52 @@ class ProjectModel extends Model
         $snap['min_withdrawal_value'] = $minWithdrawals ? min($minWithdrawals) : 0;
 
         return $snap;
+    }
+
+    /**
+     * Release a number of units back to a project's Khasra parcels (reversal or refund).
+     *
+     * This unwinds allocateUnitsToKhasras(): units are returned to the
+     * newest-filled Khasra first (descending creation order), so the parcel
+     * that was filled last is emptied first. units_sold per Khasra never drops
+     * below zero.
+     *
+     * @param int $projectId Project whose Khasras should be updated
+     * @param int $units     Number of units to release (must be > 0)
+     */
+    public function releaseKhasraUnits(int $projectId, int $units): void
+    {
+        if ($units <= 0) {
+            return;
+        }
+
+        $db    = \Config\Database::connect();
+        $table = $db->table('project_khasra_details');
+
+        // Newest Khasra first so units are released in reverse fill order.
+        $khasras = $table->where('project_id', $projectId)
+            ->orderBy('id', 'DESC')
+            ->get()
+            ->getResultArray();
+
+        $remaining = $units;
+        foreach ($khasras as $k) {
+            if ($remaining <= 0) {
+                break;
+            }
+
+            $alreadyS = (int) $k['units_sold'];
+            if ($alreadyS <= 0) {
+                continue; // nothing sold in this Khasra, move to the previous one
+            }
+
+            $release = min($alreadyS, $remaining);
+            $newSold = $alreadyS - $release;
+
+            $table->where('id', $k['id'])->update(['units_sold' => $newSold]);
+
+            $remaining -= $release;
+        }
     }
 
     /**

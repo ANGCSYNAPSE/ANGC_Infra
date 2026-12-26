@@ -131,7 +131,7 @@ $gold  = '#b8923a';
     <?php if ($billed > 0): ?>
         <?php if ($creditNote > 0 || $roiDiscount > 0): ?>
             <tr><td>Plot Value<?= $areaYd > 0 ? ' (' . number_format($areaYd) . ' Sq. Yd)' : '' ?></td><td class="r"><?= $inr($grossValue ?? $billed) ?></td></tr>
-            <?php if ($roiDiscount > 0): ?><tr><td>Less: Launch / RoI Discount</td><td class="r">− <?= $inr($roiDiscount) ?></td></tr><?php endif; ?>
+            <?php if ($roiDiscount > 0): ?><tr><td>Less: Launch / Code Discount</td><td class="r">− <?= $inr($roiDiscount) ?></td></tr><?php endif; ?>
             <?php if ($creditNote > 0): ?><tr><td>Less: Credit Note</td><td class="r">− <?= $inr($creditNote) ?></td></tr><?php endif; ?>
         <?php endif; ?>
         <tr><td><?= ($creditNote > 0 || $roiDiscount > 0) ? 'Net Plot Value' : 'Total Plot Value' ?></td><td class="r"><?= $inr($billed) ?></td></tr>

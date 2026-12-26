@@ -32,7 +32,7 @@ class AddonUserController extends BaseController
     //  ADD — Show form
     //  GET  profile/addon/add/{main_user_id}
     // ══════════════════════════════════════════════════════════
-    public function add(int $mainUserId): string
+    public function add(int $mainUserId): string|\CodeIgniter\HTTP\RedirectResponse
     {
         $mainUser = $this->userModel->find($mainUserId);
         if (!$mainUser) {
@@ -122,9 +122,14 @@ class AddonUserController extends BaseController
                     $uploadErrors[] = ucfirst($field) . ': File must be under 2 MB.';
                     continue;
                 }
-                $newName = $file->getRandomName();
-                $file->move($uploadDir, $newName);
-                $uploadedPaths[$field] = 'uploads/addon_users/' . $newName;
+                if ($field === 'picture') {
+                    $newName = $file->getRandomName();
+                    $file->move($uploadDir, $newName);
+                    $uploadedPaths[$field] = 'uploads/addon_users/' . $newName;
+                } else {   // identity documents stay outside the web folder
+                    helper('upload');
+                    $uploadedPaths[$field] = store_private_upload($file);
+                }
             } else {
                 // Required documents
                 if (in_array($field, ['aadharfimage', 'aadharbimage', 'panimage'])) {
@@ -135,8 +140,9 @@ class AddonUserController extends BaseController
 
         if (!empty($uploadErrors)) {
             // Clean up any already-moved files
+            helper('upload');
             foreach ($uploadedPaths as $path) {
-                @unlink(FCPATH . $path);
+                delete_stored_upload($path);
             }
             return redirect()->back()
                              ->withInput()
@@ -170,7 +176,8 @@ class AddonUserController extends BaseController
         } catch (\Throwable $e) {
             $dup = $this->duplicateFieldMessage($e);
             if ($dup === null) { log_message('error', 'addon user insert failed: ' . $e->getMessage()); }
-            foreach ($uploadedPaths as $path) { @unlink(FCPATH . $path); }  // don't orphan uploads
+            helper('upload');
+            foreach ($uploadedPaths as $path) { delete_stored_upload($path); }  // don't orphan uploads
             return redirect()->back()->withInput()->with('error', $dup ?? 'Could not add the add-on user. Please try again.');
         }
 
@@ -236,6 +243,7 @@ class AddonUserController extends BaseController
         }
 
         // JSON mode — used by profile/index.php modal
+        $addon = \App\Models\AddonUserModel::withDocLinks($addon);
         if ($this->request->getGet('json') == '1') {
             return $this->response->setJSON([
                 'status' => 'success',
@@ -381,7 +389,7 @@ class AddonUserController extends BaseController
     // ══════════════════════════════════════════════════════════
     public function forUser(int $mainUserId): \CodeIgniter\HTTP\ResponseInterface
     {
-        $addons = $this->addonModel->getByMainUser($mainUserId);
+        $addons = array_map([\App\Models\AddonUserModel::class, 'withDocLinks'], $this->addonModel->getByMainUser($mainUserId));
         return $this->response->setJSON([
             'status' => 'success',
             'data'   => $addons,

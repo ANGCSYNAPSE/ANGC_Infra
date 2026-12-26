@@ -57,27 +57,6 @@ class PaymentController extends BaseController
         $this->validation = \Config\Services::validation();
     }
 
-    public function index($saleId = null)
-    {
-        $sale = $this->saleModel->find($saleId);
-
-        if (!$sale) {
-            return redirect()->to('/sales')->with('error', 'Sale not found.');
-        }
-
-        $payments = $this->paymentModel->where('sale_id', $saleId)->findAll();
-        
-        $data = [
-            'title' => 'Payments for Sale ID: ' . $saleId,
-            'sale' => $sale,
-            'payments' => $payments
-        ];
-
-        return view('templates/header', $data)
-             . view('payments/index', $data)
-             . view('templates/footer');
-    }
-
     /**
      * PayNow - Make payment for your purchase
      */
@@ -389,7 +368,8 @@ class PaymentController extends BaseController
                 $bamt = (float)str_replace(',', '', $post['amount_billed']);
                 $pamt = (float)str_replace(',', '', $post['amount_paid']);
                 $datetime = date('Y-m-d H:i:s');
-                $soldUnits = (float)$post['sold_units'];
+                // a registration fee buys no units, whatever the form sent
+                $soldUnits = $isRegistrationPayment ? 0 : (float)$post['sold_units'];
                 // Registration is a fixed fee, whatever the page says it is.
                 if ($isRegistrationPayment) {
                     $bamt = (float) $this->getBrokerRegFee();
@@ -442,13 +422,13 @@ class PaymentController extends BaseController
                 }
                 
                 // --- ADDED TDS SECURE SERVER-SIDE LOGIC ---
-                // RoI discount (if a valid RoI code was applied on the frontend)
+                // Code discount (if a valid Discount code was applied on the frontend)
                 $roi_code            = isset($post['roi_code'])            ? trim($post['roi_code'])            : '';
-                // Never the page's figures: set below only from a valid ROI code and the plan's own % off.
+                // Never the page's figures: set below only from a valid Discount code and the plan's own % off.
                 $roi_percent         = 0.0;
                 $roi_discount_amount = 0.0;
 
-                // Server-side guard: recalculate the RoI discount from DB if a code was provided.
+                // Server-side guard: recalculate the Code discount from DB if a code was provided.
                 // Per-plan ROI multipliers are honoured: the effective % is
                 //   headline % × multiplier_for_plan
                 // (e.g. 18% ROI on Company Instl. with multiplier 0.6667 = 12%).
@@ -459,7 +439,7 @@ class PaymentController extends BaseController
                     // Same rules as the preview and the gateway: project, active, expiry, usage, minimum units.
                     $roiWhy = $roiRecord
                         ? \App\Models\RoiCodeModel::refusal($roiRecord, (int) $project_id, (int) $soldUnits, $isRegistrationPayment)
-                        : 'This RoI Code is invalid or no longer active.';
+                        : 'This Discount Code is invalid or no longer active.';
                     if ($roiWhy !== null) {
                         if (!$isRegistrationPayment) { $this->projectModel->update($project_id, ['is_processing_payment' => '0']); }
                         $this->session->setFlashdata('error', $roiWhy);
@@ -483,8 +463,8 @@ class PaymentController extends BaseController
                     }
                 }
 
-                // The plan's own % off the total (Payment Plans › "% off"), added to any ROI code. Kept in the
-                // ROI discount figures, so receipts, the ledger and refunds read it like any other discount.
+                // The plan's own % off the total (Payment Plans › "% off"), added to any Discount code. Kept in the
+                // Code discount figures, so receipts, the ledger and refunds read it like any other discount.
                 if (!$isRegistrationPayment) {
                     $planPctOff = (new \App\Services\PlanCatalogueService())->purchasePercentOff(
                         (int) $project_id, (string) ($post['plan'] ?? '') ?: (string) ($post['plan_name'] ?? ''),
@@ -754,12 +734,13 @@ class PaymentController extends BaseController
                     'tds_percentage'            => $tds_percentage,
                     'tds_amount'                => $tds_amount,
                     'amount_paid'               => $pamt,
-                    'sold_units'                => $post['sold_units'],
+                    'sold_units'                => $soldUnits,
                     'balance'                   => $calculated_balance,
                     'payment_method'            => $paymentmethod,
                     'plan'                      => $planName,                           //$planForRow,
                     'broker_investor'           => $boi,
-                    'sponsor_id'                => $post['sponsor'],
+                    // the member's real referrer: a code sent by the form could name anyone, even the buyer
+                    'sponsor_id'                => (string) ($user['sponsor_id'] ?? ''),
                     'payment_date'              => $datetime,
                     'notes'                     => $planNote,
                     'is_coupon'                 => $is_coupon,
@@ -937,7 +918,7 @@ class PaymentController extends BaseController
                         $updateSuccess = $this->couponModel->incrementUsage($coupon, $redeemer);     //Update using Coupon Code
                     }
 
-                    // Update RoI code usage on the same event. Previously never
+                    // Update Discount code usage on the same event. Previously never
                     // incremented anywhere, so usage_limit was unenforceable.
                     if (!empty($roi_code)) {
                         // insert() above returns bool here, so the row id is read
@@ -1512,15 +1493,6 @@ class PaymentController extends BaseController
 
         return view('payments/sent', $data);
     }
-    public function approvePayment() {
-
-        $data = [
-            'title' => 'Approve Payments'
-        ];
-
-        return view('payments/approve', $data);
-    }
-
     /**
      * Get Payment History for All User (if Admin) or LoggedIn User
      */
@@ -1548,21 +1520,6 @@ class PaymentController extends BaseController
         // var_dump($data); exit();
 
         return view('payments/history', $data);
-    }
-
-    /**
-     * Loads the payment model and fetches the data for a specific user.
-     *
-     * @param int $id_user The ID of the user.
-     */
-    public function getDetails($id_user)
-    {
-        // Fetch the data using the model function
-        $data = $this->paymentModel->getUserPaymentsAndTotals($id_user);
-
-        // Optional: Load a view and pass the data to it
-        // This assumes you have a view file at app/Views/payments/list.php
-        return view('payments/list', $data);
     }
 
     /**
@@ -1864,53 +1821,6 @@ class PaymentController extends BaseController
     }
 
     /**
-     * Release a number of units back to a project's Khasra parcels (reversal).
-     *
-     * This unwinds allocateUnitsToKhasras(): units are returned to the
-     * newest-filled Khasra first (descending creation order), so the parcel
-     * that was filled last is emptied first. units_sold per Khasra never drops
-     * below zero.
-     *
-     * @param int $projectId Project whose Khasras should be updated
-     * @param int $units     Number of units to release (must be > 0)
-     */
-    protected function deallocateUnitsFromKhasras($projectId, $units)
-    {
-        $units = (int) $units;
-        if ($units <= 0) {
-            return;
-        }
-
-        $db    = \Config\Database::connect();
-        $table = $db->table('project_khasra_details');
-
-        // Newest Khasra first so units are released in reverse fill order.
-        $khasras = $table->where('project_id', $projectId)
-            ->orderBy('id', 'DESC')
-            ->get()
-            ->getResultArray();
-
-        $remaining = $units;
-        foreach ($khasras as $k) {
-            if ($remaining <= 0) {
-                break;
-            }
-
-            $alreadyS = (int) $k['units_sold'];
-            if ($alreadyS <= 0) {
-                continue; // nothing sold in this Khasra, move to the previous one
-            }
-
-            $release = min($alreadyS, $remaining);
-            $newSold = $alreadyS - $release;
-
-            $table->where('id', $k['id'])->update(['units_sold' => $newSold]);
-
-            $remaining -= $release;
-        }
-    }
-
-    /**
      * Get sponsor's rank value so the direct income can be added to his account
      * Check if Admin, then value is 13.5%
      */
@@ -2035,15 +1945,16 @@ class PaymentController extends BaseController
             // Get form data
             $post = $this->request->getPost();
             
-            $id = $post['id'];
-            $pid = $post['prid'];
+            $id = (int) ($post['id'] ?? 0);
+            $pid = (int) ($post['prid'] ?? 0);
 
             //get payment data from paymentModel
             $pay = $this->paymentModel->where('id', $id)->first();
 
             // Sale and units come from the payment itself, never from the form.
             $sale_id = (string) ($pay['sale_id'] ?? '');
-            $units   = (int) ($pay['sold_units'] ?? 0);
+            // a broker registration (no project) never carries units, whatever the row says
+            $units   = (int) ($pay['project_id'] ?? 0) > 0 ? (int) ($pay['sold_units'] ?? 0) : 0;
 
             // ── P0-3: book units against the payment's OWN project_id, not the
             // POSTed `prid` (which is client-supplied and could be tampered/stale).
@@ -2083,6 +1994,12 @@ class PaymentController extends BaseController
             // to them — otherwise a credit-note broker registration could never
             // be approved and the user would be stuck on the "pay registration"
             // prompt. Every other method still requires the receiving account.
+            $overLimit = (new \App\Services\SaleAgreementService())->refusal((string) $pay['sale_id'], (int) $pay['id_user'],
+                (float) $pay['amount_paid'], \App\Services\SaleAgreementService::CONFIRMED_STATUSES, $id);
+            if ($overLimit !== null) {
+                $this->session->setFlashdata('error', $overLimit . ' Record the agreement in the Sales Ledger first.');
+                return redirect()->to('payments/bankconfirm');
+            }
             $isCreditNote = ($pay['payment_method'] === 'CouponCode')
                 || ((string) ($pay['is_coupon'] ?? '0') === '1');
             $bankAccountId = (int) $this->request->getPost('bank_account_id');
@@ -2628,48 +2545,38 @@ class PaymentController extends BaseController
         return redirect()->to('payments/received');
     }
 
-    /**
-     * Mark a payment as Bogus Payment
-     */
-    public function markBogussPayment() {
-        $data = [];
-        if ($this->request->getPost()) {
-            // Get form data
-            $post = $this->request->getPost();
-            
-            $id = $post['pyid'];        //Payment ID
-            $notes = $post['rejection_reason'];
-
-            $data = [
-                'notes' => $notes,
-                // Keep the reason in its dedicated field as well. The member
-                // ledger and a later re-submission must not have to infer it
-                // from a free-form admin note.
-                'rejection_reason' => $notes,
-                'status'   => 'Rejected',
-            ];
-
-            // Read before the update so the notification has the row's
-            // sale_id, buyer and amount to hand.
-            $pay = $this->paymentModel->find($id);
-
-            // Update the data into the database
-            if ($this->paymentModel->update($id, $data)){
-                // The member needs the reason to be able to put it right.
-                if ($pay) {
-                    // free the plot, unless the sale has another recorded payment
-                    (new \App\Models\ProjectPlotModel())->releaseUnpaid((string) $pay['sale_id']);
-                    (new \App\Services\PaymentNotifier())->rejected($pay, (string) $notes, (int) session()->get('user_id'));
-                }
-                // Said "marked Verified" on a REJECTION — the wrong outcome
-                // confirmed to the person who just took the opposite action.
-                $this->session->setFlashdata('success', 'Payment rejected. The member has been notified with the reason.');
-                return redirect()->to('payments/received');
-            } else {
-                $this->session->setFlashdata('error', 'Payment Rejection Failed. Try Again Later!.');
-                return redirect()->to('payments/received');
-            }
+    /** Reject a payment that is not approved yet. An approved one is undone with "Reverse sale". */
+    public function markBogussPayment()
+    {
+        if (!$this->request->getPost()) {
+            return redirect()->to('payments/received');
         }
+
+        $id    = (int) $this->request->getPost('pyid');
+        $notes = (string) $this->request->getPost('rejection_reason');
+
+        // Read before the update so the notification has the row's sale_id, buyer and amount to hand.
+        $pay = $this->paymentModel->find($id);
+
+        // The status is part of the UPDATE, so an approval happening at the same moment wins cleanly.
+        $db = db_connect();
+        $db->table('payments')
+            ->where('id', $id)
+            ->whereIn('status', ['Pending', 'New', 'AVerified'])
+            // The reason is also kept in its own field: the member ledger and a re-submission read it.
+            ->update(['notes' => $notes, 'rejection_reason' => $notes, 'status' => 'Rejected', 'updated_at' => date('Y-m-d H:i:s')]);
+
+        if (!$pay || $db->affectedRows() !== 1) {
+            $this->session->setFlashdata('error', 'Only a payment that is not yet approved can be rejected. For an approved payment use "Reverse sale".');
+            return redirect()->to('payments/received');
+        }
+
+        // free the plot, unless the sale has another recorded payment
+        (new \App\Models\ProjectPlotModel())->releaseUnpaid((string) $pay['sale_id']);
+        (new \App\Services\PaymentNotifier())->rejected($pay, $notes, (int) session()->get('user_id'));
+        $this->session->setFlashdata('success', 'Payment rejected. The member has been notified with the reason.');
+
+        return redirect()->to('payments/received');
     }
 
     /**
@@ -2954,56 +2861,6 @@ class PaymentController extends BaseController
         return view('payments/member_ledger', ['title' => 'Payments', 'sales' => array_values($sales)]);
     }
 
-    public function create($userid = null)
-    {
-        $user = $this->saleModel->find($userid);
-
-        if (!$user) {
-            return redirect()->to('/sales')->with('error', 'Sale not found.');
-        }
-
-        $data = [
-            'title' => 'Add Payment for Sale ID: ' . $userid,
-            'sale' => $user
-        ];
-
-        return view('templates/header', $data)
-             . view('payments/form', $data)
-             . view('templates/footer');
-    }
-
-    public function store()
-    {
-        $rules = [
-            'sale_id' => 'required|is_natural_no_zero',
-            'amount_billed' => 'required|numeric',
-            'payment_date' => 'required|valid_date',
-            'payment_method' => 'required',
-        ];
-
-        if (!$this->validate($rules)) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
-        }
-
-        $this->paymentModel->save($this->request->getPost());
-
-        return redirect()->to('/payments/' . $this->request->getPost('sale_id'))->with('success', 'Payment added successfully.');
-    }
-
-    public function delete($id = null)
-    {
-        $payment = $this->paymentModel->find($id);
-
-        if ($payment) {
-            $saleId = $payment['sale_id'];
-            $this->paymentModel->delete($id);
-            (new \App\Models\ProjectPlotModel())->releaseUnpaid((string) $saleId);
-            return redirect()->to('/payments/' . $saleId)->with('success', 'Payment deleted successfully.');
-        }
-
-        return redirect()->back()->with('error', 'Payment not found.');
-    }
-
     /***
     * View All Credit Notes 
     */
@@ -3047,48 +2904,30 @@ class PaymentController extends BaseController
         ]);
     }
 
-    /***
-     * MArk TDS paid for user
-     */
+    /** Records a sale's TDS challan (manual form on Approved History): one payment, once. */
     public function markTdsPaid()
     {
-        // 1. Get the data from the POST request
-        $saleId = $this->request->getPost('sale_id');
-        $challanNo = $this->request->getPost('tds_challan_no');
-        $paymentDate = $this->request->getPost('tds_payment_date');
+        $saleId      = trim((string) $this->request->getPost('sale_id'));
+        $challanNo   = trim((string) $this->request->getPost('tds_challan_no'));
+        $paymentDate = trim((string) $this->request->getPost('tds_payment_date'));
 
-        // 2. Basic Validation
-        if (empty($saleId) || empty($challanNo) || empty($paymentDate)) {
+        if ($saleId === '' || $challanNo === '' || $paymentDate === '') {
             return redirect()->back()->with('error', 'All TDS fields are required.');
         }
 
-        // 3. Load your model (Change 'PaymentModel' to whatever your actual model name is)
-        $paymentModel = new \App\Models\PaymentModel(); 
+        // the sale's oldest approved payment whose TDS is still open
+        $payment = $this->paymentModel->where('sale_id', $saleId)
+            ->whereIn('status', ['Approved', 'Part'])
+            ->where('tds_amount >', 0)
+            ->groupStart()->where('tds_status !=', 'Paid')->orWhere('tds_status', null)->groupEnd()
+            ->orderBy('id', 'ASC')
+            ->first();
 
-        // 4. Prepare data for the update
-        // Note: These column names must match the columns you added to your database table
-
-        //get Balance and deduct the TDS paid fro mthe balance
-        $existing_balance = $this->paymentModel->where('sale_id', $saleId)->first();
-        $balance = $existing_balance['balance'] - $existing_balance['tds_amount'];
-        $updateData = [
-            'tds_status'       => 'Paid',
-            'tds_challan_no'   => $challanNo,
-            'tds_payment_date' => $paymentDate,
-            'balance' => $balance,
-        ];
-
-        // 5. Update the database record where the sale_id matches
-        $updated = $paymentModel->where('sale_id', $saleId)
-                                ->set($updateData)
-                                ->update();
-
-        // 6. Return feedback to the UI
-        if ($updated) {
+        if ($payment && $this->settleTds($payment, ['tds_challan_no' => $challanNo, 'tds_payment_date' => $paymentDate])) {
             return redirect()->back()->with('success', 'TDS details successfully saved and marked as Paid.');
-        } else {
-            return redirect()->back()->with('error', 'Failed to update TDS details. Please try again.');
         }
+
+        return redirect()->back()->with('error', 'This sale has no TDS left to record.');
     }
 
     /**
@@ -3284,15 +3123,15 @@ class PaymentController extends BaseController
     }
 
     // =========================================================================
-    // RoI Code CRUD
+    // Discount Code CRUD
     // =========================================================================
 
     /**
-     * List all RoI Codes — GET /payments/roi-codes
+     * List all Discount Codes — GET /payments/roi-codes
      */
     public function roiCodesList()
     {
-        // Project scope. Unlike coupons, every ROI code belongs to exactly one
+        // Project scope. Unlike coupons, every Discount code belongs to exactly one
         // project — there is no "any project" state to keep visible.
         $scope     = new \App\Services\ProjectScopeService();
         $projectId = $scope->resolve();
@@ -3327,7 +3166,7 @@ class PaymentController extends BaseController
         sort($uniquePercents);
 
         $data = array_merge([
-            'title'          => 'RoI Codes Management',
+            'title'          => 'Discount Codes Management',
             'roiCodes'       => $roiCodes,
             'uniquePercents' => $uniquePercents,
             'stats'          => [
@@ -3349,7 +3188,7 @@ class PaymentController extends BaseController
     public function roiCodesNew()
     {
         $data = [
-            'title'    => 'New RoI Code',
+            'title'    => 'New Discount Code',
             'errors'   => session()->getFlashdata('errors') ?? [],
             'projects' => $this->projectModel->orderBy('id', 'ASC')->findAll(),
             // Pre-select whatever the admin is currently scoped to.
@@ -3362,13 +3201,13 @@ class PaymentController extends BaseController
     }
 
     /**
-     * Store new RoI code — POST /payments/roi-codes/store
+     * Store new Discount code — POST /payments/roi-codes/store
      */
     public function roiCodesStore()
     {
         $rules = [
             'code'             => 'required|regex_match[/^[A-Za-z0-9\-]+$/]|max_length[30]|is_unique[roi_codes.code]',
-            // ROI codes are project-specific, so a project is mandatory.
+            // Discount codes are project-specific, so a project is mandatory.
             'project_id'       => 'required|is_not_unique[projects.id]',
             'roi_percent'      => 'required|numeric|greater_than[0]|less_than_equal_to[100]',
             'multiplier_part'  => 'permit_empty|numeric|greater_than_equal_to[0]|less_than_equal_to[1]',
@@ -3416,7 +3255,7 @@ class PaymentController extends BaseController
         ]);
 
         return redirect()->to(site_url('payments/roi-codes'))
-                         ->with('success', 'RoI Code "' . strtoupper($this->request->getPost('code')) . '" created successfully.');
+                         ->with('success', 'Discount Code "' . strtoupper($this->request->getPost('code')) . '" created successfully.');
     }
 
     /**
@@ -3428,11 +3267,11 @@ class PaymentController extends BaseController
 
         if (!$roi) {
             return redirect()->to(site_url('payments/roi-codes'))
-                             ->with('error', 'RoI Code not found.');
+                             ->with('error', 'Discount Code not found.');
         }
 
         $data = [
-            'title'    => 'Edit RoI Code — ' . esc($roi['code']),
+            'title'    => 'Edit Discount Code — ' . esc($roi['code']),
             'roi'      => $roi,
             'errors'   => session()->getFlashdata('errors') ?? [],
             'projects' => $this->projectModel->orderBy('id', 'ASC')->findAll(),
@@ -3445,7 +3284,7 @@ class PaymentController extends BaseController
     }
 
     /**
-     * Update existing RoI code — POST /payments/roi-codes/update/:id
+     * Update existing Discount code — POST /payments/roi-codes/update/:id
      * (accepts _method=PUT override from the form)
      */
     public function roiCodesUpdate(int $id)
@@ -3454,11 +3293,11 @@ class PaymentController extends BaseController
 
         if (!$roi) {
             return redirect()->to(site_url('payments/roi-codes'))
-                             ->with('error', 'RoI Code not found.');
+                             ->with('error', 'Discount Code not found.');
         }
 
         $rules = [
-            // ROI codes are project-specific, so a project is mandatory.
+            // Discount codes are project-specific, so a project is mandatory.
             'project_id'       => 'required|is_not_unique[projects.id]',
             'roi_percent'      => 'required|numeric|greater_than[0]|less_than_equal_to[100]',
             'multiplier_part'  => 'permit_empty|numeric|greater_than_equal_to[0]|less_than_equal_to[1]',
@@ -3502,11 +3341,11 @@ class PaymentController extends BaseController
         ]);
 
         return redirect()->to(site_url('payments/roi-codes'))
-                         ->with('success', 'RoI Code "' . esc($roi['code']) . '" updated successfully.');
+                         ->with('success', 'Discount Code "' . esc($roi['code']) . '" updated successfully.');
     }
 
     /**
-     * Delete RoI code — POST /payments/roi-codes/delete/:id
+     * Delete Discount code — POST /payments/roi-codes/delete/:id
      * (accepts _method=DELETE override from the form)
      */
     public function roiCodesDelete(int $id)
@@ -3515,7 +3354,7 @@ class PaymentController extends BaseController
 
         if (!$roi) {
             return redirect()->to(site_url('payments/roi-codes'))
-                             ->with('error', 'RoI Code not found.');
+                             ->with('error', 'Discount Code not found.');
         }
 
         // Safety: refuse to delete a code that has already been used
@@ -3527,7 +3366,7 @@ class PaymentController extends BaseController
         $this->roiCodeModel->delete($id);
 
         return redirect()->to(site_url('payments/roi-codes'))
-                         ->with('success', 'RoI Code "' . esc($roi['code']) . '" deleted.');
+                         ->with('success', 'Discount Code "' . esc($roi['code']) . '" deleted.');
     }
 
     /**
@@ -3552,7 +3391,7 @@ class PaymentController extends BaseController
         $roi = $this->roiCodeModel->find($id);
 
         if (!$roi) {
-            return $this->response->setJSON(['success' => false, 'message' => 'RoI Code not found.', 'csrf' => $csrf_data]);
+            return $this->response->setJSON(['success' => false, 'message' => 'Discount Code not found.', 'csrf' => $csrf_data]);
         }
 
         $this->roiCodeModel->update($id, [
@@ -3569,12 +3408,12 @@ class PaymentController extends BaseController
     }
 
     /**
-     * Handles AJAX submission for validating and applying an RoI code.
+     * Handles AJAX submission for validating and applying a discount code.
      *
      * Expects POST: roi_code, cart_value
      * Returns JSON: { success, roi_percent, roi_display, new_total, discount_amount, csrf }
      *
-     * The RoI code unlocks a percentage discount on the gross purchase amount.
+     * The Discount code unlocks a percentage discount on the gross purchase amount.
      * TDS is then calculated on the discounted (post-RoI) amount — not on the original gross.
      *
      * Requires: roi_codes table with columns:
@@ -3597,7 +3436,7 @@ class PaymentController extends BaseController
         $roiCode        = strtoupper(trim($this->request->getPost('roi_code')));
         $cartValue      = (float)$this->request->getPost('cart_value');
         $soldUnits      = (int)$this->request->getPost('sold_units');   // actual unit count from the form
-        // The project the buyer is purchasing in. ROI codes are project-specific,
+        // The project the buyer is purchasing in. Discount codes are project-specific,
         // so the code is rejected unless it belongs to this project.
         $roiProjectId   = (int)$this->request->getPost('project_id');
         $isRegistration = (bool)$this->request->getPost('is_registration'); // broker enrolment fee — skip unit checks
@@ -3619,7 +3458,7 @@ class PaymentController extends BaseController
         if (!$this->validate($rules)) {
             return $this->response->setStatusCode(400)->setJSON([
                 'success' => false,
-                'message' => 'Invalid RoI Code format.',
+                'message' => 'Invalid Discount Code format.',
                 'csrf'    => $csrf_data,
             ]);
         }
@@ -3630,7 +3469,7 @@ class PaymentController extends BaseController
         if (!$roi) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'The RoI Code **' . esc($roiCode) . '** is invalid or does not exist.',
+                'message' => 'The Discount Code **' . esc($roiCode) . '** is invalid or does not exist.',
                 'csrf'    => $csrf_data,
             ]);
         }
@@ -3641,7 +3480,7 @@ class PaymentController extends BaseController
 
         // 5. Business logic checks
 
-        // 5z. Project match — an ROI code belongs to exactly one project and
+        // 5z. Project match — a discount code belongs to exactly one project and
         // may only be applied to a purchase in that project.
         if (($projectBlock = \App\Models\RoiCodeModel::projectBlockReason($roi, $roiProjectId ?: null)) !== null) {
             return $this->response->setJSON([
@@ -3655,7 +3494,7 @@ class PaymentController extends BaseController
         if (!$roi['is_active']) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'This RoI Code is currently inactive.',
+                'message' => 'This Discount Code is currently inactive.',
                 'csrf'    => $csrf_data,
             ]);
         }
@@ -3664,7 +3503,7 @@ class PaymentController extends BaseController
         if (!empty($roi['expires_at']) && Time::parse($roi['expires_at'])->isBefore(Time::now())) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'This RoI Code has expired.',
+                'message' => 'This Discount Code has expired.',
                 'csrf'    => $csrf_data,
             ]);
         }
@@ -3673,7 +3512,7 @@ class PaymentController extends BaseController
         if ($roi['usage_limit'] > 0 && $roi['times_used'] >= $roi['usage_limit']) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'This RoI Code has reached its maximum usage limit.',
+                'message' => 'This Discount Code has reached its maximum usage limit.',
                 'csrf'    => $csrf_data,
             ]);
         }
@@ -3686,7 +3525,7 @@ class PaymentController extends BaseController
             if ($soldUnits < $minUnits) {
                 return $this->response->setJSON([
                     'success' => false,
-                    'message' => 'This RoI Code requires a minimum purchase of ' . $minUnits . ' unit(s). '
+                    'message' => 'This Discount Code requires a minimum purchase of ' . $minUnits . ' unit(s). '
                                  . 'Your purchase is ' . $soldUnits . ' unit(s).',
                     'csrf'    => $csrf_data,
                 ]);
@@ -3712,7 +3551,7 @@ class PaymentController extends BaseController
         //    user switches plan tabs — no extra round-trip needed.
         return $this->response->setJSON([
             'success'           => true,
-            'message'           => 'RoI Code ' . esc($roi['code']) . ' applied! '
+            'message'           => 'Discount Code ' . esc($roi['code']) . ' applied! '
                                    . rtrim(rtrim(number_format($effectivePercent, 2), '0'), '.')
                                    . '% discount on this plan.',
             // Effective values for the plan that was sent
@@ -3849,6 +3688,9 @@ class PaymentController extends BaseController
             $soldUnits      = (int)($post['sold_units']       ?? 0);
             $projectId      = (int)($post['project_id']       ?? 0);
             $isRegistration = (bool)($post['is_registration'] ?? false);
+            if ($isRegistration) {
+                $soldUnits = 0;   // a registration fee buys no units, whatever the request sent
+            }
 
             // ── P0-1: never silently default a unit purchase to project 1. A
             // purchase must carry a real, existing project_id. Broker registration
@@ -4047,10 +3889,10 @@ class PaymentController extends BaseController
                 $roiRecord = $this->roiCodeModel->where('code', strtoupper($roi_code))->first();
                 $roiWhy    = $roiRecord
                     ? \App\Models\RoiCodeModel::refusal($roiRecord, (int) $projectId, (int) $soldUnits, (bool) $isRegistration)
-                    : 'This RoI Code is invalid or does not exist.';
+                    : 'This Discount Code is invalid or does not exist.';
                 if ($roiWhy !== null) {
                     // refused out loud: dropping the discount silently would charge more than the buyer agreed to
-                    $this->_rzpLog('Rejected: RoI code ' . $roi_code . ' — ' . $roiWhy);
+                    $this->_rzpLog('Rejected: Discount code ' . $roi_code . ' — ' . $roiWhy);
                     return $this->response->setJSON(['success' => false, 'message' => $roiWhy, 'csrf' => $this->_pgCsrfData($security)]);
                 }
                 if ($roiRecord) {
@@ -4062,13 +3904,13 @@ class PaymentController extends BaseController
                     $headlinePct  = (float)$roiRecord['roi_percent'];
                     $effectivePct = \App\Models\RoiCodeModel::effectivePercentForPlan($roiRecord, $planForRoi);
                     $roi_percent         = $effectivePct;
-                    // ROI discount = percentage of GROSS, not of net
+                    // Code discount = percentage of GROSS, not of net
                     $roi_discount_amount = $authoritativeGross * ($effectivePct / 100);
                     $this->_rzpLog('Step 5: roi found — headline=' . $headlinePct . ' effective=' . $effectivePct . ' plan=' . $planForRoi . ' disc=' . $roi_discount_amount);
                 }
             }
 
-            // The plan's own % off the total (Payment Plans › "% off"), added to any ROI code; kept in the ROI
+            // The plan's own % off the total (Payment Plans › "% off"), added to any Discount code; kept in the ROI
             // discount figures so receipts, the ledger and refunds read it like any other discount.
             if (!$isRegistration) {
                 $planPctOff = (new \App\Services\PlanCatalogueService())->purchasePercentOff(
@@ -4203,6 +4045,7 @@ class PaymentController extends BaseController
                 && ($choiceMin = (new \App\Services\PlanCatalogueService())->memberChoiceMin((int) $projectId, $plan, $pKind)) !== null) {
                 $owed  = max(0, $authoritativeGross - $roi_discount_amount - $coupon_amount);
                 $floor = max(0, min($choiceMin, $authoritativeGross - $roi_discount_amount) - $coupon_amount);
+                $floor = min($floor, \App\Services\SaleAgreementService::cap((float) $owed));   // never above the 10% limit
                 if ($amount + 0.01 < $floor || $amount > $owed + 0.01) {
                     $this->_rzpLog('Rejected: member-choice first payment ' . $amount . ' outside ' . $floor . '..' . $owed . ' plan=' . $plan);
                     return $this->response->setJSON([
@@ -4323,12 +4166,19 @@ class PaymentController extends BaseController
             }
             $calculated_balance = max(0, $netBilled - $amount);
 
+            // RERA section 13: a booking takes at most 10% of the price; the rest opens with the registered agreement.
+            $agreementCap = (! $isRegistration && $soldUnits > 0)
+                ? \App\Services\SaleAgreementService::cap((float) $netBilled) : null;
+
             // ── Booking at a share of the plot price: the server's figure ─────
             // Full Payment and "member chooses" plans may pay more now; every other plan pays exactly the booking.
             if ($booking !== null && $netBilled > 0) {
                 $today      = \App\Services\PlanCatalogueService::bookingToday($booking, (float) $coupon_amount, (float) $netBilled);
                 $mayPayMore = $plan === 'full' || (in_array($plan, ['part', '90day', 'emi'], true)
                     && (new \App\Services\PlanCatalogueService())->memberChoiceMin((int) $projectId, $plan, $pKind) !== null);
+                if ($agreementCap !== null) {
+                    $today = min($today, $agreementCap);
+                }
                 $problem    = null;
                 if ($today < 1) {
                     $problem = 'Your credit note covers the whole of today\'s payment, so no online payment is needed. Please use the credit-note confirmation instead.';
@@ -4361,14 +4211,14 @@ class PaymentController extends BaseController
                 // total); the balance is cleared later from Pay Now.
                 $fullFixed = (new \App\Services\PlanCatalogueService())->fullPlanFixedFirst((int) $projectId, $fullKind);
                 if ($fullFixed !== null) {
-                    $fixedToday = (int) round(min($fullFixed, $netBilled));
+                    $fixedToday = (int) round(min($fullFixed, $netBilled, $agreementCap ?? $netBilled));
                     if ($fixedToday !== (int) $amount) {
                         $this->_rzpLog('Full-plan fixed first payment recomputed — client=' . $amount . ' server=' . $fixedToday);
                         $amount = $fixedToday;
                     }
                     $calculated_balance = max(0, $netBilled - $amount);
                 }
-                $fullFloor = min((new \App\Services\PlanCatalogueService())->fullPlanMinFirst((int) $projectId, (float) self::FULL_PLAN_MIN_FIRST, $fullKind), $netBilled);
+                $fullFloor = min((new \App\Services\PlanCatalogueService())->fullPlanMinFirst((int) $projectId, (float) self::FULL_PLAN_MIN_FIRST, $fullKind), $netBilled, $agreementCap ?? $netBilled);
                 if ($amount + 0.01 < $fullFloor) {
                     $this->_rzpLog('Rejected: full-plan first payment ' . $amount
                         . ' below floor ' . $fullFloor);
@@ -4379,6 +4229,19 @@ class PaymentController extends BaseController
                         'csrf'    => $this->_pgCsrfData($security),
                     ]);
                 }
+            }
+
+            if ($agreementCap !== null && $amount > $agreementCap) {
+                // an amount the member typed is refused; a plan's own figure is brought down to the limit
+                $typed = $plan === 'full' || (in_array($plan, ['part', '90day', 'emi'], true)
+                    && (new \App\Services\PlanCatalogueService())->memberChoiceMin((int) $projectId, $plan, $pKind) !== null);
+                if ($typed && ! ($plan === 'full' && $booking === null && ($fullFixed ?? null) !== null)) {
+                    return $this->response->setJSON(['success' => false,
+                        'message' => \App\Services\SaleAgreementService::message((float) $agreementCap),
+                        'csrf'    => $this->_pgCsrfData($security)]);
+                }
+                $amount = $agreementCap;
+                $calculated_balance = max(0, $netBilled - $amount);
             }
 
             // ── Build receipt ID (≤ 40 chars per Razorpay rules) ──────────────────
@@ -4757,7 +4620,7 @@ class PaymentController extends BaseController
      * reached, so a racing second call can never double-count.
      */
     /**
-     * Mark an RoI code as used, exactly once, and log who used it.
+     * Mark a discount code as used, exactly once, and log who used it.
      *
      * RoiCodeModel::incrementUsage() existed but was never called from anywhere,
      * so `roi_codes.times_used` never moved off 0 and every `usage_limit` check
@@ -4785,9 +4648,9 @@ class PaymentController extends BaseController
     }
 
     /**
-     * Audit trail for RoI codes.
+     * Audit trail for Discount codes.
      *
-     * An RoI code is applied by a company broker on the buyer's behalf, so the
+     * A discount code is applied by a company broker on the buyer's behalf, so the
      * discount is granted by one person and received by another. Without a trail
      * there is no way to attribute a discount to whoever authorised it — the
      * same accountability the bulk credit notes get from assigned_broker_id.
@@ -4800,7 +4663,7 @@ class PaymentController extends BaseController
     {
         try {
             $actorId = (int) (session()->get('user_id') ?? 0);
-            $detail  = 'RoI code "' . $roiCode . '" ' . $stage
+            $detail  = 'Discount code "' . $roiCode . '" ' . $stage
                      . ' | buyer user_id=' . $buyerId
                      . ($paymentId > 0 ? ' | payment_id=' . $paymentId : '')
                      . ($actorId > 0 && $actorId !== $buyerId ? ' | applied_by user_id=' . $actorId : '');
@@ -5108,7 +4971,7 @@ class PaymentController extends BaseController
             $latestFailed = null;
             foreach ($payments as $p) {
                 $status = $p['status'] ?? '';
-                if (in_array($status, ['captured', 'authorized'], true)) {
+                if ($status === 'captured') {   // 'authorized' is not money yet
                     $captured = $p;
                     break;
                 }
@@ -5672,271 +5535,49 @@ class PaymentController extends BaseController
         }
     }
 
-    /**
-     * Handles manual due payments (Cheque / NEFT / RTGS / IMPS / UPI / Bank Transfer).
-     * Receipt is uploaded, status starts as 'New' (admin will verify).
-     * Route (POST AJAX): payments/topup-manual
-     */
+    /** "Pay Now": an instalment paid by Cheque / NEFT / RTGS / IMPS / UPI / Bank Transfer, with its receipt. */
     public function topupManual()
     {
+        $json = fn (array $body, int $code = 200) => $this->response->setStatusCode($code)
+            ->setJSON($body + ['csrf_hash' => csrf_hash()]);
+
         try {
             $userid = session()->get('user_id');
             if (empty($userid)) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Your session has expired. Please log in again.', 'csrf_hash' => csrf_hash()]);
+                return $json(['success' => false, 'message' => 'Your session has expired. Please log in again.']);
             }
+            $post = $this->request->getPost();
 
-            $post   = $this->request->getPost();
-            $saleId = trim((string)($post['sale_id'] ?? ''));
-            $amount = (int) round((float)($post['amount'] ?? 0));
-            $method = trim((string)($post['payment_method'] ?? ''));
-            $txnId  = trim((string)($post['transaction_id'] ?? ''));
-
-            if (!in_array($method, ['Cheque', 'NEFT', 'RTGS', 'IMPS', 'UPI', 'Bank Transfer'], true)) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Invalid payment method', 'csrf_hash' => csrf_hash()]);
-            }
-
-            // Staff recording a member's Bank Transfer/UPI receipt from the admin
-            // Upcoming Payments queue are not the buyer — resolve who the sale
-            // actually belongs to before looking anything up under $userid.
-            [$userid, $ownerError] = $this->resolveSaleOwner($saleId, (int) $userid);
+            // Staff recording a member's receipt from the Upcoming Payments queue are not the buyer:
+            // resolve who the sale belongs to before looking anything up.
+            [$userid, $ownerError] = $this->resolveSaleOwner(trim((string) ($post['sale_id'] ?? '')), (int) $userid);
             if ($ownerError !== null) {
-                return $this->response->setStatusCode(403)
-                    ->setJSON(['success' => false, 'message' => $ownerError, 'csrf_hash' => csrf_hash()]);
+                return $json(['success' => false, 'message' => $ownerError], 403);
             }
 
-            // ── Idempotency gate ──────────────────────────────────────────────
-            // Checked before the receipt upload so a resubmit does not also
-            // leave an orphaned file on disk. This path inserts at status 'New'
-            // — straight into the approval queue — so a duplicate here reaches
-            // commission without any further human step.
-            $requestToken = trim((string) ($post['request_token'] ?? ''));
-            if ($requestToken !== '') {
-                $already = $this->paymentModel->findByRequestToken($requestToken);
-                if ($already) {
-                    log_message('info', '[Topup] Duplicate submission blocked for user ' . $userid
-                        . ' — token ' . $requestToken . ' already recorded as payment ' . $already['id']);
-                    return $this->response->setJSON([
-                        'success'   => true,
-                        'result'    => 'duplicate',
-                        'message'   => 'This instalment has already been submitted. Accounts will verify it shortly — you have not paid twice.',
-                        'redirect'  => site_url('payments/acknowledge?topup=manual'),
-                        'csrf_hash' => csrf_hash(),
-                    ]);
-                }
+            $res = (new \App\Services\ManualTopupService($this->paymentModel))
+                ->record((int) $userid, $post, $this->request->getFile('payment_pic'));
+            if (! $res['ok']) {
+                return $json(['success' => false, 'message' => $res['message']]);
+            }
+            if ($res['result'] === 'recorded') {
+                $this->_sendPaymentAcknowledgement($res['row']);
             }
 
-            $pending = $this->paymentModel->getUserPendingPurchaseBySale((int)$userid, $saleId);
-            if (!$pending) {
-                return $this->response->setJSON(['success' => false, 'message' => 'No matching pending purchase', 'csrf_hash' => csrf_hash()]);
-            }
-
-            $validatedAmount = $this->_validateTopupAmount($pending, $amount);
-            if (is_string($validatedAmount)) {
-                return $this->response->setJSON(['success' => false, 'message' => $validatedAmount, 'csrf_hash' => csrf_hash()]);
-            }
-            $amount = $validatedAmount;
-
-            if ($txnId === '') {
-                return $this->response->setJSON(['success' => false, 'message' => 'Transaction ID is required', 'csrf_hash' => csrf_hash()]);
-            }
-
-            // Handle uploaded receipt
-            $file = $this->request->getFile('payment_pic');
-            if (!$file || !$file->isValid() || $file->hasMoved()) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Please upload a valid receipt', 'csrf_hash' => csrf_hash()]);
-            }
-            if ($file->getSize() > 5 * 1024 * 1024) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Receipt must be under 5 MB', 'csrf_hash' => csrf_hash()]);
-            }
-            $allowed = ['jpg', 'jpeg', 'png', 'gif', 'pdf'];
-            $ext = strtolower($file->getExtension());
-            if (!in_array($ext, $allowed, true)) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Receipt must be JPG, PNG, GIF, or PDF', 'csrf_hash' => csrf_hash()]);
-            }
-
-            $newName = 'topup_' . $userid . '_' . time() . '.' . $ext;
-            helper('upload');
-            $relPath = store_private_upload($file, $newName);
-
-            $user = $this->userModel->find($userid);
-
-            $manualRow = [
-                'id_user'        => $userid,
-                'project_id'     => $pending['project_id'],
-                'sale_id'        => $saleId,
-                'broker_investor'=> $user['boi'] ?? 'Investor',
-                'sold_units'     => 0,
-                'payment_date'   => date('Y-m-d H:i:s'),
-                'amount_billed'  => $amount,
-                'tds_percentage' => 0.00,
-                'tds_amount'     => 0.00,
-                'amount_paid'    => $amount,
-                'balance'        => max(0, $pending['balance'] - $amount),
-                'payment_method' => $method,
-                'plan'           => $pending['plan'],           // carry plan from original purchase
-                'payment_pic'    => $relPath,
-                'transaction_id' => $txnId,
-                'sponsor_id'     => $user['sponsor_id'] ?? '',
-                'status'         => 'New',                          // admin-verifies manual submissions
-                'is_coupon'      => 0,
-                'notes'          => 'Top-up payment for ' . $saleId . ' via ' . $method . ' (plan=' . $pending['plan'] . ')',
-                // NULL (not '') when absent, so the UNIQUE index ignores it.
-                'request_token'  => $requestToken !== '' ? $requestToken : null,
-            ];
-
-            // Concurrent resubmits collide on the UNIQUE index here rather than
-            // both landing in the approval queue. The receipt this losing request
-            // already uploaded is removed so it does not linger unreferenced.
-            $duplicate = false;
-            try {
-                $manualOk = $this->paymentModel->insert($manualRow);
-                // DBDebug off: CI4 returns false instead of throwing.
-                if ($manualOk === false && $requestToken !== ''
-                    && $this->paymentModel->findByRequestToken($requestToken)) {
-                    $duplicate = true;
-                }
-            } catch (\Throwable $e) {
-                if (!\App\Models\PaymentModel::isDuplicateKeyError($e)) {
-                    throw $e;
-                }
-                $duplicate = true;
-            }
-
-            if ($duplicate) {
-                log_message('info', '[Topup] Concurrent duplicate rejected by unique index for user '
-                    . $userid . ' — token ' . $requestToken);
-                $orphanPath = private_upload_path($relPath);
-                if ($orphanPath !== null && is_file($orphanPath)) {
-                    @unlink($orphanPath);
-                }
-                return $this->response->setJSON([
-                    'success'   => true,
-                    'result'    => 'duplicate',
-                    'message'   => 'This instalment has already been submitted. Accounts will verify it shortly — you have not paid twice.',
-                    'redirect'  => site_url('payments/acknowledge?topup=manual'),
-                    'csrf_hash' => csrf_hash(),
-                ]);
-            }
-
-            // Real-time: staff verify it, the member gets a receipt.
-            (new \App\Services\PaymentNotifier())->topupReceived(
-                $manualRow + ['id' => (int) $this->paymentModel->insertID()]
-            );
-            $this->_sendPaymentAcknowledgement($manualRow);
-
-            return $this->response->setJSON([
-                'success'   => true,
-                'message'   => 'Submission received. Accounts will verify shortly.',
-                'redirect'  => site_url('payments/acknowledge?topup=manual'),
-                'csrf_hash' => csrf_hash(),
-            ]);
+            return $json(['success' => true, 'result' => $res['result'], 'message' => $res['message'],
+                'redirect' => site_url('payments/acknowledge?topup=manual')]);
         } catch (\Throwable $e) {
-            return $this->response->setStatusCode(500)
-                ->setJSON(['success' => false, 'message' => 'Something went wrong while recording this payment. Please try again.', 'csrf_hash' => csrf_hash()]);
+            log_message('error', 'topupManual failed: ' . $e->getMessage());
+
+            return $json(['success' => false, 'message' => 'Something went wrong while recording this payment. Please try again.'], 500);
         }
     }
 
-    /**
-     * Plan-aware validation for top-up payment amount.
-     * Returns the validated integer amount on success, or an error string on failure.
-     *
-     * @param  array $pending  Output of PaymentModel::getUserPendingPurchase()
-     * @param  int   $amount   Amount the user wants to pay
-     * @return int|string      int on success, string error on failure
-     */
+    /** Instalment amount rules, shared with the mobile app. @return int|string amount, or why it is refused */
     private function _validateTopupAmount(array $pending, int $amount)
     {
-        $balance = (float) $pending['balance'];
-        // Amounts are whole rupees but a balance can carry paise (e.g. ₹3,294.86).
-        // The full balance is therefore payable as the next whole rupee (₹3,295);
-        // comparing against the raw paise value rejected it and left the sale
-        // impossible to settle. The stored balance is clamped at 0 afterwards.
-        $payable = (int) ceil(round($balance, 2));
-        if ($amount <= 0) return 'Amount must be greater than zero.';
-        if ($amount > $payable) return 'Amount cannot exceed the pending balance of ' . $this->_inr($payable) . '.';
-
-        $plan = $pending['plan'];
-
-        if ($plan === 'part' || $plan === 'full') {
-            // Part Pay and Full Payment: any amount within [100, balance],
-            // but a partial payment must not create an unpayable tiny balance.
-            //
-            // Full Payment MUST be listed here. The fallback at the bottom of
-            // this method treats an unrecognised plan as a single scheduled
-            // instalment equal to the whole balance, so a Full Payment member
-            // would be told to clear the entire remainder in one go — the exact
-            // opposite of paying it off across several tranches.
-            //
-            // The ₹91,000 floor applies only to the FIRST payment, at purchase
-            // time; once a sale is open the member may settle the rest in any
-            // instalments they like, within the 7-day window.
-            // The next payment screen accepts payments from ₹100.  Without
-            // this guard, entering (for example) ₹8,79,999 against an
-            // ₹8,80,000 balance leaves ₹1: a balance the member can never
-            // settle.  Keep ₹105 as a small safety buffer for whole-rupee
-            // rounding and make the full remaining balance always valid.
-            $balanceInt = $payable;
-
-            // Repair path for a historic balance that was created before the
-            // small-remainder guard existed. It can only be cleared in full;
-            // it must not remain stuck simply because it is below the normal
-            // ₹100 top-up floor.
-            if ($balanceInt > 0 && $balanceInt < 100 && $amount === $balanceInt) {
-                return $amount;
-            }
-
-            if ($amount < 100) return 'Minimum top-up is ' . $this->_inr(100) . '.';
-
-            $remaining  = $balanceInt - $amount;
-            if ($remaining > 0 && $remaining < 105) {
-                $maxPartial = $balanceInt - 105;
-                $message = 'This payment would leave ' . $this->_inr($remaining)
-                    . ' outstanding. Partial payments must leave at least '
-                    . $this->_inr(105) . '.';
-
-                if ($maxPartial >= 100) {
-                    $message .= ' Please pay the full balance of ' . $this->_inr($balanceInt)
-                        . ', or enter ' . $this->_inr($maxPartial) . ' or less.';
-                } else {
-                    $message .= ' Please pay the full balance of ' . $this->_inr($balanceInt) . '.';
-                }
-
-                return $message;
-            }
-            return $amount;
-        }
-
-        if ($plan === 'delayed') {
-            // Bespoke admin-granted schedule: must equal the NEXT scheduled
-            // instalment. Paying the exact remaining balance is also allowed so
-            // the final instalment (which absorbs rounding) always clears.
-            $next      = $pending['next_instalment'] ?? null;
-            $scheduled = $next ? (int) round((float) $next['amount']) : (int) round($balance);
-            $balInt    = (int) round($balance);
-            if (abs($amount - $scheduled) <= 1) return $scheduled;
-            if (abs($amount - $balInt) <= 1)    return $balInt;
-            return 'Amount must equal the next scheduled instalment of ' . $this->_inr($scheduled) . '.';
-        }
-
-        // 90-Day / EMI: must match the next-scheduled instalment exactly.
-        $rows = $pending['rows'] ?? [];
-        $topupCount = max(0, count($rows) - 1);
-        if ($plan === '90day') {
-            $remaining = max(1, 2 - $topupCount);
-        } elseif ($plan === 'emi') {
-            $remaining = max(1, 12 - $topupCount);
-        } else {
-            $remaining = 1;
-        }
-        $scheduled = (int) round($balance / $remaining);
-
-        // Allow ±1 tolerance for paise-rounding
-        if (abs($amount - $scheduled) > 1) {
-            return 'Amount must equal the scheduled instalment of ' . $this->_inr($scheduled) . '.';
-        }
-        return $scheduled;
+        return \App\Services\ManualTopupService::validateAmount($pending, $amount);
     }
-
 
     /**
      * Razorpay Webhook endpoint — receives server-to-server event POSTs
@@ -6101,7 +5742,7 @@ class PaymentController extends BaseController
         $captured = null; $failed = null;
         foreach ($payments as $p) {
             if (($p['status'] ?? '') === 'captured') { $captured = $p; break; }
-            if (($p['status'] ?? '') === 'authorized') { $captured = $p; break; }
+
             if (($p['status'] ?? '') === 'failed' && !$failed) $failed = $p;
         }
 
@@ -6878,82 +6519,10 @@ class PaymentController extends BaseController
         ];
     }
 
-    /**
-     * Generates the next sequential sale_id (NG-XNNNNN).
-     * Extracted so both createPayment() and initiateGatewayPayment() share
-     * the same logic without duplication.
-     */
-    /**
-     * The next unused sale id.
-     *
-     * ── WHY THIS IS NOT "the last row plus one" ─────────────────────────────
-     * It used to read the row with the highest `id` and increment ITS sale_id.
-     * But a top-up row deliberately carries its parent sale's id, so whenever
-     * the newest row was an instalment rather than a new purchase, the "next"
-     * id was computed from a sale_id that had been issued long ago — and handed
-     * to a new buyer who then shared it with the original one.
-     *
-     * That is not a rare race; it happens every time someone pays an instalment
-     * and the next person buys. Five sale_ids in production are shared between
-     * two and four different members because of it, and the damage is not
-     * cosmetic: schedules, penalties and reminders were all keyed on sale_id,
-     * so a new buyer inherited an older member's due dates. One member was told
-     * their payment was 15+ days overdue on the day they bought.
-     *
-     * So the next id comes from the highest sale_id ever ISSUED — ORDER BY
-     * sale_id, not by row id. The format is fixed width (NG-XNNNNN), so a
-     * lexicographic sort is a numeric sort.
-     *
-     * It then verifies the candidate is genuinely free and steps past anything
-     * already taken, which repairs the sequence on a database that already
-     * contains collisions instead of colliding again.
-     *
-     * NOT fully race-proof: two simultaneous purchases can still read the same
-     * maximum. The window is small and the existing UNIQUE `request_token`
-     * already stops a double submission from one buyer. A guaranteed answer
-     * needs a dedicated sequence table or SELECT ... FOR UPDATE, which is worth
-     * doing if two people ever buy in the same second.
-     */
+    /** The next free sale ID; leaves the sale-ID lock held until unlockSaleIds(). */
     private function _nextSaleId(): string
     {
-        // held until the caller has inserted the row (unlockSaleIds), so no one else can read the same number
-        if (! $this->paymentModel->lockSaleIds()) {
-            throw new \RuntimeException('Another purchase is being recorded. Please try again.');
-        }
-
-        $row = $this->paymentModel
-            ->select('sale_id')
-            ->where("sale_id REGEXP '^NG-[A-Z][0-9]{5}$'", null, false)
-            ->orderBy('sale_id', 'DESC')
-            ->first();
-
-        if (!$row || empty($row['sale_id'])) {
-            return 'NG-A00001';
-        }
-
-        $letter  = substr($row['sale_id'], 3, 1);
-        $numeric = (int) substr($row['sale_id'], 4);
-
-        // Step forward until the candidate is unused. On a clean sequence this
-        // runs once; on one that already has collisions it skips the gap.
-        for ($i = 0; $i < 1000; $i++) {
-            if ($numeric >= 99999) {
-                $letter  = chr(ord($letter) + 1);
-                $numeric = 0;
-            }
-            $numeric++;
-            $candidate = sprintf('NG-%s%05d', $letter, $numeric);
-
-            $taken = $this->paymentModel->where('sale_id', $candidate)->countAllResults();
-            if ($taken === 0) {
-                return $candidate;
-            }
-            log_message('warning', '[_nextSaleId] ' . $candidate . ' already exists — stepping past it.');
-        }
-
-        // 1000 consecutive taken ids means something is badly wrong; a
-        // timestamped id is still unique and keeps the purchase alive.
-        return 'NG-X' . substr((string) time(), -5);
+        return $this->paymentModel->nextSaleId();
     }
 
     /**
@@ -7015,39 +6584,43 @@ class PaymentController extends BaseController
         return $this->iaJson(['success' => true, 'message' => 'TDS documents submitted successfully. Awaiting verification.']);
     }
 
-    /**
-     * AJAX endpoint for administrators to verify TDS.
-     * Transitions status from 'Submitted' to 'Paid' and updates the account balance.
-     */
+    /** Accounts staff confirm the TDS a buyer paid for one payment. */
     public function verifyTds()
     {
         if (!$this->request->isAJAX()) {
             return $this->response->setStatusCode(405)->setJSON(['success' => false]);
         }
 
-        $paymentId = $this->request->getPost('payment_id');
-        $payment   = $this->paymentModel->find($paymentId);
-
+        $payment = $this->paymentModel->find((int) $this->request->getPost('payment_id'));
         if (!$payment) {
             return $this->response->setJSON(['success' => false, 'message' => 'Record not found.']);
         }
 
-        // Calculate Balance Deduction
-        $currentBalance = (float)$payment['balance'];
-        $tdsAmount      = (float)$payment['tds_amount'];
-        $newBalance     = max(0, $currentBalance - $tdsAmount);
-
-        $updateData = [
-            'tds_status' => 'Paid',
-            'balance'    => $newBalance,
-            'updated_at' => date('Y-m-d H:i:s')
-        ];
-
-        if ($this->paymentModel->update($paymentId, $updateData)) {
+        if ($this->settleTds($payment)) {
             return $this->response->setJSON(['success' => true, 'message' => 'TDS verified successfully. Account balance updated.']);
         }
 
-        return $this->response->setJSON(['success' => false, 'message' => 'Database update failed.']);
+        return $this->response->setJSON(['success' => false,
+            'message' => 'Nothing to verify: the TDS on this payment is already recorded, there is none, or the payment is not approved.']);
+    }
+
+    /**
+     * Credit one payment's TDS against its balance, exactly once. The conditions sit in the UPDATE itself,
+     * so a double click or two staff members cannot take it off twice.
+     */
+    private function settleTds(array $payment, array $extra = []): bool
+    {
+        $db = db_connect();
+        $db->table('payments')
+            ->where('id', (int) $payment['id'])
+            ->whereIn('status', ['Approved', 'Part'])
+            ->where('tds_amount >', 0)
+            ->groupStart()->where('tds_status !=', 'Paid')->orWhere('tds_status', null)->groupEnd()
+            ->set($extra + ['tds_status' => 'Paid', 'updated_at' => date('Y-m-d H:i:s')])
+            ->set('balance', 'CASE WHEN balance > tds_amount THEN balance - tds_amount ELSE 0 END', false)
+            ->update();
+
+        return $db->affectedRows() === 1;
     }
 
     /**
@@ -7192,6 +6765,22 @@ class PaymentController extends BaseController
             if (!$active) {
                 throw new \RuntimeException('Only approved or partially paid sales can be reversed.');
             }
+            // Commission of this sale that is still waiting in a withdrawal or an income adjustment would be
+            // paid out after the sale is gone: that request has to be finished or rejected first.
+            $earned = $db->query('SELECT id, id_user, income_type, income_amount, status FROM incomes WHERE payment_id IN ? AND status NOT IN ? FOR UPDATE',
+                [array_column($rows, 'id'), ['returned', 'duplicate']])->getResultArray();
+            $earnedIds = array_column($earned, 'id');
+            $earners   = array_values(array_filter(array_unique(array_column($earned, 'id_user'))));
+            $waiting   = array_filter($earned, static fn ($i) => $i['status'] === 'onhold' && (int) $i['id_user'] > 0) !== [];
+            if ($earners) {
+                foreach ($db->table('withdrawals')->select('income_ids')->whereIn('user_id', $earners)
+                    ->whereIn('status', ['pending', 'processing'])->get()->getResultArray() as $open) {
+                    $waiting = $waiting || array_intersect((array) json_decode((string) $open['income_ids'], true), $earnedIds) !== [];
+                }
+            }
+            if ($waiting) {
+                throw new \RuntimeException('Commission from this sale is part of a withdrawal or income adjustment request that is still open. Finish or reject that request first, then reverse the sale.');
+            }
             $sale = $active[0];
             $totalPaid = array_sum(array_column($active, 'amount_paid'));
             $totalTds = array_sum(array_column($active, 'tds_amount'));
@@ -7214,6 +6803,9 @@ class PaymentController extends BaseController
             if (!$db->table('payments')->insert($offset)) {
                 throw new \RuntimeException('Unable to create the reversal entry.');
             }
+            // Members' commission is taken back as a refund takes it (owner's rule): unpaid commission is returned;
+            // what was already paid out comes from the member's other balance, and the rest from future earnings.
+            $recovery = (new \App\Services\RefundService())->clawbackCommissions((string) $saleId, null, 1.0, false);
             $db->table('incomes')->whereIn('payment_id', array_column($rows, 'id'))->update(['status' => 'returned', 'updated_at' => $now]);
             $db->table('payments')->where('sale_id', $saleId)->update(['status' => 'Reversed', 'updated_at' => $now]);
 
@@ -7225,7 +6817,7 @@ class PaymentController extends BaseController
                 $db->table('projects')->where('id', $sale['project_id'])->update([
                     'units_sold' => max(0, (int) $project['units_sold'] - $units), 'updated_at' => $now,
                 ]);
-                $this->deallocateUnitsFromKhasras($sale['project_id'], $units);
+                $this->projectModel->releaseKhasraUnits((int) $sale['project_id'], (int) $units);
                 if (in_array($project['project_type'] ?? 'unit', ['plot', 'housing', 'both'], true)) {
                     (new \App\Models\ProjectPlotModel())->releaseForSale((string) $saleId);
                 }
@@ -7240,6 +6832,8 @@ class PaymentController extends BaseController
             if (!$user) {
                 throw new \RuntimeException('The sale customer could not be found.');
             }
+            // A reversed sale owes no late fee. The charges stay on record, marked as waived with the reason.
+            (new \App\Services\PenaltyService())->waive((string) $saleId, (int) session()->get('user_id'), null, 'Sale reversed');
             $reason = trim((string) ($user['rejection_reason'] ?? ''));
             $reason .= ($reason === '' ? '' : ' | ') . 'Account blocked on ' . $now . ' due to Sale Reversal (Sale ID: ' . $saleId . ').';
             if (!$this->userModel->update($sale['id_user'], [
@@ -7259,7 +6853,63 @@ class PaymentController extends BaseController
                 ? 'Database reversal failed. No changes were saved. Check that database migrations are up to date.'
                 : $e->getMessage()]);
         }
-        return $this->iaJson(['success' => true, 'message' => 'Sale reversed successfully. Payments and TDS offset, commissions returned, units released, and the customer account blocked.']);
+        $this->refreshTeamTotalsUpChain((int) $sale['id_user']);   // the sale leaves the team volumes now, not at the next cron
+
+        return $this->iaJson(['success' => true, 'message' => 'Sale reversed successfully. Payments and TDS offset, commissions returned, units released, and the customer account blocked.'
+            . ($recovery['lien'] > 0 ? ' ₹' . number_format($recovery['lien'], 2) . ' of commission already paid out will be recovered from those members\' future earnings.' : '')]);
+    }
+
+    /**
+     * POST payments/agreement — records a sale's registered agreement for sale. Until then only 10% of the price
+     * can be taken (RERA section 13); recording it opens the rest and starts the payment deadlines.
+     */
+    public function recordAgreement()
+    {
+        $back = fn (string $type, string $message) => redirect()->to('payments/salesledger')->with($type, $message);
+
+        if (! $this->request->is('post') || ! $this->roleAllowed([self::ROLE_ADMIN])) {
+            return $back('error', 'Only an administrator may record an agreement.');
+        }
+        $saleId = trim((string) $this->request->getPost('sale_id'));
+        $userId = (int) $this->request->getPost('id_user');
+        $number = trim(strip_tags((string) $this->request->getPost('agreement_no')));
+        $date   = trim((string) $this->request->getPost('registered_on'));
+
+        $booked = $this->paymentModel->where('sale_id', $saleId)->where('id_user', $userId)->where('sold_units >', 0)
+            ->whereIn('status', ['Part', 'Approved'])->countAllResults();
+        if ($booked < 1) {
+            return $back('error', 'No approved booking was found for that sale.');
+        }
+        if ($number === '' || mb_strlen($number) > 100) {
+            return $back('error', 'Enter the agreement registration number (up to 100 characters).');
+        }
+        $parsed = \DateTime::createFromFormat('!Y-m-d', $date);
+        if (! $parsed || $parsed->format('Y-m-d') !== $date || $date > date('Y-m-d')) {
+            return $back('error', 'Enter the date the agreement was registered. It cannot be in the future.');
+        }
+
+        $service = new \App\Services\SaleAgreementService();
+        $file    = $this->request->getFile('agreement_file');
+        $stored  = null;
+        if ($file && $file->isValid() && ! $file->hasMoved()) {
+            $ext = strtolower((string) $file->getExtension());
+            if (! in_array($ext, ['pdf', 'jpg', 'jpeg', 'png'], true) || $file->getSize() > 10 * 1024 * 1024) {
+                return $back('error', 'The agreement copy must be a PDF, JPG or PNG under 10 MB.');
+            }
+            helper('upload');
+            $stored = store_private_upload($file, 'agreement_' . bin2hex(random_bytes(12)) . '.' . $ext);
+        }
+        if ($stored === null && $service->find($saleId, $userId) === null) {
+            return $back('error', 'Attach a copy of the registered agreement.');
+        }
+
+        $service->record($saleId, $userId, $number, $date, $stored, (int) session()->get('user_id'));
+        (new \App\Models\ActivityLogModel())->logActivity(
+            'Agreement for sale recorded for ' . $saleId . ' (member ' . $userId . '): ' . $number . ', registered ' . $date,
+            'payments', 0, (int) session()->get('user_id')
+        );
+
+        return $back('success', 'Agreement recorded. The buyer can now pay the rest of the price.');
     }
 
     public function salesLedger()
@@ -7296,9 +6946,15 @@ class PaymentController extends BaseController
 
         $sales = $builder->findAll();
 
+        $agreements = [];
+        foreach (db_connect()->table('sale_agreements')->get()->getResultArray() as $row) {
+            $agreements[$row['sale_id'] . '|' . $row['id_user']] = $row;
+        }
+
         $data = array_merge([
-            'title' => 'Approved Sales Ledger',
-            'sales' => $sales
+            'title'      => 'Approved Sales Ledger',
+            'sales'      => $sales,
+            'agreements' => $agreements,
         ], $scope->viewData());
 
         return view('payments/sales_ledger', $data);
@@ -7374,6 +7030,10 @@ class PaymentController extends BaseController
             throw new \RuntimeException('Selected income (₹' . number_format($amount, 2)
                 . ') exceeds the pending balance (₹' . number_format($balance, 2)
                 . '). Select entries up to the balance.');
+        }
+        $overLimit = (new \App\Services\SaleAgreementService())->refusal($saleId, $userId, $amount);
+        if ($overLimit !== null) {
+            throw new \RuntimeException($overLimit);
         }
 
         // Respect any commission lien (not available for offset).
@@ -7451,6 +7111,11 @@ class PaymentController extends BaseController
             throw new \RuntimeException('The pending balance (₹' . number_format($balance, 2)
                 . ') is now less than the reserved income (₹' . number_format($amount, 2)
                 . '). Reject this request and ask the user to raise a new one.');
+        }
+
+        $overLimit = (new \App\Services\SaleAgreementService())->refusal($saleId, $userId, $amount);
+        if ($overLimit !== null) {
+            throw new \RuntimeException($overLimit);
         }
 
         $user = $this->userModel->find($userId);
@@ -7927,7 +7592,8 @@ class PaymentController extends BaseController
                       u.ref_code, pr.project_name")
             ->join('users u', 'u.id = pp.id_user', 'left')
             ->join('projects pr', 'pr.id = pp.project_id', 'left')
-            ->groupBy('pp.sale_id');
+            // every selected column that is not summed is listed, so strict SQL modes accept the report
+            ->groupBy('pp.sale_id, pp.id_user, pp.project_id, pp.plan, u.first_name, u.last_name, u.ref_code, pr.project_name');
 
         if ($project) {
             $q->where('pp.project_id', $project);

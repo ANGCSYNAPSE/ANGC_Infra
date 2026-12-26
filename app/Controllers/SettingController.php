@@ -126,6 +126,8 @@ class SettingController extends BaseController
         foreach ($keys as $k) {
             $integration[$k] = $this->settingModel->getSetting($k);
         }
+        // A saved secret is never sent back to the browser; the form only says that one exists.
+        $integration = self::withoutSecrets($integration);
         // Show the effective (DB > .env) Razorpay source so the admin knows what
         // is actually driving payments right now.
         $integration['razorpay_effective_source'] = function_exists('rzp_conf') ? (rzp_conf()['source'] ?? 'env') : 'env';
@@ -150,13 +152,13 @@ class SettingController extends BaseController
             'whatsapp_enabled'            => $this->request->getPost('whatsapp_enabled') ? '1' : '0',
             'whatsapp_provider'           => (string) $this->request->getPost('whatsapp_provider'),
             'whatsapp_api_url'            => (string) $this->request->getPost('whatsapp_api_url'),
-            'whatsapp_api_token'          => (string) $this->request->getPost('whatsapp_api_token'),
             'whatsapp_phone_number_id'    => (string) $this->request->getPost('whatsapp_phone_number_id'),
             'whatsapp_business_account_id'=> (string) $this->request->getPost('whatsapp_business_account_id'),
         ];
         foreach ($map as $k => $v) {
             $this->settingModel->setSetting($k, trim($v));
         }
+        $this->saveSecret('whatsapp_api_token');
         return redirect()->to('/settings/integrations')->with('success', 'WhatsApp API settings saved.');
     }
 
@@ -170,22 +172,20 @@ class SettingController extends BaseController
             'sms_enabled'   => $this->request->getPost('sms_enabled') ? '1' : '0',
             'sms_provider'  => (string) $this->request->getPost('sms_provider'),
             'sms_api_url'   => (string) $this->request->getPost('sms_api_url'),
-            'sms_api_key'   => (string) $this->request->getPost('sms_api_key'),
+
             'sms_sender_id' => (string) $this->request->getPost('sms_sender_id'),
             'sms_route'     => (string) $this->request->getPost('sms_route'),
         ];
         foreach ($map as $k => $v) {
             $this->settingModel->setSetting($k, trim($v));
         }
+        $this->saveSecret('sms_api_key');
         return redirect()->to('/settings/integrations')->with('success', 'SMS provider settings saved.');
     }
 
     /**
-     * Save Razorpay payment-gateway credentials. When both key id and secret are
-     * provided they take precedence over .env (see rzp_conf()); leaving both
-     * blank falls back to the .env keys. To avoid mixing a DB key with an .env
-     * secret (which would break signature verification), the pair is validated
-     * together.
+     * Razorpay credentials. A blank Key ID clears the saved set, so the .env keys are used again.
+     * A blank secret keeps the saved one (it is never shown), unless its "remove" box is ticked.
      */
     public function updateRazorpay()
     {
@@ -193,27 +193,64 @@ class SettingController extends BaseController
             return redirect()->to('/dashboard')->with('error', 'Unauthorized access.');
         }
 
-        $keyId     = trim((string) $this->request->getPost('razorpay_key_id'));
-        $keySecret = trim((string) $this->request->getPost('razorpay_key_secret'));
+        $keyId  = trim((string) $this->request->getPost('razorpay_key_id'));
+        $secret = trim((string) $this->request->getPost('razorpay_key_secret'));
 
-        // All-or-nothing on the signing pair.
-        if (($keyId === '') !== ($keySecret === '')) {
+        // Both or neither: a Key ID with no secret anywhere would break every payment.
+        if (($keyId === '' && $secret !== '')
+            || ($keyId !== '' && $secret === '' && (string) $this->settingModel->getSetting('razorpay_key_secret') === '')) {
             return redirect()->to('/settings/integrations')
                 ->with('error', 'Provide BOTH Razorpay Key ID and Key Secret to use DB credentials, or leave both blank to use the .env keys.');
         }
 
-        $map = [
-            'razorpay_key_id'         => $keyId,
-            'razorpay_key_secret'     => $keySecret,
-            'razorpay_api_base'       => trim((string) $this->request->getPost('razorpay_api_base')),
-            'razorpay_webhook_secret' => trim((string) $this->request->getPost('razorpay_webhook_secret')),
-        ];
-        foreach ($map as $k => $v) {
-            $this->settingModel->setSetting($k, $v);
+        $this->settingModel->setSetting('razorpay_key_id', $keyId);
+        $this->settingModel->setSetting('razorpay_api_base', trim((string) $this->request->getPost('razorpay_api_base')));
+        if ($keyId === '') {
+            $this->settingModel->setSetting('razorpay_key_secret', '');
+            $this->settingModel->setSetting('razorpay_webhook_secret', trim((string) $this->request->getPost('razorpay_webhook_secret')));
+        } else {
+            $this->saveSecret('razorpay_key_secret');
+            $this->saveSecret('razorpay_webhook_secret');
         }
 
         $src = ($keyId !== '') ? 'database credentials' : 'the .env credentials (DB fields cleared)';
         return redirect()->to('/settings/integrations')->with('success', 'Razorpay settings saved — now using ' . $src . '.');
+    }
+
+    /** Settings that must never appear in a page. */
+    public const SECRET_KEYS = ['whatsapp_api_token', 'sms_api_key', 'razorpay_key_secret', 'razorpay_webhook_secret',
+        'email_smtp_pass', 'email_api_key'];
+
+    /** The values with every secret blanked, plus "<key>_saved" saying whether one is stored. */
+    public static function withoutSecrets(array $values): array
+    {
+        foreach (self::SECRET_KEYS as $key) {
+            if (array_key_exists($key, $values)) {
+                $values[$key . '_saved'] = trim((string) $values[$key]) !== '';
+                $values[$key]            = '';
+            }
+        }
+
+        return $values;
+    }
+
+    /** What to store for a posted secret: null means "leave the saved value alone". */
+    public static function postedSecret(?string $typed, bool $remove): ?string
+    {
+        if ($remove) {
+            return '';
+        }
+        $typed = trim((string) $typed);
+
+        return $typed === '' ? null : $typed;
+    }
+
+    private function saveSecret(string $key): void
+    {
+        $value = self::postedSecret($this->request->getPost($key), (bool) $this->request->getPost('clear_' . $key));
+        if ($value !== null) {
+            $this->settingModel->setSetting($key, $value);
+        }
     }
 
     /**
@@ -233,6 +270,7 @@ class SettingController extends BaseController
         }
         // Default provider to SMTP for existing installs that predate this field.
         $settings['email_provider'] = $settings['email_provider'] ?: 'smtp';
+        $settings = self::withoutSecrets($settings);
 
         $data = [
             'title'    => 'Email Configuration Settings',
@@ -745,21 +783,11 @@ class SettingController extends BaseController
         // Ceiling of the default project — used for the summary label below.
         $maxRate = $maxRateOf(0);
 
-        // rank_id(s) sitting at the ceiling, collected across EVERY project's
-        // ladder: rank levels are global, so a member's `users.rank_id` may point
-        // at any project's rows and the "nobody at the top rank" alert must
-        // recognise the top level whichever ladder it was granted from.
+        // rank_id(s) sitting at the ceiling of the one global ladder, wherever its rows are.
         $topRankIds = [];
-        foreach ($db->table('projects')->select('id')->get()->getResultArray() as $prj) {
-            $prjId  = (int) $prj['id'];
-            $prjMax = $maxRateOf($prjId);
-            if ($prjMax <= 0) {
-                continue;
-            }
-            foreach ($rankModel->where('project_id', $prjId)->findAll() as $rk) {
-                if (abs((float) $rk->rank_value - $prjMax) < 0.00001) {
-                    $topRankIds[] = (int) $rk->rank_id;
-                }
+        foreach ($rankModel->where('project_id', $rankModel->canonicalProjectId())->findAll() as $rk) {
+            if (abs((float) $rk->rank_value - $maxRate) < 0.00001) {
+                $topRankIds[] = (int) $rk->rank_id;
             }
         }
         $topRankIds = array_values(array_unique($topRankIds));
@@ -1087,13 +1115,13 @@ class SettingController extends BaseController
                 'email_smtp_host'   => 'required|max_length[255]',
                 'email_smtp_port'   => 'required|integer',
                 'email_smtp_user'   => 'required|valid_email',
-                'email_smtp_pass'   => 'required',
+                'email_smtp_pass'   => (string) $this->settingModel->getSetting('email_smtp_pass') === '' ? 'required' : 'permit_empty',
                 'email_smtp_crypto' => 'required|in_list[ssl,tls]',
             ];
         } else {
             // SendGrid only needs an API key.
             $rules += [
-                'email_api_key' => 'required',
+                'email_api_key' => (string) $this->settingModel->getSetting('email_api_key') === '' ? 'required' : 'permit_empty',
             ];
         }
 
@@ -1106,6 +1134,10 @@ class SettingController extends BaseController
         // provider's saved config is preserved rather than blanked out.
         foreach ($emailKeys as $key) {
             if (!array_key_exists($key, $postData)) {
+                continue;
+            }
+            if (in_array($key, self::SECRET_KEYS, true) && trim((string) $postData[$key]) === '') {
+                $successCount++;   // blank keeps the saved secret
                 continue;
             }
             if ($this->settingModel->setSetting($key, trim((string) $postData[$key]))) {

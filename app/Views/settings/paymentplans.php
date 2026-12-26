@@ -887,7 +887,7 @@ $stageEditor = static function (array $items): string {
                                         <label>ROI multiplier</label>
                                         <input type="number" name="roi_multiplier" step="0.0001"
                                                value="<?= $t['roi_multiplier'] === null || !isset($t['roi_multiplier']) ? '' : (float) $t['roi_multiplier'] ?>">
-                                        <div class="pp-sub">Blank if ROI codes do not apply</div>
+                                        <div class="pp-sub">Blank if Discount codes do not apply</div>
                                     </div>
                                 </div>
                             </div>

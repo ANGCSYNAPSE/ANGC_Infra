@@ -127,19 +127,19 @@
 
                                                 <div class="mb-3">
                                                     <label for="name" class="form-label">Property Name</label>
-                                                    <input type="text" class="form-control" id="name" name="name" value="<?= old('bankname', $property['name'] ?? '') ?>" required maxlength="10">
+                                                    <input type="text" class="form-control" id="name" name="name" value="<?= esc(old('bankname', $property['name'] ?? '', false)) ?>" required maxlength="10">
                                                 </div>
                                                 <div class="mb-3">
                                                     <label for="location" class="form-label">Location</label>
-                                                    <input type="text" class="form-control" id="location" name="location" value="<?= old('bankbranch', $property['blocationnkbranch'] ?? '') ?>" required maxlength="20">
+                                                    <input type="text" class="form-control" id="location" name="location" value="<?= esc(old('bankbranch', $property['blocationnkbranch'] ?? '', false)) ?>" required maxlength="20">
                                                 </div>
                                                 <div class="mb-3">
                                                     <label for="area_sq_ft" class="form-label">Area in Sq Ft</label>
-                                                    <input type="text" class="form-control" id="area_sq_ft" name="area_sq_ft" value="<?= old('bankifsc', $property['area_sq_ft'] ?? '') ?>" required maxlength="5" onkeypress="return isNumberKey(event)">
+                                                    <input type="text" class="form-control" id="area_sq_ft" name="area_sq_ft" value="<?= esc(old('bankifsc', $property['area_sq_ft'] ?? '', false)) ?>" required maxlength="5" onkeypress="return isNumberKey(event)">
                                                 </div>
                                                 <div class="mb-3">
                                                     <label for="base_price_per_sq_ft" class="form-label">Base Price</label>
-                                                    <input type="text" class="form-control" id="base_price_per_sq_ft" name="base_price_per_sq_ft" value="<?= old('base_price_per_sq_ft', $property['base_price_per_sq_ft'] ?? '') ?>" required maxlength="11" onkeypress="return isNumberKey(event)">
+                                                    <input type="text" class="form-control" id="base_price_per_sq_ft" name="base_price_per_sq_ft" value="<?= esc(old('base_price_per_sq_ft', $property['base_price_per_sq_ft'] ?? '', false)) ?>" required maxlength="11" onkeypress="return isNumberKey(event)">
                                                 </div>
                                                 <input  type="hidden" class="form-control" id="status" name="status" value="available" >
                                                 <!-- <div class="mb-3">

@@ -89,6 +89,15 @@ class Cookie extends BaseConfig
      */
     public string $samesite = 'Lax';
 
+    public function __construct()
+    {
+        parent::__construct();
+        // A site served over https sends its cookies over https only.
+        if (str_starts_with(strtolower((string) config('App')->baseURL), 'https://')) {
+            $this->secure = true;
+        }
+    }
+
     /**
      * --------------------------------------------------------------------------
      * Cookie Raw

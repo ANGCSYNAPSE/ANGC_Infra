@@ -228,6 +228,47 @@ class PaymentModel extends Model
         $this->saleIdLock('RELEASE_LOCK(?)');
     }
 
+    /**
+     * The next free sale ID. The website and the mobile app both take it from here, with the lock held
+     * until the caller has inserted the row (unlockSaleIds), so no two purchases can read the same number.
+     */
+    public function nextSaleId(): string
+    {
+        if (! $this->lockSaleIds()) {
+            throw new \RuntimeException('Another purchase is being recorded. Please try again.');
+        }
+
+        $row = $this->db->table('payments')
+            ->select('sale_id')
+            ->where("sale_id REGEXP '^NG-[A-Z][0-9]{5}$'", null, false)
+            ->orderBy('sale_id', 'DESC')
+            ->limit(1)
+            ->get()->getRowArray();
+
+        if (! $row || empty($row['sale_id'])) {
+            return 'NG-A00001';
+        }
+
+        $letter  = substr($row['sale_id'], 3, 1);
+        $numeric = (int) substr($row['sale_id'], 4);
+
+        for ($i = 0; $i < 1000; $i++) {
+            if ($numeric >= 99999) {
+                $letter  = chr(ord($letter) + 1);
+                $numeric = 0;
+            }
+            $numeric++;
+            $candidate = sprintf('NG-%s%05d', $letter, $numeric);
+
+            if ($this->db->table('payments')->where('sale_id', $candidate)->countAllResults() === 0) {
+                return $candidate;
+            }
+            log_message('warning', '[nextSaleId] ' . $candidate . ' already exists — stepping past it.');
+        }
+
+        return 'NG-X' . substr((string) time(), -5);
+    }
+
     private function saleIdLock(string $call): bool
     {
         if ($this->db->DBDriver !== 'MySQLi') {
@@ -1465,28 +1506,38 @@ class PaymentModel extends Model
         //   "90 Days Plan ..."
         $plan = $this->detectPlan($firstRow);
 
+        // RERA section 13: no more than 10% before the registered agreement for sale; no deadline runs until then.
+        $agreements    = new \App\Services\SaleAgreementService($db);
+        $agreement     = $agreements->find($saleId, $userId);
+        $agreementRoom = $agreements->room($saleId, $userId);
+        $startDate     = \App\Services\SaleAgreementService::deadlineStart(
+            $firstRow['payment_date'] ?: $firstRow['created_at'], $agreement);
+        $datedRow      = ['payment_date' => $startDate] + $firstRow;
+
         // Admin-granted delayed schedule (bespoke instalments) — when present it
         // overrides the plan; its own due dates/amounts drive the widget below.
         $customSchedule = (new \App\Models\PaymentScheduleModel())->getForSale($userId, $saleId);
-        if (empty($customSchedule) && $plan === \App\Services\MilestonePlanService::CODE) {
+        if ($agreementRoom !== null) {
+            // dated instalments are made once the agreement is recorded
+        } elseif (empty($customSchedule) && $plan === \App\Services\MilestonePlanService::CODE) {
             // Built-house milestone plan: the stages after the first payment become a dated schedule
             // the first time the verified sale is read.
-            (new \App\Services\MilestonePlanService())->ensureSchedule($userId, (string) $saleId, $firstRow);
+            (new \App\Services\MilestonePlanService())->ensureSchedule($userId, (string) $saleId, $datedRow);
             $customSchedule = (new \App\Models\PaymentScheduleModel())->getForSale($userId, $saleId);
         } elseif (empty($customSchedule) && \App\Services\CustomPlanSchedule::isCustom($firstRow)) {
             // The admin's own plan: its instalments become a dated schedule the first time the verified sale is read.
-            (new \App\Services\CustomPlanSchedule())->ensure($userId, (string) $saleId, $firstRow);
+            (new \App\Services\CustomPlanSchedule())->ensure($userId, (string) $saleId, $datedRow);
             $customSchedule = (new \App\Models\PaymentScheduleModel())->getForSale($userId, $saleId);
         }
         if (!empty($customSchedule)) {
             $plan = 'delayed';
         }
 
-        // Days since the first payment was made
+        // Days since the deadlines started (the first payment, or the later agreement)
         $firstDate = $firstRow['payment_date'] ?: $firstRow['created_at'];
         $daysSinceFirst = 0;
-        if ($firstDate) {
-            $t = strtotime($firstDate);
+        if ($startDate) {
+            $t = strtotime($startDate);
             if ($t) {
                 $daysSinceFirst = (int) floor((time() - $t) / 86400);
             }
@@ -1525,7 +1576,7 @@ class PaymentModel extends Model
 
         $schedule       = [];
         $nextInstalment = null;
-        $firstTs        = strtotime($firstDate ?: 'now');
+        $firstTs        = strtotime($startDate ?: 'now');
 
         if ($plan === 'delayed' && !empty($customSchedule)) {
             // Bespoke admin-granted schedule: one row per instalment. The
@@ -1610,6 +1661,24 @@ class PaymentModel extends Model
             }
         }
 
+        // 90-day and monthly plans: an instalment is paid when the money covers it, not because "a payment" arrived.
+        // A short one (Pay with Income, a corrected amount) leaves the rest of that instalment due.
+        if (in_array($plan, ['90day', 'emi'], true) && $schedule !== []) {
+            $covered    = $totalPaidSoFar - (float) $schedule[0]['amount'];   // beyond the down payment
+            $needed     = 0.0;
+            $topupCount = 0;
+            for ($i = 1; $i < count($schedule); $i++) {
+                $needed += (float) $schedule[$i]['amount'];
+                if ($covered + 1.0 >= $needed) {
+                    $schedule[$i]['status'] = 'paid';
+                    $topupCount++;
+                } else {
+                    $schedule[$i]['status'] = 'due';
+                    $schedule[$i]['amount'] = round(min((float) $schedule[$i]['amount'], $needed - $covered), 2);
+                }
+            }
+        }
+
         // The next-due instalment is the first non-paid one in the schedule.
         foreach ($schedule as $row) {
             if (($row['status'] ?? '') === 'due') {
@@ -1630,6 +1699,11 @@ class PaymentModel extends Model
             } else {
                 $daysRemaining = 0;
             }
+        }
+
+        if ($agreementRoom !== null) {
+            $daysRemaining = $dueWithinDays;
+            $isOverdue     = false;
         }
 
         // ── TDS-residual detection ──────────────────────────────────────────
@@ -1683,6 +1757,10 @@ class PaymentModel extends Model
             'days_remaining'     => $daysRemaining,
             'is_overdue'         => $isOverdue,
             'latest_payment_id'  => (int) ($latest['id'] ?? 0),
+            // agreement_room: what may still be paid before the agreement (RERA section 13)
+            'agreement_required' => $agreementRoom !== null,
+            'agreement_room'     => $agreementRoom,
+            'agreement'          => $agreement,
             'roi_discount_total' => (float) ($firstRow['roi_discount_amount'] ?? 0),
             'coupon_total'       => (float) ($firstRow['coupon_adjusted_amount'] ?? 0),
             'rows'               => $rows,

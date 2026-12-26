@@ -65,7 +65,7 @@ window.PlanEngine = (function () {
         }
     }
 
-    // A credit note comes off today; an ROI discount does not. Under
+    // A credit note comes off today; an Code discount does not. Under
     // 'on_today' the down payment is already net of both, so subtracting the
     // note again would deduct it twice.
     function payableToday(terms, dp, coupon) {

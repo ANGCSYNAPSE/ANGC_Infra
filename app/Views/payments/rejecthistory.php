@@ -123,16 +123,16 @@
                                                                 <td class="px-4 py-2 border text-left">'.$option.'</td>
                                                                 <td class="px-4 py-2 border text-left">'.$payment['status'].'</td>
                                                                 <td class="px-4 py-2 border text-left">'.$payment['broker_investor'].'</tdh>
-                                                                <td class="px-4 py-2 border text-left">'.$payment['first_name'].' '.$payment['last_name'].'</tdh>
+                                                                <td class="px-4 py-2 border text-left">'.esc($payment['first_name']).' '.esc($payment['last_name']).'</tdh>
                                                                 <td class="px-4 py-2 border text-left">'.$payment['sold_units'].'</td>
                                                                 <td class="px-4 py-2 border text-left">'.$payment['payment_date'].'</td>
                                                                 <td class="px-4 py-2 border text-left">'.$payment['amount_billed'].'</tdh>
                                                                 <td class="px-4 py-2 border text-left">'.$payment['amount_paid'].'</td>
                                                                 <td class="px-4 py-2 border text-left">'.$payment['balance'].'</td>
-                                                                <td class="px-4 py-2 border text-left">'.$payment['payment_method'].'</td>
-                                                                <td class="px-4 py-2 border text-left">'.$payment['transaction_id'].'</td>
+                                                                <td class="px-4 py-2 border text-left">'.esc($payment['payment_method']).'</td>
+                                                                <td class="px-4 py-2 border text-left">'.esc($payment['transaction_id']).'</td>
                                                                 
-                                                                <!--td class="px-4 py-2 border text-left">'.$payment['notes'].'</td-->
+                                                                <!--td class="px-4 py-2 border text-left">'.esc($payment['notes']).'</td-->
                                                                 
                                                             </tr>';
 
@@ -342,7 +342,7 @@
                             document.getElementById('transid').innerHTML = response.response.payments.transaction_id;
                             document.getElementById('splan').innerHTML = response.response.payments.broinv;
                             document.getElementById('samt').innerHTML = response.response.payments.amount_paid;
-                            document.getElementById('paymentpic').src = '<?= site_url() ?>' + response.response.payments.payment_pic
+                            document.getElementById('paymentpic').src = response.response.payments.payment_pic_url || ('<?= site_url() ?>' + response.response.payments.payment_pic)
                         
 
                         // Create a new Bootstrap Modal instance

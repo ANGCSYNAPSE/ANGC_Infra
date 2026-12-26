@@ -574,7 +574,7 @@
         UserAdminActions.init('<?= csrf_token() ?>', '<?= csrf_hash() ?>', '<?= site_url('payments/csrf-token') ?>');
         const PROFILE_URL = "<?= site_url('profile/viewuser/') ?>";
         $('#usersTable tbody').on('click', 'tr', function (e) {
-            if ($(e.target).closest('a, button, input, label, .pp-actions').length) return;
+            if ($(e.target).closest('a, button, input, label, .pp-actions, td.dtr-control').length) return;
             const row = usersTable.row(this).data();
             if (!row) return;
             const userId = $(this).find('.edit-user-btn').data('id');
@@ -584,7 +584,7 @@
             window.location.href = url;
         });
         $('#usersTable tbody').on('auxclick', 'tr', function (e) {
-            if (e.which !== 2 || $(e.target).closest('a, button, input, label, .pp-actions').length) return;
+            if (e.which !== 2 || $(e.target).closest('a, button, input, label, .pp-actions, td.dtr-control').length) return;
             const userId = $(this).find('.edit-user-btn').data('id');
             if (userId) window.open(PROFILE_URL + userId, '_blank');
         });
@@ -622,7 +622,7 @@
 
         // Renders one selectable row in the commission-destination picker.
         function reassignRowHtml(o) {
-            const escaped = $('<div>').text(o.name).html();
+            const escaped = $('<div>').text(o.name).html().replace(/"/g, '&quot;');   // it also goes into an attribute
             return '<div class="pp-reassign-row" data-id="' + o.id + '" data-name="' + escaped + '">'
                  + '<span class="pp-reassign-dot"></span><span class="pp-reassign-name">' + escaped + '</span></div>';
         }

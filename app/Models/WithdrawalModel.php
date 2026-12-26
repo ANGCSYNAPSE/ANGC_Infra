@@ -116,7 +116,7 @@ class WithdrawalModel extends Model
     {
         $rows = $this->db->table($this->table)
             ->select('MONTH(COALESCE(serviced_at, updated_at, requested_at)) AS m, '
-                . 'SUM(CASE WHEN comments LIKE "%Part payment of%" THEN COALESCE(amount_released, 0) + COALESCE(adjusted_against_creditnote, 0) ELSE COALESCE(amount_requested, 0) END) AS amt', false)
+                . 'SUM(CASE WHEN comments LIKE "%Part payment of%" AND comments NOT LIKE "%returned to balance%" THEN COALESCE(amount_released, 0) + COALESCE(adjusted_against_creditnote, 0) ELSE COALESCE(amount_requested, 0) END) AS amt', false)
             ->where('user_id', $userId)
             ->where('status', 'completed')
             ->where('YEAR(COALESCE(serviced_at, updated_at, requested_at))', $year, false)
@@ -172,7 +172,7 @@ class WithdrawalModel extends Model
             // (cash released + credit-note adjustment + TDS withheld). Summing only
             // released + adjusted under-reported it by the TDS. Part payments keep
             // the released + adjusted figure.
-            $completedResult = $this->select('SUM(CASE WHEN comments LIKE "%Part payment of%" THEN COALESCE(amount_released, 0) + COALESCE(adjusted_against_creditnote, 0) ELSE COALESCE(amount_requested, 0) END) as total_amount', false)
+            $completedResult = $this->select('SUM(CASE WHEN comments LIKE "%Part payment of%" AND comments NOT LIKE "%returned to balance%" THEN COALESCE(amount_released, 0) + COALESCE(adjusted_against_creditnote, 0) ELSE COALESCE(amount_requested, 0) END) as total_amount', false)
                       ->where('status', 'completed')
                       ->get()
                       ->getRow();
@@ -204,7 +204,7 @@ class WithdrawalModel extends Model
                         ->get()
                         ->getRow();
             $pendingTotal = $pendingResult->amount_requested ?? 0;
-            $completedResult = $this->select('SUM(CASE WHEN comments LIKE "%Part payment of%" THEN COALESCE(amount_released, 0) + COALESCE(adjusted_against_creditnote, 0) ELSE COALESCE(amount_requested, 0) END) as total_amount', false)
+            $completedResult = $this->select('SUM(CASE WHEN comments LIKE "%Part payment of%" AND comments NOT LIKE "%returned to balance%" THEN COALESCE(amount_released, 0) + COALESCE(adjusted_against_creditnote, 0) ELSE COALESCE(amount_requested, 0) END) as total_amount', false)
                         ->where('user_id', $userId)
                         ->where('status', 'completed')
                         ->get()

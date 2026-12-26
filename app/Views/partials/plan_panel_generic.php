@@ -280,7 +280,7 @@
         const q = window.PlanEngine.quote(plan, {
             gross:           masterGross,
             qty:             masterSoldUnits,
-            roi_discount:    roiDiscount + (typeof planOff === 'function' ? planOff() : 0),   // ROI code + the plan's own % off
+            roi_discount:    roiDiscount + (typeof planOff === 'function' ? planOff() : 0),   // Discount code + the plan's own % off
             coupon_discount: couponDiscount,
             // Nothing typed yet: the first payment is the minimum (one online payment now, the rest later
             // from Pay Now), the same default as the Full Payment panel — never the whole total.
@@ -330,7 +330,7 @@
 
         let html = row('Gross Amount', inr(q.gross));
         const pOff = typeof planOff === 'function' ? planOff() : 0;
-        if (q.roi_discount - pOff > 0.004) html += row('RoI Discount', '− ' + inr(q.roi_discount - pOff), { colour: '#43a88f' });
+        if (q.roi_discount - pOff > 0.004) html += row('Code Discount', '− ' + inr(q.roi_discount - pOff), { colour: '#43a88f' });
         if (pOff > 0)              html += row('Plan Discount (' + planPctOff() + '%)', '− ' + inr(pOff), { colour: '#43a88f' });
         if (q.coupon_discount > 0) html += row('Credit Note', '− ' + inr(q.coupon_discount), { colour: '#43a88f' });
         if (q.roi_discount > 0 || q.coupon_discount > 0) html += row('Net Investment', inr(q.net_investment));

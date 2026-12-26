@@ -40,9 +40,9 @@ final class WithdrawalBankAccountTest extends CIUnitTestCase
 
     public function testTheRequestRecordsTheChosenAccount(): void
     {
-        $src = self::method(WithdrawalController::class, 'newWithdrawalRequest');
+        $this->assertStringContainsString("getPost('bank_id')", self::method(WithdrawalController::class, 'newWithdrawalRequest'));
+        $src = self::method(\App\Services\WithdrawalService::class, 'request');
 
-        $this->assertStringContainsString("getPost('bank_id')", $src);
         $this->assertStringContainsString("'bank_id'     => (int) \$bank['id_bank']", $src);
         // Snapshot text too, so an account edited or deleted later does not
         // change what an old request says.
@@ -53,7 +53,7 @@ final class WithdrawalBankAccountTest extends CIUnitTestCase
     /** Only the member's own VERIFIED accounts are acceptable. */
     public function testAnAccountThatIsNotTheMembersVerifiedOneIsRefused(): void
     {
-        $src = self::method(WithdrawalController::class, 'newWithdrawalRequest');
+        $src = self::method(\App\Services\WithdrawalService::class, 'request');
 
         $this->assertStringContainsString('verifiedAccountsFor((int) $userId)', $src);
         $this->assertStringContainsString('is not a verified account on your profile', $src);
@@ -105,8 +105,8 @@ final class WithdrawalBankAccountTest extends CIUnitTestCase
         $this->assertStringContainsString("if (\$bankId > 0)", $src);
         // A deleted account still shows what the member asked for.
         $this->assertStringContainsString("'deleted'       => true", $src);
-        // Legacy requests keep the old behaviour.
-        $this->assertStringContainsString("->where('default', '0')->first()", $src);
+        // Legacy requests fall back to the default, never to a disabled account.
+        $this->assertMatchesRegularExpression("/->where\('default', '0'\)\s*->where\('is_disabled', 0\)\s*->first\(\)/", $src);
     }
 
     // ── The modal ─────────────────────────────────────────────────────────
@@ -123,7 +123,7 @@ final class WithdrawalBankAccountTest extends CIUnitTestCase
         $this->assertStringContainsString('name="bank_id"', $modal);
         $this->assertStringContainsString('>Default<', $modal);
         $this->assertStringContainsString('✓ Verified', $modal);
-        $this->assertStringContainsString('Not verified &middot; Verify', $modal, 'unverified accounts are shown, with the way to fix them');
+        $this->assertStringContainsString('Under v', $modal, 'unverified accounts are shown, marked as awaiting verification');
         $this->assertStringContainsString("\$isVerified ? 'required' : 'disabled'", $modal, 'only a verified account can be chosen');
         // Preselect: the default if verified, else the first verified.
         $this->assertStringContainsString("if ((string) (\$b['default'] ?? '') === '0') { \$wdPreselect = (int) \$b['id_bank']; break; }", $modal);
@@ -148,24 +148,19 @@ final class WithdrawalBankAccountTest extends CIUnitTestCase
         $modal = self::modal();
 
         $this->assertStringContainsString('A verified bank account is needed for payout.', $modal);
-        // Every CTA goes to the profile's Online KYC card — where a bank account is
-        // verified and the member can see what else is missing — not the bare
-        // bank list.
-        $this->assertGreaterThanOrEqual(3, substr_count($modal, "site_url('profile') ?>#online-kyc"), 'the fix is one click away everywhere the gate appears');
+        // Every button goes to Bank Accounts, where the member adds the account and sees its verification status.
+        $this->assertGreaterThanOrEqual(3, substr_count($modal, "site_url('userbank') ?>"), 'the fix is one click away everywhere the gate appears');
         // Wording follows the actual state.
-        $this->assertStringContainsString("!\$wdHasAny ? 'Add a bank account' : 'Verify my bank account'", $modal);
+        $this->assertStringContainsString("!\$wdHasAny ? 'Add a bank account' : 'View verification status'", $modal);
     }
 
     /** The server's refusal also carries the button, for the no-JS / stale-page case. */
     public function testTheServerRefusalCarriesTheButtonToo(): void
     {
-        $modal = self::modal();
+        $view = file_get_contents(APPPATH . 'Views/layouts/user_dashboard.php');
 
-        $this->assertStringContainsString(
-            "session()->getFlashdata('error') === \\App\\Services\\KycService::GATE_BANK_MESSAGE",
-            $modal
-        );
-        $this->assertStringContainsString('Go to Online KYC', $modal);
+        $this->assertStringContainsString("session()->getFlashdata('error') === \\App\\Services\\KycService::GATE_BANK_MESSAGE", $view);
+        $this->assertStringContainsString('View bank verification status', $view);
     }
 
     public function testSubmitIsReplacedByTheBankButtonWhenThereIsNoVerifiedAccount(): void
@@ -174,7 +169,7 @@ final class WithdrawalBankAccountTest extends CIUnitTestCase
         $footer = substr($modal, strpos($modal, 'class="modal-footer'));
 
         $this->assertStringContainsString('<?php if ($wdBankOk): ?>', $footer);
-        $this->assertStringContainsString("!\$wdHasAny ? 'Add bank account' : 'Verify bank account'", $footer);
+        $this->assertStringContainsString("!\$wdHasAny ? 'Add bank account' : 'View verification status'", $footer);
     }
 
     /** The amount must update even when Submit is replaced by the bank link. */

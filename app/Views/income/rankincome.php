@@ -368,7 +368,7 @@
                                                 echo '<tr class="' . $rowClass . '" data-project-id="' . (int) ($rank->project_id ?? 0) . '">';
                                                 echo '<td><span style="font-size:.75rem;color:var(--pp-text-muted);font-family:monospace;">' . $sno++ . '</span></td>';
                                                 echo '<td>';
-                                                echo   '<span class="pp-user-name">' . htmlspecialchars($rank->first_name . ' ' . $rank->last_name) . '</span>';
+                                                echo   '<span class="pp-user-name">' . htmlspecialchars(trim(($rank->first_name ?? '') . ' ' . ($rank->last_name ?? ''))) . '</span>';
                                                 echo   '<br><span style="font-size:.75rem;color:var(--pp-text-muted);">ID #' . htmlspecialchars($rank->user_id) . '</span>';
                                                 echo '</td>';
                                                 echo '<td><span style="font-size:.82rem;color:var(--pp-text-secondary);">' . htmlspecialchars($rank->project_name ?? '—') . '</span></td>';

@@ -48,7 +48,7 @@ final class PurchaseGuardWiringTest extends CIUnitTestCase
     public function testGatewayRefusesAPlanThatIsNotOffered(): void
     {
         $src     = self::methodSource(PaymentController::class, 'initiateGatewayPayment');
-        $offered = strpos($src, "(int) \$planRow['is_active'] !== 1");
+        $offered = strpos($src, "PaymentPlanModel::offeredInSection(\$planRow, \$pKind)");
 
         $this->assertNotFalse($offered, 'initiateGatewayPayment must refuse an inactive plan.');
         $this->assertLessThan(strpos($src, "'/orders'"), $offered, 'The check must run before the Razorpay order is created.');
@@ -93,7 +93,7 @@ final class PurchaseGuardWiringTest extends CIUnitTestCase
     {
         $src = self::methodSource(PurchaseGatewayService::class, 'price');
 
-        $this->assertStringContainsString('->minimumFirstPayment($projectId, $plan, $soldUnits, $coupon_amount)', $src);
+        $this->assertStringContainsString('->minimumFirstPayment($projectId, $plan, $soldUnits, $coupon_amount, $floorKind)', $src);
         $this->assertLessThan(strpos($src, "'amount' => \$amount"), strpos($src, '->minimumFirstPayment('));
     }
 

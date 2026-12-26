@@ -82,7 +82,8 @@ final class TopupAmountTest extends CIUnitTestCase
 
         $this->assertSame(100, $this->validate($sale, 100), 'the Rs.100 floor itself');
         $this->assertSame(25000, $this->validate($sale, 25000));
-        $this->assertSame(499999, $this->validate($sale, 499999));
+        $this->assertSame(499895, $this->validate($sale, 499895), 'the most that still leaves the minimum remainder');
+        $this->assertIsString($this->validate($sale, 499999), 'would strand Rs.1 that could never be paid');
     }
 
     public function testFullPaymentTopsUpLikePartPayRatherThanDemandingTheWholeBalance(): void
@@ -201,5 +202,17 @@ final class TopupAmountTest extends CIUnitTestCase
         $sale    = self::sale('part', (float) ($overCap + 100000));
 
         $this->assertSame($overCap, $this->validate($sale, $overCap));
+    }
+
+    /** A short payment used to count as a whole instalment, and the next one could then not be paid. */
+    public function testAPartlyPaidInstalmentAsksForWhatIsLeft(): void
+    {
+        $sale = self::sale('90day', 55000.0, ['rows' => [['dp'], ['part']], 'next_instalment' => ['amount' => 25000.0],
+            'schedule' => [['status' => 'paid'], ['status' => 'due'], ['status' => 'due']]]);
+        $this->assertSame(25000, $this->validate($sale, 25000));
+        $this->assertIsString($this->validate($sale, 55000));
+
+        $last = ['schedule' => [['status' => 'paid'], ['status' => 'paid'], ['status' => 'due']], 'next_instalment' => ['amount' => 30000.0]];
+        $this->assertSame(30000, $this->validate(self::sale('90day', 30000.0, $last), 30000));
     }
 }

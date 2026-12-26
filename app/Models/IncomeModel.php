@@ -319,6 +319,32 @@ class IncomeModel extends Model
     }
 
     /**
+     * getTotalIncome() split by calendar month (Jan..Dec) of one year, same rows and filters,
+     * for the Commission tile's bar chart. Index 0 = January.
+     *
+     * @return float[] 12 amounts
+     */
+    public function monthlyCommission(?int $userId, int $year, ?int $projectId = null): array
+    {
+        $b = $this->db->table($this->table)
+            ->select('MONTH(created_at) AS m, SUM(income_amount) AS amt', false)
+            ->where('YEAR(created_at)', $year)
+            ->groupBy('MONTH(created_at)', false);
+        if ($userId !== null) {
+            $b->where('id_user', $userId);
+        }
+        if ($projectId !== null) {
+            $b->where('project_id', $projectId);
+        }
+        $out = array_fill(0, 12, 0.0);
+        foreach ($b->get()->getResultArray() as $r) {
+            $out[max(0, min(11, (int) $r['m'] - 1))] = round((float) $r['amt'], 2);
+        }
+
+        return $out;
+    }
+
+    /**
      * Get Total Commission
      */
     public function GetTotalCommission(){

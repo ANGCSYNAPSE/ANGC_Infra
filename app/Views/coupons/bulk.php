@@ -206,9 +206,10 @@
                             const item = document.createElement('button');
                             item.type = 'button';
                             item.className = 'list-group-item list-group-item-action';
-                            item.innerHTML = '<strong>' + b.name + '</strong> ' +
-                                '<span class="text-muted small">' + b.email + '</span>' +
-                                '<span class="badge bg-light text-dark float-end">' + b.ref_code + '</span>';
+                            const h = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');   // member text, not HTML
+                            item.innerHTML = '<strong>' + h(b.name) + '</strong> ' +
+                                '<span class="text-muted small">' + h(b.email) + '</span>' +
+                                '<span class="badge bg-light text-dark float-end">' + h(b.ref_code) + '</span>';
                             item.addEventListener('click', function () {
                                 brokerId.value = b.id;
                                 brokerSelName.textContent = b.name;

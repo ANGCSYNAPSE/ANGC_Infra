@@ -8,6 +8,13 @@ helper('team');
 $plainInvestor = is_plain_investor($user);
 if ($plainInvestor) { $ref = ''; }
 $typeTag = (int) ($user['is_sub_broker'] ?? 0) === 1 && ($user['broker_investor'] ?? '') === 'Investor' ? 'Sub-Broker' : ($user['broker_investor'] ?? '');
+// RERA agent number: only members who earn commission need it — brokers, sub-brokers,
+// anyone already paid (same rule as the admin RERA list).
+$reraNo   = trim((string) ($user['rera_agent_no'] ?? ''));
+$showRera = strtolower((string) ($user['broker_investor'] ?? '')) === 'broker'
+    || (int) ($user['is_sub_broker'] ?? 0) === 1
+    || (float) ($total_income ?? 0) > 0
+    || $reraNo !== '';
 /* ─────────────────────────────────────────────────────────
    State Setup — preserved exactly from original
 ───────────────────────────────────────────────────────── */
@@ -900,6 +907,19 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                         <div class="pf-stat-lbl">Member Since</div>
                     </div>
                 </div>
+                <?php if ($showRera): ?>
+                <a class="pf-stat" href="#rera-agent" onclick="pfTab('personal', document.querySelector('.pf-tab'))" style="text-decoration:none;color:inherit;">
+                    <div class="pf-stat-icon"><i class="uil uil-award"></i></div>
+                    <div>
+                        <?php if ($reraNo !== ''): ?>
+                            <div class="pf-stat-val" style="font-size:1rem;word-break:break-all;"><?= esc($reraNo) ?></div>
+                        <?php else: ?>
+                            <div class="pf-stat-val" style="font-size:1rem;color:#b23a57;">Not added</div>
+                        <?php endif; ?>
+                        <div class="pf-stat-lbl">RERA Agent No.</div>
+                    </div>
+                </a>
+                <?php endif; ?>
             </div>
 
             <?php if (session('success') || session('error')): ?>
@@ -984,6 +1004,12 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                     <?php endif; ?>
                     <?php if (session()->has('errors')): ?>
                         <div class="pf-alert al-danger"><span class="pf-alert-icon">⚠️</span><div><?= \Config\Services::validation()->listErrors() ?></div></div>
+                    <?php endif; ?>
+                    <?php if ($showRera && $reraNo === ''): ?>
+                        <div class="pf-alert al-warn" id="rera-reminder" role="status">
+                            <span class="pf-alert-icon">📋</span>
+                            <div><strong>Add your RERA agent number</strong>The law asks anyone who earns commission on a plot sale to be a RERA registered agent. <a href="#rera-agent" style="font-weight:700;color:inherit;text-decoration:underline;">Add it now</a></div>
+                        </div>
                     <?php endif; ?>
 
                     <?php if ($v == '1'): ?>
@@ -1096,6 +1122,27 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
 
                         <!-- ── MAIN FORM ── -->
                         <div>
+                            <?php if ($showRera): ?>
+                            <!-- Its own form: the profile form below is locked once the account is verified. -->
+                            <div class="pf-card" id="rera-agent">
+                                <div class="pf-card-head">
+                                    <h4 class="pf-card-title"><span class="ct-icon"><i class="uil uil-award"></i></span> RERA Agent Number</h4>
+                                </div>
+                                <div class="pf-card-body">
+                                    <form action="<?= site_url('profile/rera') ?>" method="post">
+                                        <?= csrf_field() ?>
+                                        <label class="fl" for="rera_agent_no">Registration number</label>
+                                        <div class="row g-2">
+                                            <div class="col-md-8">
+                                                <input class="fi" type="text" id="rera_agent_no" name="rera_agent_no" maxlength="60" value="<?= esc($user['rera_agent_no'] ?? '') ?>" placeholder="As printed on your certificate">
+                                            </div>
+                                            <div class="col-md-4"><button type="submit" class="btn btn-dark w-100 h-100">Save number</button></div>
+                                        </div>
+                                        <small class="text-muted d-block mt-2">The law asks anyone who earns commission on a plot sale to be a RERA registered agent.</small>
+                                    </form>
+                                </div>
+                            </div>
+                            <?php endif; ?>
                             <form action="<?= site_url('profile/update') ?>" method="post" onsubmit="return validateProfileForm(event)">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="broker_investor" value="<?= esc($user['broker_investor'] ?? 'NA') ?>">
@@ -1521,13 +1568,14 @@ body { background: var(--bg) !important; font-family: var(--font) !important; co
                                                 <div class="gst-field-lbl">PAN Document</div>
                                                 <?php if (!empty($gstRecord['company_pan_image'])): ?>
                                                     <?php $ext = strtolower(pathinfo($gstRecord['company_pan_image'], PATHINFO_EXTENSION)); ?>
+                                                    <?php $panUrl = str_starts_with($gstRecord['company_pan_image'], 'secure:') ? site_url('secure/gst-pan/' . (int) $gstRecord['id']) : esc(base_url($gstRecord['company_pan_image'])); ?>
                                                     <?php if ($ext === 'pdf'): ?>
-                                                        <a href="<?= base_url($gstRecord['company_pan_image']) ?>" target="_blank" class="btn-outline-custom" style="padding:5px 12px;font-size:.75rem;">
+                                                        <a href="<?= $panUrl ?>" target="_blank" class="btn-outline-custom" style="padding:5px 12px;font-size:.75rem;">
                                                             <i class="uil uil-file-alt"></i> View PDF
                                                         </a>
                                                     <?php else: ?>
-                                                        <a href="<?= base_url($gstRecord['company_pan_image']) ?>" target="_blank">
-                                                            <img src="<?= base_url($gstRecord['company_pan_image']) ?>" style="height:50px;border-radius:6px;border:1px solid var(--border);" alt="">
+                                                        <a href="<?= $panUrl ?>" target="_blank">
+                                                            <img src="<?= $panUrl ?>" style="height:50px;border-radius:6px;border:1px solid var(--border);" alt="">
                                                         </a>
                                                     <?php endif; ?>
                                                 <?php else: ?>
@@ -3400,6 +3448,31 @@ function cusBumpBadge(delta) {
         </div>
     </div>
 </div>
+
+<?php if ($showRera && $reraNo === ''): ?>
+<script>
+// Reminder on every profile visit until the RERA agent number is saved.
+// DOMContentLoaded, not load: a slow image must not hold the reminder back.
+document.addEventListener('DOMContentLoaded', function () {
+    var card = document.getElementById('rera-agent');
+    if (!card || typeof Swal === 'undefined' || Swal.isVisible()) return;
+    Swal.fire({
+        icon: 'info',
+        title: 'Add your RERA agent number',
+        text: 'You have not added your RERA agent number yet. The law asks anyone who earns commission on a plot sale to be a RERA registered agent.',
+        showCancelButton: true,
+        confirmButtonText: 'Add now',
+        cancelButtonText: 'Later',
+        confirmButtonColor: '#f45d3d'
+    }).then(function (r) {
+        if (!r.isConfirmed) return;
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        var input = document.getElementById('rera_agent_no');
+        if (input) setTimeout(function () { input.focus(); }, 400);
+    });
+});
+</script>
+<?php endif; ?>
 
 </body>
 </html>

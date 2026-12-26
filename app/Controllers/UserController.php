@@ -87,7 +87,7 @@ class UserController extends BaseController
         ];
 
         if (!$this->validate($rules, $messages)) {
-            return redirect()->back()->withInput()->with('validation', $this->validator);
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('errors', $this->validator->getErrors());
         }
 
         $pan    = strtoupper(trim((string) $this->request->getPost('pancard')));
@@ -171,7 +171,7 @@ class UserController extends BaseController
         ];
 
         if (!$this->validate($rules, $messages)) {
-            return redirect()->back()->withInput()->with('validation', $this->validator);
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('errors', $this->validator->getErrors());
         }
 
         $userData = [
@@ -402,7 +402,7 @@ class UserController extends BaseController
         $hasDownline = $this->userModel->where('sponsor_id', $user['ref_code'])->countAllResults() > 0;
         // The frontend (UserAdminActions.post) sends a JSON body, not a form
         // post — getPost() would never see this field.
-        $reassignToId = (int) ($this->request->getJSON(true)['reassign_to'] ?? 0);
+        $reassignToId = (int) ($this->jsonBody(true)['reassign_to'] ?? 0);
         // Default target ref_code: the archived member's OWN sponsor — the
         // long-standing behaviour, unchanged when no explicit choice is made.
         $spliceTargetRefCode = $user['sponsor_id'];
@@ -493,7 +493,7 @@ class UserController extends BaseController
         if (strtolower((string) session()->get('role_name')) !== 'admin') {
             return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Only an administrator can change account status.']);
         }
-        $status = strtolower((string) ($this->request->getJSON(true)['status'] ?? ''));
+        $status = strtolower((string) ($this->jsonBody(true)['status'] ?? ''));
         $user = $this->userModel->find($id);
         if (! $user || ! in_array($status, ['active', 'inactive'], true)) {
             return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'Invalid user or status.']);
@@ -605,7 +605,7 @@ class UserController extends BaseController
         if (strtolower((string) session()->get('role_name')) !== 'admin') {
             return $json(['status' => 'error', 'message' => 'Only an administrator can verify a member.']);
         }
-        $id = (int) ($this->request->getJSON(true)['user_id'] ?? 0);
+        $id = (int) ($this->jsonBody(true)['user_id'] ?? 0);
         $user = $id > 0 ? $this->userModel->find($id) : null;
         if (!$user || !in_array((int) $user['role_id'], self::MEMBER_ROLE_IDS, true)) {
             return $json(['status' => 'error', 'message' => 'Member not found.']);
@@ -1192,7 +1192,7 @@ class UserController extends BaseController
 
         if (!$this->validate($rules)) {
             // Return to the user list with validation errors
-            return redirect()->back()->with('validation', $this->validator);
+            return redirect()->back()->with('error', implode(' ', $this->validator->getErrors()))->with('errors', $this->validator->getErrors());
         }
 
         $userId = $this->request->getPost('user_id');
@@ -1393,9 +1393,9 @@ class UserController extends BaseController
     public function upgradeUserRank()
     {
 
-        $userId = $this->request->getPost('updId');
-        $updRank = $this->request->getPost('updrank');
-        $user = $this->userModel->find($userId);
+        $userId = (int) $this->request->getPost('updId');
+        $updRank = (int) $this->request->getPost('updrank');
+        $user = $userId > 0 && $updRank > 0 ? $this->userModel->find($userId) : null;
 
         if (!$user) {
             session()->setFlashdata('error', 'Your user profile could not be found.');
@@ -1599,7 +1599,7 @@ class UserController extends BaseController
     public function sendFirstPaymentReminderEmail()
     {
         // Get JSON data sent from the JavaScript fetch request or POST data
-        $requestData = service('request')->getJSON();
+        $requestData = $this->jsonBody();
         
         $recipientName = $requestData->name ?? $this->request->getPost('name') ?? 'User';
         $recipientEmail = $requestData->email ?? $this->request->getPost('email') ?? '';
@@ -1666,7 +1666,7 @@ class UserController extends BaseController
     public function sendProfileReminder()
     {
         // Get JSON data sent from the JavaScript fetch request or POST data
-        $requestData = service('request')->getJSON();
+        $requestData = $this->jsonBody();
         
         $recipientName = $requestData->name ?? $this->request->getPost('name') ?? 'User';
         $recipientEmail = $requestData->email ?? $this->request->getPost('email') ?? '';
@@ -1963,11 +1963,17 @@ class UserController extends BaseController
         // PAN / Aadhaar) and surface a friendly message instead of a 500.
         $movedFiles = [];
         try {
+            helper('upload');
             foreach ($uploads as $field => $file) {
                 $newName = bin2hex(random_bytes(16)) . '.' . $imageTypes[$file->getMimeType()];
-                $file->move(FCPATH . 'uploads/', $newName);
-                $movedFiles[] = FCPATH . 'uploads/' . $newName;
-                $updateData[$field] = 'uploads/' . $newName;
+                if ($field === 'picture') {   // the photo is shown across team pages
+                    $file->move(FCPATH . 'uploads/', $newName);
+                    $updateData[$field] = 'uploads/' . $newName;
+                    $movedFiles[]       = FCPATH . 'uploads/' . $newName;
+                } else {                      // identity documents stay outside the web folder
+                    $updateData[$field] = store_private_upload($file, $newName);
+                    $movedFiles[]       = private_upload_path($updateData[$field]);
+                }
             }
             // Model validation also needs the current ID when re-saving the same email.
             $this->userModel->setValidationRule('email', "required|valid_email|is_unique[users.email,id,{$id}]");
@@ -2033,5 +2039,22 @@ class UserController extends BaseController
         return $this->response
             ->setContentType('application/json')
             ->setJSON($rows);
+    }
+
+    /** Members who refer or earn commission, with their RERA agent number: the ones without it come first. */
+    public function reraAgents()
+    {
+        $db   = db_connect();
+        $rows = $db->table('users u')
+            ->select('u.id, u.first_name, u.last_name, u.email, u.mobile, u.broker_investor, u.is_sub_broker, u.rera_agent_no')
+            ->groupStart()
+                ->where('u.broker_investor', 'Broker')
+                ->orWhere('u.id IN (SELECT DISTINCT id_user FROM incomes)', null, false)
+                ->orWhere("u.rera_agent_no <>", '')
+            ->groupEnd()
+            ->orderBy("u.rera_agent_no <> ''", 'ASC', false)->orderBy('u.first_name', 'ASC')
+            ->get()->getResultArray();
+
+        return view('users/rera_agents', ['title' => 'RERA agent numbers', 'rows' => $rows]);
     }
 }

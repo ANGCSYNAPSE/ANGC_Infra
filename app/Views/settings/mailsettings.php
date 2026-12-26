@@ -181,8 +181,8 @@
                                                     <!-- SMTP Password / API Key -->
                                                     <div class="col-md-6">
                                                         <label for="email_smtp_pass" class="form-label">SMTP Password / API Key <span class="text-danger">*</span></label>
-                                                        <input type="password" class="form-control" id="email_smtp_pass" name="email_smtp_pass" 
-                                                            value="<?= set_value('email_smtp_pass', $settings['email_smtp_pass'] ?? '') ?>" required>
+                                                        <input type="password" class="form-control" id="email_smtp_pass" name="email_smtp_pass" value="" autocomplete="new-password"
+                                                            <?= ($settings['email_smtp_pass_saved'] ?? false) ? 'placeholder="Saved. Leave blank to keep it"' : 'required' ?>>
                                                         <div class="form-text">Your SMTP password. For SMTP relays this may be an API key.</div>
                                                     </div>
 
@@ -194,8 +194,8 @@
                                                     <div class="row g-3">
                                                         <div class="col-md-6">
                                                             <label for="email_api_key" class="form-label">API Key / Token <span class="text-danger">*</span></label>
-                                                            <input type="text" class="form-control" id="email_api_key" name="email_api_key"
-                                                                value="<?= set_value('email_api_key', $settings['email_api_key'] ?? '') ?>">
+                                                            <input type="password" class="form-control" id="email_api_key" name="email_api_key" value="" autocomplete="new-password"
+                                                                <?= ($settings['email_api_key_saved'] ?? false) ? 'placeholder="Saved. Leave blank to keep it"' : '' ?>>
                                                             <div class="form-text" id="api-key-hint"></div>
                                                         </div>
                                                         <div class="col-md-6">

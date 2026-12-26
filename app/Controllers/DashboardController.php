@@ -358,6 +358,8 @@ class DashboardController extends BaseController
 
         $tc = $this->incomeModel->getTotalIncome(($role === 'Admin' ? null : $userid), $projectScope);
         $totalCommission = $this->moneyFormatIndia(round($tc, 2));
+        // The same commission, month by month this year, for the Commission tile's bars.
+        $commissionMonthly = $this->incomeModel->monthlyCommission(($role === 'Admin' ? null : (int) $userid), (int) date('Y'), $projectScope);
 
         // Calculate Lifetime Sum of earnings.
         //
@@ -543,6 +545,7 @@ class DashboardController extends BaseController
             'appstatus' => $appstatus['value'] ?? 'false',
             'creditNoteVolume' => $this->moneyFormatIndia(round($creditNoteVolume, 2)),
             'totalCommission' => $totalCommission,
+            'commissionMonthly' => $commissionMonthly,
             'bankCount' => $bankCount,
             // For the withdrawal modal: which verified account to pay into
             // (default first), and whether the member has one at all.

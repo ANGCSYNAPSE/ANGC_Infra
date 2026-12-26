@@ -105,11 +105,15 @@ class NetworkController extends ResourceController
             }
 
             // Add a combined name property and an empty children array
+            // the three tree screens paste these into their HTML (text, attributes and an onerror handler)
+            foreach (['first_name', 'last_name', 'email', 'mobile', 'city', 'state', 'picture'] as $field) {
+                $u[$field] = esc((string) ($u[$field] ?? ''));
+            }
             $u['name'] = trim($u['first_name'] . ' ' . $u['last_name']);
             $u['children'] = [];
             $u['is_archived'] = !empty($u['deleted_at']);
             $u['commission_reassign_to_name'] = $u['is_archived'] && !empty($u['commission_reassign_to'])
-                ? ($reassignNames[(int) $u['commission_reassign_to']] ?? null)
+                ? esc($reassignNames[(int) $u['commission_reassign_to']] ?? null)
                 : null;
 
             // Store by ref_code because sponsor_id maps to ref_code

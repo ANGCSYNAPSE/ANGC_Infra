@@ -879,6 +879,13 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
     $pendingList = array_values(array_filter($pendingList, fn($p) => !empty($p) && (float)($p['balance'] ?? 0) > 0));
     $pendingCount = count($pendingList);
 ?>
+<?php if (! in_array((int) session()->get('verified'), [4, 8, 9, 10], true)): ?>
+    <div class="row mb-3 uds-animate uds-d1">
+        <div class="col-12">
+            <a href="<?= site_url('properties/purchase') ?>" class="btn btn-warning fw-bold px-4 py-2"><i class="fas fa-map-marked-alt me-2"></i>Buy a plot</a>
+        </div>
+    </div>
+<?php endif; ?>
 <?php if ($pendingCount > 0): ?>
     <div class="row mb-2 uds-animate uds-d1" id="upp-anchor">
         <div class="col-12">
@@ -933,6 +940,14 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
         $featureLbl  = $isPart ? 'Balance Due' : 'Next Instalment';
         $nextDueDate = $nextInst ? date('d M Y', strtotime($nextInst['due_date'])) : '';
         $nextLabel   = $nextInst['label'] ?? '';
+        // RERA section 13: nothing beyond 10% is due until the registered agreement for sale is recorded.
+        $agreementWait = !empty($pendingPurchase['agreement_required']);
+        $canPayNow     = !$agreementWait || (float) ($pendingPurchase['agreement_room'] ?? 0) >= 1;
+        if ($agreementWait) {
+            $isOverdue = $isUrgent = false;
+            $nextDueDate = '';
+            $planNote = 'Only 10% of the price can be paid until your agreement for sale is signed and registered (RERA section 13). Payment deadlines start from that day.';
+        }
     ?>
 
     <?php if ($isTdsResidual): ?>
@@ -1043,7 +1058,9 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                                 </div>
                             <?php endif; ?>
                             <div class="upp-meta-line upp-time-line">
-                                <?php if ($isOverdue): ?>
+                                <?php if ($agreementWait): ?>
+                                    <strong>Waiting for your agreement for sale.</strong>
+                                <?php elseif ($isOverdue): ?>
                                     <span class="text-danger fw-bold"><i class="fas fa-exclamation-circle me-1"></i><?= $isDelayed ? 'An instalment is past its due date — please pay now.' : 'Past the 30-day window — please pay immediately.' ?></span>
                                 <?php elseif ($isPart && $daysRemain > 0): ?>
                                     <strong><?= $daysRemain ?></strong> day<?= $daysRemain == 1 ? '' : 's' ?> remaining in the 30-day window.
@@ -1130,6 +1147,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                     </div>
                 </div>
                 <div class="upp-action">
+                    <?php if ($canPayNow): ?>
                     <a href="<?= site_url('payments/pay-now/' . urlencode($pendingPurchase['sale_id'])) ?>" class="upp-btn">
                         <svg class="upp-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -1138,7 +1156,10 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
                         </svg>
                         Submit Payment Details
                     </a>
-                    <?php if ((float) ($availableIncomeForOffset ?? 0) > 0): ?>
+                    <?php else: ?>
+                    <a href="<?= site_url('contact') ?>" class="upp-btn upp-btn-tds">Ask about your agreement</a>
+                    <?php endif; ?>
+                    <?php if ($canPayNow && (float) ($availableIncomeForOffset ?? 0) > 0): ?>
                         <button type="button" class="upp-btn upp-btn-income" data-pwi-btn="1"<?= empty($canPayWithIncome) ? ' style="display:none"' : '' ?>
                                 onclick="iaOpen('<?= esc($pendingPurchase['sale_id'], 'js') ?>', <?= (float) $balance ?>)">
                             <i class="fas fa-coins me-1"></i>Pay with Income
@@ -1319,7 +1340,7 @@ if ($__uid > 0 && strtolower((string) session()->get('broker_investor')) === 'br
         window.iaState = { sale: '', balance: 0, csrfName: '', csrfHash: '' };
         function iaNum(n) { return (Math.round((n || 0) * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
         function iaFmt(n) { return '₹' + iaNum(n); }
-        function iaEsc(s) { var d = document.createElement('div'); d.textContent = (s == null ? '' : s); return d.innerHTML; }
+        function iaEsc(s) { return String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
         function iaShowMsg(type, txt) { var m = document.getElementById('iaMsg'); if (!txt) { m.className = 'alert d-none'; m.textContent = ''; return; } m.className = 'alert alert-' + type; m.textContent = txt; }
 
         // Admin can switch "Pay with Income" on/off while the member has the
@@ -2424,8 +2445,8 @@ function uddToggleOtherBank(value) {
                     <button type="submit" form="withdrawalForm" class="btn btn-sm rounded-pill px-4 fw-semibold" id="submitBtn" disabled
                         style="background:var(--ds-blue);color:#fff;border:none;">Submit Request</button>
                     <?php else: ?>
-                    <a href="<?= site_url('profile') ?>#online-kyc" class="btn btn-sm rounded-pill px-4 fw-semibold" style="background:var(--ds-blue);color:#fff;border:none;">
-                        <?= !$wdHasAny ? 'Add bank account' : 'Verify bank account' ?> &rsaquo;
+                    <a href="<?= site_url('userbank') ?>" class="btn btn-sm rounded-pill px-4 fw-semibold" style="background:var(--ds-blue);color:#fff;border:none;">
+                        <?= !$wdHasAny ? 'Add bank account' : 'View verification status' ?> &rsaquo;
                     </a>
                     <?php endif; ?>
                 <?php endif; ?>

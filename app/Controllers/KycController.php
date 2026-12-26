@@ -175,6 +175,34 @@ class KycController extends BaseController
     //  Routes gated by permission:users:edit; role re-checked here.
     // ══════════════════════════════════════════════════════════════════════
 
+    /** POST kyc/admin/manual-identity { user_id, decision: approve|revoke, note? } — admin only (Config\Access). */
+    public function adminManualIdentity()
+    {
+        $userId = (int) $this->request->getPost('user_id');
+        $res    = (new \App\Services\KycService())->manualIdentity(
+            $userId,
+            $this->request->getPost('decision') === 'approve',
+            (int) session()->get('user_id'),
+            mb_substr(trim((string) $this->request->getPost('note')), 0, 200)
+        );
+
+        return redirect()->to('profile/viewuser/' . $userId)->with($res['success'] ? 'success' : 'error', $res['message']);
+    }
+
+    /** POST kyc/admin/manual-bank { user_id, bank_id, decision: approve|revoke } — admin only (Config\Access). */
+    public function adminManualBank()
+    {
+        $userId = (int) $this->request->getPost('user_id');
+        $res    = (new \App\Services\KycService())->manualBank(
+            (int) $this->request->getPost('bank_id'),
+            $userId,
+            $this->request->getPost('decision') === 'approve',
+            (int) session()->get('user_id')
+        );
+
+        return redirect()->to('profile/viewuser/' . $userId)->with($res['success'] ? 'success' : 'error', $res['message']);
+    }
+
     private function adminOk(): bool
     {
         return in_array((string) (session()->get('verified') ?? '0'), ['4', '8', '9', '10'], true);

@@ -134,7 +134,7 @@
                     // adjustment, not the not-yet-populated released amount.
                     $as         = (float)$x['adjusted_against_creditnote'];
                     $requested  = (float)$x['amount_requested'];
-                    $netBeforeTds = max(0, $requested - $as);
+                    $netBeforeTds = max(0, (float) ($x['payable_total'] ?? $requested) - $as);
                     // TDS u/s 194H comes from the controller (CommissionTaxService):
                     // nil unless the commission exceeds the threshold.
                     $tds        = (float) ($x['tds_amount'] ?? 0);
@@ -224,7 +224,7 @@
                                     // left of the requested sum after the CN
                                     // adjustment, not amount_released (unset until
                                     // the transfer actually happens).
-                                    $netBeforeTds = max(0, $requested - $as);
+                                    $netBeforeTds = max(0, (float) ($x['payable_total'] ?? $requested) - $as);
                                     $tds        = (float) ($x['tds_amount'] ?? 0);
                                     $tdsRate    = (float) ($x['tds_rate'] ?? 0);
                                     $net        = round($netBeforeTds - $tds, 2);
@@ -248,6 +248,7 @@
                                            data-id="<?= esc($x['id']) ?>"
                                            data-amount="<?= esc($x['net_payable']) ?>"
                                            data-total="<?= esc($x['amount_requested']) ?>"
+                                           data-gross="<?= number_format($netBeforeTds, 2, '.', '') ?>"
                                            data-released="<?= esc($x['amount_released']) ?>"
                                            data-tds="<?= number_format($tds, 2, '.', '') ?>"
                                            data-tds-rate="<?= rtrim(rtrim(number_format($tdsRate, 2, '.', ''), '0'), '.') ?>"
@@ -410,10 +411,11 @@ function showCompleteModal(element) {
     let total       = parseFloat(element.getAttribute('data-total'))    || 0;
     let tds         = parseFloat(element.getAttribute('data-tds'))      || 0;
     let adjusted    = parseFloat(element.getAttribute('data-adjusted')) || 0;
-    let netPayable  = Math.max(0, total - adjusted - tds);
+    let gross       = parseFloat(element.getAttribute('data-gross'))    || 0;   // the part only, for a part payment
+    let netPayable  = Math.max(0, gross - tds);
 
     document.getElementById('cwTotalAmount').innerText    = total.toFixed(2);
-    document.getElementById('cwReleasedAmount').innerText = Math.max(0, total - adjusted).toFixed(2);
+    document.getElementById('cwReleasedAmount').innerText = gross.toFixed(2);
     document.getElementById('cwTdsAmount').innerText      = tds.toFixed(2);
     document.getElementById('cwTdsRate').innerText        = element.getAttribute('data-tds-rate') || '0';
     document.getElementById('cwCnAmount').innerText       = parseFloat(element.getAttribute('data-cn-amount')).toFixed(2);

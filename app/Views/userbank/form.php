@@ -148,11 +148,11 @@
                                                 </div>
                                                 <div class="mb-3">
                                                     <label for="bankbranch" class="form-label">Bank Branch</label>
-                                                    <input type="text" class="form-control" id="bankbranch" name="bankbranch" value="<?= old('bankbranch', $bankAccount['bankbranch'] ?? '') ?>" required>
+                                                    <input type="text" class="form-control" id="bankbranch" name="bankbranch" value="<?= esc(old('bankbranch', $bankAccount['bankbranch'] ?? '', false)) ?>" required>
                                                 </div>
                                                 <div class="mb-3">
                                                     <label for="bankifsc" class="form-label">Bank IFSC</label>
-                                                    <input type="text" class="form-control" id="bankifsc" name="bankifsc" value="<?= old('bankifsc', $bankAccount['bankifsc'] ?? '') ?>" required>
+                                                    <input type="text" class="form-control" id="bankifsc" name="bankifsc" value="<?= esc(old('bankifsc', $bankAccount['bankifsc'] ?? '', false)) ?>" required>
                                                 </div>
                                                 <div class="mb-3">
                                                     <label for="accountname" class="form-label">Account Name</label>
@@ -161,7 +161,7 @@
                                                 </div>
                                                 <div class="mb-3">
                                                     <label for="accountnumber" class="form-label">Account Number</label>
-                                                    <input type="text" class="form-control" id="accountnumber" name="accountnumber" value="<?= old('accountnumber', $bankAccount['accountnumber'] ?? '') ?>"  onfocusout="checkName()" required>
+                                                    <input type="text" class="form-control" id="accountnumber" name="accountnumber" value="<?= esc(old('accountnumber', $bankAccount['accountnumber'] ?? '', false)) ?>"  onfocusout="checkName()" required>
                                                     <small id="nw" class="text-primary">Double Check Your Account No</small>
                                                 </div>
                                                 

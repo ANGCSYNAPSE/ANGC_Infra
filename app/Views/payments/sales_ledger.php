@@ -240,6 +240,7 @@
     <div class="content-page">
         <div class="content">
             <div class="container-fluid">
+                <?= view('layouts/_alerts') ?>
 
                 <!-- Page Header -->
                 <div class="pp-page-header">
@@ -390,7 +391,16 @@
                                     ?>
                                     <tr class="<?= $isReversed ? 'reversed-row' : '' ?>">
                                         <td><span class="pp-sno"><?= str_pad($i++, 2, '0', STR_PAD_LEFT) ?></span></td>
-                                        <td><span class="pp-doc-mono"><?= esc($sale['sale_id']) ?></span></td>
+                                        <td><span class="pp-doc-mono"><?= esc($sale['sale_id']) ?></span>
+                                            <?php $agr = $agreements[$sale['sale_id'] . '|' . $sale['id_user']] ?? null; ?>
+                                            <div style="font-size:.72rem;margin-top:3px;">
+                                                <?php if ($agr): ?>
+                                                    <a href="<?= site_url('secure/agreement/' . (int) $agr['id']) ?>" target="_blank" rel="noopener">Agreement <?= esc($agr['agreement_no']) ?></a>
+                                                <?php elseif (! $isReversed): ?>
+                                                    <span class="text-warning-emphasis">No agreement: 10% limit</span>
+                                                <?php endif; ?>
+                                            </div>
+                                        </td>
                                         <td><span style="font-size:.82rem;color:var(--pp-text-secondary);"><?= esc($sale['project_name'] ?? '—') ?></span></td>
                                         <td>
                                             <div class="pp-user-cell">
@@ -425,6 +435,14 @@
                                                         <i class="bi bi-slash-circle"></i>
                                                     </button>
                                                 <?php else: ?>
+                                                    <button type="button" class="pp-btn-action agreement-btn"
+                                                        data-sale-id="<?= esc($sale['sale_id']) ?>"
+                                                        data-user-id="<?= (int) $sale['id_user'] ?>"
+                                                        data-number="<?= esc($agr['agreement_no'] ?? '') ?>"
+                                                        data-date="<?= esc($agr['registered_on'] ?? '') ?>"
+                                                        data-bs-toggle="tooltip" title="Agreement for sale" aria-label="Agreement for sale">
+                                                        <i class="bi bi-file-earmark-check"></i>
+                                                    </button>
                                                     <button type="button" class="pp-btn-action reverse reverse-sale-btn"
                                                         data-sale-id="<?= esc($sale['sale_id']) ?>"
                                                         data-customer="<?= esc($fullName) ?>"
@@ -441,6 +459,34 @@
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+
+                    <!-- ── Agreement for sale (RERA section 13) ── -->
+                    <div class="modal fade pp-modal" id="agreementModal" tabindex="-1" aria-labelledby="agreementModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <form class="modal-content" method="post" action="<?= site_url('payments/agreement') ?>" enctype="multipart/form-data">
+                                <input type="hidden" name="sale_id" id="agr_sale_id">
+                                <input type="hidden" name="id_user" id="agr_user_id">
+                                <?= csrf_field() ?>
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="agreementModalLabel">Agreement for sale: <span id="agr_sale_label"></span></h5>
+                                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="text-muted small">Record this only after the agreement is signed <strong>and registered</strong>. It lets the buyer pay more than 10% of the price.</p>
+                                    <label class="form-label" for="agr_no">Registration number</label>
+                                    <input class="form-control mb-3" name="agreement_no" id="agr_no" maxlength="100" required>
+                                    <label class="form-label" for="agr_date">Registered on</label>
+                                    <input class="form-control mb-3" type="date" name="registered_on" id="agr_date" max="<?= date('Y-m-d') ?>" required>
+                                    <label class="form-label" for="agr_file">Copy of the agreement (PDF, JPG or PNG)</label>
+                                    <input class="form-control" type="file" name="agreement_file" id="agr_file" accept=".pdf,.jpg,.jpeg,.png">
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="pp-btn pp-btn-ghost" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-dark">Save agreement</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
 
@@ -597,6 +643,18 @@
             }
             initTooltips();
             table.on('draw', function () { initTooltips(); });
+
+            // ── Agreement for sale ──
+            $(document).on('click', '.agreement-btn', function () {
+                var d = this.dataset;
+                document.getElementById('agr_sale_id').value = d.saleId;
+                document.getElementById('agr_user_id').value = d.userId;
+                document.getElementById('agr_sale_label').textContent = d.saleId;
+                document.getElementById('agr_no').value = d.number;
+                document.getElementById('agr_date').value = d.date;
+                document.getElementById('agr_file').required = !d.number;   // a copy is needed the first time
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('agreementModal')).show();
+            });
 
             // ── Reverse Sale Modal wiring ──
             var reverseModalEl  = document.getElementById('reverseSaleModal');

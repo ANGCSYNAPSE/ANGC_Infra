@@ -573,7 +573,8 @@ class PropertyController extends BaseController
                 'khasra'   => $r['khasra_no'],
                 'size'     => \App\Models\ProjectPlotModel::billableUnits((float) $r['size_value']),
                 'area'     => (float) $r['size_value'],
-                'status'   => $r['status'],
+                // a plot the sheet marks taken (Remark: Registry / a buyer...) was sold outside the app: show it as sold / booked
+                'status'   => \App\Models\ProjectPlotModel::remarkStatus($r['remark'] ?? null) ?? $r['status'],
                 'sellable' => isset($sellable[$r['id']]),
                 // the land itself, for the picker's plot view (the sheet's remark is not sent)
                 'width'    => isset($r['width_ft']) ? (float) $r['width_ft'] : null,
@@ -1033,6 +1034,10 @@ class PropertyController extends BaseController
             'refundHistory' => $refundHistory,
             'historySig' => $this->historySignature((int) $user_id),
         ], $scope->viewData());
+        // the member's recorded agreements for sale, by sale id
+        $data['agreements'] = array_column(db_connect()->table('sale_agreements')
+            ->where('id_user', (int) session()->get('user_id'))->get()->getResultArray(), null, 'sale_id');
+
         return view('properties/purchasehistory', $data);
     }
 
@@ -1093,11 +1098,9 @@ class PropertyController extends BaseController
         }
 
         // Block if registry is already completed for this sale (any row flagged).
-        foreach ($rows as $r) {
-            if ((int) ($r['registry_status'] ?? 0) === 1) {
-                return redirect()->to('properties/purchasehistory')
-                    ->with('error', 'Registry is already completed for this sale — a refund is no longer available.');
-            }
+        if (RefundService::registryDone($rows)) {
+            return redirect()->to('properties/purchasehistory')
+                ->with('error', 'Registry is already completed for this sale — a refund is no longer available.');
         }
 
         // ── Consolidate the sale (mirror of purchasehistory grouping) ──────
@@ -1636,14 +1639,9 @@ class PropertyController extends BaseController
             if (!$this->validate($rules)) {
                 return redirect()->back()->with('error', 'The supporting documents must be a single PDF file (max 10 MB). ' . implode(' ', $this->validator->getErrors()));
             }
-            $uploadDir = FCPATH . 'uploads/refunds/'; // absolute, under the public web root
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
             if ($file->isValid() && !$file->hasMoved()) {
-                $name = $file->getRandomName();
-                $file->move($uploadDir, $name);
-                $docPath = 'uploads/refunds/' . $name; // stored relative to the web root
+                helper('upload');
+                $docPath = store_private_upload($file);   // signed refund papers stay outside the web folder
             }
         }
 
@@ -1741,16 +1739,11 @@ class PropertyController extends BaseController
             return redirect()->back()->with('error', 'Please confirm that you will courier the physical copies of all documents to the ANGC Infra head office.');
         }
 
-        $uploadDir = FCPATH . 'uploads/refunds/'; // absolute, under the public web root
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
         $file    = $this->request->getFile('refund_document');
         $docPath = $refund['request_document'] ?? null;
         if ($file && $file->isValid() && !$file->hasMoved()) {
-            $name = $file->getRandomName();
-            $file->move($uploadDir, $name);
-            $docPath = 'uploads/refunds/' . $name; // stored relative to the web root
+            helper('upload');
+            $docPath = store_private_upload($file);
         }
 
         $refundModel->update((int) $refund['id'], [
@@ -1827,8 +1820,10 @@ class PropertyController extends BaseController
             ROOTPATH . $stored,
             $stored,
         ];
-        $path = null;
-        foreach ($candidates as $c) {
+        helper('upload');
+        $private = private_upload_path((string) $refund['request_document']);
+        $path    = null;
+        foreach ($private !== null ? [$private] : $candidates as $c) {
             if (is_file($c)) { $path = $c; break; }
         }
         if ($path === null) {

@@ -129,11 +129,10 @@ class UserBankController extends BaseController
         ];
 
         if (!$this->validate($rules)) {
-            return redirect()->back()->withInput()->with('validation', $this->validator);
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('errors', $this->validator->getErrors());
         }
 
-        $postData = $this->request->getPost();
-        unset($postData['bankname_other']);
+        $postData = $this->postedBankFields();
 
         // Securely fetch and force the user's exact name to prevent HTML manipulation
         $user = $this->userModel->where('id', $userId)->first();
@@ -187,8 +186,7 @@ class UserBankController extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $postData = $this->request->getPost();
-        unset($postData['bankname_other']);
+        $postData = $this->postedBankFields();
 
         // Securely fetch and force the user's exact name
         $user = $this->userModel->where('id', $userId)->first();
@@ -217,28 +215,17 @@ class UserBankController extends BaseController
     }
 
     /**
-     * Sets a new bank account in the database. (Appears to be a duplicate/alias of default logic)
+     * Only the fields a bank form may set. Anything else posted (a record ID, an owner, a verified or
+     * disabled mark) is ignored, so a request cannot overwrite someone else's account.
      */
-    public function makedefault()
+    private function postedBankFields(): array
     {
-        $userId = session()->get('user_id');
-
-        $postData = $this->request->getPost();
-        $postData['id_user'] = $userId; // Assign the logged-in user's ID
-        $postData['default'] = '0'; // Enforce default
-        $postData['token'] = md5(uniqid(rand(), true)); // Generate required token if this inserts new
-
-        if ($this->userBankModel->save($postData)) {
-            $newBankId = $this->userBankModel->insertID();
-            
-            $this->userBankModel->setDefaultUserBank($newBankId, $userId);
-
-            $this->session->setFlashdata('success', 'Bank account added successfully.');
-            $this->activityLogModel->logActivity('Added bank account: ' . $postData['bankname'], 'userbank', $newBankId, $userId);
-        } else {
-            $this->session->setFlashdata('error', 'Failed to add bank account.');
+        $fields = [];
+        foreach (['bankbranch', 'bankifsc', 'accountnumber'] as $name) {
+            $fields[$name] = trim((string) $this->request->getPost($name));
         }
-        return redirect()->to('/userbank');
+
+        return $fields;
     }
 
     /**
@@ -305,11 +292,10 @@ class UserBankController extends BaseController
         ];
 
         if (!$this->validate($rules)) {
-            return redirect()->back()->withInput()->with('validation', $this->validator);
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('errors', $this->validator->getErrors());
         }
 
-        $postData = $this->request->getPost();
-        unset($postData['bankname_other']);
+        $postData = $this->postedBankFields();
         $postData['bankname'] = $bankName; // Resolved (dropdown or "Other")
         $postData['id_user'] = $existingBankAccount['id_user']; // Ensure user ID is not changed on update
 

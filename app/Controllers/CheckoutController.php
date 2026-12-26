@@ -43,8 +43,8 @@ class CheckoutController extends BaseController
             return redirect()->to('complete-profile');
         }
 
-        $user = $this->userModel->where('token', $token)->first();
-        if (! $user || empty($user['token_expires_at']) || strtotime($user['token_expires_at']) < time()) {
+        $user = $this->userModel->findByLinkToken($token);
+        if (! $user) {
             return redirect()->to('complete-profile')
                 ->with('error', 'That link is invalid or has expired. Enter your email below and we will send you a fresh one.');
         }
@@ -156,6 +156,10 @@ class CheckoutController extends BaseController
         $email  = trim((string) $this->request->getPost('email'));
         $generic = 'If a matching account was found, we have sent a secure link to that email address.';
 
+        if ($email !== '' && ! \App\Services\LoginThrottle::mayEmail('link', $email, $this->request->getIPAddress())) {
+            return redirect()->to('complete-profile')->with('error', \App\Services\LoginThrottle::MAIL_MESSAGE);
+        }
+
         if ($email !== '') {
             $user = $this->userModel->where('email', $email)->first();
             if ($user) {
@@ -175,7 +179,7 @@ class CheckoutController extends BaseController
         try {
             $token = bin2hex(random_bytes(32));
             $this->userModel->update($user['id'], [
-                'token'            => $token,
+                'token'            => \App\Models\UserModel::linkHash($token),
                 'token_expires_at' => date('Y-m-d H:i:s', strtotime('+7 days')),
             ]);
 
@@ -201,6 +205,7 @@ class CheckoutController extends BaseController
     {
         $role = $this->roleModel->find($user['role_id']);
 
+        $this->session->regenerate(true);
         $this->session->set([
             'user_id'         => $user['id'],
             'name'            => trim($user['first_name'] . ' ' . $user['last_name']),

@@ -106,75 +106,51 @@ class PenaltyService
     /**
      * Every sale with an open balance, with the numbers accrual needs.
      *
-     * `penalty_base` is the outstanding balance less UNPAID TDS. A sale whose
-     * whole balance is unpaid TDS comes back with a base of 0 and is skipped —
-     * which is exactly the 11 legacy rows described above.
+     * Only checked money counts (owner's rule): a payment still waiting for approval, which anyone can enter,
+     * must not lower the fee, and a booking nobody has approved yet is not charged. What is owed is the price on
+     * the first approved payment less every approved payment, the same sum the member is shown. The stored
+     * `balance` of a row is a snapshot that goes wrong when instalments are approved out of order.
      *
-     * Statuses mirror PaymentModel::getUserPendingPurchase(): 'Pending' is
-     * excluded (a gateway row not yet confirmed is not a debt), as is
-     * 'Rejected'/'Abandoned'/'Reversed'.
+     * `penalty_base` (see baseFor) takes unpaid TDS off again, and TDS already paid to the government settles
+     * its part of the price here, so TDS is never charged either way.
+     *
+     * A sale is (sale_id, id_user): live data holds sale IDs shared between members.
+     * A property sale is charged only once its agreement for sale is recorded.
      */
     public function openSales(): array
     {
-        // The outstanding balance is the one on the LATEST verified row, not
-        // MAX(balance) across the sale.
-        //
-        // Each top-up writes its own row carrying the balance AFTER that
-        // payment, so the rows descend: 519,000 then 419,000 then 394,000.
-        // MAX() therefore returns the balance from BEFORE the top-ups — the
-        // largest, oldest figure. On GSIPL-A00042 that meant charging 1% of
-        // 519,000 when the member owed 394,000, a 32% over-charge, and it
-        // disagreed with the figure the dashboard showed them.
-        //
-        // Ordering matches PaymentModel::getUserPendingPurchase() so the
-        // penalty is always charged on exactly what the member is told they owe.
         return $this->db->query(
-            "SELECT latest.sale_id,
-                    latest.id_user,
-                    latest.project_id,
-                    COALESCE(NULLIF(latest.plan,''),'part') AS plan,
-                    /* The terms the sale was made under. PenaltyService reads
-                       the window from here, so editing a plan cannot recompute
-                       charges on sales already made. NULL on rows the backfill
-                       has not reached, which fall back to WINDOW_DAYS. */
-                    latest.plan_terms,
-                    latest.balance,
-                    COALESCE(tds.unpaid_tds, 0)   AS unpaid_tds,
-                    first.first_payment_date
-               /* A sale is identified by (sale_id, id_user), NOT sale_id alone.
-                  Production carries five sale_ids shared between two to four
-                  different members, and matching on sale_id by itself made this
-                  query cross them: the latest row could belong to one member
-                  while the balance being charged belonged to another, with a
-                  third member's unpaid TDS subtracted from the base and a
-                  fourth's first payment setting the due date.
-
-                  Penalties are money. Every join and grouping below therefore
-                  carries id_user alongside sale_id. */
+            "SELECT f.sale_id,
+                    f.id_user,
+                    f.project_id,
+                    COALESCE(NULLIF(f.plan,''),'part') AS plan,
+                    /* the terms the sale was made under, so editing a plan cannot move old deadlines */
+                    f.plan_terms,
+                    f.amount_billed - t.paid - t.paid_tds AS balance,
+                    t.unpaid_tds,
+                    /* deadlines start with the agreement when that is later (RERA section 13) */
+                    CASE WHEN a.created_at > t.first_payment_date THEN a.created_at
+                         ELSE t.first_payment_date END AS first_payment_date
                FROM (
-                    SELECT p.* FROM payments p
-                     WHERE p.id = (
-                           SELECT p2.id FROM payments p2
-                            WHERE p2.sale_id = p.sale_id
-                              AND p2.id_user = p.id_user
-                              AND p2.status IN ('New','AVerified','Part','Approved')
-                            ORDER BY p2.payment_date DESC, p2.id DESC
-                            LIMIT 1)
-               ) AS latest
-               LEFT JOIN (
                     SELECT sale_id, id_user,
-                           SUM(CASE WHEN tds_status <> 'Paid' THEN tds_amount ELSE 0 END) AS unpaid_tds
+                           SUM(amount_paid) AS paid,
+                           SUM(CASE WHEN tds_status = 'Paid' THEN tds_amount ELSE 0 END) AS paid_tds,
+                           SUM(CASE WHEN COALESCE(tds_status,'') <> 'Paid' THEN tds_amount ELSE 0 END) AS unpaid_tds,
+                           MIN(payment_date) AS first_payment_date
                       FROM payments
-                     WHERE status IN ('New','AVerified','Part','Approved')
+                     WHERE status IN ('Part','Approved')
                      GROUP BY sale_id, id_user
-               ) AS tds ON tds.sale_id = latest.sale_id AND tds.id_user = latest.id_user
-               LEFT JOIN (
-                    SELECT sale_id, id_user, MIN(payment_date) AS first_payment_date
-                      FROM payments
-                     WHERE status IN ('New','AVerified','Part','Approved')
-                     GROUP BY sale_id, id_user
-               ) AS first ON first.sale_id = latest.sale_id AND first.id_user = latest.id_user
-              WHERE latest.balance > 0"
+               ) AS t
+               JOIN payments f ON f.id = (
+                    SELECT p.id FROM payments p
+                     WHERE p.sale_id = t.sale_id AND p.id_user = t.id_user AND p.status IN ('Part','Approved')
+                     ORDER BY p.payment_date ASC, p.id ASC
+                     LIMIT 1)
+               LEFT JOIN sale_agreements a ON a.sale_id = t.sale_id AND a.id_user = t.id_user
+              WHERE f.amount_billed - t.paid - t.paid_tds > 0
+                /* a property sale is not charged while its balance cannot be paid, i.e. before the agreement */
+                AND (a.id IS NOT NULL OR NOT EXISTS (
+                     SELECT 1 FROM payments u WHERE u.sale_id = t.sale_id AND u.id_user = t.id_user AND u.sold_units > 0))"
         )->getResultArray();
     }
 

@@ -16,6 +16,11 @@ RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^(.*)$ https://angcinfra.com/$1 [L,R=301]
 RewriteCond %{HTTP_HOST} ^www\.angcinfra\.com$ [NC]
 RewriteRule ^(.*)$ https://angcinfra.com/$1 [L,R=301]
+# the test site is https only too
+RewriteCond %{HTTP_HOST} ^test\.angcinfra\.com$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://test.angcinfra.com/$1 [L,R=301]
 
 # Website folders get their final slash: /about -> /about/. They are matched by name so this does not depend on
 # the server's folder paths. shortcut: a new website page folder must be added to both lines below.

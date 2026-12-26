@@ -73,14 +73,11 @@ $routes->group('', function($routes) {
 $routes->group('admin', ['filter' => ['auth', 'permission:admin:view']], function($routes) {
     // $routes->get('updateranks', 'AdminController::updateRanksView', ['filter' => 'permission:admin:view']);     // DISABLED — Ranks & Rewards updates hidden for now (direct URL now 404s)
     $routes->get('generateteamtotal', 'AdminController::generateTeamTotal', ['filter' => 'permission:admin:view']);
-    $routes->get('generateuserteamtotal/(:segment)', 'NetworkController::generateUserTeamTotal/$1', ['filter' => ['auth', 'permission:admin:view']]);
-    $routes->get('backup', 'AdminController::backup');
-    $routes->get('credit-notes', 'CreditNoteController::index'); // List all notes
-    $routes->get('credit-notes/new', 'CreditNoteController::new', ['filter' => 'permission:credit_note:create']);
-    $routes->post('credit-notes/create', 'CreditNoteController::create', ['filter' => 'permission:credit_note:create']);
     // $routes->post('genlti', 'AdminController::distributeLifetimeIncome', ['filter' => 'permission:admin:view']); // DISABLED — lifetime income generation stopped
     // Admin-facing (session-authenticated; controller also verifies role=admin)
     $routes->get( 'notifications',           'NotificationController::adminIndex');
+    // Move documents that older code saved in the web folder into private storage
+    $routes->post('secure-old-files', 'PrivateFilesController::move');
     // Website enquiries (controller also verifies role=admin)
     $routes->get( 'enquiries',               'EnquiryController::index');
     $routes->post('enquiries/status/(:num)', 'EnquiryController::status/$1');
@@ -120,6 +117,7 @@ $routes->get('network/view/(:segment)', 'NetworkController::viewTree/$1', ['filt
 // User Management Routes (requires specific permissions for 'users' module)
 $routes->group('users', ['filter' => ['auth', 'permission:users:view']], function($routes) {
     $routes->get('/', 'UserController::index'); // Requires users:view
+    $routes->get('rera-agents', 'UserController::reraAgents');
     $routes->get('create', 'UserController::create', ['filter' => 'permission:users:create']); // Requires users:create
     $routes->post('store', 'UserController::store', ['filter' => 'permission:users:create']); // Requires users:create
     $routes->get('edit/(:num)', 'UserController::edit/$1', ['filter' => 'permission:users:edit']); // Requires users:edit
@@ -181,10 +179,12 @@ $routes->get('users/searchActive', 'UserController::searchActive', ['filter' => 
 $routes->group('secure', function($routes) {
     $routes->get('doc/(:num)/(:segment)', 'SecureFileController::doc/$1/$2');
     $routes->get('receipt/(:num)',        'SecureFileController::receipt/$1');
+    $routes->get('addon-doc/(:num)/(:segment)', 'SecureFileController::addonDoc/$1/$2');
     $routes->get('payment-receipt/(:num)', 'SecureFileController::paymentReceipt/$1');
     $routes->get('payment-invoice/(:num)', 'SecureFileController::paymentInvoice/$1');
     $routes->get('payment-doc/(:num)/(:segment)', 'SecureFileController::paymentDocument/$1/$2');
     $routes->get('gst-pan/(:num)',        'SecureFileController::gstPan/$1');
+    $routes->get('agreement/(:num)',      'SecureFileController::agreement/$1');
 });
 
 // User Profile Management (requires specific permissions for 'profile' module)
@@ -192,6 +192,7 @@ $routes->group('profile', ['filter' => ['auth', 'permission:profile:view']], fun
     $routes->get('/', 'ProfileController::index'); // Requires profile:view
     $routes->put('update', 'ProfileController::update', ['filter' => 'permission:profile:edit']); // Requires profile:edit
     $routes->post('update', 'ProfileController::update', ['filter' => 'permission:profile:edit']); // Requires profile:edit
+    $routes->post('rera', 'ProfileController::saveReraNumber', ['filter' => 'permission:profile:edit']);
     $routes->post('aadharfupload', 'ProfileController::aadharfupload', ['filter' => 'permission:profile:edit']); // Requires profile:edit
     $routes->post('aadharbupload', 'ProfileController::aadharbupload', ['filter' => 'permission:profile:edit']); // Requires profile:edit
     $routes->post('panupload', 'ProfileController::panupload', ['filter' => 'permission:profile:edit']); // Requires profile:edit
@@ -202,7 +203,6 @@ $routes->group('profile', ['filter' => ['auth', 'permission:profile:view']], fun
     $routes->post('markverifier', 'ProfileController::markVerifier', ['filter' => 'permission:profile:edit']); // Requires profile:edit
     $routes->post('markaccounts', 'ProfileController::markAccountsUser', ['filter' => 'permission:profile:edit']); // Requires profile:edit
     $routes->post('bkluser', 'ProfileController::blackListUser', ['filter' => 'permission:profile:edit']); // Requires profile:edit
-    $routes->post('updusrrank', 'ProfileController::upgradeUserRank', ['filter' => 'permission:profile:edit']); // Requires profile:edit
     $routes->post('userSubmitVerify', 'ProfileController::userSubmitVerify', ['filter' => 'permission:profile:edit']); // Requires profile:edit
     $routes->get('verify/(:num)', 'ProfileController::verify/$1'); // Requires profile:view
     $routes->get('viewuser/(:num)', 'ProfileController::viewuser/$1'); // Requires profile:view
@@ -262,7 +262,6 @@ $routes->group('ranks', ['filter' => ['auth', 'permission:ranks:view']], functio
     $routes->get('edit/(:num)', 'RankController::edit/$1', ['filter' => 'permission:ranks:edit']);
     $routes->put('update/(:num)', 'RankController::update/$1', ['filter' => 'permission:ranks:edit']);
     // $routes->delete('delete/(:num)', 'RankController::delete/$1', ['filter' => 'permission:ranks:delete']);
-    $routes->get('rankandrewards', 'RankController::rankandrewards', ['filter' => 'permission:ranks:view']);
     $routes->get('ranksupdate', 'RankController::runAutoUpgrade', ['filter' => 'permission:ranks:view']);
 });
 
@@ -285,10 +284,6 @@ $routes->group('projectranks', ['filter' => ['auth', 'permission:project_ranks:v
 
 // Project Registry Management 
 $routes->group('registry', ['filter' => ['auth', 'permission:registry:view']], function($routes) {
-    $routes->get('upload', 'PropertiesController::create', ['filter' => 'permission:registry:create']);
-    $routes->post('registryslot', 'PropertiesController::store', ['filter' => 'permission:registry:create']);
-    $routes->post('registrydoc', 'PropertiesController::registryDoc', ['filter' => 'permission:registry:create']);
-    $routes->get('download-pdf', 'RegistryController::downloadPdf');
 });
 
 // --- Application Settings Management Routes ---
@@ -353,7 +348,6 @@ $routes->group('properties', ['filter' => ['auth', 'permission:property-manage:v
     $routes->get('plotgrid/(:num)', 'PropertyController::getPlotGrid/$1');         // block-by-block layout popup (projects without a map)
     $routes->get('plotmap/(:num)', 'PropertyController::getPlotMap/$1');           // MAP step 2: buyer's layout-map picker
     $routes->get('purchase', 'PropertyController::purchaseProperty'); // Requires Properties:view
-    $routes->get('listbyuser/(:num)', 'PropertyController::listByUser/$1'); // Requires Properties:view
     $routes->post('update/(:num)', 'PropertyController::update/$1', ['filter' => 'permission:property-manage:edit']);
     $routes->get('purchasehistory', 'PropertyController::purchaseHistory', ['filter' => 'permission:property-manage:view']);
     // Broker holds: keep a plot for 48 hours, see / release them (brokers only, checked in the controller)
@@ -370,7 +364,6 @@ $routes->group('properties', ['filter' => ['auth', 'permission:property-manage:v
     $routes->get('userpurchasehistory/(:num)', 'PropertyController::userPurchaseHistory/$1', ['filter' => 'permission:property-manage:view']);
     $routes->match(['GET', 'POST'], 'registryprocess', 'PropertyController::registryProcess', ['filter' => 'permission:property-manage:view']);
     $routes->get('registryprocess/(:num)/(:num)', 'PropertyController::registryProcess/$1/$2', ['filter' => 'permission:property-manage:view']);
-    $routes->get('agreementprocess', 'PropertyController::agreementProcess', ['filter' => 'permission:property-manage:view']);    
     $routes->get('soldlist', 'PropertyController::SoldPropertyList', ['filter' => 'permission:property-manage:view']);
     $routes->get('sale-commissions/(:any)', 'PropertyController::saleCommissions/$1', ['filter' => 'permission:property-manage:view']);
     $routes->post('execute-refund', 'PropertyController::executeRefund', ['filter' => 'permission:property-manage:view']);
@@ -380,9 +373,6 @@ $routes->group('properties', ['filter' => ['auth', 'permission:property-manage:v
     $routes->post('refunds/mark-paid', 'RefundController::markPaid', ['filter' => 'permission:property-manage:view']);
     $routes->post('refunds/reject', 'RefundController::reject', ['filter' => 'permission:property-manage:view']);
     $routes->get('uploadregistryForm', 'PropertyController::uploadRegistryForm', ['filter' => 'permission:property-manage:view']);
-    $routes->get('uploadregistry', 'PropertyController::uploadRegistry', ['filter' => 'permission:property-manage:Update']);
-    $routes->get('setregistryslots', 'PropertyController::setRegistrySlot', ['filter' => 'permission:property-manage:view']);
-    $routes->post('registryslot', 'PropertyController::registrySlot', ['filter' => 'permission:property-manage:create']);
     // $routes->match(['GET', 'POST'], 'registryprocess', 'PropertyController::registryProcess');
     // $routes->get('registryprocess/(:num)/(:num)', 'PropertyController::registryProcess/$1/$2');
     $routes->get('approved-bookings', 'RegistryController::approvedBookings');
@@ -454,6 +444,7 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api', 'filter' => 'cor
     $routes->post('payments/coupon/validate', 'PaymentController::couponValidate',  ['filter' => 'apiauth']);
     // Razorpay top-up checkout (instalment payments against an existing sale)
     $routes->post('payments/gateway/topup/order',      'PaymentController::topupOrder',     ['filter' => 'apiauth']);
+    $routes->post('payments/topup/manual',             'PaymentController::topupManual',    ['filter' => 'apiauth']);
     $routes->post('payments/gateway/topup/confirm',    'PaymentController::topupConfirm',   ['filter' => 'apiauth']);
     // Razorpay initial-purchase checkout (new units / broker registration)
     $routes->post('payments/gateway/purchase/order',   'PaymentController::purchaseOrder',  ['filter' => 'apiauth']);
@@ -493,7 +484,6 @@ $routes->group('registry', function($routes) {
 
     // 2. PREVIOUS NAVIGATION ROUTE: Handles /registry/calendar/prev/2025/11
     $routes->get('calendar/prev/(:num)/(:num)', 'RegistryController::previousMonthCalendar/$1/$2');
-    $routes->get('approveslots', 'RegistryController::approveSlots');
 
     // 3. NEXT NAVIGATION ROUTE: Handles /registry/calendar/next/2025/11
     $routes->get('calendar/next/(:num)/(:num)', 'RegistryController::nextMonthCalendar/$1/$2');
@@ -542,15 +532,10 @@ $routes->post('payments/gateway-webhook', 'PaymentController::gatewayWebhook');
 
 // --- Payments CRUD Routes ---
 $routes->group('payments', ['filter' => ['auth', 'permission:payment-manage:view']], function($routes) {
-    $routes->get('(:num)', 'PaymentController::index/$1'); // List payments for a specific sale
-    $routes->get('create/(:num)', 'PaymentController::create/$1', ['filter' => 'permission:payment-manage:create']); // Add a payment for a specific sale
-    $routes->post('store', 'PaymentController::store', ['filter' => 'permission:payment-manage:create']);
     $routes->post('createpayment', 'PaymentController::createPayment', ['filter' => 'permission:payment-manage:create']); 
     $routes->post('applydisc', 'PaymentController::applyDiscount', ['filter' => 'permission:payment-manage:create']); 
-    $routes->get('delete/(:num)', 'PaymentController::delete/$1', ['filter' => 'permission:payment-manage:delete']);
     $routes->get('acknowledge', 'PaymentController::acknowlegdeSale', ['filter' => 'permission:payment-manage:view']);
     $routes->get('my', 'PaymentController::memberPayments', ['filter' => 'permission:payment-manage:view']);
-    $routes->get('getdetails/(:num)', 'PaymentController::getDetails/$1', ['filter' => 'permission:payment-manage:view']);
     $routes->match(['GET', 'POST'], 'paynow', 'PaymentController::payNow', ['filter' => 'permission:payment-manage:view']);
     // Pay Now flow (top-up payments against an existing sale_id with pending balance)
     $routes->get ('pay-now/(:any)',     'PaymentController::payNow/$1',     ['filter' => 'permission:payment-manage:view']);
@@ -576,12 +561,12 @@ $routes->group('payments', ['filter' => ['auth', 'permission:payment-manage:view
     $routes->get('bankconfirm', 'PaymentController::paymentBankConfirm', ['filter' => 'permission:payment-manage:view']);
     $routes->get('receivedhistory', 'PaymentController::paymentReceivedHistory', ['filter' => 'permission:payment-manage:view']);
     $routes->get('salesledger', 'PaymentController::salesLedger', ['filter' => 'permission:payment-manage:view']);
+    $routes->post('agreement', 'PaymentController::recordAgreement', ['filter' => 'permission:payment-manage:create']);
     $routes->post('reverseSale/(:segment)', 'PaymentController::reverseSale/$1', ['filter' => 'permission:payment-manage:delete']);
     $routes->get('rejecthistory', 'PaymentController::paymentRejectHistory', ['filter' => 'permission:payment-manage:view']);
     $routes->post('reopen-for-review', 'PaymentController::reopenPaymentForReview', ['filter' => 'permission:payment-manage:create']);
     $routes->get('sent', 'PaymentController::paymentSent', ['filter' => 'permission:payment-manage:view']);
     $routes->get('senthistory', 'PaymentController::paymentSentHistory', ['filter' => 'permission:payment-manage:view']);
-    $routes->get('approve', 'PaymentController::approvePayment', ['filter' => 'permission:payment-manage:view']);
     $routes->get('history', 'PaymentController::paymentHistory', ['filter' => 'permission:payment-manage:view']);
     // Stage A — verify payment details only (New -> AVerified). No money/units move.
     $routes->post('markdetailsverified', 'PaymentController::markDetailsVerified', ['filter' => 'permission:payment-manage:create']);
@@ -593,7 +578,6 @@ $routes->group('payments', ['filter' => ['auth', 'permission:payment-manage:view
     // controller to Accounts (B) / Admin — the stage that confirms the bank.
     $routes->post('correctamount', 'PaymentController::correctReceivedAmount', ['filter' => 'permission:payment-manage:create']);
     $routes->get('creditnotes', 'PaymentController::creaditNotes', ['filter' => 'permission:payment-manage:view']);
-    $routes->post('createnewcreditnote', 'PaymentController::createNewCN', ['filter' => 'permission:payment-manage:create']);
     $routes->get('getincomes/(:num)', 'PaymentController::getIncomes/$1');
     $routes->post('markTdsPaid', 'PaymentController::markTdsPaid');
     $routes->post('sendRejectionReminder/(:num)', 'PaymentController::sendRejectionReminder/$1');
@@ -609,7 +593,6 @@ $routes->group('payments', ['filter' => ['auth', 'permission:payment-manage:view
     $routes->post('roi-codes/toggle',        'PaymentController::roiCodesToggle',    ['filter' => 'permission:roi-manage:view']);
     $routes->post('initiate-gateway',  'PaymentController::initiateGatewayPayment');
     $routes->post('gateway-callback',  'PaymentController::gatewayCallback');
-    $routes->get('gateway-return',    'PaymentController::gatewayReturn');
     $routes->post('savetdschallan',    'PaymentController::saveTdsChallan');
     $routes->get('gettdsdetails/(:num)',    'PaymentController::getTdsDetails/$1');
     $routes->post('verifytds',    'PaymentController::verifyTds');
@@ -632,7 +615,7 @@ $routes->group('payments', ['filter' => ['auth', 'permission:payment-manage:view
 // "user closed the tab without paying" case the modal dismiss can't.
 $routes->get('cron/payments/abandonStale', 'PaymentController::cronAbandonStale');
 
-// RoI Code CRUD (admin panel)
+// Discount Code CRUD (admin panel)
 // $routes->group('roi-codes', ['filter' => ['auth', 'permission:roi-manage:view']], function($routes) {
 //     $routes->get ('/',               'PaymentController::roiCodesList');
 //     $routes->get ('new',           'PaymentController::roiCodesNew');
@@ -647,8 +630,8 @@ $routes->get('cron/payments/abandonStale', 'PaymentController::cronAbandonStale'
 $routes->group('team', ['filter' => ['auth', 'network', 'permission:team-manage:view']], function($routes) {
     $routes->get('direct', 'TeamController::index'); 
     $routes->post('make-sub-broker', 'TeamController::makeSubBroker'); // broker (with the admin's permission) promotes a direct investor
-    $routes->get('leaderboard', 'TeamController::myLeaderBoard', ['filter' => 'permission:team-manage:view']);
     $routes->get('unpaid', 'TeamController::myUnPaid', ['filter' => 'permission:team-manage:view']);
+    $routes->get('leaderboard', 'TeamController::myLeaderBoard', ['filter' => 'permission:team-manage:view']);
     // Add this in app/Config/Routes.php
     // $routes->get('api/network/tree/(:segment)', 'NetworkController::getTree/$1', ['filter' => ['auth', 'permission:team-manage:view']]);
     $routes->get('teamtree', 'TeamController::viewTree', ['filter' => ['auth', 'permission:team-manage:view']]);
@@ -734,6 +717,8 @@ $routes->group('kyc', ['filter' => 'auth'], function($routes) {
     $routes->post('admin/aadhaar/verify', 'KycController::adminAadhaarVerify',  ['filter' => 'permission:users:edit']);
     $routes->post('admin/bank',           'KycController::adminBank',           ['filter' => 'permission:users:edit']);
     $routes->post('admin/gst',            'KycController::adminGst',            ['filter' => 'permission:users:edit']);
+    $routes->post('admin/manual-identity', 'KycController::adminManualIdentity', ['filter' => 'permission:users:edit']);
+    $routes->post('admin/manual-bank',     'KycController::adminManualBank',     ['filter' => 'permission:users:edit']);
 });
 
 // Broker-delegated Rank Upgrades — a user granted can_upgrade_rank promotes
@@ -766,8 +751,6 @@ $routes->group('withdrawals', ['filter' => ['auth', 'network', 'permission:withd
     $routes->get('newWithdrawalRequest', 'WithdrawalController::newWithdrawalRequest'); // In case it's accessed via URL directly
 
     // Other supporting routes for the controller
-    $routes->match(['GET', 'POST'], 'withdrawals/edit/(:num)', 'WithdrawalController::edit/$1');
-    $routes->get('ma/(:num)', 'WithdrawalController::ma/$1');
     $routes->get('getDetails/(:num)', 'WithdrawalController::getDetails/$1');
     $routes->post('processRequest/(:num)', 'WithdrawalController::processRequest/$1');
     $routes->post('completeWithdrawal/(:num)', 'WithdrawalController::completeWithdrawal/$1');
@@ -892,13 +875,9 @@ $routes->group('banners', ['filter' => ['auth', 'permission:banner-manage:view']
 });
 
 // System Settings (requires specific permissions for 'settings' module)
+
+// Company settings: address, bank accounts buyers pay into, refund form and tax (admin only: Config\Access)
 $routes->group('settings', ['filter' => ['auth', 'permission:userbank:view']], function($routes) {
-    $routes->get('/', 'SettingsController::index'); // Requires userbank:view
-    $routes->get('setemail', 'SettingsController::setEmail', ['filter' => 'permission:settings:create']); 
-    $routes->post('storeemail', 'SettingsController::storeEmail', ['filter' => 'permission:settings:create']); 
-    $routes->put('setmode', 'SettingsController::setMaintenance', ['filter' => 'permission:settings:edit']); //Manage Maintenance Mode
-    $routes->get('edit/(:num)', 'SettingsController::edit/$1', ['filter' => 'permission:settings:edit']); 
-    $routes->put('update/(:num)', 'SettingsController::update/$1', ['filter' => 'permission:settings:edit']); 
     $routes->post('update-tax', 'SettingController::updateTaxSettings');
     $routes->get('companysettings', 'CompanySettingController::index');
     $routes->post('companysettings/update', 'CompanySettingController::updateGeneral');
@@ -938,22 +917,10 @@ $routes->group('activity-logs', ['filter' => ['auth', 'permission:activity_logs:
 
 
 // --- New Routes for DataTables Server-Side Processing ---
-$routes->group('datatables', function($routes) {
-    // Route to show the DataTables page
-    $routes->get('/', 'DataTablesController::index');
-    // Route for the AJAX call to get the data
-    $routes->post('records', 'DataTablesController::getRecords');
-});
 
 
 
 // --- Sales CRUD Routes ---
-$routes->group('sales', ['filter' => ['auth', 'permission:sale-manage:view']], function($routes) {
-    $routes->get('/', 'SaleController::index');
-    $routes->get('create', 'SaleController::create', ['filter' => 'permission:sale-manage:create']);
-    $routes->post('store', 'SaleController::store', ['filter' => 'permission:sale-manage:create']);
-    $routes->get('delete/(:num)', 'SaleController::delete/$1', ['filter' => 'permission:sale-manage:delete']);
-});
 
 
 $routes->get('a/(:segment)', 'ProfileController::redirectTyped/a/$1');

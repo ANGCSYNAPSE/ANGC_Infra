@@ -20,7 +20,7 @@ class WithdrawalController extends BaseController
      * change since both the controller's guard and any view-side
      * indicator read from countWithdrawalsThisMonth().
      */
-    private const MAX_WITHDRAWALS_PER_MONTH = 2;
+    private const MAX_WITHDRAWALS_PER_MONTH = \App\Services\WithdrawalService::MAX_PER_MONTH;
 
     /**
      * @var WithdrawalModel
@@ -122,7 +122,8 @@ class WithdrawalController extends BaseController
             $w['total_cn_adjusted'] = $couponStats ? (float)$couponStats['coupon_adjusted_amount'] : 0;
 
             // Same engine as the invoice, so popup, table and PDF always agree.
-            $requested = (float) $w['amount_requested'];
+            $requested = \App\Services\WithdrawalService::payableTotal($w);   // an open part payment pays only the part
+            $w['payable_total'] = $requested;
             $base      = max(0.0, $requested - (float) ($w['adjusted_against_creditnote'] ?? 0));
             $tax       = $taxService->computeForUser($base, (int) $w['user_id'], $requested);
             $w['tds_amount'] = $tax['tds_amount'];
@@ -213,7 +214,8 @@ class WithdrawalController extends BaseController
         // approval popup, so the history, the PDF and the queue always agree.
         $taxService = new \App\Services\CommissionTaxService();
         foreach ($withdrawals as &$w) {
-            $requested = (float) $w['amount_requested'];
+            $requested = \App\Services\WithdrawalService::payableTotal($w);   // an open part payment pays only the part
+            $w['payable_total'] = $requested;
             $base      = max(0.0, $requested - (float) ($w['adjusted_against_creditnote'] ?? 0));
             $tax       = $taxService->computeForUser($base, (int) $w['user_id'], $requested);
             $w['tds_amount']    = $tax['tds_amount'];
@@ -243,306 +245,38 @@ class WithdrawalController extends BaseController
         return (int) ($withdrawal['user_id'] ?? 0) === (int) session()->get('user_id');
     }
 
-    /**
-     * Handles the creation of a new withdrawal request.
-     */
+    /** The dashboard's withdrawal form. Every rule lives in WithdrawalService, shared with the mobile app. */
     public function newWithdrawalRequest()
     {
-        $userId = $this->session->get('user_id');
-
-        // Fetch available incomes
-        $availableIncomes = $this->incomeModel->where('id_user', $userId)
-                                              ->where('status', 'available')
-                                              ->orderBy('created_at', 'ASC')
-                                              ->findAll();
-
-        // Enforce the hard minimum of 500
-        $minAmount = 500.00; 
-        $maxAmount = 0.00;
-        
-        if (!empty($availableIncomes)) {
-            $maxAmount = array_sum(array_column($availableIncomes, 'income_amount'));
+        if (!$this->request->is('post')) {
+            return redirect()->to('/dashboard');
+        }
+        $userId = (int) $this->session->get('user_id');
+        $amount = $this->request->getPost('withdrawalAmount');
+        if (!is_numeric($amount)) {
+            return redirect()->back()->withInput()->with('error', 'Enter the amount to withdraw.');
         }
 
-        // Release any refund holds whose signed documents were never uploaded in
-        // time, so a lapsed request doesn't keep this user's commission frozen.
-        (new \App\Services\RefundService())->releaseExpiredLocks();
-
-        // Commission under lien — a provisional lock while a refund request is
-        // under review, or a real post-refund lien — is NOT withdrawable.
-        $lienBalance = (float) ($this->userModel->find($userId)['commission_lien_balance'] ?? 0);
-        if ($lienBalance > 0) {
-            $maxAmount = max(0, $maxAmount - $lienBalance);
+        $res = (new \App\Services\WithdrawalService())->request(
+            $userId,
+            (float) $amount,
+            (int) $this->request->getPost('bank_id'),
+            trim((string) $this->request->getPost('withdrawalReason'))
+        );
+        if (!$res['ok']) {
+            return redirect()->back()->withInput()->with('error', $res['message']);
         }
 
-        // Check if the request is a POST submission.
-        if ($this->request->getPost()) {
-            // ─────────────────────────────────────────────────────────────
-            // Company-broker payout gate: a GST-registered COMPANY must have
-            // complete GST KYC (legal name + GSTIN + PAN) before it can withdraw,
-            // otherwise a compliant GST tax invoice can't be produced. Applies to
-            // any such company regardless of the feature flag (existing residents).
-            // ─────────────────────────────────────────────────────────────
-            $me = $this->userModel->find((int) $userId);
-            // Team agents never withdraw — the owning company account manages all payouts.
-            if (!empty($me['parent_company_id'])) {
-                return redirect()->back()->with('error', 'Team members cannot request withdrawals. Your company account manages all payouts.');
-            }
+        $this->notifyWithdrawal($userId, $res['id'], 'submitted',
+            'Withdrawal request submitted',
+            'Your withdrawal request of ₹' . number_format($res['amount'], 2) . ' has been submitted and is pending review.',
+            'info');
+        $this->notifyWithdrawalAdmins($userId, $res['id'], $res['amount']);
 
-            // ── KYC gate ──────────────────────────────────────────────────
-            // Withdrawals are locked until identity KYC (Aadhaar + PAN) is
-            // verified, and a bank account has passed online (penny-drop)
-            // verification for the payout.
-            if (!\App\Services\KycService::isVerified($me)) {
-                return redirect()->back()->with('error', \App\Services\KycService::GATE_MESSAGE);
-            }
-            if ((int) ($me['bank_verified'] ?? 0) !== 1) {
-                return redirect()->back()->with('error', \App\Services\KycService::GATE_BANK_MESSAGE);
-            }
-
-            if (($me['entity_type'] ?? 'Individual') === 'Company' && (int) ($me['is_gst_registered'] ?? 0) === 1) {
-                $gst = (new \App\Models\UserGstModel())->getByUser((int) $userId);
-                $needsCompanyPan = $gst && in_array($gst['company_type'] ?? '', ['LLC', 'Private Limited', 'Public Limited'], true);
-                $panOk = $needsCompanyPan ? !empty($gst['company_pan']) : !empty($me['pancard']);
-                if (empty($gst['legal_name']) || empty($gst['gst_number']) || !$panOk) {
-                    return redirect()->back()->with('error',
-                        'Please complete your Company GST details (legal name, GSTIN and PAN) in your Profile before requesting a withdrawal, so a valid GST tax invoice can be issued.');
-                }
-            }
-
-            // ─────────────────────────────────────────────────────────────
-            // Enforce monthly withdrawal-request cap (MAX_WITHDRAWALS_PER_MONTH)
-            // BEFORE any other validation or DB work. Cheap query, fail fast.
-            //
-            // Counts rows in the CURRENT calendar month whose status is in
-            // {pending, processing, completed}. Cancelled/rejected do NOT
-            // count against the user — those weren't honoured anyway.
-            // ─────────────────────────────────────────────────────────────
-            $usedThisMonth = $this->countWithdrawalsThisMonth((int) $userId);
-            if ($usedThisMonth >= self::MAX_WITHDRAWALS_PER_MONTH) {
-                $monthName = date('F Y');
-                return redirect()->back()->withInput()->with(
-                    'error',
-                    "Withdrawal limit reached. You can request a maximum of "
-                    . self::MAX_WITHDRAWALS_PER_MONTH . " withdrawals per calendar month, "
-                    . "and you have already made {$usedThisMonth} request"
-                    . ($usedThisMonth === 1 ? '' : 's')
-                    . " in {$monthName}. The next withdrawal window opens on "
-                    . date('d M Y', strtotime('first day of next month'))
-                    . "."
-                );
-            }
-
-            $amount = $this->request->getPost('withdrawalAmount');
-            $comments = $this->request->getPost('withdrawalReason');
-
-            // Validation Rules enforcing Minimum 500
-            $validationRules = [
-                'withdrawalAmount' => "required|numeric|greater_than_equal_to[{$minAmount}]|less_than_equal_to[{$maxAmount}]",
-            ];
-
-            // Run the validation.
-            if (!$this->validate($validationRules)) {
-                return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
-            }
-
-            // 1. EXACT COMBINATION MATCH LOGIC
-            $matchingRecords = $this->findExactIncomeMatch($availableIncomes, (float) $amount);
-
-            if ($matchingRecords === false) {
-                return redirect()->back()->withInput()->with('error', 'Invalid amount. The requested amount does not perfectly match your existing income records.');
-            }
-
-            // Get the user's current total income to check for sufficient funds.
-            $user = $this->userModel->getUserById($userId);
-            if (!$user) {
-                return redirect()->back()->with('error', 'User not found.');
-            }
-            
-            $userTotalIncome = $this->incomeModel->getUserTotalWOLTI($userId);
-            $userWithdrawalDone = round((float)$user['total_withdrawal_done'], 2);
-            
-            if ((float)$amount > ((float)$userTotalIncome - $userWithdrawalDone - $lienBalance)) {
-                return redirect()->back()->with('error', 'Insufficient funds for this withdrawal.'
-                    . ($lienBalance > 0 ? ' ₹' . number_format($lienBalance, 2) . ' of your commission is currently locked against a refund.' : ''));
-            }
-
-            // Extract the IDs of the matched income records to save as JSON
-            $matchedIncomeIds = [];
-            foreach ($matchingRecords as $matched) {
-                $matchedArr = (array) $matched;
-                $matchedIncomeIds[] = $matchedArr['id'];
-            }
-
-            // ── Which account to pay into ────────────────────────────────
-            // Chosen on the form; must be one of the member's VERIFIED
-            // accounts. Absent (older form, or the field removed), the default
-            // verified account is used. Recorded on the request, so payout
-            // goes where the member asked — not to whatever their default is
-            // on the day the admin processes it.
-            $userBankModel = new \App\Models\UserBankModel();
-            $verifiedBanks = $userBankModel->verifiedAccountsFor((int) $userId);
-            if ($verifiedBanks === []) {
-                return redirect()->back()->with('error', \App\Services\KycService::GATE_BANK_MESSAGE);
-            }
-            $chosenBankId = (int) $this->request->getPost('bank_id');
-            $bank = null;
-            foreach ($verifiedBanks as $b) {
-                if ((int) $b['id_bank'] === $chosenBankId) { $bank = $b; break; }
-            }
-            if ($bank === null) {
-                if ($chosenBankId > 0) {
-                    // Posted an account that is not theirs, or not verified.
-                    return redirect()->back()->withInput()->with('error',
-                        'The bank account you selected is not a verified account on your profile. Please choose another.');
-                }
-                $bank = $verifiedBanks[0];   // default verified account
-            }
-
-            // Prepare the data to be inserted into the database.
-            $data = [
-                'user_id' => $userId,
-                'bank_id'     => (int) $bank['id_bank'],
-                'bankname'    => (string) $bank['bankname'],
-                'bankaccount' => (string) $bank['accountnumber'],
-                'amount_available' => ((float)$userTotalIncome - $userWithdrawalDone),
-                'amount_requested' => $amount,
-                'status' => 'pending', 
-                'income_ids' => json_encode($matchedIncomeIds), // Saving the tracked IDs
-                'comments' =>  $comments,
-                'requested_at' => date('Y-m-d H:i:s'),
-            ];
-            
-            // Use a transaction to ensure both operations succeed or fail together.
-            $this->withdrawalModel->db->transStart();
-            
-            try {
-                // Save the new withdrawal request.
-                $this->withdrawalModel->insert($data);
-
-                // Atomically update the user's total income (if still applicable in your logic)
-                $this->userModel->decrementTotalIncome($userId, $amount);
-                
-                // Update the specific matched income records to 'onhold' instead of 'withdrawn'
-                foreach ($matchingRecords as $record) {
-                    $recordArr = (array) $record;
-                    $this->incomeModel->update($recordArr['id'], ['status' => 'onhold']);
-                }
-
-                $this->withdrawalModel->db->transComplete();
-
-                if ($this->withdrawalModel->db->transStatus() === false) {
-                    throw new \Exception("Database transaction failed.");
-                }
-
-                $withdrawalId = (int) $this->withdrawalModel->getInsertID();
-                $this->notifyWithdrawal($userId, $withdrawalId, 'submitted',
-                    'Withdrawal request submitted',
-                    'Your withdrawal request of ₹' . number_format((float) $amount, 2) . ' has been submitted and is pending review.',
-                    'info');
-                $this->notifyWithdrawalAdmins($userId, $withdrawalId, (float) $amount);
-
-                // wd_submitted drives the confirmation dialog on the dashboard;
-                // the plain success flash only rendered inside the (closed) modal.
-                return redirect()->to('/dashboard')
-                    ->with('success', 'Withdrawal request submitted successfully.')
-                    ->with('wd_submitted', ['amount' => (float) $amount, 'id' => (int) ($withdrawalId ?? 0)]);
-            } catch (\Exception $e) {
-                // Swallowed silently before, so a schema drift (e.g. a column the
-                // code writes that a migration never added on this environment)
-                // showed only as this generic message with no trace anywhere.
-                log_message('error', 'Withdrawal request insert failed for user ' . $userId . ': ' . $e->getMessage());
-                return redirect()->back()->with('error', 'Failed to submit withdrawal request. Please try again.');
-            }
-        }
-
-        // For a GET request
-        $data = [
-            'minAmount' => $minAmount,
-            'maxAmount' => $maxAmount,
-            'availableIncomes' => $availableIncomes
-        ];
-        
-        return view('withdrawals/create', $data);
-    }
-
-    /**
-     * Handles the editing of an existing withdrawal request.
-     * @param int $id The ID of the withdrawal request to edit.
-     */
-    public function edit(int $id)
-    {
-        $userId = $this->session->get('user_id');
-
-        // Check if the request is a POST submission.
-        if ($this->request->getMethod() === 'post') {
-            $amount = $this->request->getPost('amount');
-
-            $validationRules = [
-                'amount' => 'required|numeric|greater_than[499]',
-            ];
-
-            if (!$this->validate($validationRules)) {
-                // Set flash errors.
-                return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
-            }
-
-            // Fetch the existing withdrawal record and verify ownership and status.
-            $withdrawal = $this->withdrawalModel->find($id);
-            if (!$withdrawal || $withdrawal['user_id'] != $userId || $withdrawal['status'] != 'pending') {
-                // Set a flash error message if the user cannot edit the request.
-                return redirect()->to('/dashboard')->with('error', 'You cannot edit this withdrawal request.');
-            }
-
-            // Update the withdrawal record.
-            $data = [
-                'amount' => $amount,
-            ];
-            
-            $this->withdrawalModel->update($id, $data);
-
-            // Set a success flash message for a successful update.
-            return redirect()->to('/dashboard')->with('success', 'Withdrawal request updated successfully.');
-        }
-
-        // For a GET request, fetch the withdrawal and load the view.
-        $withdrawal = $this->withdrawalModel->find($id);
-        
-        if (!$withdrawal || $withdrawal['user_id'] != $userId) {
-            // Set a flash error message if the withdrawal is not found.
-            return redirect()->to('/dashboard')->with('error', 'Withdrawal not found.');
-        }
-
-        return view('withdrawals/edit', ['withdrawal' => $withdrawal]);
-    }
-
-    /**
-     * Loads the payment model and fetches the data for a specific Sale.
-     *
-     * @param int $id The ID of the withdrawal.
-     */
-    public function ma($id)
-    {
-        $rdata=[];
-
-        $withID = $this->withdrawalModel->where('id', $id)->first();
-        // var_dump($withID);exit();
-        
-        if ($withID){
-            $data = [
-                'status' => 'processing',
-            ];
-            $this->withdrawalModel->update($id, $data);
-            $rdata['status'] = 'approved';
-            $rdata['withID'] = $withID;
-        }else{
-            $rdata['status'] = 'pending';
-            $rdata['withID'] = $withID;
-        }
-        
-
-        // return data as json
-        return json_encode($rdata);
+        // wd_submitted drives the confirmation dialog on the dashboard.
+        return redirect()->to('/dashboard')
+            ->with('success', $res['message'])
+            ->with('wd_submitted', ['amount' => $res['amount'], 'id' => $res['id']]);
     }
 
     /**
@@ -636,9 +370,24 @@ class WithdrawalController extends BaseController
 
         $incomeIds = !empty($withdrawal['income_ids']) ? json_decode($withdrawal['income_ids'], true) : [];
 
-        $this->withdrawalModel->db->transStart();
+        $this->withdrawalModel->db->transBegin();
 
         try {
+            // Two staff members (or a double click) queue on this row; the second one finds it already processed.
+            $withdrawal = \App\Services\WithdrawalService::lockRow($this->withdrawalModel->db, 'withdrawals', 'id', (int) $id);
+            if (!$withdrawal || $withdrawal['status'] !== 'pending') {
+                throw new \Exception('This request has already been processed.');
+            }
+            // A set-off can be neither negative, nor more than the request, nor more than the member owes.
+            $maxAdjust = min((float) $withdrawal['amount_requested'],
+                \App\Services\WithdrawalService::outstandingCreditNote((int) $withdrawal['user_id'], $this->withdrawalModel->db));
+            if ($adjustAmount < 0 || $adjustAmount > $maxAdjust + 0.01) {
+                throw new \Exception('The credit note adjustment must be between ₹0 and ₹' . number_format($maxAdjust, 2) . '.');
+            }
+            if ($action === 'part_payment' && $partPaymentAmount + $adjustAmount > (float) $withdrawal['amount_requested'] + 0.01) {
+                throw new \Exception('Part payment plus adjustment cannot exceed the requested amount.');
+            }
+
             if ($action === 'approve') {
                 
                 // Calculate if there is any balance left to transfer after adjustment
@@ -778,7 +527,7 @@ class WithdrawalController extends BaseController
                 }
 
                 // 4. Append a note to comments
-                $partNote = "Part payment of ₹" . number_format($partPaymentAmount, 2) . " released by admin. Remaining ₹" . number_format((float)$withdrawal['amount_requested'] - $partPaymentAmount, 2) . " pending.";
+                $partNote = "Part payment of ₹" . number_format($partPaymentAmount, 2) . " released by admin. Remaining ₹" . number_format(max(0, (float)$withdrawal['amount_requested'] - $partPaymentAmount - $adjustAmount), 2) . " goes back to the member's balance when this payment is completed.";
                 if ($adjustAmount > 0) {
                     $partNote .= " ₹" . number_format($adjustAmount, 2) . " adjusted against active Credit Notes.";
                 }
@@ -820,13 +569,12 @@ class WithdrawalController extends BaseController
                 throw new \Exception("Invalid action selected.");
             }
 
-            $this->withdrawalModel->db->transComplete();
-
             if ($this->withdrawalModel->db->transStatus() === false) {
                 throw new \Exception("Database transaction failed.");
             }
+            $this->withdrawalModel->db->transCommit();
 
-            if (in_array($action, ['approve', 'part_payment'], true) && $newStatus !== 'completed') {
+            if (in_array($action, ['approve', 'part_payment'], true) && ($newStatus ?? 'processing') !== 'completed') {
                 $this->notifyWithdrawalAdmins((int) $withdrawal['user_id'], (int) $id, (float) $withdrawal['amount_requested'], 'approved', [1, 9]);
             }
             if ($action === 'approve') {
@@ -850,7 +598,9 @@ class WithdrawalController extends BaseController
             }
 
             return redirect()->back()->with('success', $message);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            $this->withdrawalModel->db->transRollback();
+
             return redirect()->back()->with('error', 'Failed to process request: ' . $e->getMessage());
         }
     }
@@ -897,18 +647,23 @@ class WithdrawalController extends BaseController
         $bankName = $defaultBank ? $defaultBank['bankname'] : 'Unknown Bank';
         $bankAccount = $defaultBank ? $defaultBank['accountnumber'] : 'Unknown Account';
 
+        $released = (float) $this->request->getPost('amount_released');
+        $maxRelease = \App\Services\WithdrawalService::payableTotal($withdrawal) - (float) ($withdrawal['adjusted_against_creditnote'] ?? 0);
+        if ($released <= 0 || $released > $maxRelease + 0.01) {
+            return redirect()->back()->withInput()->with('error',
+                'The released amount must be more than ₹0 and at most ₹' . number_format($maxRelease, 2) . '.');
+        }
+
         // Handle File Upload
         $file = $this->request->getFile('screenshot');
         $fileName = '';
 
-        if ($file->isValid() && !$file->hasMoved()) {
-            $fileName = $file->getRandomName();
-            // Move file to public/uploads/withdrawals
-            // Ensure this folder exists and is writable in your project directory
-            $file->move(FCPATH . 'uploads/withdrawals', $fileName);
-        } else {
+        if (!$file->isValid() || $file->hasMoved()) {
             return redirect()->back()->with('error', 'Failed to upload the screenshot.');
         }
+        // A payment proof shows account details: it is kept outside the web folder.
+        helper('upload');
+        $fileName = store_private_upload($file);
 
         // Prepare data to update
         $data = [
@@ -923,71 +678,87 @@ class WithdrawalController extends BaseController
             'serviced_at'     => date('Y-m-d H:i:s')
         ];
 
-        // Update the withdrawal record
-        $this->withdrawalModel->update($id, $data);
+        // Only one completion can move the request out of "processing".
+        $db = $this->withdrawalModel->db;
+        $db->transBegin();
+        $locked = \App\Services\WithdrawalService::lockRow($db, 'withdrawals', 'id', (int) $id);
+        if (!$locked || $locked['status'] !== 'processing' || !$this->withdrawalModel->update($id, $data)) {
+            $db->transRollback();
 
-        $this->notifyWithdrawal((int) $withdrawal['user_id'], (int) $id, 'completed',
-            'Withdrawal completed',
-            'Your withdrawal of ₹' . number_format((float) $data['amount_released'], 2) . ' has been transferred successfully. Transaction ID: ' . $data['transaction_id'] . '.',
-            'success');
+            return redirect()->back()->with('error', 'This request has already been processed.');
+        }
 
-        // Re-fetch withdrawal directly to guarantee all columns including
+        // Re-fetch withdrawaldirectly to guarantee all columns including
         // income_ids and adjusted_against_creditnote are available as a plain array
         $withdrawalFull = $this->withdrawalModel->find($id);
 
         // --- UPDATE INCOME RECORDS ---
-        // The total settled amount = cash released + any CN adjustment.
-        // Distribute smallest-first: fully covered records → 'withdrawn',
-        // the first partially-covered record → 'part_payment' with amount_withdrawn set,
-        // records not reached → left as-is (onhold).
-        $incomeIds = !empty($withdrawalFull['income_ids']) ? json_decode($withdrawalFull['income_ids'], true) : [];
+        // A full payout settles every income record of the request (tax held back is part of what they settled).
+        // A part payment settles the approved part and returns the rest to the member.
+        $returned = 0.0;
+        if (\App\Services\WithdrawalService::isOpenPartPayment($locked)) {
+            $settled  = \App\Services\WithdrawalService::payableTotal($locked);
+            $returned = (new \App\Services\WithdrawalService($db))->settlePartPayment($locked, $settled);
+            $this->withdrawalModel->update($id, [
+                'amount_requested' => $settled,
+                'comments'         => trim((string) $locked['comments']) . "\n\nPart payment settled: ₹" . number_format($returned, 2)
+                    . ' of the ₹' . number_format((float) $locked['amount_requested'], 2) . ' requested was returned to balance.',
+            ]);
+        } else {
+            $incomeIds = !empty($withdrawalFull['income_ids']) ? json_decode($withdrawalFull['income_ids'], true) : [];
 
-        if (!empty($incomeIds)) {
-            $rawIncomes = $this->incomeModel->whereIn('id', $incomeIds)->findAll();
+            if (!empty($incomeIds)) {
+                $rawIncomes = $this->incomeModel->whereIn('id', $incomeIds)->findAll();
 
-            // Normalise to arrays and sort ascending by income_amount (smallest first)
-            $incomes = array_map(fn($row) => (array) $row, $rawIncomes);
-            usort($incomes, fn($a, $b) => $a['income_amount'] <=> $b['income_amount']);
+                // Normalise to arrays and sort ascending by income_amount (smallest first)
+                $incomes = array_map(fn($row) => (array) $row, $rawIncomes);
+                usort($incomes, fn($a, $b) => $a['income_amount'] <=> $b['income_amount']);
 
-            // Work in integer cents to avoid floating-point precision issues
-            // Total settled = bank transfer + CN adjustment
-            // TDS withheld is part of what the income settled, so a full
-            // approval settles the whole requested amount; a part payment only
-            // what was actually released + adjusted.
-            $isPartPayment = stripos((string) ($withdrawalFull['comments'] ?? ''), 'Part payment of') !== false;
-            $totalSettledCents = (int) round(
-                ($isPartPayment
-                    ? (float) $withdrawalFull['amount_released'] + (float) ($withdrawalFull['adjusted_against_creditnote'] ?? 0)
-                    : (float) $withdrawalFull['amount_requested']) * 100
-            );
+                // Work in integer cents to avoid floating-point precision issues.
+                // TDS withheld is part of what the income settled, so a full payout settles the whole requested amount.
+                $totalSettledCents = (int) round((float) $withdrawalFull['amount_requested'] * 100);
 
-            $remainingCents = $totalSettledCents;
+                $remainingCents = $totalSettledCents;
 
-            foreach ($incomes as $inc) {
-                $incCents = (int) round((float) $inc['income_amount'] * 100);
+                foreach ($incomes as $inc) {
+                    $incCents = (int) round((float) $inc['income_amount'] * 100);
 
-                if ($remainingCents >= $incCents) {
-                    // Fully covers this record
-                    $this->withdrawalModel->db->table('incomes')
-                        ->where('id', $inc['id'])
-                        ->set('status', 'withdrawn')
-                        ->set('amount_withdrawn', $inc['income_amount'])
-                        ->update();
-                    $remainingCents -= $incCents;
+                    if ($remainingCents >= $incCents) {
+                        // Fully covers this record
+                        $this->withdrawalModel->db->table('incomes')
+                            ->where('id', $inc['id'])
+                            ->set('status', 'withdrawn')
+                            ->set('amount_withdrawn', $inc['income_amount'])
+                            ->update();
+                        $remainingCents -= $incCents;
 
-                } elseif ($remainingCents > 0) {
-                    // Partially covers this record — mark part_payment with exact remainder
-                    $this->withdrawalModel->db->table('incomes')
-                        ->where('id', $inc['id'])
-                        ->set('status', 'part_payment')
-                        ->set('amount_withdrawn', round($remainingCents / 100, 2))
-                        ->update();
-                    $remainingCents = 0;
+                    } elseif ($remainingCents > 0) {
+                        // Partially covers this record — mark part_payment with exact remainder
+                        $this->withdrawalModel->db->table('incomes')
+                            ->where('id', $inc['id'])
+                            ->set('status', 'part_payment')
+                            ->set('amount_withdrawn', round($remainingCents / 100, 2))
+                            ->update();
+                        $remainingCents = 0;
 
+                    }
+                    // remainingCents === 0 → leave record as onhold, no update needed
                 }
-                // remainingCents === 0 → leave record as onhold, no update needed
             }
         }
+
+        if ($db->transStatus() === false) {
+            $db->transRollback();
+
+            return redirect()->back()->with('error', 'Failed to complete the request. Nothing was changed.');
+        }
+        $db->transCommit();
+
+        $this->notifyWithdrawal((int) $withdrawal['user_id'], (int) $id, 'completed',
+            'Withdrawal completed',
+            'Your withdrawal of ₹' . number_format((float) $data['amount_released'], 2) . ' has been transferred successfully. Transaction ID: ' . $data['transaction_id'] . '.'
+                . ($returned > 0 ? ' ₹' . number_format($returned, 2) . ' that was not paid is back in your balance.' : ''),
+            'success');
 
         // --- ENHANCED EMAIL LOGIC ---
         $email = \Config\Services::email();
@@ -1007,6 +778,9 @@ class WithdrawalController extends BaseController
         }
         
         $message .= "- Amount Transferred: ₹" . number_format($data['amount_released'], 2) . "\n";
+        if ($returned > 0) {
+            $message .= "- Returned to your balance: ₹" . number_format($returned, 2) . "\n";
+        }
         $message .= "- Transfer To: " . esc($data['bankname']) . " (A/c: " . esc($data['bankaccount']) . ")\n";
         $message .= "- Payment Method: " . esc($data['payment_method']) . "\n";
         
@@ -1197,8 +971,8 @@ class WithdrawalController extends BaseController
         // 6b. Commission tax breakdown — single source of truth (CommissionTaxService):
         //     GST-inclusive back-calc for GST-registered companies, TDS from the
         //     settings-menu tds_payable rate for everyone (no more hardcoded 10%).
-        $commissionBase = (float) ($withdrawal['amount_requested'] ?? 0)
-                        - (float) ($withdrawal['adjusted_against_creditnote'] ?? 0);
+        $withdrawal['amount_requested'] = \App\Services\WithdrawalService::payableTotal($withdrawal);   // an open part payment is invoiced for the part
+        $commissionBase = (float) $withdrawal['amount_requested'] - (float) ($withdrawal['adjusted_against_creditnote'] ?? 0);
         $tax = (new \App\Services\CommissionTaxService())
             ->computeForUser(max(0.0, $commissionBase), (int) $withdrawal['user_id'], (float) ($withdrawal['amount_requested'] ?? 0));
 
@@ -1230,88 +1004,10 @@ class WithdrawalController extends BaseController
         $dompdf->stream($fileName, ['Attachment' => true]);
     }
 
-    /**
-     * Find a combination of income records that exactly sums up to the requested amount.
-     * Uses cents (integer) to prevent floating-point calculation errors.
-     */
-    private function findExactIncomeMatch(array $incomes, float $targetAmount)
-    {
-        $targetInCents = (int) round($targetAmount * 100);
-        $items = [];
-        
-        foreach ($incomes as $inc) {
-            $incArr = (array) $inc; // Safely cast stdClass to array
-            $items[] = [
-                'id'       => $incArr['id'],
-                'amount'   => (int) round((float) $incArr['income_amount'] * 100),
-                'original' => $inc
-            ];
-        }
-
-        // Sort descending to optimize the backtracking algorithm (finds combinations faster)
-        usort($items, function($a, $b) {
-            return $b['amount'] <=> $a['amount'];
-        });
-
-        $result = [];
-        if ($this->subsetSum($items, $targetInCents, 0, [], $result)) {
-            $matchedRecords = [];
-            foreach ($result as $item) {
-                $matchedRecords[] = $item['original'];
-            }
-            return $matchedRecords;
-        }
-
-        return false;
-    }
-
-    private function subsetSum(array $items, int $target, int $currentIndex, array $currentPath, array &$result): bool
-    {
-        if ($target === 0) {
-            $result = $currentPath;
-            return true;
-        }
-        if ($target < 0 || $currentIndex >= count($items)) {
-            return false;
-        }
-
-        $currentPath[] = $items[$currentIndex];
-        if ($this->subsetSum($items, $target - $items[$currentIndex]['amount'], $currentIndex + 1, $currentPath, $result)) {
-            return true;
-        }
-
-        array_pop($currentPath);
-        if ($this->subsetSum($items, $target, $currentIndex + 1, $currentPath, $result)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Count how many withdrawal requests the given user has made in the
-     * current calendar month (1st of current month → now), counting only
-     * statuses that "stick" — pending, processing, completed.
-     *
-     * Cancelled/rejected requests are excluded so a user isn't penalised
-     * for an admin reversing a request.
-     *
-     * Used by:
-     *   - newWithdrawalRequest()'s hard cap guard
-     *   - Optionally, the user dashboard to show "X of N used this month"
-     *
-     * @param int $userId
-     * @return int  Count in [0, ∞). Compare against
-     *              self::MAX_WITHDRAWALS_PER_MONTH for the cap.
-     */
+    /** Requests this calendar month that count against the limit. */
     public function countWithdrawalsThisMonth(int $userId): int
     {
-        $monthStart = date('Y-m-01 00:00:00');
-        return (int) $this->withdrawalModel
-            ->where('user_id', $userId)
-            ->whereIn('status', ['pending', 'processing', 'completed'])
-            ->where('requested_at >=', $monthStart)
-            ->countAllResults();
+        return \App\Services\WithdrawalService::countThisMonth($userId);
     }
 
     /** The member has opened the page these notices point to — clear the sidebar count. */

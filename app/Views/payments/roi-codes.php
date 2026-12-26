@@ -62,12 +62,12 @@
                 <div class="row">
                     <div class="col-12">
                         <div class="page-title-box">
-                            <h4 class="page-title"><i class="fas fa-chart-line me-2" style="color:#333333;"></i>RoI Codes Management</h4>
+                            <h4 class="page-title"><i class="fas fa-chart-line me-2" style="color:#333333;"></i>Discount Codes Management</h4>
                             <div class="page-title-right">
                                 <ol class="breadcrumb m-0">
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">ANGC Infra</a></li>
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">Payments</a></li>
-                                    <li class="breadcrumb-item active">RoI Codes</li>
+                                    <li class="breadcrumb-item active">Discount Codes</li>
                                 </ol>
                             </div>
                         </div>
@@ -121,9 +121,9 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header d-flex align-items-center justify-content-between py-3">
-                                <h5 class="mb-0 text-dark"><i class="fas fa-list me-2" style="color:#333333;"></i>All RoI Codes</h5>
+                                <h5 class="mb-0 text-dark"><i class="fas fa-list me-2" style="color:#333333;"></i>All Discount Codes</h5>
                                 <a href="<?= site_url('payments/roi-codes/new') ?>" class="btn btn-sm text-white" style="background:#333333;">
-                                    <i class="fas fa-plus me-1"></i> New RoI Code
+                                    <i class="fas fa-plus me-1"></i> New Discount Code
                                 </a>
                             </div>
                             <div class="card-body p-0">
@@ -138,7 +138,7 @@
                                         <option value="expired">Expired</option>
                                     </select>
                                     <select id="filter-percent" class="form-select form-select-sm" style="max-width:150px;">
-                                        <option value="">All RoI %</option>
+                                        <option value="">All discount %</option>
                                         <?php foreach ($uniquePercents as $pct): ?>
                                             <option value="<?= $pct ?>"><?= $pct ?>%</option>
                                         <?php endforeach; ?>
@@ -153,7 +153,7 @@
                                             <tr>
                                                 <th class="px-3" style="width:50px;">#</th>
                                                 <th>Code</th>
-                                                <th class="text-center">RoI %</th>
+                                                <th class="text-center">Discount %</th>
                                                 <th class="text-center">Per-Plan Effective %</th>
                                                 <th class="text-center">Status</th>
                                                 <th class="text-center">Min. Units</th>
@@ -169,7 +169,7 @@
                                             <tr>
                                                 <td colspan="11" class="text-center text-muted py-5">
                                                     <i class="fas fa-inbox fa-2x mb-2 d-block opacity-50"></i>
-                                                    No RoI Codes found. <a href="<?= site_url('payments/roi-codes/new') ?>">Create one now.</a>
+                                                    No Discount Codes found. <a href="<?= site_url('payments/roi-codes/new') ?>">Create one now.</a>
                                                 </td>
                                             </tr>
                                         <?php else: ?>

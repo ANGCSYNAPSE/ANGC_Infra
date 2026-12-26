@@ -524,7 +524,11 @@
                                                     <?php if (empty($bankAccounts)): ?>
                                                     <div class="alert alert-warning" role="alert">
                                                         No company bank accounts have been added yet.
-                                                        <a href="<?= site_url('settings/companysettings#company-bank-accounts') ?>" class="alert-link">Add a company bank account</a>,
+                                                        <?php if (strtolower((string) session()->get('role_name')) === 'admin'): ?>
+                                                            <a href="<?= site_url('settings/companysettings#company-bank-accounts') ?>" class="alert-link">Add a company bank account</a>,
+                                                        <?php else: ?>
+                                                            Ask the admin to add a company bank account,
+                                                        <?php endif; ?>
                                                         then return here and refresh this page to confirm receipt.
                                                     </div>
                                                     <?php endif; ?>

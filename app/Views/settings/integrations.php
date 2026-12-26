@@ -81,7 +81,7 @@
 
                                         <div class="mb-3">
                                             <label class="form-label fw-semibold">API Token / Access Token</label>
-                                            <input type="text" name="whatsapp_api_token" class="form-control" value="<?= esc($integration['whatsapp_api_token'] ?? '') ?>" placeholder="Bearer / permanent access token">
+                                            <?= view('settings/_secret', ['name' => 'whatsapp_api_token', 'saved' => $integration['whatsapp_api_token_saved'] ?? false, 'hint' => 'Bearer / permanent access token']) ?>
                                         </div>
 
                                         <div class="row">
@@ -134,7 +134,7 @@
 
                                         <div class="mb-3">
                                             <label class="form-label fw-semibold">API Key / Auth Token</label>
-                                            <input type="text" name="sms_api_key" class="form-control" value="<?= esc($integration['sms_api_key'] ?? '') ?>">
+                                            <?= view('settings/_secret', ['name' => 'sms_api_key', 'saved' => $integration['sms_api_key_saved'] ?? false, 'hint' => '']) ?>
                                         </div>
 
                                         <div class="row">
@@ -203,7 +203,7 @@
                                             </div>
                                             <div class="col-md-6 mb-3">
                                                 <label class="form-label fw-semibold">Key Secret</label>
-                                                <input type="text" name="razorpay_key_secret" class="form-control" value="<?= esc($integration['razorpay_key_secret'] ?? '') ?>" placeholder="leave blank to use .env">
+                                                <?= view('settings/_secret', ['name' => 'razorpay_key_secret', 'saved' => $integration['razorpay_key_secret_saved'] ?? false, 'hint' => 'leave blank to use .env', 'removable' => false]) ?>
                                             </div>
                                             <div class="col-md-6 mb-3">
                                                 <label class="form-label fw-semibold">API Base URL</label>
@@ -211,7 +211,7 @@
                                             </div>
                                             <div class="col-md-6 mb-3">
                                                 <label class="form-label fw-semibold">Webhook Secret</label>
-                                                <input type="text" name="razorpay_webhook_secret" class="form-control" value="<?= esc($integration['razorpay_webhook_secret'] ?? '') ?>">
+                                                <?= view('settings/_secret', ['name' => 'razorpay_webhook_secret', 'saved' => $integration['razorpay_webhook_secret_saved'] ?? false, 'hint' => '']) ?>
                                             </div>
                                         </div>
                                         <button type="submit" class="btn btn-dark btn-sm shadow-sm"><i class="uil uil-save me-1"></i> Save Razorpay Settings</button>

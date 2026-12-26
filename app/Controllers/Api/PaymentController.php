@@ -36,7 +36,7 @@ class PaymentController extends BaseApiController
     }
 
     // ── POST api/v1/payments/roi/validate ────────────────────────────────────
-    // Validates an RoI code and returns the plan-aware discount (parity with
+    // Validates a discount code and returns the plan-aware discount (parity with
     // the web applyRoi). Returns headline % + per-plan multipliers so the app
     // can re-derive the discount when the plan tab changes.
     public function roiValidate()
@@ -49,30 +49,30 @@ class PaymentController extends BaseApiController
         if (!in_array($plan, ['part', '90day', 'emi'], true)) $plan = 'part';
 
         if ($code === '' || !preg_match('/^[A-Za-z0-9\-]+$/', $code)) {
-            return $this->validationError(['roi_code' => 'Invalid RoI code format.']);
+            return $this->validationError(['roi_code' => 'Invalid Discount code format.']);
         }
         $roi = $this->roiCodes->where('code', $code)->first();
         if (!$roi) {
-            return $this->fail('This RoI code is invalid or does not exist.', 422, null, 'roi_invalid');
+            return $this->fail('This Discount code is invalid or does not exist.', 422, null, 'roi_invalid');
         }
-        // ROI codes are project-specific — see RoiCodeModel::projectBlockReason.
+        // Discount codes are project-specific — see RoiCodeModel::projectBlockReason.
         $roiProjectId = (int) ($this->input('project_id') ?? 0);
         if (($projectBlock = RoiCodeModel::projectBlockReason($roi, $roiProjectId ?: null)) !== null) {
             return $this->fail($projectBlock, 422, null, 'roi_wrong_project');
         }
         if (!$roi['is_active']) {
-            return $this->fail('This RoI code is currently inactive.', 422, null, 'roi_inactive');
+            return $this->fail('This Discount code is currently inactive.', 422, null, 'roi_inactive');
         }
         if (!empty($roi['expires_at']) && Time::parse($roi['expires_at'])->isBefore(Time::now())) {
-            return $this->fail('This RoI code has expired.', 422, null, 'roi_expired');
+            return $this->fail('This Discount code has expired.', 422, null, 'roi_expired');
         }
         if ((int) $roi['usage_limit'] > 0 && (int) $roi['times_used'] >= (int) $roi['usage_limit']) {
-            return $this->fail('This RoI code has reached its usage limit.', 422, null, 'roi_used_up');
+            return $this->fail('This Discount code has reached its usage limit.', 422, null, 'roi_used_up');
         }
         if (!$isReg) {
             $minUnits = isset($roi['min_units']) ? (int) $roi['min_units'] : 5;
             if ($units < $minUnits) {
-                return $this->fail('This RoI code requires a minimum of ' . $minUnits . ' unit(s).',
+                return $this->fail('This Discount code requires a minimum of ' . $minUnits . ' unit(s).',
                     422, null, 'roi_min_units');
             }
         }
@@ -95,7 +95,7 @@ class PaymentController extends BaseApiController
             ],
             'discount_amount'   => round($discount, 2),
             'new_total'         => round(max(0, $cart - $discount), 2),
-        ], 'RoI code applied.');
+        ], 'Discount code applied.');
     }
 
     // ── POST api/v1/payments/coupon/validate ─────────────────────────────────
@@ -119,6 +119,12 @@ class PaymentController extends BaseApiController
             if (strtolower((string) ($user['broker_investor'] ?? '')) !== 'broker') {
                 return $this->fail('This credit note can only be redeemed by broker accounts.', 422, null, 'coupon_broker_only');
             }
+        }
+        // as on the website: a note is for the member it names (a pool note, once claimed, for its claimer)
+        $me     = (int) $this->currentUser()['id'];
+        $holder = (int) ($coupon['user_id'] ?? 0);
+        if (empty($coupon['is_bulk']) ? $holder !== $me : ($holder > 0 && $holder !== $me)) {
+            return $this->fail('This credit note was issued to a different member.', 422, null, 'coupon_not_yours');
         }
         if (!$coupon['is_active']) {
             return $this->fail('This coupon is currently inactive.', 422, null, 'coupon_inactive');
@@ -396,99 +402,26 @@ class PaymentController extends BaseApiController
     // ─────────────────────────────────────────────────────────────────────────
 
     // ── POST api/v1/payments/gateway/topup/order ─────────────────────────────
-    // body: sale_id, amount (rupees)
+    /** Online instalments are off, as on the website: instalments go to payments/topup/manual. */
     public function topupOrder()
     {
+        return $this->fail('Due payments must be submitted using Cheque, NEFT, RTGS, IMPS, UPI, or Bank Transfer.',
+            403, null, 'topup_offline_only');
+    }
+
+    // ── POST api/v1/payments/topup/manual ────────────────────────────────────
+    // multipart: sale_id, amount, payment_method, transaction_id, receipt=<img/pdf>, request_token?
+    public function topupManual()
+    {
         $userId = (int) $this->currentUser()['id'];
-        $user   = $this->users->find($userId);
-
-        $saleId = trim((string) ($this->input('sale_id') ?? ''));
-        $amount = (int) round((float) ($this->input('amount') ?? 0));
-        if ($saleId === '') {
-            return $this->validationError(['sale_id' => 'A sale id is required.']);
+        $file   = $this->request->getFile('receipt') ?? $this->request->getFile('payment_pic');
+        $res    = (new \App\Services\ManualTopupService())->record($userId, (array) $this->request->getPost(), $file);
+        if (!$res['ok']) {
+            return $this->validationError(['topup' => $res['message']]);
         }
 
-        if (! RazorpayService::onlineEnabled()) {
-            return $this->fail(RazorpayService::PAUSED_MESSAGE, 503, null, 'gateway_paused');
-        }
-        $rzp = new RazorpayService();
-        if (!$rzp->isConfigured()) {
-            return $this->fail('The payment gateway is not configured.', 503, null, 'gateway_unconfigured');
-        }
-
-        $pending = $this->payments->getUserPendingPurchaseBySale($userId, $saleId);
-        if (!$pending) {
-            return $this->fail('No pending balance for this sale.', 404, null, 'not_found');
-        }
-
-        // Plan-aware amount validation (mirror of web _validateTopupAmount).
-        $validated = $this->validateTopupAmount($pending, $amount);
-        if (is_string($validated)) {
-            return $this->validationError(['amount' => $validated]);
-        }
-        $amount = $validated;
-
-        $receipt = 'NG-TOPUP-' . $userId . '-' . time();
-        $res = $rzp->createOrder($amount * 100, $receipt, [
-            'sale_id' => $saleId,
-            'kind'    => 'topup',
-            'user_id' => (string) $userId,
-            'plan'    => $pending['plan'],
-        ]);
-        if (!$res['ok'] || empty($res['order']['id'])) {
-            return $this->fail('Gateway error — please try again.', 502, null, 'gateway_error');
-        }
-        $orderId = $res['order']['id'];
-
-        // Dedup: abandon earlier un-paid Pending gateway rows for this sale
-        // (transaction_id still an order_ ref, never a captured pay_ id).
-        $stale = $this->payments
-            ->where('id_user', $userId)->where('sale_id', $saleId)
-            ->where('status', 'Pending')->where('payment_method', 'Payment Gateway')
-            ->like('transaction_id', 'order_', 'after')->findAll();
-        foreach ($stale as $s) {
-            $this->payments->where('status', 'Pending')->update($s['id'], [
-                'status' => 'Abandoned',
-                'notes'  => 'RZP_ABANDONED|reason=topup_superseded|new_order=' . $orderId . '|original=' . ($s['notes'] ?? ''),
-            ]);
-        }
-
-        // Pending row — flipped to 'New' on confirm (admin still verifies).
-        $this->payments->insert([
-            'id_user'        => $userId,
-            'project_id'     => $pending['project_id'],
-            'sale_id'        => $saleId,
-            'broker_investor'=> $user['broker_investor'] ?? 'Investor',
-            'sold_units'     => 0,
-            'payment_date'   => date('Y-m-d H:i:s'),
-            'amount_billed'  => $amount,
-            'tds_percentage' => 0.00,
-            'tds_amount'     => 0.00,
-            'amount_paid'    => $amount,
-            'balance'        => max(0, (float) $pending['balance'] - $amount),
-            'payment_method' => 'Payment Gateway',
-            'plan'           => $pending['plan'],
-            'payment_pic'    => '',
-            'transaction_id' => $orderId,
-            'sponsor_id'     => $user['sponsor_id'] ?? '',
-            'status'         => 'Pending',
-            'is_coupon'      => 0,
-            'notes'          => 'Top-up payment for ' . $saleId . ' via Razorpay (plan=' . $pending['plan'] . ') [mobile]',
-        ]);
-
-        return $this->ok([
-            'key_id'        => $rzp->keyId(),
-            'order_id'      => $orderId,
-            'amount'        => $amount * 100, // paise, for the SDK
-            'amount_rupees' => $amount,
-            'currency'      => 'INR',
-            'sale_id'       => $saleId,
-            'prefill'       => [
-                'name'    => trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')),
-                'email'   => $user['email']  ?? '',
-                'contact' => $user['mobile'] ?? '',
-            ],
-        ], 'Order created.');
+        return $this->ok(['result' => $res['result'], 'payment_id' => $res['payment_id'] ?? null], $res['message'],
+            $res['result'] === 'recorded' ? 201 : 200);
     }
 
     // ── POST api/v1/payments/gateway/topup/confirm ───────────────────────────
@@ -549,8 +482,8 @@ class PaymentController extends BaseApiController
     // ─────────────────────────────────────────────────────────────────────────
 
     // ── POST api/v1/payments/gateway/purchase/order ──────────────────────────
-    // body: project_id, sold_units, amount, plan, unit_cost?, roi_code?,
-    //       coupon_amount?, is_registration?, brokerorinvestor?, upgradeToInvestor?, apinv?, notes?
+    // body: project_id, plot_id (plot projects), house_type_id?, sold_units, amount, plan, unit_cost?, roi_code?,
+    //       is_registration?, apinv?, notes?
     public function purchaseOrder()
     {
         $user = $this->users->find((int) $this->currentUser()['id']);
@@ -559,12 +492,11 @@ class PaymentController extends BaseApiController
             'sold_units'        => $this->input('sold_units'),
             'project_id'        => $this->input('project_id'),
             'is_registration'   => $this->input('is_registration'),
-            'brokerorinvestor'  => $this->input('brokerorinvestor'),
+            'plot_id'           => $this->input('plot_id'),
+            'house_type_id'     => $this->input('house_type_id'),
             'plan'              => $this->input('plan'),
             'unit_cost'         => $this->input('unit_cost'),
             'roi_code'          => $this->input('roi_code'),
-            'coupon_amount'     => $this->input('coupon_amount'),
-            'upgradeToInvestor' => $this->input('upgradeToInvestor'),
             'apinv'             => $this->input('apinv'),
             'notes'             => $this->input('notes'),
         ];
@@ -641,12 +573,11 @@ class PaymentController extends BaseApiController
             'sold_units'        => $this->request->getPost('sold_units'),
             'project_id'        => $this->request->getPost('project_id'),
             'is_registration'   => $this->request->getPost('is_registration'),
-            'brokerorinvestor'  => $this->request->getPost('brokerorinvestor'),
+            'plot_id'           => $this->request->getPost('plot_id'),
+            'house_type_id'     => $this->request->getPost('house_type_id'),
             'plan'              => $this->request->getPost('plan'),
             'unit_cost'         => $this->request->getPost('unit_cost'),
             'roi_code'          => $this->request->getPost('roi_code'),
-            'coupon_amount'     => $this->request->getPost('coupon_amount'),
-            'upgradeToInvestor' => $this->request->getPost('upgradeToInvestor'),
         ];
 
         $res = (new PurchaseGatewayService())->submitManual($user, $in, [
@@ -661,36 +592,4 @@ class PaymentController extends BaseApiController
         return $this->ok($res['data'], 'Payment submitted. It will reflect once verified.', 201);
     }
 
-    /**
-     * Plan-aware top-up amount validation. Returns the accepted integer amount,
-     * or an error string. Mirror of PaymentController::_validateTopupAmount.
-     */
-    private function validateTopupAmount(array $pending, int $amount)
-    {
-        $balance = (float) $pending['balance'];
-        if ($amount <= 0)        return 'Amount must be greater than zero.';
-        // Full balance with paise is payable as the next whole rupee (see web controller).
-        if ($amount > (int) ceil(round($balance, 2)))  return 'Amount cannot exceed the pending balance.';
-
-        $plan = $pending['plan'] ?? 'part';
-        if ($plan === 'part') {
-            if ($amount < 100) return 'Minimum top-up is ₹100.';
-            return $amount;
-        }
-
-        $rows = $pending['rows'] ?? [];
-        $topupCount = max(0, count($rows) - 1);
-        if ($plan === '90day') {
-            $remaining = max(1, 2 - $topupCount);
-        } elseif ($plan === 'emi') {
-            $remaining = max(1, 12 - $topupCount);
-        } else {
-            $remaining = 1;
-        }
-        $scheduled = (int) round($balance / $remaining);
-        if (abs($amount - $scheduled) > 1) {
-            return 'Amount must equal the scheduled instalment of ₹' . number_format($scheduled, 0, '.', ',') . '.';
-        }
-        return $scheduled;
-    }
 }

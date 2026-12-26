@@ -62,8 +62,12 @@ class AutoUpgradeRankCommand extends BaseCommand
         $defaultProjectId = (int) (db_connect()->table('projects')
             ->orderBy('id', 'ASC')->get(1)->getRow()->id ?? 0);
 
+        // The ladder lives wherever the rank rows are. Asking for the first project's ladder found nothing once
+        // that project was deleted or re-created, and the job then promoted nobody.
+        $ladderProjectId = $this->rankModel->canonicalProjectId();
+
         $allRanks = $this->rankModel
-            ->where('project_id', $defaultProjectId)
+            ->where('project_id', $ladderProjectId)
             ->orderBy('rank_value', 'asc')
             ->findAll();
 
@@ -168,7 +172,7 @@ class AutoUpgradeRankCommand extends BaseCommand
             // A member's rank_id may point at ANY project's ladder (levels are
             // global, granted from whichever project's rows). Map it onto the
             // canonical ladder by level before locating their position on it.
-            $canonicalRank = $this->rankModel->rowForProject((int) $currentRankId, $defaultProjectId);
+            $canonicalRank = $this->rankModel->rowForProject((int) $currentRankId, $ladderProjectId);
             $currentRankIndex = $canonicalRank
                 ? array_search((int) $canonicalRank->rank_id, array_column($allRanks, 'rank_id'))
                 : false;

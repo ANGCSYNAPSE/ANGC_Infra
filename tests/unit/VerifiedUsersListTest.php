@@ -37,14 +37,16 @@ final class VerifiedUsersListTest extends CIUnitTestCase
     /** The posted `type` is normalised, and anything unknown means "no filter". */
     private function filterFor(string $posted): ?string
     {
-        $_POST = ['type' => $posted];
-        \Config\Services::resetSingle('request');
-        $_SERVER['REQUEST_METHOD'] = 'POST';
-        \Config\Services::createRequest(new \Config\App(), false);
+        $request = $this->getMockBuilder(\CodeIgniter\HTTP\IncomingRequest::class)->disableOriginalConstructor()->onlyMethods(['getPost'])->getMock();
+        $request->method('getPost')->willReturn($posted);
+        \Config\Services::injectMock('request', $request);
+        try {
+            $m = (new ReflectionClass(UserDataTableModel::class))->newInstanceWithoutConstructor();
 
-        $m = (new ReflectionClass(UserDataTableModel::class))->newInstanceWithoutConstructor();
-
-        return $m->verifiedTypeFilter();
+            return $m->verifiedTypeFilter();
+        } finally {
+            \Config\Services::reset();
+        }
     }
 
     public function testTheTypeFilterAcceptsBothSpellingsAndAnyCase(): void
@@ -115,8 +117,8 @@ final class VerifiedUsersListTest extends CIUnitTestCase
     {
         $view = self::view();
 
-        $this->assertStringContainsString("site_url('users/vlist?type=investor')", $view);
-        $this->assertStringContainsString("site_url('users/vlist?type=broker')", $view);
+        $this->assertStringContainsString("site_url('users/vlist/investor')", $view);
+        $this->assertStringContainsString("site_url('users/vlist/broker')", $view);
         $this->assertStringContainsString("site_url('users/vlist')", $view, 'and back to everyone');
     }
 
@@ -160,8 +162,8 @@ final class VerifiedUsersListTest extends CIUnitTestCase
     {
         $menu = file_get_contents(APPPATH . 'Views/layouts/sidemenu.php');
 
-        $this->assertSame(2, substr_count($menu, 'href="/users/vlist?type=investor"'), 'Users menu and Approver menu');
-        $this->assertSame(2, substr_count($menu, 'href="/users/vlist?type=broker"'));
+        $this->assertSame(2, substr_count($menu, 'href="/users/vlist/investor"'), 'Users menu and Approver menu');
+        $this->assertSame(2, substr_count($menu, 'href="/users/vlist/broker"'));
     }
 
     // ── What each page shows ─────────────────────────────────────────────
@@ -227,14 +229,14 @@ final class VerifiedUsersListTest extends CIUnitTestCase
     {
         $g = self::cardGuards();
 
-        $this->assertSame("if (\$listType !== 'broker')",   $g['Investors'], 'no Investors card on the broker page');
-        $this->assertSame("if (\$listType !== 'investor')", $g['Brokers'],   'no Brokers card on the investor page');
+        $this->assertSame("if (\$listType === '' || \$listType === 'investor')", $g['Investors'], 'no Investors card on the broker page');
+        $this->assertSame("if (\$listType === '' || \$listType === 'broker')", $g['Brokers'],   'no Brokers card on the investor page');
     }
 
     public function testAllFiveCardsStillExist(): void
     {
         $this->assertSame(
-            ['Total Verified', 'Investors', 'Brokers', 'Active Credit Notes', 'Partial Pay Enabled'],
+            ['Total Verified', 'Investors', 'Sub-Brokers', 'Brokers', 'Active Credit Notes', 'Partial Pay Enabled'],
             array_keys(self::cardGuards())
         );
     }
@@ -259,7 +261,7 @@ final class VerifiedUsersListTest extends CIUnitTestCase
     {
         $src = self::method(\App\Controllers\UserController::class, 'vlist');
 
-        $this->assertStringContainsString("in_array(\$type, ['investor', 'broker'], true)", $src);
+        $this->assertStringContainsString("in_array(\$type, ['investor', 'broker', 'subbroker'], true)", $src);
         $this->assertStringContainsString("'listType'", $src);
     }
 }

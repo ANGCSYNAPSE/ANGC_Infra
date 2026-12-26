@@ -492,11 +492,12 @@
                     var item       = document.createElement('button');
                     item.type      = 'button';
                     item.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3';
+                    const h = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');   // member text, not HTML
                     item.innerHTML =
                         '<div>' +
-                            '<strong>' + user.name + '</strong>' +
-                            '<small class="text-muted ms-2">' + user.email + '</small><br>' +
-                            '<small class="text-secondary">Code: ' + user.ref_code + '</small>' +
+                            '<strong>' + h(user.name) + '</strong>' +
+                            '<small class="text-muted ms-2">' + h(user.email) + '</small><br>' +
+                            '<small class="text-secondary">Code: ' + h(user.ref_code) + '</small>' +
                         '</div>' +
                         '<span class="badge bg-' + user.cn_badge + ' ms-2" style="font-size:.72rem;white-space:nowrap;">' + user.cn_label + '</span>';
                     item.addEventListener('click', function () { selectUser(user); });

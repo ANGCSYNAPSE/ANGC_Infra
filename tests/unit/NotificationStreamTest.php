@@ -93,6 +93,10 @@ final class NotificationStreamTest extends CIUnitTestCase
         if (str_contains($source, '->settle(')) {
             $source = self::methodSource(\App\Services\GatewaySettlement::class, 'announce');
         }
+        // Instalments paid outside the app (web and mobile) are recorded by one service.
+        if (str_contains($source, 'ManualTopupService')) {
+            $source = self::methodSource(\App\Services\ManualTopupService::class, 'record');
+        }
 
         $this->assertStringContainsString(
             'PaymentNotifier',

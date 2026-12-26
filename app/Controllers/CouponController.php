@@ -524,7 +524,7 @@ class CouponController extends BaseController
             return $response->setStatusCode(403)->setBody('Direct access forbidden.');
         }
 
-        $data = $request->getJSON();
+        $data = $this->jsonBody();
         if (empty($data)) {
             return $response->setJSON(['status' => 'error', 'message' => 'Invalid payload.', 'csrf' => csrf_hash()]);
         }
@@ -731,7 +731,7 @@ class CouponController extends BaseController
             return $response->setStatusCode(403)->setBody('Direct access forbidden.');
         }
 
-        $data = $request->getJSON();
+        $data = $this->jsonBody();
         if (empty($data)) {
             return $response->setJSON(['status' => 'error', 'message' => 'Invalid payload.', 'csrf' => csrf_hash()]);
         }

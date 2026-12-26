@@ -112,15 +112,15 @@
                                                     <?php foreach($payments as $payment){
                                                         echo '<tr class="bg-gray-200">
                                                                     <td class="px-4 py-2 border text-left">'.chunk_split($payment['ref_code'], 4, ' ').'</td>
-                                                                    <td class="px-4 py-2 border text-left">'.$payment['first_name'].' '.$payment['last_name'].'</td>
-                                                                    <td class="px-4 py-2 border text-left">'.$payment['project_name'].'</td>
-                                                                    <td class="px-4 py-2 border text-left">'.$payment['transaction_id'].'</tdh>
+                                                                    <td class="px-4 py-2 border text-left">'.esc($payment['first_name']).' '.esc($payment['last_name']).'</td>
+                                                                    <td class="px-4 py-2 border text-left">'.esc($payment['project_name']).'</td>
+                                                                    <td class="px-4 py-2 border text-left">'.esc($payment['transaction_id']).'</tdh>
                                                                     <td class="px-4 py-2 border text-left">'.$payment['created_at'].'</td>
                                                                     <td class="px-4 py-2 border text-left">'.$payment['amount_billed'].'</td>
                                                                     <td class="px-4 py-2 border text-left">'.$payment['amount_paid'].'</tdh>
                                                                     <td class="px-4 py-2 border text-left">View </td>
                                                                     <td class="px-4 py-2 border text-left">'.$payment['status'].'</td>
-                                                                    <td class="px-4 py-2 border text-left">'.$payment['notes'].'</td>
+                                                                    <td class="px-4 py-2 border text-left">'.esc($payment['notes']).'</td>
                                                                 </tr>';
 
                                                     }?>

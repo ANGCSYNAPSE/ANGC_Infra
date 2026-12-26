@@ -81,6 +81,10 @@ class IncomeController extends BaseController
      */
     public function rankIncome()
     {
+        // This is a member's own rank ladder; the admin has a separate report.
+        if (strtolower((string) session()->get('role_name')) === 'admin') {
+            return redirect()->to('/income/adminrankincome');
+        }
         $userId = esc(session()->get('user_id'));
         // The member's CURRENT rank comes from the database. session('rank_id') is only
         // what the member had at login, so a rank upgraded since (automatically after a

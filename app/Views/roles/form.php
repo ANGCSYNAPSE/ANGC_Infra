@@ -46,11 +46,11 @@
 
                     <div class="mb-3">
                         <label for="name" class="form-label">Role Name</label>
-                        <input type="text" class="form-control" id="name" name="name" value="<?= old('name', $role['name'] ?? '') ?>" required>
+                        <input type="text" class="form-control" id="name" name="name" value="<?= esc(old('name', $role['name'] ?? '', false)) ?>" required>
                     </div>
                     <div class="mb-3">
                         <label for="description" class="form-label">Description</label>
-                        <textarea class="form-control" id="description" name="description" rows="3"><?= old('description', $role['description'] ?? '') ?></textarea>
+                        <textarea class="form-control" id="description" name="description" rows="3"><?= esc(old('description', $role['description'] ?? '', false)) ?></textarea>
                     </div>
                     <div class="d-flex justify-content-between">
                         <button type="submit" class="btn btn-primary"><?= isset($role) ? 'Update Role' : 'Add Role' ?></button>
