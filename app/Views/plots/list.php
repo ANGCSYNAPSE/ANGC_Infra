@@ -242,6 +242,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                         .plot-sheet-table th:nth-child(n+4):nth-child(-n+7) { text-align: right; }
                                         #pp-dt-footer { padding: 12px 16px; }
                                         .plot-sheet-table td:last-child { white-space: nowrap; }
+                                        .pp-quick-status { height: 34px; padding: 0 8px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: .82rem; background: #fff; }
                                         .plot-sheet-table .pp-buyer { display: inline-block; max-width: 160px; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
                                     </style>
                                     <table id="plotTable" class="table plot-sheet-table" width="100%">
@@ -261,6 +262,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                                 <th><?= $sh('south') ?></th>
                                                 <th><?= $sh('back') ?></th>
                                                 <th>Status</th>
+                                                <th class="pp-act">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -303,9 +305,9 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                                 <td>
                                                     <?php $marked = $status === 'available' ? \App\Models\ProjectPlotModel::remarkStatus($p['remark'] ?? null) : null; ?>
                                                     <?php if ($marked): /* taken outside the app: the sheet's remark is its status */ ?>
-                                                        <span class="pp-status-badge <?= $marked ?>" title="From the plot sheet"><?= esc($p['remark']) ?></span>
+                                                        <span class="pp-status-badge pp-st <?= $marked ?>" title="From the plot sheet"><?= esc($p['remark']) ?></span>
                                                     <?php else: ?>
-                                                    <span class="pp-status-badge <?= $expired ? 'expired' : esc($status, 'attr') ?>">
+                                                    <span class="pp-status-badge<?= $status === 'available' ? ' pp-st' : '' ?> <?= $expired ? 'expired' : esc($status, 'attr') ?>">
                                                         <?= $expired ? 'Hold expired' : ($status === 'held' ? (\App\Models\ProjectPlotModel::isBrokerHold($p) ? 'On Hold · Broker' : 'On Hold') : ucfirst($status)) ?>
                                                     </span>
                                                     <?php endif; ?>
@@ -315,6 +317,25 @@ $qs = static function (array $over) use ($filters, $projectId) {
                                                     <?php if ($status === 'held' && $p['held_until']): ?>
                                                         <span class="pp-sub d-block">until <?= date('d M Y, H:i', $heldTs) ?></span>
                                                     <?php endif; ?>
+                                                </td>
+                                                <td class="pp-act">
+                                                    <?php if (!$broker): ?>
+                                                        <div class="d-flex align-items-center gap-2">
+                                                        <?php if ($status === 'available'): /* not sold / held in the app: its status is the sheet remark */ ?>
+                                                            <select class="pp-quick-status" data-id="<?= (int) $p['id'] ?>" data-no="<?= esc($p['plot_no'], 'attr') ?>" data-was="<?= esc($shown, 'attr') ?>" aria-label="Status of plot <?= esc($p['plot_no'], 'attr') ?>">
+                                                                <?php foreach (['available' => 'Available', 'booked' => 'Booked', 'sold' => 'Sold'] as $sv => $sl): ?>
+                                                                    <option value="<?= $sv ?>" <?= $shown === $sv ? 'selected' : '' ?>><?= $sl ?></option>
+                                                                <?php endforeach; ?>
+                                                            </select>
+                                                        <?php endif; ?>
+                                                        <a class="pp-btn pp-btn-ghost" href="<?= base_url('projectplots/edit/' . (int) $p['id']) ?>"><i class="bi bi-pencil"></i> Edit</a>
+                                                        </div>
+                                                    <?php elseif ($shown === 'available' && empty($p['house_type_id'])): /* house plots are sold from the house picker */ ?>
+                                                        <a class="pp-btn pp-btn-primary" href="<?= site_url('properties/purchase?' . http_build_query([
+                                                            'project' => $projectId, 'cat' => ($p['plot_kind'] ?? '') === 'shop' ? 'shop' : 'plot', 'plot' => (int) $p['id'],
+                                                            'size' => \App\Models\ProjectPlotModel::billableUnits((float) $p['size_value']), 'pick' => 1,
+                                                        ])) ?>"><i class="bi bi-cart"></i> Buy</a>
+                                                    <?php else: ?><span class="pp-sub">—</span><?php endif; ?>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
@@ -348,6 +369,7 @@ $qs = static function (array $over) use ($filters, $projectId) {
                 lengthMenu: [[50, 100, 250, -1], [50, 100, 250, "All"]],
                 pageLength: 50,
                 responsive: false,   // every column shown; the table scrolls sideways on narrow screens
+                columnDefs: [{ targets: -1, orderable: false }],
                 order: [],   // as entered: the plot sheet's sequence (click a heading to sort)
                 // no "Show N entries" / search bar: the filters above the table do that
                 dom:
@@ -402,13 +424,40 @@ $qs = static function (array $over) use ($filters, $projectId) {
                 apply();   // the filters in the address when the page opened
             })();
 
+            // Quick status (admin): a plot sold outside the app is marked Booked / Sold (its sheet remark) or freed again.
+            let csrf = { name: <?= json_encode(csrf_token()) ?>, hash: <?= json_encode(csrf_hash()) ?> };
+            $('#plotTable').on('change', '.pp-quick-status', async function () {
+                const sel = this, want = sel.value, label = sel.options[sel.selectedIndex].text;
+                const ok = await window.gsConfirm({ title: 'Change plot ' + sel.dataset.no + ' to ' + label + '?',
+                    message: want === 'available' ? 'It becomes available to buy in the app again.' : 'It will show as ' + label + ' everywhere and can no longer be bought in the app.',
+                    okLabel: 'Yes, change', tone: want === 'available' ? '' : 'danger' });
+                if (!ok) { sel.value = sel.dataset.was; return; }
+                sel.disabled = true;
+                const body = new URLSearchParams({ plot_id: sel.dataset.id, status: want, [csrf.name]: csrf.hash });
+                let r = null;
+                try { r = await (await fetch(<?= json_encode(base_url('projectplots/setstatus')) ?>, { method: 'POST', body, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json(); } catch (e) {}
+                sel.disabled = false;
+                if (r && r.csrf) csrf = r.csrf;
+                if (!r || !r.ok) {
+                    sel.value = sel.dataset.was;
+                    window.gsConfirm({ title: 'Not changed', message: (r && r.message) || 'Could not save. Please try again.', okLabel: 'OK', hideCancel: true });
+                    return;
+                }
+                sel.dataset.was = want;
+                const tr = sel.closest('tr'), badge = tr.querySelector('.pp-st');
+                tr.dataset.status = want;
+                if (badge) { badge.className = 'pp-status-badge pp-st ' + want; badge.textContent = r.remark || 'Available'; badge.title = r.remark ? 'From the plot sheet' : ''; }
+                $('#plotTable').DataTable().row(tr).invalidate('dom');
+            });
+
             // Print the whole sheet: every plot the filters matched, not only the page on screen.
             $('#printInventory').on('click', function () {
                 const dt = $('#plotTable').DataTable();
                 const head = $('#plotTable thead').clone();
+                head.find('th.pp-act').remove();
                 head.find('th').removeAttr('class style aria-sort aria-label tabindex');
                 const rows = dt.rows({ search: 'applied', order: 'applied' }).nodes().toArray()
-                    .map(tr => { const c = tr.cloneNode(true); c.querySelectorAll('.pp-buyer').forEach(b => b.textContent = b.title); return c.outerHTML; }).join('');
+                    .map(tr => { const c = tr.cloneNode(true); c.querySelectorAll('td.pp-act').forEach(td => td.remove()); c.querySelectorAll('.pp-buyer').forEach(b => b.textContent = b.title); return c.outerHTML; }).join('');
                 const title = <?= json_encode(($project['project_name'] ?? 'Plots') . ' — Inventory') ?>;
                 const filters = $('.pp-filters').first().find('select, input[name="q"]').toArray()
                     .filter(el => el.name !== 'project_id' && el.value)

@@ -834,6 +834,34 @@ class ProjectPlotController extends BaseController
             ->with('success', 'Plot ' . $existing['plot_no'] . ' updated.' . $note);
     }
 
+    /**
+     * POST projectplots/setstatus (JSON) — quick status change from the Inventory list, for a plot sold
+     * outside the app. Such a plot's status is its plot-sheet remark (remarkStatus): Registry = sold,
+     * other text = booked, none = available. Plots held, booked or sold in the app are left to their own flows.
+     */
+    public function setStatus()
+    {
+        $csrf = ['name' => csrf_token(), 'hash' => csrf_hash()];
+        $plot = $this->plotModel->find((int) $this->request->getPost('plot_id'));
+        $want = (string) $this->request->getPost('status');
+        if (!$plot || !in_array($want, ['available', 'booked', 'sold'], true)) {
+            return $this->response->setJSON(['ok' => false, 'message' => 'Plot or status not recognised.', 'csrf' => $csrf])->setStatusCode(400);
+        }
+        if ($plot['status'] !== 'available') {
+            return $this->response->setJSON(['ok' => false, 'message' => 'Plot ' . $plot['plot_no'] . ' is ' . $plot['status'] . ' in the app; change it through its sale, hold or refund.', 'csrf' => $csrf])->setStatusCode(409);
+        }
+        $old = trim((string) ($plot['remark'] ?? ''));
+        $remark = match ($want) {
+            'available' => null,
+            'sold'      => \App\Models\ProjectPlotModel::remarkStatus($old) === 'sold' ? $old : 'Registry',
+            'booked'    => \App\Models\ProjectPlotModel::remarkStatus($old) === 'booked' ? $old : 'Booked',
+        };
+        $this->plotModel->update((int) $plot['id'], ['remark' => $remark]);
+        $this->plotModel->syncProjectTotals((int) $plot['project_id']);
+
+        return $this->response->setJSON(['ok' => true, 'status' => $want, 'remark' => $remark, 'csrf' => $csrf]);
+    }
+
     public function delete($id = null)
     {
         $plot = $this->plotModel->find((int) $id);

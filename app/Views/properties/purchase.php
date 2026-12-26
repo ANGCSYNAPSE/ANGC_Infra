@@ -3017,6 +3017,7 @@ function changeProject() {
 
 // On load: reveal the shell, then auto-select (1 project) / preselect (?project=)
 // / show the chooser (multiple projects).
+function deepLoaderDone() { document.getElementById('deepLoader')?.remove(); }
 function initProjectSelection() {
     jQuery('#page-loader').hide();
     jQuery('#main-content').fadeIn();
@@ -3028,7 +3029,17 @@ function initProjectSelection() {
     const pre = parseInt(qs.get('project')) || 0;
     // From Hold Properties: this plot, at the payment plan (?cat=plot|housing&size=<sq.yd or house type>&plot=<id>).
     const deepPlot = parseInt(qs.get('plot')) || 0;
-    if (deepPlot) window.__deepPlot = { size: qs.get('size') || '', plot: deepPlot };
+    if (deepPlot) window.__deepPlot = { size: qs.get('size') || '', plot: deepPlot, pick: qs.get('pick') === '1' };   // pick=1 (broker Inventory): open the plot dialog with it chosen
+    if (deepPlot && pre && qs.get('pick') === '1') {
+        // the layout loads alongside the project and plot calls, not after them; a loader covers the wait
+        window.PLOT_GRID_P = { [pre]: fetch('<?= site_url("properties/plotgrid/") ?>' + pre, { credentials: 'same-origin' }).then(r => r.json()).then(j => j.plots || []).catch(() => []) };
+        const ld = document.createElement('div');
+        ld.id = 'deepLoader';
+        ld.innerHTML = '<div style="background:#fff;border-radius:14px;padding:18px 26px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 60px rgba(15,23,42,.3);font-weight:600"><span class="spinner-border spinner-border-sm text-primary"></span>Opening plot…</div>';
+        ld.style.cssText = 'position:fixed;inset:0;z-index:2147482999;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center';
+        document.body.appendChild(ld);
+        setTimeout(deepLoaderDone, 20000);   // never leave it up if a step fails quietly
+    }
     // The project cards show even when only one project is open, so the buyer always sees what they are buying into.
     if (pre &&document.querySelector('#projectChooser .mp-proj-card[data-project-id="' + pre + '"]:not(.is-soldout)')) {
         const cat = qs.get('cat');
@@ -3120,10 +3131,11 @@ function renderPlotMode(res) {
     const deep = window.__deepPlot;
     if (deep) {   // opened from Hold Properties: that size, then that plot (preselected like a map pick), then the plan
         window.__deepPlot = null;
+        if (!(deep.size && Array.from(sizeSel.options).some(o => o.value === String(deep.size)))) deepLoaderDone();
         if (deep.size && Array.from(sizeSel.options).some(o => o.value === String(deep.size))) {
             sizeSel.value = String(deep.size);
-            window.__mapPickPlotId = deep.plot;
-            window.__deepProceed  = deep.plot;
+            if (deep.pick) { window.__gridPick = deep.plot; window.__gridOpen = true; }
+            else { window.__mapPickPlotId = deep.plot; window.__deepProceed = deep.plot; }
         }
     }
     onPlotSizeChange();
@@ -3302,7 +3314,8 @@ async function openPlotGridModal(size) {
     closeHouseModal();
     window.PLOT_GRID = window.PLOT_GRID || {};
     if (!window.PLOT_GRID[pid]) {
-        try { window.PLOT_GRID[pid] = (await (await fetch('<?= site_url("properties/plotgrid/") ?>' + pid, {credentials: 'same-origin'})).json()).plots || []; }
+        const early = window.PLOT_GRID_P && window.PLOT_GRID_P[pid];   // already on its way (broker Inventory link)
+        try { window.PLOT_GRID[pid] = early ? await early : ((await (await fetch('<?= site_url("properties/plotgrid/") ?>' + pid, {credentials: 'same-origin'})).json()).plots || []); }
         catch (e) { window.PLOT_GRID[pid] = []; }
     }
     const plots = window.PLOT_GRID[pid].filter(p => p.size === size);   // only the chosen size (100 sq.yd shows 100 sq.yd plots only)
@@ -3373,6 +3386,17 @@ async function openPlotGridModal(size) {
     document.body.appendChild(wrap);
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', houseModalKey);
+    deepLoaderDone();
+    // Cancel with no plot chosen on the page: back to the default (no size, nothing picked, no Buy link in the address)
+    const resetIfNone = () => {
+        if (noSel.value) return;
+        const u = new URL(location.href);
+        ['plot', 'size', 'pick'].forEach(k => u.searchParams.delete(k));
+        history.replaceState(history.state, '', u);
+        const ss = document.getElementById('plot_size_sel');
+        if (ss && ss.value) { ss.value = ''; onPlotSizeChange(); }
+    };
+    window.__onModalCancel = resetIfNone;
 
     let pick = '';
     const choose = tile => {
@@ -3383,8 +3407,13 @@ async function openPlotGridModal(size) {
         wrap.querySelector('.hm-card').classList.add('has-pick');
         wrap.querySelector('#hmOk').disabled = false;
     };
+    if (window.__gridPick) {   // from the broker Inventory: that plot already chosen
+        const t = wrap.querySelector('.pg-match[data-id="' + window.__gridPick + '"]');
+        window.__gridPick = null;
+        if (t) { choose(t); t.scrollIntoView({ block: 'nearest' }); }
+    }
     wrap.addEventListener('click', function (e) {
-        if (e.target === wrap || e.target.id === 'hmClose' || e.target.id === 'hmCancel') { closeHouseModal(); return; }
+        if (e.target === wrap || e.target.id === 'hmClose' || e.target.id === 'hmCancel') { closeHouseModal(); resetIfNone(); return; }
         const tile = e.target.closest('.pg-match');
         if (tile) { choose(tile); return; }
         if (e.target.id === 'hmOk' && pick) {
@@ -3420,11 +3449,12 @@ function renderHousePicked(opt) {
 }
 
 function closeHouseModal() {
+    window.__onModalCancel = null;
     document.getElementById('houseModal')?.remove();
     document.body.style.overflow = '';
     document.removeEventListener('keydown', houseModalKey);
 }
-function houseModalKey(e) { if (e.key === 'Escape') closeHouseModal(); }
+function houseModalKey(e) { if (e.key === 'Escape') { const c = window.__onModalCancel; closeHouseModal(); if (c) c(); } }
 
 // Popup: the floor plan in full + every available house of the chosen plan to pick from.
 function openHouseModal() {
@@ -3622,7 +3652,7 @@ function onPlotSizeChange(ev) {
                 window.PLOT_EFFECTIVE = safeNum(r.rate);
                 const uc = document.getElementById('unit_cost'); if (uc) uc.value = window.PLOT_EFFECTIVE;
             }
-            if (!plots.length) { noSel.innerHTML = '<option value="">No plots available</option>'; onPlotChange(); return; }
+            if (!plots.length) { noSel.innerHTML = '<option value="">No plots available</option>'; onPlotChange(); window.__gridOpen = false; deepLoaderDone(); return; }
             noSel.innerHTML = plots.map(p =>
                 `<option value="${p.id}" data-no="${p.plot_no}" data-block="${p.block || ''}" data-plc="${p.plc_type || 'none'}" data-facing="${p.facing || ''}" data-kind="${p.plot_kind || 'plot'}" data-khasra="${p.khasra_no || ''}" data-area="${safeNum(p.size_value)}" data-size="${billableUnits(p.size_value)}" data-held="${Number(p.held_by_me) ? (p.held_until || '') : ''}">${p.plot_no}${Number(p.held_by_me) ? ' · on hold for you' : ''}${p.block ? ' · Block ' + p.block : ''}${p.khasra_no ? ' · Khasra ' + p.khasra_no : ''}</option>`).join('');
             // A plot chosen on the map preselects itself here, so the map and the
@@ -3642,9 +3672,10 @@ function onPlotSizeChange(ev) {
                 else holdPopup({ kind: 'err', ackOnly: true, yes: 'OK', title: 'Hold ended', html: 'Your hold on this plot has ended. Please choose a plot.' });
                 return;
             }
+            if (window.__gridOpen) { window.__gridOpen = false; openPlotGridModal(parseInt(document.getElementById('plot_size_sel')?.value) || 0); return; }
             if (window.__housePopup) { window.__housePopup = false; openPlotPopup(); }
         },
-        error() { noSel.innerHTML = '<option value="">Error loading plots</option>'; }
+        error() { noSel.innerHTML = '<option value="">Error loading plots</option>'; window.__gridOpen = false; deepLoaderDone(); }
     });
 }
 

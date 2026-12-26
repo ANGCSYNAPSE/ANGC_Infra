@@ -822,6 +822,7 @@ $routes->group('projectplots', ['filter' => ['auth', 'permission:project-manage:
     $routes->get('bulk', 'ProjectPlotController::bulk', ['filter' => 'permission:project-manage:create']);
     $routes->post('generate', 'ProjectPlotController::generate', ['filter' => 'permission:project-manage:create']);
     $routes->post('assignkhasra', 'ProjectPlotController::assignKhasra', ['filter' => 'permission:project-manage:edit']);
+    $routes->post('setstatus', 'ProjectPlotController::setStatus', ['filter' => 'permission:project-manage:edit']);   // quick status from the Inventory list
     // 4. CSV import / template / export
     $routes->post('import', 'ProjectPlotController::import', ['filter' => 'permission:project-manage:create']);
     $routes->get('template', 'ProjectPlotController::template', ['filter' => 'permission:project-manage:view']);

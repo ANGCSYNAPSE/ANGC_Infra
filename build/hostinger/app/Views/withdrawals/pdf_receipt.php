@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Withdrawal Receipt #<?= $withdrawal['id'] ?></title>
+    <style>
+        body { font-family: 'DejaVu Sans', sans-serif; color: #333; font-size: 14px; line-height: 1.6; }
+        .header { text-align: center; border-bottom: 2px solid #2c3e50; padding-bottom: 15px; margin-bottom: 20px; }
+        .header h2 { margin: 0; color: #2c3e50; }
+        .header p { margin: 5px 0 0; color: #7f8c8d; font-size: 12px; }
+        .section-title { background-color: #ecf0f1; color: #2c3e50; padding: 8px 12px; font-weight: bold; font-size: 15px; margin-bottom: 10px; border-left: 4px solid #3498db; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 13px; }
+        th { background-color: #f9f9f9; width: 40%; color: #555; }
+        .text-right { text-align: right; }
+        .text-success { color: #27ae60; font-weight: bold; }
+        .text-danger { color: #c0392b; }
+        .total-row th, .total-row td { background-color: #f2f6f8; font-weight: bold; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <?php if (function_exists('gs_pdf_watermark_html')) { echo gs_pdf_watermark_html(0.06); } ?>
+
+    <div class="header">
+        <h2>Withdrawal Receipt</h2>
+        <p>Reference No: WTH-<?= str_pad($withdrawal['id'], 6, '0', STR_PAD_LEFT) ?> | Date: <?= date('d M Y, h:i A', strtotime($withdrawal['serviced_at'])) ?></p>
+    </div>
+
+    <div class="section-title">User Details</div>
+    <table>
+        <tr><th>Full Name</th><td><?= esc($withdrawal['first_name'] . ' ' . $withdrawal['last_name']) ?></td></tr>
+        <tr><th>Email Address</th><td><?= esc($withdrawal['email']) ?></td></tr>
+        <tr><th>Request Date</th><td><?= date('d M Y, h:i A', strtotime($withdrawal['requested_at'])) ?></td></tr>
+    </table>
+
+    <div class="section-title">Payment & Bank Details</div>
+    <table>
+        <tr><th>Payment Method</th><td><?= esc($withdrawal['payment_method']) ?></td></tr>
+        <tr><th>Transaction ID / Cheque No</th><td><?= esc($withdrawal['transaction_id'] ?? 'N/A') ?></td></tr>
+        <tr><th>Bank Name</th><td><?= esc($withdrawal['bankname'] ?? 'N/A') ?></td></tr>
+        <tr><th>Account Number</th><td><?= esc($withdrawal['bankaccount'] ?? 'N/A') ?></td></tr>
+    </table>
+
+    <div class="section-title">Financial Summary</div>
+    <table>
+        <tr><th>Amount Requested</th><td class="text-right">₹<?= inr_number($withdrawal['amount_requested']) ?></td></tr>
+        
+        <?php if($withdrawal['adjusted_against_creditnote'] > 0): ?>
+            <tr><th>Credit Note Adjustment</th><td class="text-right text-danger">-₹<?= inr_number($withdrawal['adjusted_against_creditnote']) ?></td></tr>
+        <?php endif; ?>
+        <?php
+            // TDS comes from the SAME engine as the invoice (CommissionTaxService,
+            // passed in as $tax), never back-derived from amount_released — a
+            // corrupt released value once produced "TDS @ 600%". Sec 194H: 0%
+            // while commission is within the threshold, the configured rate (2%)
+            // above it. Net transferred is Net-before-TDS minus TDS, so the
+            // receipt and the invoice always show the same figures.
+            $wdReq      = (float) ($withdrawal['amount_requested'] ?? 0);
+            $wdCn       = (float) ($withdrawal['adjusted_against_creditnote'] ?? 0);
+            $wdBase     = max(0.0, $wdReq - $wdCn);
+            $wdThreshold= (float) ($tax['tds_threshold'] ?? $tdsThreshold ?? 20000);
+            $wdRate     = (float) ($tax['tds_rate']   ?? 0);
+            $wdTds      = (float) ($tax['tds_amount'] ?? 0);
+            $wdNet      = (float) ($tax['net_payable'] ?? max(0.0, $wdBase - $wdTds));
+            $wdSection  = (string) ($tax['tds_section'] ?? $tdsSection ?? '194H');
+        ?>
+        <?php if ($wdCn > 0): ?>
+            <tr><th>Net Payable before TDS</th><td class="text-right">₹<?= inr_number($wdBase) ?></td></tr>
+        <?php endif; ?>
+        <?php if ($wdTds > 0): ?>
+            <tr><th>Less: TDS @ <?= rtrim(rtrim(number_format($wdRate, 2), '0'), '.') ?>% (u/s <?= esc($wdSection) ?>)</th><td class="text-right text-danger">-₹<?= inr_number($wdTds) ?></td></tr>
+        <?php elseif ($wdReq > 0): ?>
+            <tr><th>TDS (u/s <?= esc($wdSection) ?>)</th><td class="text-right">Nil<?= $wdBase <= $wdThreshold ? ' — commission within ₹' . inr_number($wdThreshold, 0) . ' threshold' : '' ?></td></tr>
+        <?php endif; ?>
+
+        <tr class="total-row">
+            <th>Amount Transferred (Released)</th>
+            <td class="text-right text-success">₹<?= inr_number($wdNet) ?></td>
+        </tr>
+    </table>
+
+    <div class="section-title">Associated Income Records</div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width:25%;">Income Type</th>
+                <th style="width:35%;">Generated By</th>
+                <th style="width:20%;">Date Earned</th>
+                <th style="width:20%; text-align:right;">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if(!empty($incomes)): ?>
+                <?php foreach($incomes as $inc): ?>
+                    <tr>
+                        <td><?= esc(ucfirst($inc['income_type'])) ?></td>
+                        <td>
+                            <?php if(!empty($inc['gen_first_name'])): ?>
+                                <strong><?= esc($inc['gen_first_name'] . ' ' . $inc['gen_last_name']) ?></strong><br>
+                                <span style="font-size: 11px; color: #555;"><?= esc($inc['gen_email']) ?></span><br>
+                                <span style="font-size: 11px; color: #777;">Ref: <?= esc($inc['gen_ref_code']) ?></span>
+                            <?php else: ?>
+                                <span style="color: #999;">System / Direct</span>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= date('d M Y', strtotime($inc['created_at'])) ?></td>
+                        <td class="text-right">₹<?= inr_number($inc['income_amount']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <tr><td colspan="4" style="text-align:center;">No specific income records attached.</td></tr>
+            <?php endif; ?>
+        </tbody>
+    </table>
+
+    <?php if(!empty($withdrawal['comments'])): ?>
+        <div class="section-title">Comments & Notes</div>
+        <p style="font-size: 13px; color: #555; background: #f9f9f9; padding: 10px; border: 1px solid #ddd;">
+            <?= nl2br(esc($withdrawal['comments'])) ?>
+        </p>
+    <?php endif; ?>
+
+</body>
+</html>

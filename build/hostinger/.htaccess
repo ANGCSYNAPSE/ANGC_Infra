@@ -1,0 +1,34 @@
+# Lets a request show which version of this file the server is using.
+<IfModule mod_headers.c>
+Header set X-Angc-Rules "2"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Redirects happen here, while the address is still the one the visitor typed. Done after the rewrite into
+# public/ below, they send visitors to /public/... addresses.
+
+# angcinfra.com: https only (skipped when the CDN already forwarded an https request) and one host, www -> angcinfra.com
+RewriteCond %{HTTP_HOST} ^(www\.)?angcinfra\.com$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://angcinfra.com/$1 [L,R=301]
+RewriteCond %{HTTP_HOST} ^www\.angcinfra\.com$ [NC]
+RewriteRule ^(.*)$ https://angcinfra.com/$1 [L,R=301]
+# the test site is https only too
+RewriteCond %{HTTP_HOST} ^test\.angcinfra\.com$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://test.angcinfra.com/$1 [L,R=301]
+
+# Website folders get their final slash: /about -> /about/. They are matched by name so this does not depend on
+# the server's folder paths. shortcut: a new website page folder must be added to both lines below.
+RewriteRule ^((?:hi/)?(?:about|contact|plots|projects(?:/(?:nivara-grand|nikunj-greens|nikunj-greens-phase-ii|keshwana-square|angc-farmhouses))?)|hi|privacy|terms|team|nova-grid)$ /$1/ [L,R=301]
+
+# Every other address loses it: /login/ -> /login
+RewriteCond %{REQUEST_URI} !^/(?:(?:hi/)?(?:about|contact|plots|projects(?:/(?:nivara-grand|nikunj-greens|nikunj-greens-phase-ii|keshwana-square|angc-farmhouses))?)|hi|privacy|terms|team|nova-grid)/+$
+RewriteRule ^([^/].*?)/+$ /$1 [L,R=301]
+
+RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
