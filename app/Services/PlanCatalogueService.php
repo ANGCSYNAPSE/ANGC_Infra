@@ -510,6 +510,44 @@ class PlanCatalogueService
         return (is_array($dp) && ($dp['type'] ?? '') === 'member_choice') ? (float) ($dp['min'] ?? 0) : null;
     }
 
+    /**
+     * Project setting `booking_percent`: a residential plot is booked with that share of its basic price (size x rate),
+     * whichever plan is chosen. Null (unset, or not a residential plot): the plan's own first-payment amounts apply.
+     */
+    public function plotBooking(int $projectId, string $kind, float $basicPrice): ?int
+    {
+        if ($kind !== PaymentPlanModel::KIND_PLOT) {
+            return null;
+        }
+
+        return self::bookingShare((float) ProjectPricingService::setting(db_connect(), $projectId, 'booking_percent'), $basicPrice);
+    }
+
+    public static function bookingShare(float $percent, float $basicPrice): ?int
+    {
+        return $percent > 0 && $basicPrice > 0 ? (int) round($basicPrice * min($percent, 100) / 100) : null;
+    }
+
+    /** What is paid today towards the booking: a credit note counts towards it, and it never exceeds what is owed. */
+    public static function bookingToday(int $booking, float $coupon, float $netBilled): int
+    {
+        return (int) round(max(0.0, min($booking - max(0.0, $coupon), $netBilled)));
+    }
+
+    /** Booking percentages keyed by project, for the purchase page. */
+    public function bookingPercents(array $projectIds): array
+    {
+        $out = [];
+        foreach ($projectIds as $id) {
+            $pct = (float) ProjectPricingService::setting(db_connect(), (int) $id, 'booking_percent');
+            if ($pct > 0) {
+                $out[(int) $id] = $pct;
+            }
+        }
+
+        return $out;
+    }
+
     /** JSON for embedding in the page. */
     public function rulesJson(int $projectId): string
     {

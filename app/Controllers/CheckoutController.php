@@ -3,166 +3,33 @@
 namespace App\Controllers;
 
 use App\Models\UserModel;
-use App\Models\ProjectModel;
 use App\Models\RoleModel;
-use App\Models\RankModel;
 
 /**
- * P1b — "checkout-first, register-later" entry.
- *
- * A buyer starts with just name / email / mobile / referral + a project. Because
- * every payment attaches to a user id, this creates a PROVISIONAL user
- * (verified = 0, email_conf = 0, no usable password) and drops them into the
- * normal purchase flow. They complete PAN/Aadhaar/bank/KYC afterwards.
- *
- * Guards (see MULTI_PROJECT_READINESS.md §12):
- *   - a referral is REQUIRED (every sale stays inside a sponsor's downline)
- *   - email/mobile are UNIQUE → an existing member is sent to login, never duplicated
- *   - the account stays incomplete, so the existing KYC gates keep withdrawals,
- *     credit-note issuance, income-offset and refunds locked.
+ * Buying is for registered members only: /buy sends visitors to log in. This controller also finishes the
+ * accounts that were started before that rule (emailed link, password, profile checklist).
  */
 class CheckoutController extends BaseController
 {
     protected $userModel;
-    protected $projectModel;
     protected $roleModel;
-    protected $rankModel;
     protected $helpers = ['form', 'url'];
 
     public function __construct()
     {
-        $this->userModel    = new UserModel();
-        $this->projectModel = new ProjectModel();
-        $this->roleModel    = new RoleModel();
-        $this->rankModel    = new RankModel();
+        $this->userModel = new UserModel();
+        $this->roleModel = new RoleModel();
     }
 
-    /** GET /buy or /buy/{projectId} — the lite form. */
+    /** GET /buy or /buy/{projectId}: members go to the purchase page, everyone else logs in first. */
     public function start($projectId = null)
     {
-        // Already a member? Skip straight to the normal purchase flow.
         if ($this->session->get('isLoggedIn')) {
             return redirect()->to('properties/purchase' . ($projectId ? '?project=' . (int) $projectId : ''));
         }
 
-        $selected = $projectId ? $this->projectModel->find((int) $projectId) : null;
-
-        return view('checkout/start', [
-            'projects' => $this->projectModel->findAll(),
-            'selected' => $selected,
-            'ref'      => trim((string) ($this->request->getGet('ref') ?? '')),
-        ]);
-    }
-
-    /** POST /buy/begin — validate, de-duplicate, create the provisional user. */
-    public function begin()
-    {
-        if ($this->session->get('isLoggedIn')) {
-            return redirect()->to('properties/purchase');
-        }
-
-        $rules = [
-            'first_name' => 'required|min_length[2]|max_length[100]',
-            'last_name'  => 'permit_empty|max_length[100]',
-            'email'      => 'required|valid_email',
-            'mobile'     => 'required|min_length[10]|max_length[15]',
-            'sponsor'    => 'required|min_length[16]',
-            'project_id' => 'required|is_natural_no_zero',
-        ];
-        if (! $this->validate($rules)) {
-            return redirect()->back()->withInput()
-                ->with('error', implode(' ', $this->validator->getErrors()));
-        }
-
-        $email     = trim((string) $this->request->getPost('email'));
-        $mobile    = preg_replace('/\D/', '', (string) $this->request->getPost('mobile'));
-        $projectId = (int) $this->request->getPost('project_id');
-
-        // The project must exist (mirrors the P0-1 server guard).
-        if (! $this->projectModel->find($projectId)) {
-            return redirect()->back()->withInput()->with('error', 'Please select a valid project.');
-        }
-
-        // ── Referral is required. The code is <ref_code> optionally suffixed
-        // with 'br'/'in' (the existing invite-link format). ──
-        $raw        = strtoupper(trim((string) $this->request->getPost('sponsor')));
-        $sponsorRef = $raw;
-        if (in_array(strtolower(substr($raw, -2)), ['br', 'in'], true)) {
-            $sponsorRef = substr($raw, 0, -2);
-        }
-        if (! $this->userModel->where('ref_code', $sponsorRef)->first()) {
-            return redirect()->back()->withInput()
-                ->with('error', 'That referral code is not valid. Please check the code with the person who referred you.');
-        }
-
-        // ── De-duplicate: email + mobile are UNIQUE. An existing member must log
-        // in (never create a second account — that would also 1062 on insert). ──
-        $existing = $this->userModel
-            ->groupStart()->where('email', $email)->orWhere('mobile', $mobile)->groupEnd()
-            ->first();
-        if ($existing) {
-            return redirect()->to('login')
-                ->with('error', 'An account already exists with that email or mobile number. Please log in to continue your purchase.');
-        }
-
-        $role = $this->roleModel->where('name', 'User')->first();
-        $rank = $this->rankModel->getLowestRank();
-        if (! $role || ! $rank) {
-            log_message('error', 'P1b: default role or rank missing — cannot create provisional user.');
-            return redirect()->back()->withInput()
-                ->with('error', 'Sign-up is temporarily unavailable. Please contact support.');
-        }
-
-        $userData = [
-            'first_name'      => trim((string) $this->request->getPost('first_name')),
-            'last_name'       => trim((string) $this->request->getPost('last_name')),
-            'email'           => $email,
-            'mobile'          => $mobile,
-            // Placeholder only — unusable until the buyer sets one via the
-            // magic link / OTP in P1b-2. Hashed by the model's beforeInsert hook.
-            'password'        => bin2hex(random_bytes(16)) . 'Aa1!',
-            'ref_code'        => $this->generateRefCode(16),
-            'sponsor_id'      => $sponsorRef,
-            'role_id'         => $role['id'],
-            'rank_id'         => $rank->rank_id,
-            'broker_investor' => 'Investor',
-            'status'          => 'active',
-            'whatsapp_allow'  => '1',
-            'verified'        => 0,   // profile incomplete → KYC gates stay closed
-            'email_conf'      => 0,   // verified during profile completion
-            'entity_type'     => 'Individual',
-            'last_ip'         => $this->request->getIPAddress(),
-        ];
-
-        try {
-            // Keep the returned id: the registration notification inserts rows too, so a later insertID()
-            // can be another row's id and sign the visitor in as that user.
-            $userId = $this->userModel->insert($userData, true);
-            if (! $userId) {
-                throw new \RuntimeException('Insert refused: ' . implode(' ', $this->userModel->errors()));
-            }
-        } catch (\Throwable $e) {
-            $dup = $this->duplicateFieldMessage($e);
-            if ($dup === null) {
-                log_message('error', 'P1b provisional signup failed: ' . $e->getMessage());
-            }
-            return redirect()->back()->withInput()
-                ->with('error', $dup ?? 'We could not start your purchase. Please try again.');
-        }
-
-        $user = $this->userModel->find($userId);
-
-        // Checkout session so the existing purchase flow runs unchanged. The
-        // account is provisional: `verified = 0` keeps every money-out gate shut.
-        $this->loginUser($user);
-
-        // P1b-2: email a magic link straight away so the buyer can always get
-        // back in (they have no password yet). Failure must not break checkout.
-        $this->issueAccessLink($user);
-
-        log_message('info', "P1b: provisional investor #{$user['id']} created (sponsor {$sponsorRef}, project {$projectId}).");
-
-        return redirect()->to('properties/purchase?project=' . $projectId);
+        return redirect()->to('login')->with('error',
+            'Please log in to buy a plot. New members join through the invitation link from their referrer.');
     }
 
     /**
@@ -356,18 +223,5 @@ class CheckoutController extends BaseController
             // set a first one in this session (no "current password" to supply).
             'can_set_password' => ((int) $user['verified'] < 3),
         ]);
-    }
-
-    /** A unique 16-digit referral code for the new member (mirrors registration). */
-    private function generateRefCode(int $length = 16): string
-    {
-        do {
-            $ref = '';
-            for ($i = 0; $i < $length; $i++) {
-                $ref .= random_int(0, 9);
-            }
-        } while ($this->userModel->where('ref_code', $ref)->first());
-
-        return $ref;
     }
 }

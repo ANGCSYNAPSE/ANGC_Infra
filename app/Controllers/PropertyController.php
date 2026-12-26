@@ -212,6 +212,8 @@ class PropertyController extends BaseController
             // Plots' Staged Plan booking amount (Settings > Payment Plans > Plots), keyed by project.
             'plotStagedBooking'   => (new \App\Services\PlanCatalogueService())
                                         ->plotStagedBookings(array_column($projects, 'id')),
+            // Projects booked at a share of the plot price (project setting booking_percent).
+            'bookingPercents'     => (new \App\Services\PlanCatalogueService())->bookingPercents(array_column($projects, 'id')),
             // PHASE 3b: which projects render plans from terms rather than from
             // the four hand-written panels. Off by default, so the new renderer
             // can be compared against the old one on a single project before it

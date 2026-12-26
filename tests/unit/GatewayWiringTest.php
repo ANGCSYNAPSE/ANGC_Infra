@@ -46,11 +46,12 @@ final class GatewayWiringTest extends CIUnitTestCase
             $this->source('Controllers/PaymentController.php'));
     }
 
-    public function testBuySignupSignsInTheUserItJustCreated(): void
+    public function testBuyingNeedsALogin(): void
     {
         $checkout = $this->source('Controllers/CheckoutController.php');
-        // UserModel's afterInsert notification inserts rows, so the connection's last insert id is not the user's.
-        $this->assertStringNotContainsString('->insertID()', $checkout);
-        $this->assertStringContainsString('$userId = $this->userModel->insert($userData, true);', $checkout);
+        $this->assertStringNotContainsString('->insert(', $checkout, '/buy must never create an account');
+        $this->assertStringNotContainsString('->save(', $checkout);
+        $this->assertStringContainsString("redirect()->to('login')", $checkout);
+        $this->assertStringNotContainsString('buy/begin', $this->source('Config/Routes.php'));
     }
 }

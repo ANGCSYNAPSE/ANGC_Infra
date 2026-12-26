@@ -670,8 +670,12 @@ class PaymentController extends BaseController
                 // A credit-note purchase carries no receipt, so the note must leave nothing to pay today.
                 $zeroError = null;
                 if (!$isRegistrationPayment && $paymentmethod === 'CouponCode') {
-                    $dueToday  = $netBilled <= 0.5 ? 0.0 : (new \App\Services\PlanCatalogueService())->dueToday(
-                        (int) $project_id, $planForRow, (int) $soldUnits, (float) $bamt, (float) $roi_discount_amount, (float) $couponAmt, $mKindPlan);
+                    $catalogue = new \App\Services\PlanCatalogueService();
+                    $booking   = $catalogue->plotBooking((int) $project_id, $mKindPlan,
+                        (float) (($this->getCurrentUnitCost((int) $project_id, (int) ($post['plot_id'] ?? 0))['current_value_raw'] ?? 0)) * (int) $soldUnits);
+                    $dueToday  = $netBilled <= 0.5 ? 0.0 : ($booking !== null
+                        ? (float) \App\Services\PlanCatalogueService::bookingToday($booking, (float) $couponAmt, (float) $netBilled)
+                        : $catalogue->dueToday((int) $project_id, $planForRow, (int) $soldUnits, (float) $bamt, (float) $roi_discount_amount, (float) $couponAmt, $mKindPlan));
                     $zeroError = \App\Services\PurchaseGuard::creditNoteOnlyError((float) $couponAmt, (float) $pamt, (float) $netBilled, $dueToday);
                 } elseif ($isRegistrationPayment && $netBilled > 0 && ($pamt + 0.5 < $netBilled || $paymentmethod === 'CouponCode')) {
                     $zeroError = 'The registration payment of ₹' . number_format($netBilled, 0) . ' is required.';
@@ -3765,6 +3769,15 @@ class PaymentController extends BaseController
                 ]);
             }
 
+            // Online payment paused: stop before anything is held, recorded or sent to Razorpay.
+            if (! \App\Services\RazorpayService::onlineEnabled()) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => \App\Services\RazorpayService::PAUSED_MESSAGE,
+                    'csrf'    => $this->_pgCsrfData($security),
+                ]);
+            }
+
             // ── Idempotency gate ──────────────────────────────────────────────────
             // Same one-time token as the manual path. The stale-Pending cleanup
             // further down reads existing rows and THEN inserts, so two clicks
@@ -4182,8 +4195,11 @@ class PaymentController extends BaseController
             // made the real figure ₹41,000, and this method trusted it, so the
             // gateway charged the wrong amount. Computed here from the plan
             // catalogue, the charge cannot drift from the plan again.
+            // A project booked at a share of the plot price (booking_percent) replaces the plans' own first amounts.
+            $booking = (!$isRegistration && $soldUnits > 0 && $houseQuote === null)
+                ? (new \App\Services\PlanCatalogueService())->plotBooking((int) $projectId, $pKind, $serverUnitCost * $soldUnits) : null;
             // Part / 90-day / EMI set to "the member chooses": at least the minimum (less the credit note), at most what is owed.
-            if (!$isRegistration && $soldUnits > 0 && in_array($plan, ['part', '90day', 'emi'], true)
+            if ($booking === null && !$isRegistration && $soldUnits > 0 && in_array($plan, ['part', '90day', 'emi'], true)
                 && ($choiceMin = (new \App\Services\PlanCatalogueService())->memberChoiceMin((int) $projectId, $plan, $pKind)) !== null) {
                 $owed  = max(0, $authoritativeGross - $roi_discount_amount - $coupon_amount);
                 $floor = max(0, min($choiceMin, $authoritativeGross - $roi_discount_amount) - $coupon_amount);
@@ -4198,7 +4214,7 @@ class PaymentController extends BaseController
                     ]);
                 }
             }
-            if (!$isRegistration && $soldUnits > 0 && in_array($plan, ['part', '90day', 'emi'], true)) {
+            if ($booking === null && !$isRegistration && $soldUnits > 0 && in_array($plan, ['part', '90day', 'emi'], true)) {
                 $expectedToday = (new \App\Services\PlanCatalogueService())
                     ->minimumFirstPayment((int) $projectId, $plan, (int) $soldUnits, (float) $coupon_amount, $pKind);   // shop plots: the Shop plans
                 if ($expectedToday !== null) {
@@ -4283,7 +4299,7 @@ class PaymentController extends BaseController
             // Balance = Net Investment − amount paid today. Simple, plan-agnostic.
             // ── Milestone plan (built houses): the first payment is the plan's first stage,
             // a fixed share of the Net Investment — the server's figure, not the page's.
-            if ($plan === 'milestone' && !$isRegistration && $netBilled > 0) {
+            if ($booking === null && $plan === 'milestone' && !$isRegistration && $netBilled > 0) {
                 $mFirst = (new \App\Services\MilestonePlanService())->firstPayment((int) $projectId, (float) $netBilled, $mKind, $pKind);
                 if ($mFirst > 0 && $mFirst !== (int) $amount) {
                     $this->_rzpLog('Milestone first payment recomputed — client=' . $amount . ' server=' . $mFirst);
@@ -4291,7 +4307,7 @@ class PaymentController extends BaseController
                 }
             }
             // ── The admin's own plan: today's payment is the server's quote from the plan's terms ──
-            if ($customRow && !$isRegistration && $netBilled > 0) {
+            if ($booking === null && $customRow && !$isRegistration && $netBilled > 0) {
                 $cq = (new \App\Services\PlanScheduleEngine())->quote((array) json_decode((string) $customRow['terms'], true), [
                     'gross'           => $authoritativeGross - $brokerCredit,
                     'qty'             => (int) $soldUnits,
@@ -4307,13 +4323,38 @@ class PaymentController extends BaseController
             }
             $calculated_balance = max(0, $netBilled - $amount);
 
+            // ── Booking at a share of the plot price: the server's figure ─────
+            // Full Payment and "member chooses" plans may pay more now; every other plan pays exactly the booking.
+            if ($booking !== null && $netBilled > 0) {
+                $today      = \App\Services\PlanCatalogueService::bookingToday($booking, (float) $coupon_amount, (float) $netBilled);
+                $mayPayMore = $plan === 'full' || (in_array($plan, ['part', '90day', 'emi'], true)
+                    && (new \App\Services\PlanCatalogueService())->memberChoiceMin((int) $projectId, $plan, $pKind) !== null);
+                $problem    = null;
+                if ($today < 1) {
+                    $problem = 'Your credit note covers the whole of today\'s payment, so no online payment is needed. Please use the credit-note confirmation instead.';
+                } elseif ($mayPayMore && $amount + 0.01 < $today) {
+                    $problem = 'The booking payment must be at least ₹' . number_format($today, 0) . '.';
+                } elseif ($mayPayMore && $amount > $netBilled + 0.01) {
+                    $problem = 'That is more than the total payable of ₹' . number_format($netBilled, 0) . '.';
+                }
+                if ($problem !== null) {
+                    $this->_rzpLog('Rejected: booking payment ' . $amount . ' (booking ' . $today . ') plan=' . $plan);
+
+                    return $this->response->setJSON(['success' => false, 'message' => $problem, 'csrf' => $this->_pgCsrfData($security)]);
+                }
+                if (! $mayPayMore) {
+                    $amount = $today;
+                }
+                $calculated_balance = max(0, $netBilled - $amount);
+            }
+
             // ── Full Payment: server-side floor on the FIRST payment ──────────
             // The comment above trusts the client's net because every other plan
             // computes it from a fixed initial. Full Payment does not — the
             // member types it — so this one plan needs its own bound checked
             // here. Units are booked on first approval, so the floor is what
             // stops a token payment holding a project's inventory.
-            if ($plan === 'full' && $netBilled > 0) {
+            if ($booking === null && $plan === 'full' && $netBilled > 0) {
                 // A house reads the house Full Payment plan's minimum (Settings > Payment Plans > Houses).
                 $fullKind  = $pKind;   // plot / housing / rental: that set's Full Payment plan
                 // "A fixed amount": the server charges exactly the admin's first payment (never more than the
@@ -6201,6 +6242,10 @@ class PaymentController extends BaseController
             return $this->response->setStatusCode(403)->setJSON([
                 'success' => false, 'message' => 'Unauthorized. Admin login required.',
             ]);
+        }
+
+        if (! \App\Services\RazorpayService::onlineEnabled()) {
+            return $this->response->setJSON(['success' => false, 'message' => \App\Services\RazorpayService::PAUSED_MESSAGE]);
         }
 
         $report = [];

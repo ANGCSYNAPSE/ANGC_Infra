@@ -408,6 +408,9 @@ class PaymentController extends BaseApiController
             return $this->validationError(['sale_id' => 'A sale id is required.']);
         }
 
+        if (! RazorpayService::onlineEnabled()) {
+            return $this->fail(RazorpayService::PAUSED_MESSAGE, 503, null, 'gateway_paused');
+        }
         $rzp = new RazorpayService();
         if (!$rzp->isConfigured()) {
             return $this->fail('The payment gateway is not configured.', 503, null, 'gateway_unconfigured');

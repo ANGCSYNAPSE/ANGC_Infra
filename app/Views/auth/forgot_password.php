@@ -339,15 +339,16 @@
             <img src="<?= base_url('assets/logo/angc-logo-dark.png') ?>" alt="Nivara Grand" />
         </div>
 
+        <?php $linkSent = (bool) session()->getFlashdata('success'); // once sent, only "Check your inbox" is shown ?>
         <!-- Icon -->
-        <div class="auth-icon-circle">
+        <div class="auth-icon-circle"<?= $linkSent ? ' style="display:none"' : '' ?>>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                 <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
             </svg>
         </div>
 
         <!-- Default form state -->
-        <div id="formState">
+        <div id="formState"<?= $linkSent ? ' style="display:none"' : '' ?>>
             <div class="auth-header">
                 <span class="auth-eyebrow">Account Recovery</span>
                 <h1 class="auth-title">Forgot your<br>password?</h1>

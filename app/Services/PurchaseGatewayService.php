@@ -214,9 +214,28 @@ class PurchaseGatewayService
         $tds_amount        = round($netBilled * ($tds_percentage / 100), 2);
         $calculated_balance = max(0, $netBilled - $amount);
 
+        // A project booked at a share of the plot price (booking_percent), as on the web checkout.
+        $booking = null;
+        if (!$isRegistration && $soldUnits > 0 && (int) ($in['house_type_id'] ?? 0) === 0) {
+            $catalogue = new PlanCatalogueService();
+            $booking   = $catalogue->plotBooking($projectId, $catalogue->planKindForPurchase($projectId, (int) ($in['plot_id'] ?? 0), 0),
+                $authoritativeGross);
+        }
+        if ($booking !== null && $netBilled > 0) {
+            $today = PlanCatalogueService::bookingToday($booking, (float) $coupon_amount, (float) $netBilled);
+            if ($plan === 'full' && $amount + 0.01 < $today) {
+                return $this->err(422, 'below_booking_amount', 'The booking payment must be at least ₹' . number_format($today, 0) . '.',
+                    ['minimum_first_payment' => $today]);
+            }
+            if ($plan !== 'full') {
+                $amount = $today;
+            }
+            $calculated_balance = max(0, $netBilled - $amount);
+        }
+
         // Part / 90-day / Company Instl. have a fixed or bracketed first payment: charge the server's
         // figure, never the amount the app sent (a token amount would otherwise book inventory).
-        if (!$isRegistration && in_array($plan, ['part', '90day', 'emi'], true)) {
+        if ($booking === null && !$isRegistration && in_array($plan, ['part', '90day', 'emi'], true)) {
             $catalogue     = new PlanCatalogueService();
             $floorKind     = $catalogue->planKindForPurchase($projectId, (int) ($in['plot_id'] ?? 0), (int) ($in['house_type_id'] ?? 0)) === 'shop' ? 'shop' : 'plot';
             $expectedToday = $catalogue->minimumFirstPayment($projectId, $plan, $soldUnits, $coupon_amount, $floorKind);   // shop plots: the Shop plans
@@ -235,7 +254,7 @@ class PurchaseGatewayService
         // Units are booked when the first payment is approved, so a token amount
         // would otherwise hold a project's inventory. Floor is ₹91,000, or the
         // total when that is smaller, so a small purchase stays payable.
-        if ($plan === 'full' && $netBilled > 0) {
+        if ($booking === null && $plan === 'full' && $netBilled > 0) {
             $fullFloor = min(\App\Controllers\PaymentController::FULL_PLAN_MIN_FIRST, $netBilled);
             if ($amount + 0.01 < $fullFloor) {
                 return $this->err(422, 'below_full_plan_floor',
@@ -261,6 +280,9 @@ class PurchaseGatewayService
      */
     public function buildOrder(array $user, array $in): array
     {
+        if (! RazorpayService::onlineEnabled()) {
+            return $this->err(503, 'gateway_paused', RazorpayService::PAUSED_MESSAGE);
+        }
         if (!$this->rzp->isConfigured()) {
             return $this->err(503, 'gateway_unconfigured', 'The payment gateway is not configured.');
         }

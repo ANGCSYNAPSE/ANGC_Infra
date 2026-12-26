@@ -621,6 +621,12 @@
                                     <span>Settings</span>
                                 </a>
                             </li>
+                            <li <?php echo $isActive('admin/enquiries') ? 'class="active"' : ''; ?>>
+                                <a href="/admin/enquiries" <?php echo $isActive('admin/enquiries') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;"' : ''; ?>>
+                                    <i data-feather="inbox"></i>
+                                    <span>Website Enquiries</span>
+                                </a>
+                            </li>
                             <li <?php echo $isActive('admin/notifications') ? 'class="active"' : ''; ?>>
                                 <a href="/admin/notifications" <?php echo $isActive('admin/notifications') ? 'style="background-color: rgba(91, 106, 248, 0.08); color: #f45d3d;"' : ''; ?>>
                                     <i data-feather="bell"></i>

@@ -12,6 +12,8 @@ use App\Controllers\VerificationController;
 // Public website: static pages in public/ (see FrontController::site). Old addresses redirect to the new ones.
 $routes->get('/', 'FrontController::site');
 $routes->get('auth-status', 'FrontController::authStatus');
+// Website enquiry forms. The address is the one the static website posts to.
+$routes->post('api/lead.php', 'LeadController::store');
 $routes->get('(about|contact|privacy|terms|plots|team|projects|hi)', 'FrontController::site/$1');
 $routes->get('projects/(nivara-grand|nikunj-greens|nikunj-greens-phase-ii|keshwana-square|angc-farmhouses)', 'FrontController::site/projects/$1');
 $routes->get('hi/(:any)', 'FrontController::site/hi/$1');
@@ -20,10 +22,9 @@ $routes->get('nivara-grand', static fn () => redirect()->to('/projects/nivara-gr
 $routes->get('/cookie-policy', 'FrontController::cookiePolicy');
 $routes->get('/refund', 'FrontController::refund');
 $routes->get('/cancellation', 'FrontController::cancellation');
-// P1b — checkout-first entry (public): lite form → provisional investor → purchase.
+// Buying needs a login (CheckoutController::start sends visitors to the sign-in page).
 $routes->get('buy', 'CheckoutController::start');
 $routes->get('buy/(:num)', 'CheckoutController::start/$1');
-$routes->post('buy/begin', 'CheckoutController::begin');
 // P1b-2 — magic link back in (no password yet) + request a fresh link.
 $routes->get('complete-profile', 'CheckoutController::resendForm');
 $routes->post('complete-profile/send', 'CheckoutController::resendLink');
@@ -80,6 +81,10 @@ $routes->group('admin', ['filter' => ['auth', 'permission:admin:view']], functio
     // $routes->post('genlti', 'AdminController::distributeLifetimeIncome', ['filter' => 'permission:admin:view']); // DISABLED — lifetime income generation stopped
     // Admin-facing (session-authenticated; controller also verifies role=admin)
     $routes->get( 'notifications',           'NotificationController::adminIndex');
+    // Website enquiries (controller also verifies role=admin)
+    $routes->get( 'enquiries',               'EnquiryController::index');
+    $routes->post('enquiries/status/(:num)', 'EnquiryController::status/$1');
+    $routes->post('enquiries/crm/(:num)',    'EnquiryController::sendCrm/$1');
     $routes->post('notifications/send',      'NotificationController::send');
     $routes->get( 'notifications/preview',   'NotificationController::preview');
  

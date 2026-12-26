@@ -1428,6 +1428,28 @@
                          COL 2 — Payment Summary
                     ══════════════════════════════ -->
                     <div class="col-lg-4" id="payment-panel-col" style="display:none;">
+                        <?php if (! \App\Services\RazorpayService::onlineEnabled()): ?>
+                        <!-- Online payment paused: the panel shows blurred behind a notice; the server refuses new orders. -->
+                        <style>
+                            #payment-panel-col { position: relative; }
+                            #payment-panel-col > :not(.pay-paused):not(style) { filter: blur(5px); pointer-events: none; user-select: none; }
+                            .pay-paused { position: absolute; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center; padding: 56px 16px 16px; }
+                            .pay-paused > div { max-width: 340px; text-align: center; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 10px 30px rgba(15, 23, 42, .18); padding: 22px 20px; }
+                        </style>
+                        <div class="pay-paused" role="status">
+                            <div>
+                                <h5 class="fw-bold mb-2">Online payment is coming soon</h5>
+                                <p class="mb-3 text-muted">We are setting up our Razorpay payment. You cannot pay online yet, and no money will be taken. Please check back soon.</p>
+                                <a class="btn btn-outline-primary btn-sm" href="<?= site_url('dashboard') ?>">Back to Dashboard</a>
+                            </div>
+                        </div>
+                        <script>
+                            // keyboard users must not reach the blurred controls either
+                            document.addEventListener('DOMContentLoaded', function () {
+                                document.querySelectorAll('#payment-panel-col > :not(.pay-paused):not(style):not(script)').forEach(function (el) { el.inert = true; });
+                            });
+                        </script>
+                        <?php endif; ?>
 
                         <!-- Form wraps both payment cols -->
                         <form id="paymentForm" method="post"
@@ -2462,11 +2484,29 @@ window.customPlanRule = customPlanRule;
 // Today's figure for the admin's own plan, from its terms (the server quotes the same: PaymentController).
 function customPlanQuote(rule) {
     const dp = rule.down_payment || {};
-    return window.PlanEngine.quote(rule, {
+    const quoted = window.PlanEngine.quote(rule, {
         gross: masterGross, qty: masterSoldUnits, roi_discount: roiDiscount + planOff(), coupon_discount: couponDiscount,
         member_amount: (typeof fullAmount !== 'undefined' && fullAmount > 0) ? fullAmount : (dp.type === 'member_choice' ? (dp.min || 0) : 0),
         tds_exempt: true
     });
+    if (window.BOOKING_NOW) quoted.payable_today = Math.max(0, window.BOOKING_NOW - couponDiscount);
+    return quoted;
+}
+// Projects booked at a share of the plot price (project setting booking_percent), keyed by project.
+window.BOOKING_PCT = <?= json_encode((object) ($bookingPercents ?? []), JSON_UNESCAPED_SLASHES) ?>;
+window.BOOKING_NOW = null;
+// That figure replaces the plans' own first amounts for a residential plot; the server charges the same.
+function applyBooking(projectId) {
+    window.BOOKING_NOW = null;
+    const pct  = Number((window.BOOKING_PCT || {})[projectId]) || 0;
+    const rate = safeNum(document.getElementById('unit_cost')?.value);
+    if (!pct || window.IS_HOUSING || window.SELECTED_CATEGORY === 'shop' || !(masterSoldUnits > 0) || !(rate > 0)) return;
+    const b = Math.round(masterSoldUnits * rate * pct / 100);
+    window.BOOKING_NOW = window.MS_BOOKING = PLAN90_INITIAL = FULL_MIN_FIRST = b;
+    partBrackets = [[null, b]];
+    emiBrackets  = [[null, b]];
+    FULL_FIXED_FIRST = null;
+    if (PART_MIN > 0) PART_MIN = b;
 }
 window.MS_BOOKING = null;   // house Milestone / plot Staged plan: admin-set booking amount paid online (null = stage 1's own share)
 window.PLOT_STAGED_BOOKING = <?= json_encode((object) ($plotStagedBooking ?? []), JSON_UNESCAPED_SLASHES) ?>;
@@ -2539,6 +2579,7 @@ function applyPlanRules(projectId) {
         : (Number((window.PLOT_STAGED_BOOKING || {})[projectId]) > 0 ? Number(window.PLOT_STAGED_BOOKING[projectId]) : null);
     if (!set || !set.plans) return;
     FULL_MIN_FIRST = 91000;   // the default, so a house's minimum never carries over to a plot (overridden below)
+    PLAN90_INITIAL = 91000;   // likewise: a booking figure from another plot never carries over
 
     const p = set.plans;
 
@@ -2608,6 +2649,7 @@ function applyPlanRules(projectId) {
         planMaxQty[code] = (p[code].max_qty === undefined) ? null : p[code].max_qty;
     });
 
+    applyBooking(projectId);
     refreshPlanStaticText();
 }
 
@@ -3921,6 +3963,7 @@ function requantify() {
 
     masterGross     = Math.round(qty * price);
     masterSoldUnits = qty;
+    applyPlanRules(window.SELECTED_PROJECT_ID);   // the booking amount depends on the quantity
     setV('f_sold_units',    masterSoldUnits);
     setV('f_amount_billed', masterGross);
 
@@ -4139,6 +4182,7 @@ function goPayment(type) {
 
         masterGross     = Math.round(qty * price);
         masterSoldUnits = qty;
+        applyPlanRules(window.SELECTED_PROJECT_ID);   // the booking amount depends on the plot chosen
     }
 
     // Reset discounts & inputs

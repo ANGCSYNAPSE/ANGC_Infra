@@ -32,6 +32,48 @@ class ProjectPricingService
     }
 
     /**
+     * Pre-launch price for the first N plots only (project setting `prelaunch_plot_limit`): once N plots are booked
+     * or sold, the project sells at its basic selling price (list_unit_price) with no inaugural discount. A checkout
+     * hold does not count, so an abandoned payment never moves the price. Without the setting nothing changes.
+     */
+    public static function applyLaunchPrice(array &$out, BaseConnection $db): void
+    {
+        $projectId = (int) ($out['id'] ?? 0);
+        $limit     = (int) self::setting($db, $projectId, 'prelaunch_plot_limit');
+        if ($limit <= 0) {
+            return;
+        }
+        $booked = $db->table('project_plots')->where('project_id', $projectId)->whereIn('status', ['booked', 'sold'])->countAllResults();
+        $list   = (float) ($out['list_unit_price'] ?? 0);
+        if (! self::launchPriceApplies($booked, $limit, $list, (float) ($out['unit_base_price'] ?? 0))) {
+            return;
+        }
+        $out['unit_base_price']          = $list;
+        $out['launch_discount_per_unit'] = 0;
+        $out['current_value_raw']        = (int) round($list);
+        $out['current_value']            = number_format((int) round($list), 0, '.', '');
+        $out['price_promoted']           = false;
+        $out['next_tier_price']          = null;
+        $out['current_tier_label']       = 'Launch price';
+    }
+
+    public static function launchPriceApplies(int $bookedPlots, int $limit, float $listPrice, float $offeredPrice): bool
+    {
+        return $limit > 0 && $bookedPlots >= $limit && $listPrice > $offeredPrice;
+    }
+
+    /** One per-project setting, '' when unset. */
+    public static function setting(BaseConnection $db, int $projectId, string $key): string
+    {
+        if ($projectId <= 0 || ! $db->tableExists('project_settings')) {
+            return '';
+        }
+        $row = $db->table('project_settings')->select('value')->where('project_id', $projectId)->where('key', $key)->get()->getRowArray();
+
+        return (string) ($row['value'] ?? '');
+    }
+
+    /**
      * Rate per sq. yd for a plot under the price steps by area sold. A step applies when the area sold so far
      * plus this plot goes ABOVE its threshold: with a step after 10,000, 9,900 sold + a 100 sq. yd plot (= 10,000)
      * keeps the old rate, 9,915 + 100 (= 10,015) gets the new one, for the whole plot. Steps add up.
@@ -81,6 +123,7 @@ class ProjectPricingService
      */
     public static function applySlabs(array &$out, BaseConnection $db, int $plotSize): void
     {
+        self::applyLaunchPrice($out, $db);   // both pricing engines come through here
         $slabs = self::slabsFor($db, (int) ($out['id'] ?? 0));
         if ($slabs === []) {
             return;

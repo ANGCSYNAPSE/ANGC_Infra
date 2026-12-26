@@ -16,6 +16,17 @@ class RazorpayService
     private string $keySecret;
     private string $apiBase;
 
+    public const PAUSED_MESSAGE = 'Online payment is being set up and is not available yet. No money has been taken. Please try again soon.';
+
+    /**
+     * Online payment is paused until `payments.onlineEnabled = true` is in the settings file. Only new payments are
+     * stopped: callbacks, the webhook and the sweep still record money for orders that already exist.
+     */
+    public static function onlineEnabled(): bool
+    {
+        return filter_var(env('payments.onlineEnabled'), FILTER_VALIDATE_BOOLEAN);
+    }
+
     public function __construct()
     {
         // Effective credentials: DB (Settings → Integrations) > .env > default.
@@ -50,6 +61,10 @@ class RazorpayService
      */
     public function createOrder(int $amountPaise, string $receipt, array $notes = []): array
     {
+        if (! self::onlineEnabled()) {
+            return ['ok' => false, 'order' => null, 'http' => 503, 'error' => self::PAUSED_MESSAGE];
+        }
+
         $payload = [
             'amount'          => $amountPaise,
             'currency'        => 'INR',
